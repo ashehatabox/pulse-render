@@ -23,10 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Unit tests
-        run: npm test
       - name: Install FFmpeg
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - name: Tests (unit + end to end against a stand-in Pulse)
+        run: RUN_E2E=1 npm test
       - name: Sample renders (all sizes)
         run: |
           for size in "9:16" "1:1" "4:5" "16:9"; do

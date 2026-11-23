@@ -52,7 +52,8 @@ copied into every project as `assets/fonts/`.
 Needs Node 22, ffmpeg and Chrome.
 
 ```bash
-npm test
+npm test               # unit tests
+RUN_E2E=1 npm test     # plus a real render against a stand-in Pulse
 npm run smoke          # renders test/fixtures/smoke-spec.json to out/smoke/
 ```
 
