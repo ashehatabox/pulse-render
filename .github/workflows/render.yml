@@ -4,7 +4,7 @@ name: Render (from Pulse)
 # The run asks Pulse for a signed manifest (spec + media links + upload links),
 # renders with HyperFrames and ffmpeg, uploads the MP4, poster and contact
 # sheet straight to Pulse's storage, then tells Pulse it's done.
-# The worker never holds database keys. One shared secret signs both calls.
+# The worker never holds database keys; one shared secret signs both calls.
 
 run-name: "render ${{ inputs.render_id }}"
 
