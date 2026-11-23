@@ -1,0 +1,12 @@
+{
+  "name": "pulse-render",
+  "private": true,
+  "type": "module",
+  "description": "Render worker for Pulse videos (HyperFrames + ffmpeg). Runs on GitHub Actions now, in a container on a server later.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "smoke": "node src/cli.js --spec test/fixtures/smoke-spec.json --out out/smoke",
+    "render": "node src/cli.js"
+  }
+}

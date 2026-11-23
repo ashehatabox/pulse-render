@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { normalizeSpec, SIZES } from "../src/spec.js";
+import { sign, signedHeaders, verify } from "../src/signature.js";
+import { buildProject, fillTemplate } from "../src/build.js";
+import { fetchManifest, report } from "../src/pulse.js";
+
+const base = { version: 1, template: "smoke-test" };
+
+test("spec: defaults and sizes", () => {
+  const s = normalizeSpec(base);
+  assert.equal(s.size, "9:16");
+  assert.equal(s.width, 1080);
+  assert.equal(s.height, 1920);
+  assert.equal(s.quality, "standard");
+  assert.equal(s.durationSeconds, 5);
+  assert.equal(s.brand.accent, "#f2b84b");
+  for (const [size, dims] of Object.entries(SIZES)) assert.deepEqual({ w: normalizeSpec({ ...base, size }).width, h: normalizeSpec({ ...base, size }).height }, { w: dims.width, h: dims.height });
+});
+
+test("spec: rejects bad input with plain messages", () => {
+  assert.throws(() => normalizeSpec(null), /missing/);
+  assert.throws(() => normalizeSpec({ ...base, version: 2 }), /version 1/);
+  assert.throws(() => normalizeSpec({ ...base, template: "../etc" }), /template/);
+  assert.throws(() => normalizeSpec({ ...base, size: "3:2" }), /Size/);
+  assert.throws(() => normalizeSpec({ ...base, durationSeconds: 900 }), /Length/);
+  assert.throws(() => normalizeSpec({ ...base, type: 19 }), /type/);
+  assert.throws(() => normalizeSpec({ ...base, brand: { accent: "red" } }), /colour/);
+  assert.throws(() => normalizeSpec({ ...base, media: [{ id: "a b", kind: "image" }] }), /simple id/);
+  assert.throws(() => normalizeSpec({ ...base, text: { title: "x".repeat(500) } }), /longer/);
+});
+
+test("signature: round trip, tampering and age", () => {
+  const now = Date.UTC(2026, 10, 23, 12, 0, 0);
+  const body = JSON.stringify({ renderId: "r1" });
+  const h = signedHeaders("s3cret", body, now);
+  assert.equal(verify("s3cret", h["x-pulse-timestamp"], body, h["x-pulse-signature"], now), true);
+  assert.equal(verify("s3cret", h["x-pulse-timestamp"], body + " ", h["x-pulse-signature"], now), false);
+  assert.equal(verify("other", h["x-pulse-timestamp"], body, h["x-pulse-signature"], now), false);
+  assert.equal(verify("s3cret", h["x-pulse-timestamp"], body, h["x-pulse-signature"], now + 11 * 60 * 1000), false);
+  assert.equal(verify("", h["x-pulse-timestamp"], body, h["x-pulse-signature"], now), false);
+});
+
+test("signature: matches the scheme Pulse uses (fixed vector)", () => {
+  // Same vector is checked in ashehatabox/pulse apps/web/src/products/video/render.test.ts.
+  assert.equal(sign("test-secret", "1795000000", '{"renderId":"abc"}'), "sha256=f05a6e320b273c89d7faf11e43d3739e600a2f54f8426c66575ceb72c716fe73");
+});
+
+test("template: placeholders filled, spec.js required", () => {
+  const s = normalizeSpec({ ...base, size: "16:9", durationSeconds: 7 });
+  const out = fillTemplate('<script src="spec.js"></script><div data-width="__WIDTH__" data-height="__HEIGHT__" data-duration="__DURATION__">', s);
+  assert.equal(out, '<script src="spec.js"></script><div data-width="1920" data-height="1080" data-duration="7">');
+  assert.throws(() => fillTemplate("<div></div>", s), /spec\.js/);
+});
+
+test("build: copies the template, downloads media, writes spec.js", async () => {
+  const dir = join(await mkdtemp(join(tmpdir(), "pr-test-")), "p");
+  const spec = normalizeSpec({ ...base, media: [{ id: "logo", kind: "image" }] });
+  const fakeFetch = async () => new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
+  const full = await buildProject(spec, dir, { logo: "https://example.test/logo.png" }, fakeFetch);
+  assert.equal(full.files.logo, "assets/media/logo.png");
+  const js = await readFile(join(dir, "spec.js"), "utf8");
+  assert.match(js, /^window\.__SPEC = /);
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  assert.doesNotMatch(html, /__WIDTH__|__HEIGHT__|__DURATION__/);
+  await assert.rejects(buildProject(spec, dir + "2", {}, fakeFetch), /no download link/);
+  await assert.rejects(buildProject(normalizeSpec({ ...base, template: "nope" }), dir + "3"), /no template/);
+});
+
+test("pulse client: signs requests and surfaces errors", async () => {
+  let seen;
+  const ok = async (url, init) => {
+    seen = init;
+    return new Response(JSON.stringify({ spec: base, media: {}, uploads: { video: "https://u" } }), { status: 200 });
+  };
+  const m = await fetchManifest("https://pulse.test/api/video/render-manifest", "r1", "k", ok);
+  assert.equal(m.uploads.video, "https://u");
+  assert.ok(verify("k", seen.headers["x-pulse-timestamp"], seen.body, seen.headers["x-pulse-signature"]));
+  const bad = async () => new Response(JSON.stringify({ error: "Bad signature." }), { status: 401 });
+  await assert.rejects(report("https://pulse.test/cb", { renderId: "r1" }, "k", bad), /401: Bad signature/);
+  const thin = async () => new Response(JSON.stringify({ spec: base }), { status: 200 });
+  await assert.rejects(fetchManifest("https://x", "r1", "k", thin), /incomplete/);
+});

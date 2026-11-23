@@ -1,0 +1,75 @@
+name: Render (from Pulse)
+
+# Pulse starts this with workflow_dispatch for each video render.
+# The run asks Pulse for a signed manifest (spec + media links + upload links),
+# renders with HyperFrames and ffmpeg, uploads the MP4, poster and contact
+# sheet straight to Pulse's storage, then tells Pulse it's done.
+# The worker never holds database keys. One shared secret signs both calls.
+
+run-name: "render ${{ inputs.render_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      render_id:
+        description: "Pulse render id (video_renders.id)"
+        required: true
+      manifest_url:
+        description: "Pulse manifest endpoint"
+        required: true
+      callback_url:
+        description: "Pulse callback endpoint"
+        required: true
+
+concurrency:
+  group: render-${{ inputs.render_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      HYPERFRAMES_AGENT: "1"
+      HYPERFRAMES_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            timeout 180 sudo apt-get update -qq -o Acquire::Retries=2 && \
+            timeout 240 sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null || true
+          fi
+          if ! command -v ffmpeg >/dev/null; then
+            mkdir -p "$RUNNER_TEMP/ffmpeg"
+            curl -sSfL --retry 3 https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz \
+              | tar -xJ -C "$RUNNER_TEMP/ffmpeg" --strip-components=1
+            echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Check the inputs
+        env:
+          RENDER_ID: ${{ inputs.render_id }}
+          MANIFEST_URL: ${{ inputs.manifest_url }}
+          CALLBACK_URL: ${{ inputs.callback_url }}
+        run: |
+          [[ "$RENDER_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "render_id isn't a uuid"; exit 1; }
+          [[ "$MANIFEST_URL" =~ ^https://[a-z0-9.-]+/api/video/render-manifest$ ]] || { echo "manifest_url not allowed"; exit 1; }
+          [[ "$CALLBACK_URL" =~ ^https://[a-z0-9.-]+/api/video/render-callback$ ]] || { echo "callback_url not allowed"; exit 1; }
+
+      - name: Render
+        env:
+          RENDER_WEBHOOK_SECRET: ${{ secrets.RENDER_WEBHOOK_SECRET }}
+          RENDER_ID: ${{ inputs.render_id }}
+          MANIFEST_URL: ${{ inputs.manifest_url }}
+          CALLBACK_URL: ${{ inputs.callback_url }}
+        run: node src/cli.js --render "$RENDER_ID" --manifest "$MANIFEST_URL" --callback "$CALLBACK_URL"

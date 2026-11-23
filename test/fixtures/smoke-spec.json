@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "renderId": "local-smoke",
+  "type": 0,
+  "template": "smoke-test",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 5,
+  "brand": { "name": "Pulse", "ground": "#101820", "ink": "#ffffff", "accent": "#f2b84b", "cta": "Made with Pulse", "url": "pulsetwins.com" },
+  "text": { "title": "Your twin can make videos", "subtitle": "This is a five-second test of the render worker." }
+}

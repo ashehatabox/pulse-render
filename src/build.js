@@ -1,0 +1,63 @@
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const TEMPLATES_DIR = join(ROOT, "templates");
+
+const EXT = { image: ".img", video: ".mp4", audio: ".audio", font: ".woff2" };
+const TYPE_EXT = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "audio/wav": ".wav",
+  "audio/x-wav": ".wav",
+  "audio/mpeg": ".mp3",
+  "audio/mp4": ".m4a",
+  "font/woff2": ".woff2",
+};
+
+/**
+ * Fills a template's placeholders. Templates write __WIDTH__, __HEIGHT__ and
+ * __DURATION__ where HyperFrames needs plain numbers (data-* attributes and
+ * the viewport), and read everything else from window.__SPEC (spec.js).
+ */
+export function fillTemplate(html, spec) {
+  if (!html.includes("spec.js")) throw new Error("The template doesn't load spec.js.");
+  return html
+    .replaceAll("__WIDTH__", String(spec.width))
+    .replaceAll("__HEIGHT__", String(spec.height))
+    .replaceAll("__DURATION__", String(spec.durationSeconds));
+}
+
+/** Copies the template into workDir, downloads media and writes spec.js. */
+export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch) {
+  const src = join(TEMPLATES_DIR, spec.template);
+  if (!existsSync(join(src, "index.html"))) throw new Error(`There's no template called "${spec.template}".`);
+  await cp(src, workDir, { recursive: true });
+  await mkdir(join(workDir, "assets", "media"), { recursive: true });
+  // Shared open-licence fonts (SIL OFL), used when the brand has no font of its own.
+  const shared = join(TEMPLATES_DIR, "_fonts");
+  if (existsSync(shared)) await cp(shared, join(workDir, "assets", "fonts"), { recursive: true });
+
+  const files = {};
+  for (const m of spec.media) {
+    const url = mediaUrls[m.id];
+    if (!url) throw new Error(`Media "${m.id}" has no download link.`);
+    const res = await fetchImpl(url);
+    if (!res.ok) throw new Error(`Couldn't download media "${m.id}" (HTTP ${res.status}).`);
+    const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+    const name = `${m.id}${TYPE_EXT[type] ?? EXT[m.kind]}`;
+    await writeFile(join(workDir, "assets", "media", name), Buffer.from(await res.arrayBuffer()));
+    files[m.id] = `assets/media/${name}`;
+  }
+
+  const full = { ...spec, files };
+  await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
+  const html = await readFile(join(workDir, "index.html"), "utf8");
+  await writeFile(join(workDir, "index.html"), fillTemplate(html, spec));
+  return full;
+}

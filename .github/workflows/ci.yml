@@ -1,0 +1,42 @@
+name: Test and sample renders
+
+# On every pull request: unit tests, then the smoke-test template rendered in
+# all four sizes (draft quality) with a contact sheet, kept as an artifact.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      HYPERFRAMES_AGENT: "1"
+      HYPERFRAMES_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests
+        run: npm test
+      - name: Install FFmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - name: Sample renders (all sizes)
+        run: |
+          for size in "9:16" "1:1" "4:5" "16:9"; do
+            name=$(echo "$size" | tr ':' 'x')
+            node -e "const s=require('./test/fixtures/smoke-spec.json');s.size='$size';require('fs').writeFileSync('/tmp/spec-$name.json',JSON.stringify(s))"
+            node src/cli.js --spec "/tmp/spec-$name.json" --out "out/$name"
+            cat "out/$name/result.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples-${{ github.run_number }}
+          path: out/
+          retention-days: 14
