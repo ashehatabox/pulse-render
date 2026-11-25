@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "renderId": "local-narrated",
+  "type": 8,
+  "template": "faceless-narrated",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 24,
+  "brand": { "name": "Maple Crumb Bakery (demo)", "ground": "#2b1d14", "ink": "#ffffff", "accent": "#f2a93b", "cta": "Order ahead", "url": "maplecrumb.example" },
+  "text": { "title": "Fresh bread, gone by noon?", "subtitle": "Post before your regulars leave home." },
+  "media": [
+    { "id": "v0", "kind": "video", "name": "Stock videos from Pexels" },
+    { "id": "v1", "kind": "video", "name": "Stock videos from Pexels" },
+    { "id": "v2", "kind": "video", "name": "Stock videos from Pexels" }
+  ],
+  "data": {
+    "variant": null,
+    "beats": [
+      { "start": 0, "seconds": 2, "visual": "stock", "media": "v0", "search": "fresh bread", "onScreen": "Fresh bread, gone by noon?", "voiceover": "Fresh bread, gone by noon?" },
+      { "start": 2, "seconds": 3, "visual": "stock", "media": "v1", "search": "slicing bread", "onScreen": "Mornings decide your day", "voiceover": "Here's why the morning rush decides your whole day." },
+      { "start": 5, "seconds": 3, "visual": "stock", "media": null, "search": "commuter coffee", "onScreen": "Bread runs are planned", "voiceover": "Most people plan their bread run before work." },
+      { "start": 8, "seconds": 3, "visual": "stock", "media": "v2", "search": "bread basket", "onScreen": "Post before they leave", "voiceover": "So post what's coming out of the oven before they leave home." },
+      { "start": 11, "seconds": 3, "visual": "stock", "media": "v0", "search": "bread oven", "onScreen": "Show the real loaf", "voiceover": "Show the real loaf, crust and all." },
+      { "start": 14, "seconds": 3, "visual": "stock", "media": "v1", "search": "bakery counter", "onScreen": "Say when it's ready", "voiceover": "Then say what time it's ready, so they can plan." },
+      { "start": 17, "seconds": 3, "visual": "stock", "media": null, "search": "phone photo", "onScreen": "The best part?", "voiceover": "The best part? It takes one photo." },
+      { "start": 20, "seconds": 4, "visual": "end", "media": null, "search": "", "onScreen": "", "voiceover": "" }
+    ],
+    "cta": "Order ahead today",
+    "captions": true,
+    "credits": ["Stock videos from Pexels"],
+    "voice": { "engine": "kokoro", "voice": "af_heart", "speed": 0.95 },
+    "music": { "mood": "warm", "volume": 0.45, "duckDb": 9 },
+    "loudness": { "lufs": -14, "truePeak": -1.5 }
+  }
+}

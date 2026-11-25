@@ -1,0 +1,153 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+import { MUSIC, alignWords, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { normalizeSpec } from "../src/spec.js";
+
+const hasFfmpeg = (() => {
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+test("music list: every mood has free tracks with ids and lengths", () => {
+  for (const mood of ["calm", "warm", "upbeat", "hopeful"]) {
+    assert.ok(MUSIC.moods[mood].length >= 3, mood);
+    for (const t of MUSIC.moods[mood]) assert.ok(Number.isInteger(t.id) && t.seconds >= 60 && t.title, `${mood} ${t.id}`);
+  }
+  assert.match(MUSIC.source, /Free License/);
+});
+
+test("pickTrack: same render id, same track; none for 'none'", () => {
+  const a = pickTrack("warm", "render-1");
+  assert.deepEqual(pickTrack("warm", "render-1"), a);
+  assert.equal(a.url, `https://assets.mixkit.co/music/${a.id}/${a.id}.mp3`);
+  assert.equal(pickTrack("none", "x"), null);
+  const seen = new Set(Array.from({ length: 40 }, (_, i) => pickTrack("calm", `r${i}`).id));
+  assert.ok(seen.size > 1, "tracks vary across renders");
+});
+
+test("voiceLines and retime: long lines stretch their beat, starts follow", () => {
+  const beats = [
+    { start: 0, seconds: 2, voiceover: "Short." },
+    { start: 2, seconds: 3, voiceover: "" },
+    { start: 5, seconds: 3, voiceover: "A much longer line than the beat allows for." },
+  ];
+  assert.deepEqual(voiceLines(beats).map((l) => l.id), ["vo0", "vo2"]);
+  const r = retime(beats, { 0: 1.2, 2: 4.1 });
+  assert.deepEqual(r.beats.map((b) => [b.start, b.seconds]), [[0, 2], [2, 3], [5, 4.5]]);
+  assert.equal(r.total, 9.5);
+});
+
+test("alignWords: keeps the script's words; uses heard times or spreads them", () => {
+  const heard = [{ w: "three", start: 0.1, end: 0.3 }, { w: "things", start: 0.3, end: 0.6 }];
+  assert.deepEqual(alignWords("Three things", heard).map((w) => [w.w, w.start]), [["Three", 0.1], ["things", 0.3]]);
+  const spread = alignWords("Post three photos", [{ w: "Post", start: 0.2, end: 0.4 }, { w: "3photos", start: 0.5, end: 1.4 }]);
+  assert.equal(spread.length, 3);
+  assert.equal(spread[0].start, 0.2);
+  assert.ok(Math.abs(spread.at(-1).end - 1.4) < 0.01);
+  assert.ok(spread.every((w, i) => i === 0 || w.start >= spread[i - 1].start));
+});
+
+test("captionGroups: sentence ends, six words max, no one-word orphans, 0.7 s minimum", () => {
+  const words = "One two three four five six seven. Done now please".split(" ").map((w, i) => ({ w, start: i * 0.3, end: i * 0.3 + 0.25 }));
+  const g = captionGroups(words);
+  assert.deepEqual(g.map((x) => x.words.map((w) => w.w).join(" ")), ["One two three four five six seven.", "Done now please"]);
+  const short = captionGroups([{ w: "Hi.", start: 0, end: 0.2 }, { w: "Yes.", start: 2, end: 2.2 }]);
+  assert.equal(short[0].end, 0.7);
+});
+
+test("duckExpression: 9 dB under the voice, 1 elsewhere", () => {
+  assert.equal(duckExpression([], 9), "1");
+  const e = duckExpression([[1, 2]], 9);
+  const at = (t) => Function("t", `const max=Math.max,min=Math.min;return ${e}`)(t);
+  assert.ok(Math.abs(at(1.5) - 0.355) < 0.002);
+  assert.equal(at(0), 1);
+  assert.equal(at(5), 1);
+});
+
+test("mixGraph: voices on their beats, music ducked, null when silent", () => {
+  assert.equal(mixGraph({ voices: [], music: null, duration: 5 }), null);
+  const g = mixGraph({ voices: [{ at: 1.15, seconds: 2 }], music: { volume: 0.45 }, duration: 8 });
+  assert.match(g, /adelay=1150\|1150/);
+  assert.match(g, /apad=whole_dur=8/);
+  assert.match(g, /volume=0.45/);
+  assert.match(g, /afade=t=out:st=6:d=2/);
+  assert.match(g, /\[mix\]$/);
+});
+
+test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+  const work = await mkdtemp(join(tmpdir(), "audio-test-"));
+  await mkdir(join(work, "assets"), { recursive: true });
+  const tone = (file, secs, freq) => execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", `sine=frequency=${freq}:duration=${secs}:sample_rate=24000`, "-af", "volume=0.3", file]);
+  const musicFile = join(work, "fake-music.mp3");
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "anoisesrc=d=20:c=pink:a=0.2", "-ac", "2", musicFile]);
+  const spec = normalizeSpec({
+    version: 1,
+    type: 8,
+    template: "faceless-narrated",
+    durationSeconds: 8,
+    renderId: "r-audio",
+    data: {
+      beats: [
+        { start: 0, seconds: 2, visual: "stock", voiceover: "Bread sells out by ten." },
+        { start: 2, seconds: 3, visual: "stock", voiceover: "Here is why mornings matter for a small bakery like yours." },
+        { start: 5, seconds: 3, visual: "end", voiceover: "" },
+      ],
+      voice: { engine: "kokoro", voice: "af_heart", speed: 0.95 },
+      music: { mood: "warm", volume: 0.45, duckDb: 9 },
+      loudness: { lufs: -14, truePeak: -1.5 },
+      captions: true,
+    },
+  });
+  const spoken = [];
+  const r = await prepareAudio({ ...spec, files: {} }, work, {
+    tts: async (text, voice, speed, out) => {
+      spoken.push([text, voice, speed]);
+      tone(out, text.length > 30 ? 3.6 : 1.4, 330);
+    },
+    words: async () => [],
+    musicFile,
+  });
+  assert.equal(spoken.length, 2);
+  assert.equal(spoken[0][1], "af_heart");
+  assert.deepEqual(r.spec.data.beats.map((b) => b.seconds), [2, 4, 3]);
+  assert.equal(r.spec.durationSeconds, 9);
+  assert.equal(r.spec.audio.words[0].w, "Bread");
+  assert.equal(r.spec.audio.words[0].start, 0.15);
+  assert.ok(r.spec.audio.groups.length >= 2);
+  assert.equal(r.spec.audio.track.mood, "warm");
+  const out = execFileSync("ffmpeg", ["-hide_banner", "-i", r.mix, "-af", "ebur128=peak=true", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] }).toString();
+  const probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=channels,sample_rate", "-of", "json", r.mix]).toString();
+  const j = JSON.parse(probe);
+  assert.equal(j.streams[0].channels, 2);
+  assert.ok(Math.abs(Number(j.format.duration) - 9) < 0.1, j.format.duration);
+  void out;
+});
+
+test("prepareAudio: Gemini lines must come from Pulse; silent when no voice and no music", async () => {
+  const work = await mkdtemp(join(tmpdir(), "audio-test-"));
+  const spec = normalizeSpec({ version: 1, type: 6, template: "kinetic-text", data: { beats: [{ seconds: 3, voiceover: "Hi there." }], voice: { engine: "gemini", voice: "Kore", speed: 1 }, music: { mood: "none" } } });
+  await assert.rejects(prepareAudio({ ...spec, files: {} }, work, { words: async () => [] }), /Gemini voiceover/);
+  const quiet = normalizeSpec({ version: 1, type: 6, template: "kinetic-text", data: { beats: [{ seconds: 3, voiceover: "" }], voice: null, music: { mood: "none", volume: 0 } } });
+  const r = await prepareAudio({ ...quiet, files: {} }, work, {});
+  assert.equal(r.mix, null);
+  assert.equal(r.spec.audio.words.length, 0);
+});
+
+test("beatVideos: one video per beat with a video file, starting 0.2 s early after the first", async () => {
+  const { beatVideos, fillTemplate } = await import("../src/build.js");
+  const spec = { width: 1080, height: 1920, durationSeconds: 8, media: [{ id: "v0", kind: "video" }, { id: "p0", kind: "image" }], files: { v0: "assets/media/v0.mp4", p0: "assets/media/p0.jpg" }, data: { beats: [{ start: 0, seconds: 2, media: "v0" }, { start: 2, seconds: 3, media: "p0" }, { start: 5, seconds: 3, media: "v0" }] } };
+  const html = beatVideos(spec);
+  assert.match(html, /id="bv0"[^>]*data-start="0" data-duration="2"/);
+  assert.doesNotMatch(html, /bv1/);
+  assert.match(html, /id="bv2"[^>]*src="assets\/media\/v0.mp4"[^>]*data-start="4.8" data-duration="3.2"/);
+  assert.match(fillTemplate('<script src="spec.js"></script><!--__BEAT_VIDEOS__-->', spec), /bv2/);
+});

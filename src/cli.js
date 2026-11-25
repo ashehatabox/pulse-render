@@ -11,11 +11,12 @@
 // The same command runs inside the container (Dockerfile), so moving off
 // GitHub Actions later only changes who starts it.
 
-import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
+import { prepareAudio, muxAudio } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, stills } from "./render.js";
@@ -28,30 +29,60 @@ const { values: args } = parseArgs({
     callback: { type: "string" },
     spec: { type: "string" },
     out: { type: "string" },
+    // Local only: a folder with media files named <id>.<ext> (e.g. v0.mp4).
+    media: { type: "string" },
   },
 });
 
 const runUrl = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : null;
 
-async function makeVideo(spec, mediaUrls, outDir) {
+const LOCAL_TYPES = { ".mp4": "video/mp4", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".wav": "audio/wav", ".mp3": "audio/mpeg" };
+
+/** Local runs: media from a folder, served through a fetch stand-in. Without a folder, beats lose their media and show words instead. */
+async function localMedia(spec) {
+  if (!args.media) {
+    const beats = (spec.data.beats ?? []).map((b) => ({ ...b, media: null }));
+    return { spec: { ...spec, media: [], data: { ...spec.data, beats } }, urls: {}, fetchImpl: fetch };
+  }
+  const names = await readdir(args.media);
+  const urls = {};
+  for (const m of spec.media) {
+    const f = names.find((n) => n.slice(0, n.lastIndexOf(".")) === m.id);
+    if (!f) throw new Error(`No file for media "${m.id}" in ${args.media}.`);
+    urls[m.id] = join(resolve(args.media), f);
+  }
+  const fetchImpl = async (path) => new Response(await readFile(path), { headers: { "content-type": LOCAL_TYPES[path.slice(path.lastIndexOf(".")).toLowerCase()] ?? "application/octet-stream" } });
+  return { spec, urls, fetchImpl };
+}
+
+async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   const work = await mkdtemp(join(tmpdir(), "pulse-render-"));
-  await buildProject(spec, work, mediaUrls);
+  // Templates that have no sound of their own (the smoke test) skip the audio layer.
+  const sound = spec.template !== "smoke-test" && process.env.PULSE_NO_AUDIO !== "1";
+  const full = await buildProject(spec, work, mediaUrls, fetchImpl, sound ? { prepare: (f, dir) => prepareAudio(f, dir) } : {});
   await mkdir(outDir, { recursive: true });
   const video = join(outDir, "video.mp4");
   const poster = join(outDir, "poster.jpg");
   const sheet = join(outDir, "sheet.jpg");
-  await renderProject(work, video, spec.quality);
+  if (full.audio?.mix) {
+    const silent = join(work, "silent.mp4");
+    await renderProject(work, silent, spec.quality);
+    await muxAudio(silent, join(work, full.audio.mix), video);
+  } else {
+    await renderProject(work, video, spec.quality);
+  }
   const info = await probe(video);
   await stills(video, poster, sheet, info.durationSeconds);
-  const sound = info.hasAudio ? await loudness(video) : null;
-  return { video, poster, sheet, info, sound };
+  const loud = info.hasAudio ? await loudness(video) : null;
+  return { video, poster, sheet, info, sound: loud, spec: full };
 }
 
 async function local() {
-  const spec = normalizeSpec(JSON.parse(await readFile(args.spec, "utf8")));
+  const { spec, urls, fetchImpl } = await localMedia(normalizeSpec(JSON.parse(await readFile(args.spec, "utf8"))));
   const out = resolve(args.out ?? "out");
-  const result = await makeVideo(spec, {}, out);
+  const result = await makeVideo(spec, urls, out, fetchImpl);
   await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound }, null, 2));
+  await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
   console.log(JSON.stringify({ ok: true, out, ...result.info, loudness: result.sound }));
 }
 

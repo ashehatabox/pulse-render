@@ -28,13 +28,41 @@ const TYPE_EXT = {
 export function fillTemplate(html, spec) {
   if (!html.includes("spec.js")) throw new Error("The template doesn't load spec.js.");
   return html
+    .replace("<!--__BEAT_VIDEOS__-->", beatVideos(spec))
     .replaceAll("__WIDTH__", String(spec.width))
     .replaceAll("__HEIGHT__", String(spec.height))
     .replaceAll("__DURATION__", String(spec.durationSeconds));
 }
 
-/** Copies the template into workDir, downloads media and writes spec.js. */
-export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch) {
+/**
+ * HyperFrames needs media elements in the HTML itself (lint and the renderer
+ * read them before any script runs), so the worker writes one muted <video>
+ * per beat that shows a video file, where the template puts
+ * <!--__BEAT_VIDEOS__-->. Ids are "bv<beat>"; each starts 0.2 s early (except
+ * the first) so a dissolve has a picture under it.
+ */
+export function beatVideos(spec, lead = 0.2) {
+  const beats = spec.data?.beats ?? [];
+  const files = spec.files ?? {};
+  const kinds = Object.fromEntries((spec.media ?? []).map((m) => [m.id, m.kind]));
+  return beats
+    .map((b, i) => {
+      const file = b && b.media ? files[b.media] : null;
+      if (!file || kinds[b.media] !== "video") return "";
+      const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
+      const len = Number(b.seconds) + (Number(b.start) - start);
+      return `<video id="bv${i}" class="vid clip" src="${file}" muted playsinline data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}"></video>`;
+    })
+    .filter(Boolean)
+    .join("\n      ");
+}
+
+/**
+ * Copies the template into workDir, downloads media and writes spec.js.
+ * `prepare(full, workDir)` (the audio layer) may change the spec before it is
+ * written, e.g. stretch beats to fit the voiceover; it returns { spec, mix }.
+ */
+export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch, opts = {}) {
   const src = join(TEMPLATES_DIR, spec.template);
   if (!existsSync(join(src, "index.html"))) throw new Error(`There's no template called "${spec.template}".`);
   await cp(src, workDir, { recursive: true });
@@ -55,9 +83,10 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
     files[m.id] = `assets/media/${name}`;
   }
 
-  const full = { ...spec, files };
+  let full = { ...spec, files };
+  if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");
-  await writeFile(join(workDir, "index.html"), fillTemplate(html, spec));
+  await writeFile(join(workDir, "index.html"), fillTemplate(html, full));
   return full;
 }
