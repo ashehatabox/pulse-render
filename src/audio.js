@@ -171,7 +171,15 @@ function inputsFor(voices, music) {
   return [...voices.flatMap((v) => ["-i", v.file]), ...(music ? ["-i", music.file] : [])];
 }
 
-/** Two-pass loudnorm into a 48 kHz stereo WAV. Returns the measured first pass. */
+/**
+ * The limiter ceiling (linear) after loudnorm: 1 dB under the true-peak target,
+ * so music-only mixes with sharp hits stay under it after the AAC encode too.
+ */
+export function ceiling(truePeak = -1.5) {
+  return Math.min(1, Math.max(0.0625, Number((10 ** ((truePeak - 1) / 20)).toFixed(3))));
+}
+
+/** Two-pass loudnorm into a 48 kHz stereo WAV, then a peak limiter. Returns the measured first pass. */
 export async function renderMix(plan, outFile, { lufs = -14, truePeak = -1.5 } = {}, runImpl = run) {
   const graph = mixGraph(plan);
   if (!graph) return null;
@@ -181,7 +189,7 @@ export async function renderMix(plan, outFile, { lufs = -14, truePeak = -1.5 } =
   const json = pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1);
   const m = JSON.parse(json);
   const measured = `measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
-  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", ...ins, "-filter_complex", `${graph};[mix]loudnorm=${target}:${measured},aresample=48000[o]`, "-map", "[o]", "-ac", "2", "-c:a", "pcm_s16le", outFile], { quiet: true });
+  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", ...ins, "-filter_complex", `${graph};[mix]loudnorm=${target}:${measured},aresample=48000,alimiter=limit=${ceiling(truePeak)}:level=false:attack=5:release=60[o]`, "-map", "[o]", "-ac", "2", "-c:a", "pcm_s16le", outFile], { quiet: true });
   return m;
 }
 

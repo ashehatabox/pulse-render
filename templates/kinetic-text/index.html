@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="spec.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      :root {
+        --ground: #101820;
+        --ink: #ffffff;
+        --accent: #f2b84b;
+        --on-accent: #101820;
+        --unit: 10.8px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: __WIDTH__px;
+        height: __HEIGHT__px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Pulse Sans", sans-serif;
+        color: var(--ink);
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      /* One full-frame panel per beat; the next one slides up over it. */
+      .panel {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: var(--ground);
+        color: var(--ink);
+      }
+      .panel.alt {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .panel .ring {
+        position: absolute;
+        width: calc(var(--unit) * 120);
+        height: calc(var(--unit) * 120);
+        left: 50%;
+        top: 50%;
+        margin-left: calc(var(--unit) * -60);
+        margin-top: calc(var(--unit) * -60);
+        border-radius: 50%;
+        border: calc(var(--unit) * 1.4) solid currentColor;
+        opacity: 0.07;
+      }
+      .panel .body {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        right: calc(var(--unit) * 8);
+        top: 50%;
+        transform: translateY(-50%);
+        text-align: left;
+      }
+      .wide .panel .body {
+        left: calc(var(--unit) * 16);
+        right: calc(var(--unit) * 16);
+      }
+      .badge {
+        display: inline-block;
+        padding: calc(var(--unit) * 1) calc(var(--unit) * 3);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-size: calc(var(--unit) * 4.2);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        margin-bottom: calc(var(--unit) * 4);
+      }
+      .panel.alt .badge {
+        background: var(--ground);
+        color: var(--ink);
+      }
+      .badge.big {
+        width: calc(var(--unit) * 16);
+        height: calc(var(--unit) * 16);
+        padding: 0;
+        line-height: calc(var(--unit) * 16);
+        text-align: center;
+        font-size: calc(var(--unit) * 9);
+        border-radius: 50%;
+      }
+      .line {
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+      }
+      .mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding-bottom: 0.1em;
+        margin-right: 0.22em;
+      }
+      .wd {
+        display: inline-block;
+      }
+      .panel:not(.alt) .wd.hi {
+        color: var(--accent);
+      }
+      .panel.alt .wd.hi {
+        text-decoration: underline;
+        text-decoration-thickness: 0.08em;
+        text-underline-offset: 0.12em;
+      }
+      /* Quote: a big quotation mark and the owner's name under the words. */
+      .qmark {
+        font-size: calc(var(--unit) * 30);
+        line-height: 0.6;
+        height: calc(var(--unit) * 13);
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .panel.alt .qmark {
+        color: var(--on-accent);
+      }
+      .who {
+        margin-top: calc(var(--unit) * 4);
+        font-size: calc(var(--unit) * 4.4);
+        font-weight: 500;
+        opacity: 0.85;
+      }
+      /* Offer: the words sit inside a ticket outline that wraps them. */
+      .panel .body.ticket {
+        left: calc(var(--unit) * 5);
+        right: calc(var(--unit) * 5);
+        padding: calc(var(--unit) * 6) calc(var(--unit) * 5);
+        border: calc(var(--unit) * 0.6) dashed currentColor;
+        border-radius: calc(var(--unit) * 4);
+      }
+      .wide .panel .body.ticket {
+        left: calc(var(--unit) * 14);
+        right: calc(var(--unit) * 14);
+      }
+      /* Progress: one segment per beat, top of the frame. */
+      .progress {
+        position: absolute;
+        top: calc(var(--unit) * 6);
+        left: calc(var(--unit) * 8);
+        right: calc(var(--unit) * 8);
+        display: flex;
+        gap: calc(var(--unit) * 1.2);
+      }
+      .seg {
+        flex: 1;
+        height: calc(var(--unit) * 0.8);
+        border-radius: 999px;
+        background: rgba(127, 127, 127, 0.35);
+        overflow: hidden;
+      }
+      .seg .fill {
+        width: 100%;
+        height: 100%;
+        background: var(--ink);
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+      /* Captions, only when a beat has a voiceover. */
+      .cap {
+        position: absolute;
+        left: calc(var(--unit) * 6);
+        right: calc(var(--unit) * 6);
+        bottom: calc(var(--unit) * 26);
+        text-align: center;
+        opacity: 0;
+      }
+      .wide .cap,
+      .square .cap {
+        bottom: calc(var(--unit) * 8);
+      }
+      .cap span.box {
+        display: inline;
+        padding: calc(var(--unit) * 0.5) calc(var(--unit) * 1.6);
+        background: rgba(0, 0, 0, 0.62);
+        color: #ffffff;
+        border-radius: calc(var(--unit) * 1.4);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+        font-size: calc(var(--unit) * 4.6);
+        line-height: 1.5;
+        font-weight: 700;
+      }
+      /* End card */
+      .end {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 calc(var(--unit) * 8);
+        background: var(--ground);
+        opacity: 0;
+      }
+      .end .name {
+        font-size: calc(var(--unit) * 5);
+        font-weight: 500;
+        opacity: 0.85;
+        margin-bottom: calc(var(--unit) * 4);
+      }
+      .end .cta {
+        padding: calc(var(--unit) * 2.4) calc(var(--unit) * 6);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-size: calc(var(--unit) * 7.2);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .end .url {
+        margin-top: calc(var(--unit) * 3.6);
+        font-size: calc(var(--unit) * 4.6);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="__WIDTH__" data-height="__HEIGHT__">
+      <div id="panels" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="1"></div>
+      <div id="progress" class="progress clip" data-start="0" data-duration="__DURATION__" data-track-index="2"></div>
+      <div id="caps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="3"></div>
+      <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="4">
+        <div id="name" class="name"></div>
+        <div id="cta" class="cta"></div>
+        <div id="url" class="url"></div>
+      </div>
+    </div>
+    <script>
+      // Type 6, moving text: a tip, an offer, a question or a quote in bold
+      // words on brand colours, one idea per beat. Panels alternate between
+      // the brand ground and the accent and slide up over each other, so
+      // something changes on every beat. Only words from __SPEC are shown;
+      // the badges are plain labels ("Tip", "Offer", "Q", "A").
+      const S = window.__SPEC;
+      const D = S.durationSeconds;
+      const data = S.data || {};
+      const B = data.beats || [];
+      const A = S.audio || { groups: [] };
+      const V = ["tip", "offer", "faq", "quote"].includes(data.variant) ? data.variant : "tip";
+      const root = document.documentElement;
+      const box = document.getElementById("root");
+
+      // Ink on the accent: whichever of the ground or near-black reads better.
+      const lum = (h) => {
+        const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const ratio = (a, b) => {
+        const x = lum(a);
+        const y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      const onAccent = [S.brand.ground, "#111111", "#ffffff"].sort((a, b) => ratio(S.brand.accent, b) - ratio(S.brand.accent, a))[0];
+      root.style.setProperty("--ground", S.brand.ground);
+      root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--accent", S.brand.accent);
+      root.style.setProperty("--on-accent", onAccent);
+      root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
+      if (S.width > S.height) box.classList.add("wide");
+      else if (S.height / S.width < 1.4) box.classList.add("square");
+      if (S.brand.font) box.style.fontFamily = '"' + S.brand.font + '", "Pulse Sans", sans-serif';
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power2.in";
+      const endIdx = B.findIndex((b) => b.visual === "end");
+      const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3);
+      const shown = B.map((b, i) => i).filter((i) => i !== endIdx && B[i].onScreen);
+
+      // Bigger words when there are fewer of them; always inside the safe area.
+      const sizeFor = (n, hook) => {
+        const base = n <= 2 ? 16 : n <= 3 ? 14.5 : n <= 4 ? 13 : n <= 6 ? 11.5 : 10;
+        return base * (S.width > S.height ? 0.9 : 1);
+      };
+
+      const badgeFor = (i, pos) => {
+        if (V === "faq") return { text: pos === 0 || /\?\s*$/.test(B[i].onScreen) ? "Q" : "A", big: true };
+        if (pos !== 0) return null;
+        if (V === "tip") return { text: "Tip", big: false };
+        if (V === "offer") return { text: "Offer", big: false };
+        return null;
+      };
+
+      const panels = document.getElementById("panels");
+      const progress = document.getElementById("progress");
+      shown.forEach((i, pos) => {
+        const b = B[i];
+        const words = b.onScreen.split(/\s+/).filter(Boolean);
+        const p = document.createElement("div");
+        p.className = "panel" + (pos % 2 === 1 ? " alt" : "");
+        const ring = document.createElement("div");
+        ring.className = "ring";
+        p.appendChild(ring);
+        const body = document.createElement("div");
+        body.className = "body" + (V === "offer" ? " ticket" : "");
+        const badge = badgeFor(i, pos);
+        if (badge) {
+          const bd = document.createElement("div");
+          bd.className = "badge" + (badge.big ? " big" : "");
+          bd.textContent = badge.text;
+          body.appendChild(bd);
+        }
+        if (V === "quote" && pos > 0) {
+          const q = document.createElement("div");
+          q.className = "qmark";
+          q.textContent = "“";
+          body.appendChild(q);
+        }
+        const line = document.createElement("div");
+        line.className = "line";
+        line.style.fontSize = "calc(var(--unit) * " + sizeFor(words.length, pos === 0) + ")";
+        words.forEach((w, wi) => {
+          const m = document.createElement("span");
+          m.className = "mask";
+          const s = document.createElement("span");
+          // The last word lands in the accent: one focal point per beat.
+          s.className = "wd" + (wi === words.length - 1 && words.length > 1 ? " hi" : "");
+          s.textContent = w;
+          m.appendChild(s);
+          line.appendChild(m);
+        });
+        body.appendChild(line);
+        const lastQuote = V === "quote" && pos === shown.length - 1 && pos > 0 && S.brand.name;
+        if (lastQuote) {
+          const who = document.createElement("div");
+          who.className = "who";
+          who.textContent = "— " + S.brand.name;
+          body.appendChild(who);
+        }
+        p.appendChild(body);
+        panels.appendChild(p);
+
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        seg.appendChild(fill);
+        progress.appendChild(seg);
+
+        const t0 = b.start;
+        const t1 = b.start + b.seconds;
+        const ws = line.querySelectorAll(".wd");
+        // Panel: there from frame 0 for the hook, then slides up over the last one.
+        if (pos === 0) tl.set(p, { yPercent: 0 }, 0);
+        else tl.fromTo(p, { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: IN }, t0);
+        // Idle motion: the ring turns and the words breathe a little, so nothing is frozen.
+        tl.fromTo(ring, { rotation: pos * 40, scale: 0.92 }, { rotation: pos * 40 + 30, scale: 1.06, duration: b.seconds + 0.6, ease: "none" }, t0);
+        if (pos === 0) {
+          tl.fromTo(body, { scale: 1.05 }, { scale: 1, duration: 1.2, ease: IN }, 0);
+        } else {
+          tl.fromTo(ws, { yPercent: 108, rotation: 3 }, { yPercent: 0, rotation: 0, duration: 0.8, ease: IN, stagger: 0.07 }, t0 + 0.18);
+          const bd = body.querySelector(".badge, .qmark");
+          if (bd) tl.fromTo(bd, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.15)" }, t0 + 0.12);
+          const who = body.querySelector(".who");
+          if (who) tl.fromTo(who, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, t0 + 0.6);
+        }
+        tl.fromTo(line, { scale: 1 }, { scale: 1.03, duration: Math.max(0.5, b.seconds - 0.2), ease: "none" }, t0 + 0.2);
+        tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: b.seconds, ease: "none" }, t0);
+      });
+      tl.to("#progress", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(0, endAt - 0.3));
+
+      // Captions only if a beat is narrated (moving text usually runs on music alone).
+      const caps = document.getElementById("caps");
+      const groups = (A.groups || []).filter((g) => g.start < endAt);
+      groups.forEach((g, gi) => {
+        const d = document.createElement("div");
+        d.className = "cap";
+        const inner = document.createElement("span");
+        inner.className = "box";
+        g.words.forEach((w, wi) => {
+          const s = document.createElement("span");
+          s.textContent = w.w;
+          inner.appendChild(s);
+          if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
+          tl.to(s, { color: S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+        });
+        d.appendChild(inner);
+        caps.appendChild(d);
+        const next = groups[gi + 1] ? groups[gi + 1].start - 0.08 : Infinity;
+        const end = Math.min(g.end + 0.25, endAt, next);
+        tl.fromTo(d, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, ease: "back.out(1.15)" }, Math.max(0, g.start - 0.08));
+        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, Math.max(g.start + 0.2, end - 0.12));
+      });
+
+      // End card: the CTA, the brand and its link.
+      document.getElementById("name").textContent = S.brand.name || "";
+      document.getElementById("cta").textContent = data.cta || S.brand.cta || "";
+      document.getElementById("url").textContent = S.brand.url || "";
+      // The end card slides up like the panels, from the last panel.
+      tl.set("#end", { opacity: 1 }, endAt);
+      tl.fromTo("#end", { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: IN }, endAt);
+      tl.fromTo("#cta", { scale: 0.9, y: 20 }, { scale: 1, y: 0, duration: 0.8, ease: "back.out(1.15)" }, endAt + 0.1);
+      tl.fromTo(["#name", "#url"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: IN, stagger: 0.12 }, endAt + 0.25);
+      tl.fromTo("#cta", { scale: 1 }, { scale: 1.04, duration: Math.max(0.5, D - endAt - 1), ease: "sine.inOut" }, endAt + 0.9);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

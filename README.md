@@ -47,6 +47,7 @@ copied into every project as `assets/fonts/`.
 |---|---|---|
 | `smoke-test` | 0 (test) | V0 |
 | `faceless-narrated` | 8 Narrated with stock footage | V1 |
+| `kinetic-text` | 6 Moving text (`data.variant`: tip, offer, faq, quote) | V1 |
 
 Media videos for beats are written into the HTML by the worker where a
 template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per
@@ -66,7 +67,9 @@ any script runs.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
   (calm, warm, upbeat, hopeful), picked from the render id.
 - **Mix:** music at `data.music.volume`, ducked `duckDb` (9) while lines play,
-  fades, two-pass loudnorm to `data.loudness` (-14 LUFS, -1.5 dB TP). The render
+  fades, two-pass loudnorm to `data.loudness` (-14 LUFS, -1.5 dB TP), then a
+  peak limiter 1 dB under the true-peak target (music-only mixes stay under it
+  after the AAC encode). The render
   is silent; the mix is added after with ffmpeg (picture not re-encoded).
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6

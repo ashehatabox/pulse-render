@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, alignWords, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, ceiling, alignWords, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 
 const hasFfmpeg = (() => {
@@ -150,4 +150,24 @@ test("beatVideos: one video per beat with a video file, starting 0.2 s early aft
   assert.doesNotMatch(html, /bv1/);
   assert.match(html, /id="bv2"[^>]*src="assets\/media\/v0.mp4"[^>]*data-start="4.8" data-duration="3.2"/);
   assert.match(fillTemplate('<script src="spec.js"></script><!--__BEAT_VIDEOS__-->', spec), /bv2/);
+});
+
+test("ceiling: the limiter sits 1 dB under the true-peak target", () => {
+  assert.equal(ceiling(-1.5), 0.75);
+  assert.equal(ceiling(-1), 0.794);
+  assert.equal(ceiling(5), 1);
+});
+
+test("kinetic-text fixtures: valid specs, text beats only, no voice, an end beat", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const v of ["tip", "offer", "faq", "quote"]) {
+    const spec = normalizeSpec(JSON.parse(await readFile(new URL(`./fixtures/kinetic-${v}.json`, import.meta.url), "utf8")));
+    assert.equal(spec.template, "kinetic-text");
+    assert.equal(spec.data.variant, v);
+    const beats = spec.data.beats;
+    assert.equal(beats.at(-1).visual, "end");
+    assert.ok(beats.slice(0, -1).every((b) => b.visual === "text" && b.onScreen && !b.voiceover));
+    const total = beats.reduce((t, b) => t + b.seconds, 0);
+    assert.equal(spec.durationSeconds, total);
+  }
 });
