@@ -122,6 +122,17 @@ jobs:
           cat out/screen-demo/result.json
           node -e "const r=require('./out/screen-demo/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/screen-demo/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/screen-demo/contact.png
+      - name: Sample render, translated video (type 14, the prepared stand-in clip, Spanish captions)
+        run: |
+          mkdir -p /tmp/tr
+          cp /tmp/ft/edit/f0.mp4 /tmp/tr/f0.mp4
+          # Stand-in voice lines (Pulse sends Gemini lines; Kokoro's Spanish voice stands in here).
+          npx -y hyperframes@0.9.86 tts "Cada pan empieza la noche anterior." --voice ef_dora --output /tmp/tr/vo0.wav
+          npx -y hyperframes@0.9.86 tts "Doblo la masa a mano tres veces, y luego reposa hasta la mañana." --voice ef_dora --output /tmp/tr/vo1.wav
+          node src/cli.js --spec test/fixtures/translate-spec.json --media /tmp/tr --out out/translate
+          cat out/translate/result.json
+          node -e "const r=require('./out/translate/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/translate/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/translate/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}

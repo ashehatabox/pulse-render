@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { prepareAudio, muxAudio, peakTrim, whisperWords } from "./audio.js";
+import { prepareAudio, muxAudio, levelTrim, whisperWords } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
@@ -74,9 +74,10 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   }
   let info = await probe(video);
   let loud = info.hasAudio ? await loudness(video) : null;
-  const trim = full.audio?.mix && loud ? peakTrim(loud.truePeak, full.data?.loudness?.truePeak ?? -1.5) : 0;
+  const target = full.data?.loudness ?? {};
+  const trim = full.audio?.mix && loud ? levelTrim(loud, target.lufs ?? -14, target.truePeak ?? -1.5) : 0;
   if (trim) {
-    // Over the true-peak target after the encode: mux again a little quieter.
+    // Off the loudness or true-peak target after the encode: mux again with a small gain.
     await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, trim);
     info = await probe(video);
     loud = await loudness(video);
@@ -105,7 +106,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
     await footageSheet(file, sheet, info.durationSeconds);
-    const words = info.hasAudio ? realWords(await whisperWords(file).catch(() => [])) : [];
+    const words = info.hasAudio ? realWords(await whisperWords(file, spec.data?.sourceLanguage).catch(() => [])) : [];
     out.push({ id: m.id, file, sheet, seconds: info.durationSeconds, width: info.width, height: info.height, hasAudio: info.hasAudio, words, scenes: await sceneTimes(file, work, m.id) });
   }
   return out;
