@@ -299,3 +299,16 @@ test("audiogram fixture: waveform beats with key lines, an end beat, no voice of
   assert.equal(spec.data.voice, null);
   assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
 });
+
+test("personalised fixture: the person's words are filled in, a voice reads it, an end beat, no numbers", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/personalised-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.template, "personalised");
+  assert.equal(spec.type, 18);
+  assert.equal(spec.data.person.name, "Priya");
+  const beats = spec.data.beats;
+  assert.equal(beats.at(-1).visual, "end");
+  assert.ok(beats.slice(0, -1).every((b) => ["photo", "text"].includes(b.visual) && b.voiceover));
+  assert.ok(beats.every((b) => !/\{\{|\d/.test(b.onScreen + b.voiceover)));
+  assert.ok(beats[0].onScreen.includes("Priya"));
+});
