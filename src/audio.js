@@ -404,3 +404,19 @@ export function peakTrim(measuredTp, targetTp = -1.5) {
   if (!Number.isFinite(measuredTp) || measuredTp <= targetTp) return 0;
   return Number((targetTp - 0.5 - measuredTp).toFixed(2));
 }
+
+/**
+ * The gain that brings a finished file back to its loudness: down when the
+ * peak is over the target (peakTrim), up when a short mix with long pauses
+ * came out more than 0.7 LU quiet (it did on CI, -15.9 LUFS), as far as the
+ * peak allows (0.5 dB under the target). 0 when it's fine.
+ */
+export function levelTrim(loud, lufs = -14, truePeak = -1.5) {
+  if (!loud || !Number.isFinite(loud.lufs)) return 0;
+  const down = peakTrim(loud.truePeak, truePeak);
+  if (down) return down;
+  if (loud.lufs >= lufs - 0.7) return 0;
+  const room = Number.isFinite(loud.truePeak) ? truePeak - 0.5 - loud.truePeak : 0;
+  const up = Math.min(lufs - loud.lufs, room);
+  return up > 0.2 ? Number(up.toFixed(2)) : 0;
+}

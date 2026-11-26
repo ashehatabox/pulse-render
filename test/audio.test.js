@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, ceiling, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -415,4 +415,12 @@ test("translate fixture: the owner's footage under a voice in another language, 
   assert.equal(spec.data.footageAudio, undefined);
   assert.deepEqual(spec.media.filter((m) => m.kind === "audio").map((m) => m.id), ["vo0", "vo1"]);
   assert.ok(spec.data.beats.filter((b) => b.visual === "footage").every((b) => b.voiceover));
+});
+
+test("levelTrim: turns a quiet short mix up as far as the peak allows, and an over-peak file down", () => {
+  assert.equal(levelTrim({ lufs: -15.9, truePeak: -4.2 }), 1.9);
+  assert.equal(levelTrim({ lufs: -16, truePeak: -2.6 }), 0.6);
+  assert.equal(levelTrim({ lufs: -14.3, truePeak: -2.4 }), 0);
+  assert.equal(levelTrim({ lufs: -14, truePeak: -0.2 }), -1.8);
+  assert.equal(levelTrim(null), 0);
 });
