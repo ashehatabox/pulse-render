@@ -388,3 +388,13 @@ test("footage: a long video for shorts keeps up to 15 minutes, others 3", () => 
   assert.equal(keepSeconds({ maxSeconds: 5000 }), 900);
   assert.equal(keepSeconds({ maxSeconds: "x" }), 180);
 });
+
+test("screen-demo fixture: the recording's own sound, footage beats with start points, an end beat, no numbers", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/screen-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.template, "screen-demo");
+  assert.equal(spec.type, 10);
+  assert.equal(spec.data.footageAudio, true);
+  assert.deepEqual(spec.data.beats.map((b) => b.visual), ["footage", "footage", "footage", "end"]);
+  assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
+});
