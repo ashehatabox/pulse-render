@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "renderId": "local-audiogram",
+  "type": 13,
+  "template": "audiogram",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 20,
+  "brand": {
+    "name": "Maple Crumb Bakery (demo)",
+    "ground": "#2b1d14",
+    "ink": "#ffffff",
+    "accent": "#f2a93b",
+    "cta": "Order ahead",
+    "url": "maplecrumb.example"
+  },
+  "text": { "title": "Why we start early", "subtitle": "The baker, in her own words." },
+  "media": [
+    { "id": "audio", "kind": "audio", "name": "The baker talking" },
+    { "id": "photo", "kind": "image", "name": "The baker" }
+  ],
+  "data": {
+    "variant": null,
+    "beats": [
+      { "start": 0, "seconds": 5, "visual": "waveform", "media": null, "search": "", "onScreen": "Why we start before dawn", "voiceover": "" },
+      { "start": 5, "seconds": 5, "visual": "waveform", "media": null, "search": "", "onScreen": "Butter needs the cold", "voiceover": "" },
+      { "start": 10, "seconds": 5, "visual": "waveform", "media": null, "search": "", "onScreen": "Slow dough tastes better", "voiceover": "" },
+      { "start": 15, "seconds": 3, "visual": "end", "media": null, "search": "", "onScreen": "", "voiceover": "" }
+    ],
+    "cta": "Order ahead",
+    "captions": true,
+    "credits": [],
+    "voice": null,
+    "music": { "mood": "none", "volume": 0.45, "duckDb": 9 },
+    "loudness": { "lufs": -14, "truePeak": -1.5 }
+  }
+}

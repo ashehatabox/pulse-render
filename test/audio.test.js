@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, ceiling, alignWords, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, ceiling, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 
 const hasFfmpeg = (() => {
@@ -237,4 +237,65 @@ test("kinetic-text fixtures: valid specs, text beats only, no voice, an end beat
     const total = beats.reduce((t, b) => t + b.seconds, 0);
     assert.equal(spec.durationSeconds, total);
   }
+});
+
+test("fitToAudio: talking beats share the audio's length, the end card follows it", () => {
+  const beats = [
+    { seconds: 5, visual: "waveform" },
+    { seconds: 10, visual: "waveform" },
+    { seconds: 2, visual: "end" },
+  ];
+  const r = fitToAudio(beats, 24);
+  assert.deepEqual(r.beats.map((b) => [b.start, b.seconds]), [[0, 8], [8, 16], [24, 2.5]]);
+  assert.equal(r.total, 26.5);
+  // No beats: the audio plus a short end.
+  assert.equal(fitToAudio([], 12).total, 14.5);
+});
+
+test("levelsFromSamples: one value per frame, 0..1, louder is higher, a single spike doesn't flatten the rest", () => {
+  const rate = 8000;
+  const s = new Float32Array(rate * 2);
+  for (let i = 0; i < s.length; i++) s[i] = (i < rate ? 0.05 : 0.4) * Math.sin(i / 3);
+  s[rate + 5] = 1; // a click
+  const lv = levelsFromSamples(s, rate, 30);
+  assert.ok(Math.abs(lv.length - 60) <= 1);
+  assert.ok(lv.every((v) => v >= 0 && v <= 1));
+  const quiet = lv.slice(2, 28).reduce((a, b) => a + b, 0) / 26;
+  const loud = lv.slice(32, 58).reduce((a, b) => a + b, 0) / 26;
+  assert.ok(loud > 0.85 && quiet > 0.1 && quiet < loud * 0.5, `quiet ${quiet} loud ${loud}`);
+  assert.deepEqual(levelsFromSamples(new Float32Array(0), rate), []);
+});
+
+test("prepareAudio: the owner's own audio (type 13) is the voice, sets the length and gets wave levels", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+  const work = await mkdtemp(join(tmpdir(), "ag-"));
+  await mkdir(join(work, "assets"), { recursive: true });
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=220:duration=6", "-ar", "48000", join(work, "assets", "audio.wav")]);
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/audiogram-spec.json", import.meta.url), "utf8")));
+  const r = await prepareAudio({ ...spec, files: { audio: "assets/audio.wav", photo: "assets/photo.img" } }, work, {
+    words: async () => [
+      { w: "Fresh", start: 0.2, end: 0.6 },
+      { w: "bread.", start: 0.7, end: 1.1 },
+    ],
+    levels: async () => [0.1, 0.5, 0.9],
+  });
+  assert.equal(r.spec.audio.voice, "own");
+  assert.deepEqual(r.spec.audio.levels, [0.1, 0.5, 0.9]);
+  assert.equal(r.spec.audio.words.map((w) => w.w).join(" "), "Fresh bread.");
+  const beats = r.spec.data.beats;
+  assert.equal(beats.at(-1).visual, "end");
+  assert.ok(Math.abs(beats.at(-1).start - 6) < 0.05);
+  assert.ok(Math.abs(r.spec.durationSeconds - 9) < 0.06);
+  assert.ok(r.mix);
+});
+
+test("audiogram fixture: waveform beats with key lines, an end beat, no voice of its own, no numbers", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/audiogram-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.template, "audiogram");
+  assert.equal(spec.type, 13);
+  assert.deepEqual(spec.media.map((m) => [m.id, m.kind]), [["audio", "audio"], ["photo", "image"]]);
+  assert.deepEqual(spec.data.beats.map((b) => b.visual), ["waveform", "waveform", "waveform", "end"]);
+  assert.equal(spec.data.voice, null);
+  assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
 });

@@ -14,6 +14,7 @@
 //   5. Words: faster-whisper word times, laid onto the script's own words, so
 //      captions show what was written and light up when it is spoken.
 
+import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
@@ -62,6 +63,66 @@ export function retime(beats = [], lineSeconds = {}, breath = 0.35) {
     return beat;
   });
   return { beats: out, total: fix(t) };
+}
+
+/** The longest piece of the owner's own audio a video uses (type 13). */
+export const MAX_OWN_SECONDS = 60;
+
+/**
+ * Type 13: the owner's audio plays from the start; its beats share the audio's
+ * length in proportion to their planned seconds, and the end beats follow it.
+ */
+export function fitToAudio(beats = [], audioSeconds, endMin = 2.5) {
+  const isEnd = (b) => b?.visual === "end";
+  const body = beats.filter((b) => !isEnd(b));
+  const planned = body.reduce((a, b) => a + Math.max(0.5, Number(b.seconds) || 0), 0) || 1;
+  let t = 0;
+  const out = beats.map((b) => {
+    const seconds = isEnd(b) ? Math.max(endMin, Number(b.seconds) || 0) : (audioSeconds * Math.max(0.5, Number(b.seconds) || 0)) / planned;
+    const beat = { ...b, start: fix(t), seconds: fix(seconds) };
+    t += seconds;
+    return beat;
+  });
+  const total = body.length ? t : audioSeconds + endMin;
+  return { beats: out, total: fix(Math.max(total, audioSeconds)) };
+}
+
+/**
+ * Loudness per frame (fps a second) from mono samples, 0..1. The 98th
+ * percentile maps to 1, so one loud cough doesn't flatten the rest, and a
+ * gentle curve lifts quiet speech without pinning every word at the top.
+ */
+export function levelsFromSamples(samples, rate, fps = 30) {
+  const step = Math.max(1, Math.round(rate / fps));
+  const raw = [];
+  for (let i = 0; i < samples.length; i += step) {
+    let sum = 0;
+    const end = Math.min(samples.length, i + step);
+    for (let j = i; j < end; j++) sum += samples[j] * samples[j];
+    raw.push(Math.sqrt(sum / Math.max(1, end - i)));
+  }
+  if (raw.length === 0) return [];
+  const sorted = [...raw].sort((a, b) => a - b);
+  const top = sorted[Math.floor(sorted.length * 0.98)] || sorted.at(-1) || 1;
+  return raw.map((v) => Math.round(Math.min(1, (v / (top || 1)) ** 0.75) * 100) / 100);
+}
+
+/** Decodes a file to 8 kHz mono float samples with ffmpeg and returns its levels. */
+export function audioLevels(file, fps = 30, maxSeconds = MAX_OWN_SECONDS) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("ffmpeg", ["-v", "error", "-t", String(maxSeconds), "-i", file, "-ac", "1", "-ar", "8000", "-f", "f32le", "-"], { stdio: ["ignore", "pipe", "pipe"] });
+    const chunks = [];
+    let err = "";
+    child.stdout.on("data", (c) => chunks.push(c));
+    child.stderr.on("data", (c) => (err += c));
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0) return reject(new Error(`Couldn't read the audio: ${err.slice(-400)}`));
+      const buf = Buffer.concat(chunks);
+      const samples = new Float32Array(buf.buffer, buf.byteOffset, Math.floor(buf.length / 4));
+      resolve(levelsFromSamples(samples, 8000, fps));
+    });
+  });
 }
 
 const tokens = (text) => text.split(/\s+/).filter(Boolean);
@@ -244,8 +305,8 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const lineSeconds = {};
   if (own) {
     const file = join(workDir, full.files[own.id]);
-    const s = await seconds(file, runImpl);
-    voices.push({ beat: 0, file, at: 0, seconds: Math.min(s, full.durationSeconds), text: null });
+    const s = Math.min(await seconds(file, runImpl), MAX_OWN_SECONDS);
+    voices.push({ beat: 0, file, at: 0, seconds: s, text: null });
   } else if (voice) {
     for (const line of voiceLines(beats)) {
       const given = full.files[line.id];
@@ -262,8 +323,8 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
   }
 
-  const timed = own ? { beats: beats.map((b) => ({ ...b })), total: full.durationSeconds } : retime(beats, lineSeconds);
-  const duration = beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
+  const timed = own ? fitToAudio(beats, voices[0].seconds) : retime(beats, lineSeconds);
+  const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
   // A line starts a beat after a short lead-in, so the cut lands first.
   for (const v of voices) if (!own) v.at = fix(timed.beats[v.beat].start + 0.15);
 
@@ -298,6 +359,8 @@ export async function prepareAudio(full, workDir, deps = {}) {
       voice: own ? "own" : voice ? `${voice.engine}:${voice.voice}` : null,
     },
   };
+  // The waveform reads these; a template can't analyse sound itself.
+  if (own) spec.audio.levels = await (deps.levels ?? audioLevels)(voices[0].file, 30, voices[0].seconds);
 
   if (voices.length === 0 && !music) return { spec, mix: null };
   const mixFile = join(dir, "mix.wav");

@@ -51,6 +51,7 @@ copied into every project as `assets/fonts/`.
 | `slideshow` | 5 Slideshow (the owner's photos as `p0…` image media; worker writes `<img id="bi<beat>">` at `<!--__BEAT_IMAGES__-->`) | V1 |
 | `carousel-video` | 9 Carousel as a video (the post's slides as `s0…` image media, shown whole and swiped in like the carousel) | V1 |
 | `before-after` | 11 Before and after (media `before` and `after`, written as full-length `<img id="m-<id>">` at `<!--__MEDIA_IMAGES__-->`; wipe reveal, then a split to compare) | V1 |
+| `audiogram` | 13 Audio clip (the owner's recording as audio media `audio`, optional photo `photo`; the recording sets the length, the end beat follows it; the worker adds `audio.levels` (30 a second, 0..1) for the moving wave; key line per beat and word captions) | V1 |
 
 Media videos for beats are written into the HTML by the worker where a
 template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per
