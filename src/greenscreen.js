@@ -31,23 +31,25 @@ export function greenScreenPlan(spec) {
 }
 
 /**
- * The ffmpeg filter. Tall and square videos: the picture fills the top of the
- * frame (cover, from its top edge, 60% of the height) over the brand colour, and the person
- * stands at the bottom, `share` of the height, overlapping its lower edge.
- * Wide videos: the picture fills the left 62% and the person stands on the
- * right. The mask is eroded a pixel and feathered so the edge isn't hard.
+ * The ffmpeg filter. Tall and square videos: the headline area at the top
+ * stays brand colour, the picture (cover, read from its top edge) fills the
+ * band from 21.5% to 55% of the height, and the person stands at the bottom
+ * (38% of the height). Wide videos: the picture fills the lower-left 62% and
+ * the person stands on the right. The mask is eroded a pixel and feathered so the edge isn't hard.
  */
-export function compositeFilter(w, h, side, ground = "#101820", share = 0.5) {
+export function compositeFilter(w, h, side, ground = "#101820") {
   const even = (n) => Math.round(n / 2) * 2;
   const wide = w > h;
+  // The top stays clear for the beat headline; the captions sit between the picture and the person.
+  const top = even(h * (wide ? 0.3 : 0.215));
   const bw = wide ? even(w * 0.62) : w;
-  const bh = wide ? h : even(h * 0.6);
-  const ph = even(h * (wide ? 0.8 : share));
+  const bh = even(h * (wide ? 0.7 : 0.335));
+  const ph = even(h * (wide ? 0.8 : 0.38));
   const x = wide || side === "right" ? "W-overlay_w*0.9" : side === "left" ? "-overlay_w*0.1" : "(W-overlay_w)/2";
   return [
     `color=c=${ground.replace("#", "0x")}:s=${w}x${h}:r=30[g]`,
     `[1:v]scale=${bw}:${bh}:force_original_aspect_ratio=increase,crop=${bw}:${bh}:(iw-${bw})/2:0,setsar=1[pic]`,
-    `[g][pic]overlay=x=0:y=0:shortest=1,format=yuv420p[bg]`,
+    `[g][pic]overlay=x=0:y=${top}:shortest=1,format=yuv420p[bg]`,
     `[0:v]scale=-2:${ph},format=rgba[p]`,
     `[2:v]scale=-2:${ph},erosion,boxblur=2:1,format=gray[m]`,
     `[p][m]alphamerge[cut]`,

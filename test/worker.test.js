@@ -109,8 +109,9 @@ test("green-screen: plan and composite filter (type 12)", async () => {
   assert.throws(() => greenScreenPlan({ media, data: { greenScreen: { person: "f0", background: "nope" } } }), /picture/);
   const tall = compositeFilter(1080, 1920, "centre", "#2b1d14");
   assert.match(tall, /color=c=0x2b1d14:s=1080x1920/);
-  assert.match(tall, /scale=1080:1152:force_original_aspect_ratio=increase,crop=1080:1152:\(iw-1080\)\/2:0/);
-  assert.match(tall, /scale=-2:960,format=rgba/);
+  assert.match(tall, /scale=1080:644:force_original_aspect_ratio=increase,crop=1080:644:\(iw-1080\)\/2:0/);
+  assert.match(tall, /overlay=x=0:y=412:shortest=1/);
+  assert.match(tall, /scale=-2:730,format=rgba/);
   assert.match(tall, /overlay=x=\(W-overlay_w\)\/2:y=H-overlay_h:shortest=1/);
-  assert.match(compositeFilter(1920, 1080, "right"), /crop=1190:1080/);
+  assert.match(compositeFilter(1920, 1080, "right"), /crop=1190:756/);
 });
