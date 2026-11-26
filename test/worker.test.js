@@ -85,3 +85,16 @@ test("pulse client: signs requests and surfaces errors", async () => {
   const thin = async () => new Response(JSON.stringify({ spec: base }), { status: 200 });
   await assert.rejects(fetchManifest("https://x", "r1", "k", thin), /incomplete/);
 });
+
+test("timing: the retimed beats and the real length go back to Pulse", async () => {
+  const { timingOf } = await import("../src/spec.js");
+  const full = { durationSeconds: 12.3, data: { beats: [{ start: 0, seconds: 3.456, visual: "stock" }, { start: 3.456, seconds: 4, visual: "end" }] }, audio: { groups: [{}, {}, {}] } };
+  const t = timingOf(full, 12.34);
+  assert.equal(t.durationSeconds, 12.34);
+  assert.deepEqual(t.beats, [{ start: 0, seconds: 3.46, visual: "stock" }, { start: 3.46, seconds: 4, visual: "end" }]);
+  assert.equal(t.captions, 3);
+  // No beats, no measured length: the spec's own length.
+  assert.deepEqual(timingOf({ durationSeconds: 5 }, 0), { durationSeconds: 5, beats: [], captions: 0 });
+  // Never more than 60 beats.
+  assert.equal(timingOf({ data: { beats: Array.from({ length: 80 }, () => ({ start: 0, seconds: 1 })) } }, 9).beats.length, 60);
+});

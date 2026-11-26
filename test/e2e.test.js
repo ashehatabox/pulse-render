@@ -66,6 +66,8 @@ test("worker renders and reports back to Pulse", { skip: process.env.RUN_E2E !==
   assert.equal(report.width, 1080);
   assert.equal(report.height, 1920);
   assert.ok(Math.abs(report.durationSeconds - 5) < 0.2);
+  assert.equal(report.timing.durationSeconds, report.durationSeconds);
+  assert.ok(Array.isArray(report.timing.beats));
   assert.ok(uploads.video.bytes > 10_000 && uploads.video.type === "video/mp4");
   assert.ok(uploads.poster.bytes > 1_000 && uploads.poster.type === "image/jpeg");
   assert.ok(uploads.sheet.bytes > 1_000);

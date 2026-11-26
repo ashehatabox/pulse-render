@@ -14,6 +14,9 @@ Private: customer renders never go through `ashehatabox/video-studio`.
 4. ffmpeg makes a poster frame and a contact sheet, and measures loudness.
 5. It uploads the MP4, poster and sheet with the upload links, then calls
    `POST /api/video/render-callback` (signed) with the result or the error.
+   The result carries `timing` {durationSeconds, beats[] {start, seconds, visual},
+   captions}: the beats as rendered, after retiming to the voice, the owner's
+   recording or their footage.
 
 The worker holds no database keys. Both calls are signed with one shared
 secret, `RENDER_WEBHOOK_SECRET` (HMAC-SHA256 over `<timestamp>.<body>`,

@@ -20,7 +20,7 @@ import { prepareAudio, muxAudio, peakTrim, whisperWords } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
-import { normalizeSpec } from "./spec.js";
+import { normalizeSpec, timingOf } from "./spec.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 
 const { values: args } = parseArgs({
@@ -122,7 +122,7 @@ async function local() {
     return;
   }
   const result = await makeVideo(spec, urls, out, fetchImpl);
-  await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound }, null, 2));
+  await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound, timing: timingOf(result.spec, result.info.durationSeconds) }, null, 2));
   await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
   console.log(JSON.stringify({ ok: true, out, ...result.info, loudness: result.sound }));
 }
@@ -151,7 +151,7 @@ async function fromPulse() {
     await upload(manifest.uploads.video, await readBytes(r.video), "video/mp4");
     if (manifest.uploads.poster) await upload(manifest.uploads.poster, await readBytes(r.poster), "image/jpeg");
     if (manifest.uploads.sheet) await upload(manifest.uploads.sheet, await readBytes(r.sheet), "image/jpeg");
-    await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
+    await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, timing: timingOf(r.spec, r.info.durationSeconds), runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
     console.log("Done.");
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
