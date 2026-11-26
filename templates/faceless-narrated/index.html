@@ -273,6 +273,7 @@
         const over = hasClip(b);
         const el = document.createElement("div");
         el.className = "beat " + (over ? "over" : "solo") + (i === 0 ? " hook" : "");
+        if (/^(ar|he|fa|ur)$/.test((S.data && S.data.language) || "")) el.dir = "rtl";
         const bar = document.createElement("div");
         bar.className = "bar";
         const line = document.createElement("div");
@@ -326,6 +327,8 @@
       groups.forEach((g, gi) => {
         const d = document.createElement("div");
         d.className = "cap";
+        // Right-to-left languages read right to left (Arabic, Hebrew, Persian, Urdu).
+        if (/^(ar|he|fa|ur)$/.test((S.data && S.data.language) || "")) d.dir = "rtl";
         const inner = document.createElement("span");
         inner.className = "box";
         g.words.forEach((w, wi) => {

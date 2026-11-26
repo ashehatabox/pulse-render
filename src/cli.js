@@ -105,7 +105,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
     await footageSheet(file, sheet, info.durationSeconds);
-    const words = info.hasAudio ? realWords(await whisperWords(file).catch(() => [])) : [];
+    const words = info.hasAudio ? realWords(await whisperWords(file, spec.data?.sourceLanguage).catch(() => [])) : [];
     out.push({ id: m.id, file, sheet, seconds: info.durationSeconds, width: info.width, height: info.height, hasAudio: info.hasAudio, words, scenes: await sceneTimes(file, work, m.id) });
   }
   return out;

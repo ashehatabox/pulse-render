@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, ceiling, peakTrim, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, ceiling, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -397,4 +397,22 @@ test("screen-demo fixture: the recording's own sound, footage beats with start p
   assert.equal(spec.data.footageAudio, true);
   assert.deepEqual(spec.data.beats.map((b) => b.visual), ["footage", "footage", "footage", "end"]);
   assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
+});
+
+test("whisperModel: English uses the English model, other languages the multilingual one", () => {
+  assert.deepEqual(whisperModel(), { model: "base.en", language: "" });
+  assert.deepEqual(whisperModel("en"), { model: "base.en", language: "" });
+  assert.deepEqual(whisperModel("es"), { model: "base", language: "es" });
+  assert.deepEqual(whisperModel("not a code"), { model: "base.en", language: "" });
+});
+
+test("translate fixture: the owner's footage under a voice in another language, lines from Pulse", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/translate-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.type, 14);
+  assert.equal(spec.data.language, "es");
+  assert.equal(spec.data.voice.engine, "gemini");
+  assert.equal(spec.data.footageAudio, undefined);
+  assert.deepEqual(spec.media.filter((m) => m.kind === "audio").map((m) => m.id), ["vo0", "vo1"]);
+  assert.ok(spec.data.beats.filter((b) => b.visual === "footage").every((b) => b.voiceover));
 });

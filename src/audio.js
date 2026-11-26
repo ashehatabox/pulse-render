@@ -270,9 +270,16 @@ export async function kokoro(text, voice, speed, outFile) {
 }
 
 /** faster-whisper word times for one file (src/py/words.py). */
-export async function whisperWords(file) {
+/** The whisper model for a language: the English model for English, the multilingual one for the rest. */
+export function whisperModel(language) {
+  const lang = typeof language === "string" && /^[a-z]{2}$/.test(language) ? language : "en";
+  return lang === "en" ? { model: process.env.WHISPER_MODEL ?? "base.en", language: "" } : { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: lang };
+}
+
+export async function whisperWords(file, language = "en") {
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
-  const out = await run(py, [join(HERE, "py", "words.py"), file, process.env.WHISPER_MODEL ?? "base.en"], { quiet: true });
+  const w = whisperModel(language);
+  const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true });
   const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
   return JSON.parse(line).words;
 }
@@ -341,7 +348,8 @@ export async function prepareAudio(full, workDir, deps = {}) {
 
   const allWords = [];
   for (const v of voices) {
-    const heard = footage.length ? realWords(await words(v.file)) : await words(v.file);
+    // Captions in the video's language (a translated video speaks its new language).
+    const heard = footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
     const placed = v.text ? alignWords(v.text, heard, v.seconds) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
   }
