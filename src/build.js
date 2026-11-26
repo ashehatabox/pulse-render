@@ -29,6 +29,7 @@ export function fillTemplate(html, spec) {
   if (!html.includes("spec.js")) throw new Error("The template doesn't load spec.js.");
   return html
     .replace("<!--__BEAT_VIDEOS__-->", beatVideos(spec))
+    .replace("<!--__BEAT_IMAGES__-->", beatImages(spec))
     .replaceAll("__WIDTH__", String(spec.width))
     .replaceAll("__HEIGHT__", String(spec.height))
     .replaceAll("__DURATION__", String(spec.durationSeconds));
@@ -52,6 +53,33 @@ export function beatVideos(spec, lead = 0.2) {
       const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
       const len = Number(b.seconds) + (Number(b.start) - start);
       return `<video id="bv${i}" class="vid clip" src="${file}" muted playsinline data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}"></video>`;
+    })
+    .filter(Boolean)
+    .join("\n      ");
+}
+
+/**
+ * Same idea for photos and slides: one <img> per beat that shows an image
+ * file, where the template puts <!--__BEAT_IMAGES__-->. Ids are "bi<beat>".
+ * Each starts `lead` seconds early (except the first) so a dissolve has a
+ * picture under it. The last photo before the end beat stays on until the end
+ * of the video, so the end card can sit over it.
+ */
+export function beatImages(spec, lead = 0.6) {
+  const beats = spec.data?.beats ?? [];
+  const files = spec.files ?? {};
+  const kinds = Object.fromEntries((spec.media ?? []).map((m) => [m.id, m.kind]));
+  const D = Number(spec.durationSeconds);
+  const isImage = (b) => b && b.media && files[b.media] && kinds[b.media] === "image";
+  const lastImage = beats.reduce((last, b, i) => (isImage(b) ? i : last), -1);
+  const holdToEnd = lastImage >= 0 && beats.slice(lastImage + 1).every((b) => !b || !b.media);
+  return beats
+    .map((b, i) => {
+      if (!isImage(b)) return "";
+      const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
+      const until = i === lastImage && holdToEnd ? D : Number(b.start) + Number(b.seconds);
+      const len = Math.max(0.1, until - start);
+      return `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
     })
     .filter(Boolean)
     .join("\n      ");

@@ -152,6 +152,39 @@ test("beatVideos: one video per beat with a video file, starting 0.2 s early aft
   assert.match(fillTemplate('<script src="spec.js"></script><!--__BEAT_VIDEOS__-->', spec), /bv2/);
 });
 
+test("beatImages: one img per photo beat, dissolving in early; the last photo stays under the end card", async () => {
+  const { beatImages, fillTemplate } = await import("../src/build.js");
+  const spec = {
+    width: 1080,
+    height: 1920,
+    durationSeconds: 12,
+    media: [{ id: "p0", kind: "image" }, { id: "p1", kind: "image" }, { id: "v0", kind: "video" }],
+    files: { p0: "assets/media/p0.jpg", p1: "assets/media/p1.jpg", v0: "assets/media/v0.mp4" },
+    data: { beats: [{ start: 0, seconds: 3, media: "p0" }, { start: 3, seconds: 3, media: "v0" }, { start: 6, seconds: 3, media: "p1" }, { start: 9, seconds: 3, media: null, visual: "end" }] },
+  };
+  const html = beatImages(spec);
+  assert.match(html, /<img id="bi0"[^>]*src="assets\/media\/p0.jpg"[^>]*data-start="0" data-duration="3"/);
+  assert.doesNotMatch(html, /bi1/);
+  // Starts 0.6 s early and runs to the end of the video (12 s).
+  assert.match(html, /id="bi2"[^>]*data-start="5.4" data-duration="6.6"/);
+  assert.match(fillTemplate('<script src="spec.js"></script><!--__BEAT_IMAGES__-->', spec), /bi2/);
+  // A later beat with media keeps the last photo to its own beat.
+  const later = { ...spec, data: { beats: [...spec.data.beats.slice(0, 3), { start: 9, seconds: 3, media: "v0" }] } };
+  assert.match(beatImages(later), /id="bi2"[^>]*data-duration="3.6"/);
+});
+
+test("slideshow fixture: photo beats with lines, no voice, music, an end beat", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/slideshow-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.template, "slideshow");
+  assert.equal(spec.type, 5);
+  const beats = spec.data.beats;
+  assert.equal(beats.at(-1).visual, "end");
+  assert.ok(beats.slice(0, -1).every((b) => b.visual === "photo" && b.media && b.onScreen && !b.voiceover));
+  assert.equal(spec.data.voice, null);
+  assert.equal(beats.reduce((t, b) => t + b.seconds, 0), spec.durationSeconds);
+});
+
 test("ceiling: the limiter sits 1 dB under the true-peak target", () => {
   assert.equal(ceiling(-1.5), 0.75);
   assert.equal(ceiling(-1), 0.794);

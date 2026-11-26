@@ -53,6 +53,16 @@ jobs:
           cat out/kinetic-offer/result.json
           node -e "const r=require('./out/kinetic-offer/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/kinetic-offer/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/kinetic-offer/contact.png
+      - name: Sample render, slideshow (type 5, five stand-in photos, music only)
+        run: |
+          mkdir -p /tmp/photos
+          for i in 0 1 2 3 4; do
+            ffmpeg -v error -f lavfi -i "testsrc2=s=1440x1920:r=1,hue=h=$((i*70))" -frames:v 1 -q:v 3 "/tmp/photos/p$i.jpg"
+          done
+          node src/cli.js --spec test/fixtures/slideshow-spec.json --media /tmp/photos --out out/slideshow
+          cat out/slideshow/result.json
+          node -e "const r=require('./out/slideshow/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/slideshow/video.mp4 -vf "fps=1,scale=216:-1,tile=10x2" -frames:v 1 out/slideshow/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}
