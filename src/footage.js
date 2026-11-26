@@ -14,8 +14,15 @@ import { join } from "node:path";
 
 import { run } from "./render.js";
 
-/** The longest piece of one clip Pulse keeps (seconds). */
+/** The longest piece of one clip Pulse keeps (seconds); a long video for shorts (type 4) may ask for up to 15 minutes. */
 export const MAX_FOOTAGE_SECONDS = 180;
+export const MAX_LONG_SECONDS = 900;
+
+/** How much of each clip to keep: `data.maxSeconds` from Pulse, within the limits. */
+export function keepSeconds(data = {}) {
+  const n = Number(data?.maxSeconds);
+  return Number.isFinite(n) && n > 0 ? Math.min(MAX_LONG_SECONDS, Math.round(n)) : MAX_FOOTAGE_SECONDS;
+}
 
 /** ffmpeg arguments that turn any phone clip into an easy-to-seek 30 fps H.264 file. */
 export function normalizeArgs(input, output, maxSeconds = MAX_FOOTAGE_SECONDS) {
