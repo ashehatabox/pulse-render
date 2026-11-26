@@ -73,6 +73,15 @@ jobs:
           cat out/carousel/result.json
           node -e "const r=require('./out/carousel/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/carousel/video.mp4 -vf "fps=1,scale=216:-1,tile=10x2" -frames:v 1 out/carousel/contact.png
+      - name: Sample render, before and after (type 11, two stand-in photos, music only)
+        run: |
+          mkdir -p /tmp/pair
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1440x1920:r=1,hue=s=0" -frames:v 1 -q:v 3 /tmp/pair/before.jpg
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1440x1920:r=1" -frames:v 1 -q:v 3 /tmp/pair/after.jpg
+          node src/cli.js --spec test/fixtures/before-after-spec.json --media /tmp/pair --out out/before-after
+          cat out/before-after/result.json
+          node -e "const r=require('./out/before-after/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/before-after/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/before-after/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}

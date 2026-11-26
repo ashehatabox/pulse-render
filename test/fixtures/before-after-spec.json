@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "renderId": "local-before-after",
+  "type": 11,
+  "template": "before-after",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 16,
+  "brand": {
+    "name": "Maple Crumb Bakery (demo)",
+    "ground": "#2b1d14",
+    "ink": "#ffffff",
+    "accent": "#f2a93b",
+    "cta": "Order ahead",
+    "url": "maplecrumb.example"
+  },
+  "text": {
+    "title": "From dough to croissant",
+    "subtitle": "What happens before the doors open."
+  },
+  "media": [
+    {
+      "id": "before",
+      "kind": "image",
+      "name": "Dough on the counter"
+    },
+    {
+      "id": "after",
+      "kind": "image",
+      "name": "Croissants"
+    }
+  ],
+  "data": {
+    "variant": null,
+    "beats": [
+      {
+        "start": 0,
+        "seconds": 2.5,
+        "visual": "before",
+        "media": "before",
+        "search": "",
+        "onScreen": "It starts as plain dough",
+        "voiceover": ""
+      },
+      {
+        "start": 2.5,
+        "seconds": 3,
+        "visual": "before",
+        "media": "before",
+        "search": "",
+        "onScreen": "Folded, rested, folded again",
+        "voiceover": ""
+      },
+      {
+        "start": 5.5,
+        "seconds": 3,
+        "visual": "after",
+        "media": "after",
+        "search": "",
+        "onScreen": "Then this",
+        "voiceover": ""
+      },
+      {
+        "start": 8.5,
+        "seconds": 4,
+        "visual": "after",
+        "media": "after",
+        "search": "",
+        "onScreen": "Worth the wait",
+        "voiceover": ""
+      },
+      {
+        "start": 12.5,
+        "seconds": 3.5,
+        "visual": "end",
+        "media": null,
+        "search": "",
+        "onScreen": "",
+        "voiceover": ""
+      }
+    ],
+    "cta": "Order ahead today",
+    "captions": true,
+    "credits": [],
+    "voice": null,
+    "music": {
+      "mood": "hopeful",
+      "volume": 0.45,
+      "duckDb": 9
+    },
+    "loudness": {
+      "lufs": -14,
+      "truePeak": -1.5
+    }
+  }
+}

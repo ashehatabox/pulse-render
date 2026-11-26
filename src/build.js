@@ -30,6 +30,7 @@ export function fillTemplate(html, spec) {
   return html
     .replace("<!--__BEAT_VIDEOS__-->", beatVideos(spec))
     .replace("<!--__BEAT_IMAGES__-->", beatImages(spec))
+    .replace("<!--__MEDIA_IMAGES__-->", mediaImages(spec))
     .replaceAll("__WIDTH__", String(spec.width))
     .replaceAll("__HEIGHT__", String(spec.height))
     .replaceAll("__DURATION__", String(spec.durationSeconds));
@@ -82,6 +83,20 @@ export function beatImages(spec, lead = 0.6) {
       return `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
     })
     .filter(Boolean)
+    .join("\n      ");
+}
+
+/**
+ * One full-length <img> per image media file (ids "m-<media id>"), for
+ * templates that show the same picture across several beats, such as a
+ * before/after wipe. Written where the template puts <!--__MEDIA_IMAGES__-->.
+ */
+export function mediaImages(spec) {
+  const files = spec.files ?? {};
+  const D = Number(spec.durationSeconds);
+  return (spec.media ?? [])
+    .filter((m) => m.kind === "image" && files[m.id] && /^[A-Za-z0-9_-]+$/.test(m.id))
+    .map((m, k) => `<img id="m-${m.id}" class="full clip" src="${files[m.id]}" alt="" data-start="0" data-duration="${D}" data-track-index="${1 + k}" />`)
     .join("\n      ");
 }
 
