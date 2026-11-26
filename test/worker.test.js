@@ -98,3 +98,19 @@ test("timing: the retimed beats and the real length go back to Pulse", async () 
   // Never more than 60 beats.
   assert.equal(timingOf({ data: { beats: Array.from({ length: 80 }, () => ({ start: 0, seconds: 1 })) } }, 9).beats.length, 60);
 });
+
+test("green-screen: plan and composite filter (type 12)", async () => {
+  const { greenScreenPlan, compositeFilter } = await import("../src/greenscreen.js");
+  const media = [{ id: "f0", kind: "video" }, { id: "bg", kind: "image" }];
+  assert.equal(greenScreenPlan({ data: {} }), null);
+  assert.deepEqual(greenScreenPlan({ width: 1080, height: 1920, media, data: { greenScreen: { person: "f0", background: "bg" } } }), { person: "f0", background: "bg", side: "centre" });
+  assert.equal(greenScreenPlan({ width: 1920, height: 1080, media, data: { greenScreen: { person: "f0", background: "bg" } } }).side, "right");
+  assert.throws(() => greenScreenPlan({ media, data: { greenScreen: { person: "bg", background: "f0" } } }), /clip/);
+  assert.throws(() => greenScreenPlan({ media, data: { greenScreen: { person: "f0", background: "nope" } } }), /picture/);
+  const tall = compositeFilter(1080, 1920, "centre", "#2b1d14");
+  assert.match(tall, /color=c=0x2b1d14:s=1080x1920/);
+  assert.match(tall, /scale=1080:1152:force_original_aspect_ratio=increase,crop=1080:1152:\(iw-1080\)\/2:0/);
+  assert.match(tall, /scale=-2:960,format=rgba/);
+  assert.match(tall, /overlay=x=\(W-overlay_w\)\/2:y=H-overlay_h:shortest=1/);
+  assert.match(compositeFilter(1920, 1080, "right"), /crop=1190:1080/);
+});

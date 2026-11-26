@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Voice (Kokoro, free and local) and word-timed captions (faster-whisper),
 # used from V1 on. Installed here so the server image needs nothing at run time.
 RUN python3 -m venv /opt/tools \
-    && /opt/tools/bin/pip install --no-cache-dir kokoro-onnx soundfile faster-whisper numpy
+    && /opt/tools/bin/pip install --no-cache-dir kokoro-onnx soundfile faster-whisper numpy mediapipe
 ENV HYPERFRAMES_PYTHON=/opt/tools/bin/python \
     HYPERFRAMES_BROWSER_PATH=/usr/bin/chromium \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \

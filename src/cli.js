@@ -21,6 +21,7 @@ import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
 import { normalizeSpec, timingOf } from "./spec.js";
+import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 
 const { values: args } = parseArgs({
@@ -58,6 +59,22 @@ async function localMedia(spec) {
 
 async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   const work = await mkdtemp(join(tmpdir(), "pulse-render-"));
+  // Type 12: cut the owner out of their clip and stand them in front of the picture first.
+  const green = greenScreenPlan(spec);
+  if (green) {
+    const files = {};
+    for (const id of [green.person, green.background]) {
+      const res = await fetchImpl(mediaUrls[id]);
+      if (!res.ok) throw new Error(`Couldn't download "${id}" (HTTP ${res.status}).`);
+      files[id] = join(work, `${id}-in`);
+      await writeFile(files[id], Buffer.from(await res.arrayBuffer()));
+    }
+    const made = await makeGreenScreen(green, files, spec, work);
+    const local = `file://${made}`;
+    mediaUrls = { ...mediaUrls, [green.person]: local };
+    const outer = fetchImpl;
+    fetchImpl = async (url, init) => (url === local ? new Response(await readFile(made), { headers: { "content-type": "video/mp4" } }) : outer(url, init));
+  }
   // Templates that have no sound of their own (the smoke test) skip the audio layer.
   const sound = spec.template !== "smoke-test" && process.env.PULSE_NO_AUDIO !== "1";
   const full = await buildProject(spec, work, mediaUrls, fetchImpl, sound ? { prepare: (f, dir) => prepareAudio(f, dir) } : {});
