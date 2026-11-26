@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "renderId": "local-personalised",
+  "type": 18,
+  "template": "personalised",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 15,
+  "brand": {
+    "name": "Maple Crumb Bakery (demo)",
+    "ground": "#2b1d14",
+    "ink": "#ffffff",
+    "accent": "#f2a93b",
+    "cta": "Claim your box",
+    "url": "maplecrumb.example"
+  },
+  "text": { "title": "Priya, this one is for you", "subtitle": "A tasting box, saved for Priya in Kingston." },
+  "media": [
+    { "id": "p0", "kind": "image", "name": "The shop window" },
+    { "id": "p1", "kind": "image", "name": "Croissants" }
+  ],
+  "data": {
+    "variant": null,
+    "person": { "name": "Priya", "offer": "a tasting box", "city": "Kingston" },
+    "beats": [
+      { "start": 0, "seconds": 3, "visual": "photo", "media": "p0", "search": "", "onScreen": "Priya, this one is for you", "voiceover": "Priya, this one is for you." },
+      { "start": 3, "seconds": 4, "visual": "text", "media": null, "search": "", "onScreen": "We saved you a tasting box", "voiceover": "We saved you a tasting box from this morning's bake." },
+      { "start": 7, "seconds": 4, "visual": "photo", "media": "p1", "search": "", "onScreen": "Fresh in Kingston, every morning", "voiceover": "Fresh in Kingston, every morning. Come by and say hi." },
+      { "start": 11, "seconds": 4, "visual": "end", "media": null, "search": "", "onScreen": "", "voiceover": "" }
+    ],
+    "cta": "Claim your box",
+    "captions": true,
+    "credits": [],
+    "voice": { "engine": "kokoro", "voice": "af_heart", "speed": 0.95 },
+    "music": { "mood": "warm", "volume": 0.45, "duckDb": 9 },
+    "loudness": { "lufs": -14, "truePeak": -1.5 }
+  }
+}

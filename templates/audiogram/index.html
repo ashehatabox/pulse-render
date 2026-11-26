@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="spec.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      :root {
+        --ground: #101820;
+        --ink: #ffffff;
+        --accent: #f2b84b;
+        --unit: 10.8px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: __WIDTH__px;
+        height: __HEIGHT__px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Pulse Sans", sans-serif;
+        color: var(--ink);
+      }
+      /* A soft accent glow behind the wave that drifts slowly, so the frame never sits still. */
+      .glow {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        width: 150%;
+        height: 70%;
+        margin: -35% 0 0 -75%;
+        background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+        opacity: 0.9;
+      }
+      .wide .glow {
+        top: 50%;
+        height: 120%;
+        margin-top: -60%;
+      }
+      /* The owner's photo or logo, when there is one: a circle with a ring that breathes with the voice. */
+      #m-photo {
+        position: absolute;
+        inset: auto;
+        left: 50%;
+        top: 11%;
+        width: calc(var(--unit) * 26);
+        height: calc(var(--unit) * 26);
+        margin-left: calc(var(--unit) * -13);
+        border-radius: 999px;
+        object-fit: cover;
+        opacity: 0;
+      }
+      .ring {
+        position: absolute;
+        left: 50%;
+        top: 11%;
+        width: calc(var(--unit) * 26);
+        height: calc(var(--unit) * 26);
+        margin-left: calc(var(--unit) * -13);
+        border-radius: 999px;
+        border: calc(var(--unit) * 0.9) solid var(--accent);
+        opacity: 0;
+      }
+      .wide #m-photo,
+      .wide .ring {
+        left: calc(var(--unit) * 10);
+        top: calc(var(--unit) * 10);
+        margin-left: 0;
+      }
+      .square #m-photo,
+      .square .ring {
+        top: 6%;
+        width: calc(var(--unit) * 18);
+        height: calc(var(--unit) * 18);
+        margin-left: calc(var(--unit) * -9);
+      }
+      .who {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 7%;
+        text-align: center;
+        font-size: calc(var(--unit) * 4.2);
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        opacity: 0;
+      }
+      .has-photo .who {
+        top: calc(11% + var(--unit) * 29);
+      }
+      .wide .who {
+        left: calc(var(--unit) * 10);
+        right: auto;
+        top: calc(var(--unit) * 10);
+        text-align: left;
+      }
+      .wide.has-photo .who {
+        left: calc(var(--unit) * 40);
+        top: calc(var(--unit) * 20);
+      }
+      .square .who {
+        top: 5%;
+      }
+      .square.has-photo .who {
+        top: calc(6% + var(--unit) * 20);
+      }
+      /* The key line of each beat: big, over the wave. */
+      .beat {
+        position: absolute;
+        left: calc(var(--unit) * 7);
+        right: calc(var(--unit) * 7);
+        top: 22%;
+        text-align: center;
+        opacity: 0;
+      }
+      .has-photo .beat {
+        top: calc(11% + var(--unit) * 37);
+      }
+      .beat .line {
+        font-weight: 700;
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        font-size: calc(var(--unit) * 8.4);
+        text-wrap: balance;
+      }
+      .wide .beat {
+        left: calc(var(--unit) * 10);
+        right: 30%;
+        top: calc(var(--unit) * 22);
+        text-align: left;
+      }
+      .wide.has-photo .beat {
+        top: calc(var(--unit) * 42);
+      }
+      .wide .beat .line {
+        font-size: calc(var(--unit) * 7.6);
+      }
+      .square .beat {
+        top: 14%;
+      }
+      .square.has-photo .beat {
+        top: calc(6% + var(--unit) * 26);
+      }
+      .square .beat .line {
+        font-size: calc(var(--unit) * 7.2);
+      }
+      .mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding-bottom: 0.08em;
+        margin-right: 0.22em;
+      }
+      .wd {
+        display: inline-block;
+      }
+      /* The wave: bars mirrored around a centre line, driven by the levels the worker measured. */
+      .wave {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        right: calc(var(--unit) * 8);
+        top: 53%;
+        height: calc(var(--unit) * 26);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        opacity: 0;
+      }
+      .wave .b {
+        width: calc(var(--unit) * 1.5);
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent);
+        transform: scaleY(0.04);
+      }
+      .wide .wave {
+        top: auto;
+        bottom: calc(var(--unit) * 26);
+        height: calc(var(--unit) * 20);
+        left: calc(var(--unit) * 10);
+        right: calc(var(--unit) * 10);
+      }
+      .square .wave {
+        top: 47%;
+        height: calc(var(--unit) * 18);
+      }
+      .track {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        right: calc(var(--unit) * 8);
+        top: calc(53% + var(--unit) * 30);
+        height: calc(var(--unit) * 0.8);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--ink) 18%, transparent);
+        opacity: 0;
+      }
+      .track .fill {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: var(--ink);
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+      .wide .track {
+        top: auto;
+        bottom: calc(var(--unit) * 22);
+        left: calc(var(--unit) * 10);
+        right: calc(var(--unit) * 10);
+      }
+      .square .track {
+        top: calc(47% + var(--unit) * 21);
+      }
+      /* Captions: what is being said, the spoken word in the accent colour. */
+      .cap {
+        position: absolute;
+        left: calc(var(--unit) * 6);
+        right: calc(var(--unit) * 6);
+        top: 72%;
+        text-align: center;
+        text-wrap: balance;
+        opacity: 0;
+      }
+      .cap span.box {
+        display: inline;
+        padding: calc(var(--unit) * 0.5) calc(var(--unit) * 1.6);
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: calc(var(--unit) * 1.4);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+        font-size: calc(var(--unit) * 5.6);
+        line-height: 1.5;
+        font-weight: 700;
+      }
+      .cap .w {
+        color: #ffffff;
+      }
+      .wide .cap {
+        top: auto;
+        bottom: calc(var(--unit) * 7);
+        left: calc(var(--unit) * 20);
+        right: calc(var(--unit) * 20);
+      }
+      .square .cap {
+        top: auto;
+        bottom: calc(var(--unit) * 7);
+        left: calc(var(--unit) * 10);
+        right: calc(var(--unit) * 10);
+      }
+      .square .cap span.box {
+        font-size: calc(var(--unit) * 5);
+      }
+      /* End card */
+      .end {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 calc(var(--unit) * 8);
+        background: var(--ground);
+        opacity: 0;
+      }
+      .end .name {
+        font-size: calc(var(--unit) * 5);
+        font-weight: 500;
+        opacity: 0.85;
+        margin-bottom: calc(var(--unit) * 4);
+      }
+      .end .cta {
+        padding: calc(var(--unit) * 2.4) calc(var(--unit) * 6);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ground);
+        font-size: calc(var(--unit) * 7.2);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .end .url {
+        margin-top: calc(var(--unit) * 3.6);
+        font-size: calc(var(--unit) * 4.6);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="__WIDTH__" data-height="__HEIGHT__">
+      <div id="glow" class="glow clip" data-start="0" data-duration="__DURATION__" data-track-index="1"></div>
+      <!-- The owner's photo or logo, if the plan has one (id m-photo), written here by the worker. -->
+      <!--__MEDIA_IMAGES__-->
+      <div id="ring" class="ring clip" data-start="0" data-duration="__DURATION__" data-track-index="38"></div>
+      <div id="who" class="who clip" data-start="0" data-duration="__DURATION__" data-track-index="39"></div>
+      <div id="beats" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="40"></div>
+      <div id="wave" class="wave clip" data-start="0" data-duration="__DURATION__" data-track-index="41"></div>
+      <div id="track" class="track clip" data-start="0" data-duration="__DURATION__" data-track-index="42"><div id="fill" class="fill"></div></div>
+      <div id="caps" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="43"></div>
+      <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="44">
+        <div id="name" class="name"></div>
+        <div id="cta" class="cta"></div>
+        <div id="url" class="url"></div>
+      </div>
+    </div>
+    <script>
+      // Type 13, audio clip: the owner's own recording plays; a wave moves with
+      // it (levels measured by the worker), the key line of each beat sits on
+      // top and captions light up word by word. Nothing is added to the voice.
+      const S = window.__SPEC;
+      const D = S.durationSeconds;
+      const B = (S.data && S.data.beats) || [];
+      const A = S.audio || { groups: [], levels: [] };
+      const LV = A.levels || [];
+      const FPS = 30;
+      const root = document.documentElement;
+      const box = document.getElementById("root");
+      root.style.setProperty("--ground", S.brand.ground);
+      root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--accent", S.brand.accent);
+      root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
+      const wide = S.width > S.height;
+      if (wide) box.classList.add("wide");
+      else if (S.height / S.width < 1.4) box.classList.add("square");
+      if (S.brand.font) box.style.fontFamily = '"' + S.brand.font + '", "Pulse Sans", sans-serif';
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power2.in";
+      const endIdx = B.findIndex((b) => b.visual === "end");
+      const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3);
+      const talk = Math.min(endAt, LV.length / FPS || endAt);
+
+      // Background glow: a slow drift and breath over the whole clip.
+      tl.fromTo("#glow", { x: -30, scale: 0.94 }, { x: 30, scale: 1.06, duration: D, ease: "sine.inOut" }, 0);
+
+      // Who is speaking: the photo with its ring, and the brand name.
+      const photo = document.getElementById("m-photo");
+      if (photo) {
+        box.classList.add("has-photo");
+        tl.fromTo(photo, { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.9, ease: IN }, 0);
+        tl.set("#ring", { opacity: 1 }, 0);
+      }
+      document.getElementById("who").textContent = S.brand.name || "";
+      tl.fromTo("#who", { opacity: 0, y: 14 }, { opacity: 0.85, y: 0, duration: 0.7, ease: IN }, 0.15);
+
+      // The wave: an odd number of bars, the middle one reading the level now
+      // and each bar further out reading a little earlier, so the sound ripples
+      // out from the centre.
+      const wave = document.getElementById("wave");
+      const N = wide ? 61 : 41;
+      const mid = (N - 1) / 2;
+      const bars = [];
+      for (let k = 0; k < N; k++) {
+        const b = document.createElement("div");
+        b.className = "b";
+        wave.appendChild(b);
+        bars.push(b);
+      }
+      const lvAt = (t) => {
+        if (t < 0 || !LV.length) return 0;
+        const f = t * FPS;
+        const i = Math.floor(f);
+        const a = LV[Math.min(LV.length - 1, i)] || 0;
+        const c = LV[Math.min(LV.length - 1, i + 1)] || 0;
+        return a + (c - a) * (f - i);
+      };
+      const ring = document.getElementById("ring");
+      const clock = { t: 0 };
+      const draw = () => {
+        const t = clock.t;
+        const on = t < talk;
+        for (let k = 0; k < N; k++) {
+          const d = Math.abs(k - mid);
+          const fall = 1 - (d / (mid + 1)) * 0.55;
+          const v = on ? lvAt(t - d * 0.022) : 0;
+          bars[k].style.transform = "scaleY(" + Math.max(0.04, Math.min(1, v * 0.92 * fall)).toFixed(3) + ")";
+        }
+        if (photo) {
+          const v = on ? lvAt(t) : 0;
+          ring.style.transform = "scale(" + (1.04 + v * 0.12).toFixed(3) + ")";
+          ring.style.opacity = (0.35 + v * 0.6).toFixed(3);
+        }
+      };
+      tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: draw }, 0);
+      tl.fromTo("#wave", { opacity: 0, scaleX: 0.7 }, { opacity: 1, scaleX: 1, duration: 0.8, ease: IN }, 0.1);
+      tl.fromTo("#track", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: IN }, 0.3);
+      tl.fromTo("#fill", { scaleX: 0 }, { scaleX: 1, duration: Math.max(0.5, talk), ease: "none" }, 0);
+
+      // The key line of each beat.
+      const beats = document.getElementById("beats");
+      B.forEach((b, i) => {
+        if (i === endIdx || !b.onScreen) return;
+        const el = document.createElement("div");
+        el.className = "beat";
+        const line = document.createElement("div");
+        line.className = "line";
+        b.onScreen.split(/\s+/).forEach((w) => {
+          const m = document.createElement("span");
+          m.className = "mask";
+          const s = document.createElement("span");
+          s.className = "wd";
+          s.textContent = w;
+          m.appendChild(s);
+          line.appendChild(m);
+        });
+        el.appendChild(line);
+        beats.appendChild(el);
+        const words = el.querySelectorAll(".wd");
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        tl.set(el, { opacity: 1 }, t0);
+        if (i === 0) tl.set(words, { yPercent: 0 }, 0);
+        else tl.fromTo(words, { yPercent: 108, rotation: 3 }, { yPercent: 0, rotation: 0, duration: 0.8, ease: IN, stagger: 0.07 }, t0 + 0.05);
+        tl.to(el, { opacity: 0, y: -24, duration: 0.35, ease: OUT }, Math.max(t0 + 0.4, t1 - 0.35));
+      });
+
+      // Captions of what is actually said.
+      const caps = document.getElementById("caps");
+      const groups = (A.groups || []).filter((g) => g.start < endAt);
+      groups.forEach((g, gi) => {
+        const d = document.createElement("div");
+        d.className = "cap";
+        const inner = document.createElement("span");
+        inner.className = "box";
+        g.words.forEach((w, wi) => {
+          const s = document.createElement("span");
+          s.className = "w";
+          s.textContent = w.w;
+          inner.appendChild(s);
+          if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
+          tl.to(s, { color: S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+        });
+        d.appendChild(inner);
+        caps.appendChild(d);
+        const next = groups[gi + 1] ? groups[gi + 1].start - 0.08 : Infinity;
+        const end = Math.min(g.end + 0.25, endAt, next);
+        tl.fromTo(d, { opacity: 0, y: 14, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "back.out(1.15)" }, Math.max(0, g.start - 0.08));
+        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, Math.max(g.start + 0.2, end - 0.12));
+      });
+
+      // End card.
+      const data = S.data || {};
+      document.getElementById("name").textContent = S.brand.name || "";
+      document.getElementById("cta").textContent = data.cta || S.brand.cta || "";
+      document.getElementById("url").textContent = S.brand.url || "";
+      tl.fromTo("#end", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, endAt);
+      tl.fromTo("#cta", { scale: 0.9, y: 20 }, { scale: 1, y: 0, duration: 0.8, ease: "back.out(1.15)" }, endAt + 0.1);
+      tl.fromTo(["#name", "#url"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: IN, stagger: 0.12 }, endAt + 0.25);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

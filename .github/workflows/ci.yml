@@ -82,6 +82,25 @@ jobs:
           cat out/before-after/result.json
           node -e "const r=require('./out/before-after/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/before-after/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/before-after/contact.png
+      - name: Sample render, audio clip (type 13, a stand-in recording and photo)
+        run: |
+          mkdir -p /tmp/clip
+          # A tone that rises and falls stands in for the owner's recording (no customer media in CI).
+          ffmpeg -v error -f lavfi -i "sine=frequency=180:duration=12" -af "volume='0.2+0.8*abs(sin(t*2.1))':eval=frame" -ar 48000 /tmp/clip/audio.wav
+          ffmpeg -v error -f lavfi -i "testsrc2=s=800x800:r=1" -frames:v 1 -q:v 3 /tmp/clip/photo.jpg
+          node src/cli.js --spec test/fixtures/audiogram-spec.json --media /tmp/clip --out out/audiogram
+          cat out/audiogram/result.json
+          node -e "const r=require('./out/audiogram/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1||Math.abs(r.durationSeconds-15)>0.3) {console.error('Audio or length off', r); process.exit(1)}"
+          ffmpeg -v error -i out/audiogram/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/audiogram/contact.png
+      - name: Sample render, personal video (type 18, Kokoro voice, two stand-in photos)
+        run: |
+          mkdir -p /tmp/person
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1440x1920:r=1" -frames:v 1 -q:v 3 /tmp/person/p0.jpg
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1440x1920:r=1,hue=h=90" -frames:v 1 -q:v 3 /tmp/person/p1.jpg
+          node src/cli.js --spec test/fixtures/personalised-spec.json --media /tmp/person --out out/personalised
+          cat out/personalised/result.json
+          node -e "const r=require('./out/personalised/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/personalised/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/personalised/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}
