@@ -1,0 +1,30 @@
+{
+  "source": "Mixkit, Mixkit Stock Music Free License (https://mixkit.co/license/#musicFree): free for commercial video, no credit needed. Picked 2026-11-25 from mixkit.co mood pages; no children's or holiday tracks.",
+  "url": "https://assets.mixkit.co/music/{id}/{id}.mp3",
+  "moods": {
+    "calm": [
+      { "id": 443, "title": "Serene View", "genre": "Chillout", "seconds": 114 },
+      { "id": 127, "title": "Valley Sunset", "genre": "Ambient", "seconds": 134 },
+      { "id": 22, "title": "Piano Reflections", "genre": "Corporate", "seconds": 199 },
+      { "id": 292, "title": "Relax Beat", "genre": "Ambient", "seconds": 108 }
+    ],
+    "warm": [
+      { "id": 493, "title": "Beautiful Dream", "genre": "Jazz", "seconds": 97 },
+      { "id": 39, "title": "Latin Lovers", "genre": "Jazz", "seconds": 95 },
+      { "id": 683, "title": "Classical vibes 3", "genre": "Film score", "seconds": 125 },
+      { "id": 40, "title": "Lounging By Moonlight", "genre": "Jazz", "seconds": 94 }
+    ],
+    "upbeat": [
+      { "id": 839, "title": "Tears of Joy", "genre": "Folk pop", "seconds": 140 },
+      { "id": 801, "title": "Happy Home", "genre": "Pop", "seconds": 110 },
+      { "id": 532, "title": "A Happy Child", "genre": "Folk pop", "seconds": 112 },
+      { "id": 821, "title": "At the Playhouse", "genre": "Pop", "seconds": 91 }
+    ],
+    "hopeful": [
+      { "id": 684, "title": "Classical vibes 4", "genre": "Film score", "seconds": 137 },
+      { "id": 587, "title": "Discover", "genre": "Orchestral pop", "seconds": 144 },
+      { "id": 31, "title": "Dreaming Big", "genre": "Film score", "seconds": 110 },
+      { "id": 32, "title": "Driving Ambition", "genre": "Film score", "seconds": 102 }
+    ]
+  }
+}

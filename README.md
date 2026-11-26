@@ -46,6 +46,40 @@ copied into every project as `assets/fonts/`.
 | Template | Video type | Phase |
 |---|---|---|
 | `smoke-test` | 0 (test) | V0 |
+| `faceless-narrated` | 8 Narrated with stock footage | V1 |
+| `kinetic-text` | 6 Moving text (`data.variant`: tip, offer, faq, quote) | V1 |
+| `slideshow` | 5 Slideshow (the owner's photos as `p0…` image media; worker writes `<img id="bi<beat>">` at `<!--__BEAT_IMAGES__-->`) | V1 |
+| `carousel-video` | 9 Carousel as a video (the post's slides as `s0…` image media, shown whole and swiped in like the carousel) | V1 |
+
+Media videos for beats are written into the HTML by the worker where a
+template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per
+beat that shows a video file), because HyperFrames reads media elements before
+any script runs.
+
+## Audio layer (V1)
+
+`src/audio.js` runs before the render for every template except the smoke test:
+
+- **Voice:** one line per beat with `voiceover`. Kokoro (`af_heart`, `af_bella`,
+  `bf_emma`, `am_michael`, `bm_george`, speed 0.85–1.1) through `hyperframes tts`.
+  When `data.voice.engine` is `gemini`, Pulse sends the lines as audio media
+  `vo<beat>` made on the workspace's own key; the worker holds no AI key.
+- **Timing:** a beat stretches when its line is longer (plus 0.35 s), and the
+  video gets longer; nothing is cut off. Lines start 0.15 s into their beat.
+- **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
+  (calm, warm, upbeat, hopeful), picked from the render id.
+- **Mix:** music at `data.music.volume`, ducked `duckDb` (9) while lines play,
+  fades, two-pass loudnorm to `data.loudness` (-14 LUFS, -1.5 dB TP), then a
+  peak limiter 1 dB under the true-peak target (music-only mixes stay under it
+  after the AAC encode). The render
+  is silent; the mix is added after with ffmpeg (picture not re-encoded).
+- **Words:** faster-whisper (`base.en`) word times laid onto the script's own
+  words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
+  words) for the templates. Type 13 uses the owner's own audio as the voice.
+
+Locally: `pip install kokoro-onnx soundfile faster-whisper`, then
+`HYPERFRAMES_PYTHON=python3 node src/cli.js --spec test/fixtures/narrated-spec.json --media <folder with v0.mp4…> --out out/narrated`
+(without `--media`, stock beats show their words on brand colours).
 
 ## Try it locally
 

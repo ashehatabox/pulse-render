@@ -56,6 +56,13 @@ jobs:
             echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
           fi
 
+      - name: Install the audio tools (Kokoro voices, faster-whisper)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q kokoro-onnx soundfile faster-whisper numpy
+          echo "HYPERFRAMES_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
+          echo "PULSE_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
+
       - name: Check the inputs
         env:
           RENDER_ID: ${{ inputs.render_id }}

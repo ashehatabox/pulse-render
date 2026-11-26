@@ -1,0 +1,313 @@
+// The audio layer (video engine V1): voiceover, music, the mix and word timings.
+//
+//   1. Voiceover: one line per beat that has `voiceover`. Kokoro voices run on
+//      the runner through `hyperframes tts` (free, no key). When the workspace
+//      chose Gemini, Pulse makes the lines on the workspace's own key and sends
+//      them as audio media `vo<beat>`; the worker never holds an AI key.
+//   2. Timing: a beat is stretched when its line is longer than the beat, so
+//      nothing is cut off; the video gets longer instead.
+//   3. Music: a free-for-commercial Mixkit track for the mood (src/music.json),
+//      picked from the render id so a re-render keeps the same track.
+//   4. Mix: lines placed on their beats, music ducked about 9 dB under the
+//      voice (keyed to the line times), fades, two-pass loudnorm to -14 LUFS
+//      and -1.5 dB true peak.
+//   5. Words: faster-whisper word times, laid onto the script's own words, so
+//      captions show what was written and light up when it is spoken.
+
+import { readFileSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { run, HYPERFRAMES } from "./render.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const MUSIC = JSON.parse(readFileSync(join(HERE, "music.json"), "utf8"));
+export const KOKORO_VOICES = ["af_heart", "af_bella", "bf_emma", "am_michael", "bm_george"];
+
+const round = (n, step = 0.01) => Math.round(n / step) * step;
+const fix = (n) => Number(n.toFixed(3));
+
+/** A small stable hash, so the same render id always picks the same track. */
+export function seedOf(s) {
+  let h = 2166136261;
+  for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+
+export function pickTrack(mood, seed = "") {
+  const list = MUSIC.moods[mood];
+  if (!list || list.length === 0) return null;
+  const t = list[seedOf(seed) % list.length];
+  return { ...t, mood, url: MUSIC.url.replaceAll("{id}", String(t.id)) };
+}
+
+/** The lines to speak: one per beat with a voiceover. */
+export function voiceLines(beats = []) {
+  return beats.flatMap((b, i) => (b && typeof b.voiceover === "string" && b.voiceover.trim() ? [{ beat: i, id: `vo${i}`, text: b.voiceover.trim() }] : []));
+}
+
+/**
+ * Stretches beats whose line runs longer than the beat (plus a short breath),
+ * and recomputes every start. Returns the new beats and the total length.
+ */
+export function retime(beats = [], lineSeconds = {}, breath = 0.35) {
+  let t = 0;
+  const out = beats.map((b, i) => {
+    const said = lineSeconds[i];
+    const need = said ? Math.ceil((said + breath) * 10) / 10 : 0;
+    const seconds = fix(Math.max(Number(b.seconds) || 0, need));
+    const beat = { ...b, start: fix(t), seconds };
+    t += seconds;
+    return beat;
+  });
+  return { beats: out, total: fix(t) };
+}
+
+const tokens = (text) => text.split(/\s+/).filter(Boolean);
+
+/**
+ * Puts the heard word times onto the script's own words. When whisper heard
+ * the same number of words, each word takes its time; otherwise the words are
+ * spread over the heard span by length (a fair guess that never drifts far).
+ */
+export function alignWords(text, heard = [], lineSeconds = 0) {
+  const words = tokens(text);
+  if (words.length === 0) return [];
+  if (heard.length === words.length) return words.map((w, i) => ({ w, start: fix(heard[i].start), end: fix(Math.max(heard[i].end, heard[i].start + 0.05)) }));
+  const from = heard.length ? heard[0].start : 0;
+  const to = heard.length ? heard.at(-1).end : lineSeconds || words.length * 0.4;
+  const weight = words.map((w) => w.length + 1);
+  const sum = weight.reduce((a, b) => a + b, 0);
+  let t = from;
+  return words.map((w, i) => {
+    const d = ((to - from) * weight[i]) / sum;
+    const word = { w, start: fix(t), end: fix(t + d) };
+    t += d;
+    return word;
+  });
+}
+
+/**
+ * Caption groups: break at a sentence end or after `max` words; a one-word
+ * leftover joins the group before it. Each group stays up at least 0.7 s,
+ * never past the next group's start.
+ */
+export function captionGroups(words = [], max = 6) {
+  const groups = [];
+  let cur = [];
+  const close = () => {
+    if (cur.length) groups.push(cur);
+    cur = [];
+  };
+  for (const w of words) {
+    cur.push(w);
+    if (/[.!?…]["')\]]?$/.test(w.w) || cur.length >= max) close();
+  }
+  close();
+  for (let i = groups.length - 1; i > 0; i--) {
+    const prev = groups[i - 1];
+    if (groups[i].length === 1 && prev.length < max + 2 && !/[.!?…]["')\]]?$/.test(prev.at(-1).w)) {
+      prev.push(...groups[i]);
+      groups.splice(i, 1);
+    }
+  }
+  return groups.map((g, i) => {
+    const next = groups[i + 1]?.[0]?.start ?? Infinity;
+    const start = g[0].start;
+    const end = Math.min(next, Math.max(g.at(-1).end, start + 0.7));
+    return { start: fix(start), end: fix(end), words: g.map((w) => ({ ...w })) };
+  });
+}
+
+/**
+ * The music gain over time: 1 normally, `duck` while a line is spoken, with
+ * short ramps (0.25 s down before a line, 0.4 s back up after it).
+ */
+export function duckExpression(spans = [], duckDb = 9) {
+  if (spans.length === 0 || duckDb <= 0) return "1";
+  const g = round(10 ** (-duckDb / 20), 0.001);
+  const trap = (a, b) => `max(0,min(1,min((t-${fix(a - 0.25)})/0.25,(${fix(b + 0.4)}-t)/0.4)))`;
+  const parts = spans.map(([a, b]) => trap(a, b));
+  const any = parts.reduce((acc, p) => (acc ? `max(${acc},${p})` : p), "");
+  return `1-${fix(1 - g)}*${any}`;
+}
+
+/**
+ * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
+ * files in order, then the music (if any). Output label [mix].
+ */
+export function mixGraph({ voices = [], music = null, duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2 }) {
+  const D = fix(duration);
+  const f = [];
+  voices.forEach((v, i) => {
+    const ms = Math.max(0, Math.round(v.at * 1000));
+    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${i}]`);
+  });
+  let vo = null;
+  if (voices.length) {
+    const ins = voices.map((_, i) => `[v${i}]`).join("");
+    f.push(`${ins}amix=inputs=${voices.length}:normalize=0:dropout_transition=0,apad=whole_dur=${D},atrim=end=${D}[vo]`);
+    vo = "[vo]";
+  }
+  let m = null;
+  if (music) {
+    const k = voices.length;
+    const spans = voices.map((v) => [v.at, v.at + v.seconds]);
+    const out = Math.max(0, D - fadeOut);
+    f.push(
+      `[${k}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
+    );
+    m = "[mus]";
+  }
+  if (vo && m) f.push(`${vo}${m}amix=inputs=2:normalize=0:dropout_transition=0,atrim=end=${D}[mix]`);
+  else if (vo) f.push(`${vo}anull[mix]`);
+  else if (m) f.push(`${m}anull[mix]`);
+  else return null;
+  return f.join(";");
+}
+
+function inputsFor(voices, music) {
+  return [...voices.flatMap((v) => ["-i", v.file]), ...(music ? ["-i", music.file] : [])];
+}
+
+/**
+ * The limiter ceiling (linear) after loudnorm: 1 dB under the true-peak target,
+ * so music-only mixes with sharp hits stay under it after the AAC encode too.
+ */
+export function ceiling(truePeak = -1.5) {
+  return Math.min(1, Math.max(0.0625, Number((10 ** ((truePeak - 1) / 20)).toFixed(3))));
+}
+
+/** Two-pass loudnorm into a 48 kHz stereo WAV, then a peak limiter. Returns the measured first pass. */
+export async function renderMix(plan, outFile, { lufs = -14, truePeak = -1.5 } = {}, runImpl = run) {
+  const graph = mixGraph(plan);
+  if (!graph) return null;
+  const ins = inputsFor(plan.voices, plan.music);
+  const target = `I=${lufs}:TP=${truePeak}:LRA=11`;
+  const pass1 = await runImpl("ffmpeg", ["-hide_banner", "-nostats", ...ins, "-filter_complex", `${graph};[mix]loudnorm=${target}:print_format=json[o]`, "-map", "[o]", "-f", "null", "-"], { quiet: true });
+  const json = pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1);
+  const m = JSON.parse(json);
+  const measured = `measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", ...ins, "-filter_complex", `${graph};[mix]loudnorm=${target}:${measured},aresample=48000,alimiter=limit=${ceiling(truePeak)}:level=false:attack=5:release=60[o]`, "-map", "[o]", "-ac", "2", "-c:a", "pcm_s16le", outFile], { quiet: true });
+  return m;
+}
+
+export async function seconds(file, runImpl = run) {
+  const out = await runImpl("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { quiet: true });
+  return Number(Number(out.trim()).toFixed(3));
+}
+
+const HF_ENV = { ...process.env, CI: "true", HYPERFRAMES_AGENT: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1" };
+
+/** Kokoro through HyperFrames (needs kokoro-onnx in HYPERFRAMES_PYTHON's Python). */
+export async function kokoro(text, voice, speed, outFile) {
+  const v = KOKORO_VOICES.includes(voice) ? voice : "af_heart";
+  const s = Math.min(1.1, Math.max(0.85, Number(speed) || 0.95));
+  await run("npx", ["-y", HYPERFRAMES, "tts", text, "--voice", v, "--speed", String(s), "--output", outFile], { env: HF_ENV, quiet: true });
+}
+
+/** faster-whisper word times for one file (src/py/words.py). */
+export async function whisperWords(file) {
+  const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
+  const out = await run(py, [join(HERE, "py", "words.py"), file, process.env.WHISPER_MODEL ?? "base.en"], { quiet: true });
+  const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
+  return JSON.parse(line).words;
+}
+
+async function download(url, file, fetchImpl) {
+  const res = await fetchImpl(url);
+  if (!res.ok) throw new Error(`Couldn't download the music (HTTP ${res.status}).`);
+  await writeFile(file, Buffer.from(await res.arrayBuffer()));
+}
+
+/**
+ * Makes the sound for a project already built in workDir (media downloaded,
+ * `full.files` filled). Returns the updated spec (beats retimed, `audio` with
+ * words, caption groups and the track) and the mix file, or mix null when the
+ * video has no sound at all.
+ */
+export async function prepareAudio(full, workDir, deps = {}) {
+  const tts = deps.tts ?? kokoro;
+  const words = deps.words ?? whisperWords;
+  const fetchImpl = deps.fetch ?? fetch;
+  const runImpl = deps.run ?? run;
+  const data = full.data ?? {};
+  const beats = Array.isArray(data.beats) ? data.beats : [];
+  const voice = data.voice ?? null;
+  const dir = join(workDir, "assets");
+
+  // The owner's own audio (type 13): it is the voice, from the start.
+  const own = full.type === 13 ? full.media.find((m) => m.kind === "audio" && !/^vo\d+$/.test(m.id)) : null;
+
+  const voices = [];
+  const lineSeconds = {};
+  if (own) {
+    const file = join(workDir, full.files[own.id]);
+    const s = await seconds(file, runImpl);
+    voices.push({ beat: 0, file, at: 0, seconds: Math.min(s, full.durationSeconds), text: null });
+  } else if (voice) {
+    for (const line of voiceLines(beats)) {
+      const given = full.files[line.id];
+      let file;
+      if (given) file = join(workDir, given);
+      else if (voice.engine === "gemini") throw new Error(`The Gemini voiceover for beat ${line.beat + 1} is missing.`);
+      else {
+        file = join(dir, `${line.id}.wav`);
+        await tts(line.text, voice.voice, voice.speed, file);
+      }
+      const s = await seconds(file, runImpl);
+      lineSeconds[line.beat] = s;
+      voices.push({ beat: line.beat, file, at: 0, seconds: s, text: line.text });
+    }
+  }
+
+  const timed = own ? { beats: beats.map((b) => ({ ...b })), total: full.durationSeconds } : retime(beats, lineSeconds);
+  const duration = beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
+  // A line starts a beat after a short lead-in, so the cut lands first.
+  for (const v of voices) if (!own) v.at = fix(timed.beats[v.beat].start + 0.15);
+
+  const allWords = [];
+  for (const v of voices) {
+    const heard = await words(v.file);
+    const placed = v.text ? alignWords(v.text, heard, v.seconds) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
+    for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
+  }
+
+  const mood = data.music?.mood ?? "none";
+  let music = null;
+  let track = null;
+  if (mood !== "none" && (data.music?.volume ?? 0.45) > 0) {
+    track = pickTrack(mood, full.renderId || full.text?.title || "");
+    if (track) {
+      const file = join(dir, `music-${track.id}.mp3`);
+      if (deps.musicFile) await runImpl("cp", [deps.musicFile, file], { quiet: true });
+      else await download(track.url, file, fetchImpl);
+      music = { file, volume: Number(data.music?.volume ?? 0.45), id: track.id };
+    }
+  }
+
+  const spec = {
+    ...full,
+    durationSeconds: fix(duration),
+    data: { ...data, beats: timed.beats },
+    audio: {
+      words: allWords,
+      groups: data.captions === false ? [] : captionGroups(allWords),
+      track: track ? { id: track.id, title: track.title, mood } : null,
+      voice: own ? "own" : voice ? `${voice.engine}:${voice.voice}` : null,
+    },
+  };
+
+  if (voices.length === 0 && !music) return { spec, mix: null };
+  const mixFile = join(dir, "mix.wav");
+  spec.audio.mix = "assets/mix.wav";
+  const loud = data.loudness ?? {};
+  await renderMix({ voices, music, duration, duckDb: Number(data.music?.duckDb ?? 9) }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  return { spec, mix: mixFile };
+}
+
+/** Puts the mix on the rendered (silent) video without re-encoding the picture. */
+export async function muxAudio(videoFile, mixFile, outFile, runImpl = run) {
+  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-i", videoFile, "-i", mixFile, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outFile], { quiet: true });
+}

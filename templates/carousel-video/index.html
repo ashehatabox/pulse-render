@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="spec.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      :root {
+        --ground: #101820;
+        --ink: #ffffff;
+        --accent: #f2b84b;
+        --unit: 10.8px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: __WIDTH__px;
+        height: __HEIGHT__px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Pulse Sans", sans-serif;
+        color: var(--ink);
+      }
+      .glow {
+        position: absolute;
+        width: calc(var(--unit) * 160);
+        height: calc(var(--unit) * 160);
+        left: 50%;
+        top: 46%;
+        margin-left: calc(var(--unit) * -80);
+        margin-top: calc(var(--unit) * -80);
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--accent) 0%, transparent 60%);
+        opacity: 0.22;
+      }
+      /* Each slide is shown whole (never cropped: its words are part of the design),
+         as a card centred a little above the middle. */
+      .pic {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: auto;
+        height: auto;
+        max-width: 86%;
+        max-height: 76%;
+        border-radius: calc(var(--unit) * 2.4);
+        box-shadow:
+          0 0 0 2px rgba(255, 255, 255, 0.14),
+          0 calc(var(--unit) * 2) calc(var(--unit) * 6) rgba(0, 0, 0, 0.45);
+        opacity: 0;
+      }
+      .wide .pic {
+        max-width: 70%;
+        max-height: 86%;
+        top: 47%;
+      }
+      .square .pic {
+        max-height: 80%;
+      }
+      /* Position dots under the card. */
+      .dots {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 9%;
+        display: flex;
+        justify-content: center;
+        gap: calc(var(--unit) * 1.4);
+        opacity: 0;
+      }
+      .square .dots,
+      .wide .dots {
+        bottom: 4%;
+      }
+      .dot {
+        width: calc(var(--unit) * 1.3);
+        height: calc(var(--unit) * 1.3);
+        border-radius: 999px;
+        background: var(--ink);
+        opacity: 0.35;
+      }
+      .dot i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent);
+        transform: scale(0);
+      }
+      /* End card: slides up over the last slide. */
+      .end {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 calc(var(--unit) * 8);
+        opacity: 0;
+      }
+      .end .veil {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        opacity: 0.86;
+      }
+      .end .inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .end .name {
+        font-size: calc(var(--unit) * 5);
+        font-weight: 500;
+        opacity: 0.85;
+        margin-bottom: calc(var(--unit) * 4);
+      }
+      .end .cta {
+        padding: calc(var(--unit) * 2.4) calc(var(--unit) * 6);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ground);
+        font-size: calc(var(--unit) * 7.2);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .end .url {
+        margin-top: calc(var(--unit) * 3.6);
+        font-size: calc(var(--unit) * 4.6);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="__WIDTH__" data-height="__HEIGHT__">
+      <div id="glow" class="glow clip" data-start="0" data-duration="__DURATION__" data-track-index="0"></div>
+      <!-- One <img> per slide beat, written here by the worker (ids bi<beat>). -->
+      <!--__BEAT_IMAGES__-->
+      <div id="dots" class="dots clip" data-start="0" data-duration="__DURATION__" data-track-index="41"></div>
+      <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="43">
+        <div class="veil"></div>
+        <div class="inner">
+          <div id="name" class="name"></div>
+          <div id="cta" class="cta"></div>
+          <div id="url" class="url"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Type 9, carousel as a video: the post's own slides, whole, swiping in
+      // one after another like the carousel itself; dots show where you are.
+      // The slides carry their own words, so nothing is written over them.
+      const S = window.__SPEC;
+      const D = S.durationSeconds;
+      const B = (S.data && S.data.beats) || [];
+      const root = document.documentElement;
+      const box = document.getElementById("root");
+      root.style.setProperty("--ground", S.brand.ground);
+      root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--accent", S.brand.accent);
+      root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
+      if (S.width > S.height) box.classList.add("wide");
+      else if (S.height / S.width < 1.4) box.classList.add("square");
+      if (S.brand.font) box.style.fontFamily = '"' + S.brand.font + '", "Pulse Sans", sans-serif';
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power2.in";
+      const SWIPE = "power3.inOut";
+      const endIdx = B.findIndex((b) => b.visual === "end");
+      const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3);
+      const pic = (i) => document.getElementById("bi" + i);
+
+      tl.fromTo("#glow", { scale: 0.9, x: -60 }, { scale: 1.2, x: 60, duration: D, ease: "none" }, 0);
+
+      // Slides: the first is there on frame 0; each next one swipes in from the
+      // right while the one before leaves to the left.
+      const slides = [];
+      B.forEach((b, i) => {
+        const p = pic(i);
+        if (p) slides.push({ i, p, b });
+      });
+      // Slides travel one card width plus a small gap (xPercent is relative to
+      // the card itself), so the outgoing and incoming cards move together.
+      const STEP = 108;
+      slides.forEach((s, k) => {
+        gsap.set(s.p, { xPercent: -50, yPercent: -50 });
+        const start = Number(s.p.getAttribute("data-start"));
+        const len = Number(s.p.getAttribute("data-duration"));
+        const swipe = Math.max(0.3, Math.min(0.6, s.b.start - start));
+        if (k === 0) tl.set(s.p, { opacity: 1 }, 0);
+        else {
+          tl.set(s.p, { opacity: 1 }, start);
+          tl.fromTo(s.p, { xPercent: -50 + STEP, rotation: 2 }, { xPercent: -50, rotation: 0, duration: swipe, ease: SWIPE }, start);
+        }
+        // A slow breath while the slide is read (scale only, so it never fights the swipe).
+        tl.fromTo(s.p, { scale: 1 }, { scale: 1.035, duration: len, ease: "none" }, start);
+        const next = slides[k + 1];
+        if (next) {
+          const nStart = Number(next.p.getAttribute("data-start"));
+          const nSwipe = Math.max(0.3, Math.min(0.6, next.b.start - nStart));
+          tl.fromTo(s.p, { xPercent: -50, rotation: 0 }, { xPercent: -50 - STEP, rotation: -2, duration: nSwipe, ease: SWIPE, immediateRender: false }, nStart);
+        }
+      });
+
+      // Dots: one per slide; the current one fills with the accent.
+      if (slides.length > 1) {
+        const dots = document.getElementById("dots");
+        const fills = slides.map(() => {
+          const d = document.createElement("div");
+          d.className = "dot";
+          const f = document.createElement("i");
+          d.appendChild(f);
+          dots.appendChild(d);
+          return f;
+        });
+        tl.set("#dots", { opacity: 1 }, 0);
+        slides.forEach((s, k) => {
+          const on = k === 0 ? 0 : s.b.start - 0.3;
+          tl.fromTo(fills[k], { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(1.15)" }, on);
+          if (k > 0) tl.to(fills[k - 1], { scale: 0, duration: 0.25, ease: OUT }, on);
+        });
+        tl.to("#dots", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(0, endAt - 0.3));
+      }
+
+      // End card over the last slide: CTA, brand and link.
+      const data = S.data || {};
+      document.getElementById("name").textContent = S.brand.name || "";
+      document.getElementById("cta").textContent = data.cta || S.brand.cta || "";
+      document.getElementById("url").textContent = S.brand.url || "";
+      // The last slide steps back so its own words don't compete with the CTA.
+      const last = slides[slides.length - 1];
+      if (last) tl.fromTo(last.p, { opacity: 1 }, { opacity: 0.18, duration: 0.5, ease: OUT, immediateRender: false }, endAt);
+      tl.fromTo("#end", { opacity: 0, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: 0.6, ease: IN }, endAt);
+      tl.fromTo("#cta", { scale: 0.9, y: 20 }, { scale: 1, y: 0, duration: 0.8, ease: "back.out(1.15)" }, endAt + 0.1);
+      tl.fromTo(["#name", "#url"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: IN, stagger: 0.12 }, endAt + 0.25);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

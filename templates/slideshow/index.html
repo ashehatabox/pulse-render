@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="spec.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      :root {
+        --ground: #101820;
+        --ink: #ffffff;
+        --accent: #f2b84b;
+        --unit: 10.8px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: __WIDTH__px;
+        height: __HEIGHT__px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Pulse Sans", sans-serif;
+        color: var(--ink);
+      }
+      .glow {
+        position: absolute;
+        width: calc(var(--unit) * 150);
+        height: calc(var(--unit) * 150);
+        left: 50%;
+        top: 46%;
+        margin-left: calc(var(--unit) * -75);
+        margin-top: calc(var(--unit) * -75);
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--accent) 0%, transparent 60%);
+        opacity: 0.18;
+      }
+      /* The owner's photos: cover the frame and keep moving. */
+      .pic {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      /* Soft top shade so the line reads over any photo. */
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 26%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0) 78%, rgba(0, 0, 0, 0.25) 100%);
+        opacity: 0;
+      }
+      /* Story-style progress: one segment per photo beat. */
+      .progress {
+        position: absolute;
+        top: calc(var(--unit) * 5);
+        left: calc(var(--unit) * 6);
+        right: calc(var(--unit) * 6);
+        display: flex;
+        gap: calc(var(--unit) * 0.8);
+        opacity: 0;
+      }
+      .seg {
+        flex: 1;
+        height: calc(var(--unit) * 0.55);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+      }
+      .seg i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--accent);
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+      .beat {
+        position: absolute;
+        left: calc(var(--unit) * 7);
+        right: calc(var(--unit) * 7);
+        top: calc(var(--unit) * 11);
+        opacity: 0;
+      }
+      .beat.solo {
+        top: 50%;
+        transform: translateY(-50%);
+        text-align: center;
+      }
+      .beat .line {
+        font-weight: 700;
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        font-size: calc(var(--unit) * 9);
+        text-wrap: balance;
+        text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 2.2) rgba(0, 0, 0, 0.5);
+      }
+      .beat.hook .line {
+        font-size: calc(var(--unit) * 10);
+      }
+      .beat.solo .line {
+        font-size: calc(var(--unit) * 10.5);
+        text-shadow: none;
+      }
+      .beat .bar {
+        width: calc(var(--unit) * 12);
+        height: calc(var(--unit) * 1);
+        border-radius: 999px;
+        background: var(--accent);
+        margin-bottom: calc(var(--unit) * 3);
+        transform-origin: left center;
+      }
+      .beat.solo .bar {
+        margin: 0 auto calc(var(--unit) * 4);
+        transform-origin: center center;
+      }
+      .mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding-bottom: 0.08em;
+        margin-right: 0.22em;
+      }
+      .wd {
+        display: inline-block;
+      }
+      .wide .beat {
+        top: calc(var(--unit) * 10);
+        right: 36%;
+      }
+      .wide .beat .line {
+        font-size: calc(var(--unit) * 8.6);
+      }
+      .wide .beat.hook .line {
+        font-size: calc(var(--unit) * 10);
+      }
+      .wide .beat.solo {
+        right: calc(var(--unit) * 7);
+      }
+      .wide .progress {
+        left: calc(var(--unit) * 10);
+        right: calc(var(--unit) * 10);
+      }
+      /* End card: slides up over the last photo, darkened in the brand colour. */
+      .end {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 calc(var(--unit) * 8);
+        opacity: 0;
+      }
+      .end .veil {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        opacity: 0.78;
+      }
+      .end .inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .end .name {
+        font-size: calc(var(--unit) * 5);
+        font-weight: 500;
+        opacity: 0.85;
+        margin-bottom: calc(var(--unit) * 4);
+      }
+      .end .cta {
+        padding: calc(var(--unit) * 2.4) calc(var(--unit) * 6);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ground);
+        font-size: calc(var(--unit) * 7.2);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .end .url {
+        margin-top: calc(var(--unit) * 3.6);
+        font-size: calc(var(--unit) * 4.6);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="__WIDTH__" data-height="__HEIGHT__">
+      <div id="glow" class="glow clip" data-start="0" data-duration="__DURATION__" data-track-index="0"></div>
+      <!-- One <img> per photo beat, written here by the worker (ids bi<beat>). -->
+      <!--__BEAT_IMAGES__-->
+      <div id="shade" class="shade clip" data-start="0" data-duration="__DURATION__" data-track-index="40"></div>
+      <div id="progress" class="progress clip" data-start="0" data-duration="__DURATION__" data-track-index="41"></div>
+      <div id="beats" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="42"></div>
+      <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="43">
+        <div class="veil"></div>
+        <div class="inner">
+          <div id="name" class="name"></div>
+          <div id="cta" class="cta"></div>
+          <div id="url" class="url"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Type 5, slideshow: the owner's own photos, each one drifting while a
+      // short line sits on top; dissolves between photos, music under it all.
+      // Everything comes from __SPEC; the worker adds the music after the render.
+      const S = window.__SPEC;
+      const D = S.durationSeconds;
+      const B = (S.data && S.data.beats) || [];
+      const root = document.documentElement;
+      const box = document.getElementById("root");
+      root.style.setProperty("--ground", S.brand.ground);
+      root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--accent", S.brand.accent);
+      root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
+      if (S.width > S.height) box.classList.add("wide");
+      if (S.brand.font) box.style.fontFamily = '"' + S.brand.font + '", "Pulse Sans", sans-serif';
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power2.in";
+      const endIdx = B.findIndex((b) => b.visual === "end");
+      const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3);
+      const pic = (i) => document.getElementById("bi" + i);
+
+      tl.fromTo("#glow", { scale: 0.9, x: -50 }, { scale: 1.2, x: 50, duration: D, ease: "none" }, 0);
+
+      // Ken Burns, taking turns so no two photos in a row move the same way.
+      const MOVES = [
+        { from: { scale: 1.04, x: 0, y: 0 }, to: { scale: 1.14, x: 0, y: -10 } },
+        { from: { scale: 1.12, xPercent: -3 }, to: { scale: 1.12, xPercent: 3 } },
+        { from: { scale: 1.16, y: 0 }, to: { scale: 1.05, y: 0 } },
+        { from: { scale: 1.12, yPercent: 2.5 }, to: { scale: 1.12, yPercent: -2.5 } },
+      ];
+      let shown = 0;
+      const picBeats = [];
+      B.forEach((b, i) => {
+        const p = pic(i);
+        if (!p) return;
+        const start = Number(p.getAttribute("data-start"));
+        const len = Number(p.getAttribute("data-duration"));
+        const m = MOVES[shown % MOVES.length];
+        if (shown === 0) tl.set(p, { opacity: 1 }, 0);
+        else tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: Math.min(0.6, b.start - start + 0.05), ease: "power1.inOut" }, start);
+        tl.fromTo(p, m.from, { ...m.to, duration: len, ease: "none" }, start);
+        picBeats.push(i);
+        shown += 1;
+      });
+      const hasPic = (i) => !!pic(i);
+
+      // Shade and progress bar only while photos are on screen.
+      if (picBeats.length) {
+        tl.set(["#shade", "#progress"], { opacity: 1 }, 0);
+        tl.to(["#shade", "#progress"], { opacity: 0, duration: 0.3, ease: OUT }, Math.max(0, endAt - 0.3));
+        const bar = document.getElementById("progress");
+        picBeats.forEach((i) => {
+          const seg = document.createElement("div");
+          seg.className = "seg";
+          const fill = document.createElement("i");
+          seg.appendChild(fill);
+          bar.appendChild(seg);
+          tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: B[i].seconds, ease: "none" }, B[i].start);
+        });
+      }
+
+      // Lines: rise word by word from behind a mask; the hook is already there on frame 0.
+      const beats = document.getElementById("beats");
+      B.forEach((b, i) => {
+        if (i === endIdx || !b.onScreen) return;
+        const over = hasPic(i);
+        const el = document.createElement("div");
+        el.className = "beat " + (over ? "over" : "solo") + (i === 0 ? " hook" : "");
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const line = document.createElement("div");
+        line.className = "line";
+        b.onScreen.split(/\s+/).forEach((w) => {
+          const m = document.createElement("span");
+          m.className = "mask";
+          const s = document.createElement("span");
+          s.className = "wd";
+          s.textContent = w;
+          m.appendChild(s);
+          line.appendChild(m);
+        });
+        el.appendChild(bar);
+        el.appendChild(line);
+        beats.appendChild(el);
+        const words = el.querySelectorAll(".wd");
+        const t0 = b.start;
+        const t1 = b.start + b.seconds;
+        if (i === 0) {
+          tl.set(el, { opacity: 1 }, 0);
+          tl.fromTo(el, { scale: 1.06 }, { scale: 1, duration: 1.2, ease: IN }, 0);
+        } else {
+          tl.set(el, { opacity: 1 }, t0);
+          tl.fromTo(bar, { scaleX: 0.2 }, { scaleX: 1, duration: 0.8, ease: IN }, t0);
+          tl.fromTo(words, { yPercent: 108, rotation: 3 }, { yPercent: 0, rotation: 0, duration: 0.8, ease: IN, stagger: 0.07 }, t0 + 0.12);
+        }
+        tl.to(el, { opacity: 0, y: -24, duration: 0.35, ease: OUT }, t1 - 0.35);
+      });
+
+      // End card over the last photo: CTA, brand and link.
+      const data = S.data || {};
+      document.getElementById("name").textContent = S.brand.name || "";
+      document.getElementById("cta").textContent = data.cta || S.brand.cta || "";
+      document.getElementById("url").textContent = S.brand.url || "";
+      tl.fromTo("#end", { opacity: 0, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: 0.6, ease: IN }, endAt);
+      tl.fromTo("#cta", { scale: 0.9, y: 20 }, { scale: 1, y: 0, duration: 0.8, ease: "back.out(1.15)" }, endAt + 0.1);
+      tl.fromTo(["#name", "#url"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: IN, stagger: 0.12 }, endAt + 0.25);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

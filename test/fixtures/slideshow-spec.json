@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "renderId": "local-slideshow",
+  "type": 5,
+  "template": "slideshow",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 19,
+  "brand": { "name": "Maple Crumb Bakery (demo)", "ground": "#2b1d14", "ink": "#ffffff", "accent": "#f2a93b", "cta": "Order ahead", "url": "maplecrumb.example" },
+  "text": { "title": "Warm croissants, every morning", "subtitle": "What happens before the doors open." },
+  "media": [
+    { "id": "p0", "kind": "image", "name": "Bread in the window" },
+    { "id": "p1", "kind": "image", "name": "Dough on the counter" },
+    { "id": "p2", "kind": "image", "name": "Shaping pastries" },
+    { "id": "p3", "kind": "image", "name": "Croissants" },
+    { "id": "p4", "kind": "image", "name": "Bread on the shelves" }
+  ],
+  "data": {
+    "variant": null,
+    "beats": [
+      { "start": 0, "seconds": 3, "visual": "photo", "media": "p3", "search": "", "onScreen": "Warm croissants, every morning", "voiceover": "" },
+      { "start": 3, "seconds": 3, "visual": "photo", "media": "p1", "search": "", "onScreen": "It starts with the dough", "voiceover": "" },
+      { "start": 6, "seconds": 3, "visual": "photo", "media": "p2", "search": "", "onScreen": "Shaped by hand", "voiceover": "" },
+      { "start": 9, "seconds": 3, "visual": "photo", "media": "p0", "search": "", "onScreen": "Straight out of the oven", "voiceover": "" },
+      { "start": 12, "seconds": 3, "visual": "photo", "media": "p4", "search": "", "onScreen": "Come early for the best pick", "voiceover": "" },
+      { "start": 15, "seconds": 4, "visual": "end", "media": null, "search": "", "onScreen": "", "voiceover": "" }
+    ],
+    "cta": "Order ahead today",
+    "captions": true,
+    "credits": [],
+    "voice": null,
+    "music": { "mood": "upbeat", "volume": 0.45, "duckDb": 9 },
+    "loudness": { "lufs": -14, "truePeak": -1.5 }
+  }
+}
