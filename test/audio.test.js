@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, ceiling, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, ceiling, peakTrim, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 
 const hasFfmpeg = (() => {
@@ -311,4 +311,12 @@ test("personalised fixture: the person's words are filled in, a voice reads it, 
   assert.ok(beats.slice(0, -1).every((b) => ["photo", "text"].includes(b.visual) && b.voiceover));
   assert.ok(beats.every((b) => !/\{\{|\d/.test(b.onScreen + b.voiceover)));
   assert.ok(beats[0].onScreen.includes("Priya"));
+});
+
+test("peakTrim: only turns the sound down when the encoded file is over the true-peak target", () => {
+  assert.equal(peakTrim(-2.3), 0);
+  assert.equal(peakTrim(-1.5), 0);
+  assert.equal(peakTrim(-0.2), -1.8);
+  assert.equal(peakTrim(0.4, -1), -1.9);
+  assert.equal(peakTrim(NaN), 0);
 });

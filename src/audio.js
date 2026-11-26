@@ -371,6 +371,17 @@ export async function prepareAudio(full, workDir, deps = {}) {
 }
 
 /** Puts the mix on the rendered (silent) video without re-encoding the picture. */
-export async function muxAudio(videoFile, mixFile, outFile, runImpl = run) {
-  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-i", videoFile, "-i", mixFile, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outFile], { quiet: true });
+export async function muxAudio(videoFile, mixFile, outFile, runImpl = run, gainDb = 0) {
+  const gain = gainDb ? ["-af", `volume=${gainDb.toFixed(2)}dB`] : [];
+  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-i", videoFile, "-i", mixFile, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", ...gain, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outFile], { quiet: true });
+}
+
+/**
+ * The AAC encode can push a peak back up past the limiter (it did once on CI,
+ * to -0.2 dBTP). When the finished file is over the target, the gain that
+ * brings it 0.5 dB under; otherwise 0.
+ */
+export function peakTrim(measuredTp, targetTp = -1.5) {
+  if (!Number.isFinite(measuredTp) || measuredTp <= targetTp) return 0;
+  return Number((targetTp - 0.5 - measuredTp).toFixed(2));
 }

@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { prepareAudio, muxAudio } from "./audio.js";
+import { prepareAudio, muxAudio, peakTrim } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, stills } from "./render.js";
@@ -71,9 +71,16 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   } else {
     await renderProject(work, video, spec.quality);
   }
-  const info = await probe(video);
+  let info = await probe(video);
+  let loud = info.hasAudio ? await loudness(video) : null;
+  const trim = full.audio?.mix && loud ? peakTrim(loud.truePeak, full.data?.loudness?.truePeak ?? -1.5) : 0;
+  if (trim) {
+    // Over the true-peak target after the encode: mux again a little quieter.
+    await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, trim);
+    info = await probe(video);
+    loud = await loudness(video);
+  }
   await stills(video, poster, sheet, info.durationSeconds);
-  const loud = info.hasAudio ? await loudness(video) : null;
   return { video, poster, sheet, info, sound: loud, spec: full };
 }
 
