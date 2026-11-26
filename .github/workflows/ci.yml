@@ -116,6 +116,12 @@ jobs:
           cat out/footage/result.json
           node -e "const r=require('./out/footage/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/footage/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/footage/contact.png
+      - name: Sample render, screen demo (type 10, the prepared stand-in clip, its own sound)
+        run: |
+          node src/cli.js --spec test/fixtures/screen-spec.json --media /tmp/ft/edit --out out/screen-demo
+          cat out/screen-demo/result.json
+          node -e "const r=require('./out/screen-demo/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/screen-demo/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/screen-demo/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}
