@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "renderId": "local-carousel",
+  "type": 9,
+  "template": "carousel-video",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 18.5,
+  "brand": { "name": "Maple Crumb Bakery (demo)", "ground": "#2b1d14", "ink": "#ffffff", "accent": "#f2a93b", "cta": "Order ahead", "url": "maplecrumb.example" },
+  "text": { "title": "3 ways to keep bread fresh", "subtitle": "A carousel as a short video." },
+  "media": [
+    { "id": "s0", "kind": "image" },
+    { "id": "s1", "kind": "image" },
+    { "id": "s2", "kind": "image" },
+    { "id": "s3", "kind": "image" },
+    { "id": "s4", "kind": "image" }
+  ],
+  "data": {
+    "variant": null,
+    "beats": [
+      { "start": 0, "seconds": 3, "visual": "slide", "media": "s0", "search": "", "onScreen": "3 ways to keep bread fresh", "voiceover": "" },
+      { "start": 3, "seconds": 3, "visual": "slide", "media": "s1", "search": "", "onScreen": "Paper bag, not plastic", "voiceover": "" },
+      { "start": 6, "seconds": 3, "visual": "slide", "media": "s2", "search": "", "onScreen": "Cut side down", "voiceover": "" },
+      { "start": 9, "seconds": 3, "visual": "slide", "media": "s3", "search": "", "onScreen": "Freeze in slices", "voiceover": "" },
+      { "start": 12, "seconds": 3, "visual": "slide", "media": "s4", "search": "", "onScreen": "Fresh loaves every morning", "voiceover": "" },
+      { "start": 15, "seconds": 3.5, "visual": "end", "media": null, "search": "", "onScreen": "", "voiceover": "" }
+    ],
+    "cta": "Order ahead today",
+    "captions": true,
+    "credits": [],
+    "voice": null,
+    "music": { "mood": "upbeat", "volume": 0.45, "duckDb": 9 },
+    "loudness": { "lufs": -14, "truePeak": -1.5 }
+  }
+}

@@ -63,6 +63,16 @@ jobs:
           cat out/slideshow/result.json
           node -e "const r=require('./out/slideshow/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/slideshow/video.mp4 -vf "fps=1,scale=216:-1,tile=10x2" -frames:v 1 out/slideshow/contact.png
+      - name: Sample render, carousel as a video (type 9, five stand-in 4:5 slides, music only)
+        run: |
+          mkdir -p /tmp/slides
+          for i in 0 1 2 3 4; do
+            ffmpeg -v error -f lavfi -i "color=c=0x$(printf '%02x%02x%02x' $((40+i*40)) 60 $((200-i*30))):s=1080x1350,drawbox=x=90:y=150:w=160:h=20:color=white:t=fill" -frames:v 1 "/tmp/slides/s$i.png"
+          done
+          node src/cli.js --spec test/fixtures/carousel-spec.json --media /tmp/slides --out out/carousel
+          cat out/carousel/result.json
+          node -e "const r=require('./out/carousel/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/carousel/video.mp4 -vf "fps=1,scale=216:-1,tile=10x2" -frames:v 1 out/carousel/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}

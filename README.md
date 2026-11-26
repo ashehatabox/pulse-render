@@ -49,6 +49,7 @@ copied into every project as `assets/fonts/`.
 | `faceless-narrated` | 8 Narrated with stock footage | V1 |
 | `kinetic-text` | 6 Moving text (`data.variant`: tip, offer, faq, quote) | V1 |
 | `slideshow` | 5 Slideshow (the owner's photos as `p0…` image media; worker writes `<img id="bi<beat>">` at `<!--__BEAT_IMAGES__-->`) | V1 |
+| `carousel-video` | 9 Carousel as a video (the post's slides as `s0…` image media, shown whole and swiped in like the carousel) | V1 |
 
 Media videos for beats are written into the HTML by the worker where a
 template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per

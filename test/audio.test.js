@@ -185,6 +185,18 @@ test("slideshow fixture: photo beats with lines, no voice, music, an end beat", 
   assert.equal(beats.reduce((t, b) => t + b.seconds, 0), spec.durationSeconds);
 });
 
+test("carousel fixture: one slide beat per slide, in order, no voice, an end beat", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/carousel-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.template, "carousel-video");
+  assert.equal(spec.type, 9);
+  const beats = spec.data.beats;
+  assert.equal(beats.at(-1).visual, "end");
+  assert.deepEqual(beats.slice(0, -1).map((b) => b.media), ["s0", "s1", "s2", "s3", "s4"]);
+  assert.ok(beats.slice(0, -1).every((b) => b.visual === "slide" && !b.voiceover));
+  assert.equal(beats.reduce((t, b) => t + b.seconds, 0), spec.durationSeconds);
+});
+
 test("ceiling: the limiter sits 1 dB under the true-peak target", () => {
   assert.equal(ceiling(-1.5), 0.75);
   assert.equal(ceiling(-1), 0.794);
