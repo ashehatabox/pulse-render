@@ -21,6 +21,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
+import { cutAudio, footageVoices, realWords } from "./footage.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const MUSIC = JSON.parse(readFileSync(join(HERE, "music.json"), "utf8"));
@@ -301,9 +302,19 @@ export async function prepareAudio(full, workDir, deps = {}) {
   // The owner's own audio (type 13): it is the voice, from the start.
   const own = full.type === 13 ? full.media.find((m) => m.kind === "audio" && !/^vo\d+$/.test(m.id)) : null;
 
+  // The owner's footage with its own sound (type 7): each footage beat plays the part of the clip it shows.
+  const kinds = Object.fromEntries((full.media ?? []).map((m) => [m.id, m.kind]));
+  const footage = !own && data.footageAudio ? footageVoices(beats, full.files, kinds) : [];
+
   const voices = [];
   const lineSeconds = {};
-  if (own) {
+  if (footage.length) {
+    for (const f of footage) {
+      const file = join(dir, `fa${f.beat}.wav`);
+      await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), f.from, f.seconds, file, runImpl);
+      voices.push({ beat: f.beat, file, at: f.at, seconds: f.seconds, text: null });
+    }
+  } else if (own) {
     const file = join(workDir, full.files[own.id]);
     const s = Math.min(await seconds(file, runImpl), MAX_OWN_SECONDS);
     voices.push({ beat: 0, file, at: 0, seconds: s, text: null });
@@ -323,14 +334,14 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
   }
 
-  const timed = own ? fitToAudio(beats, voices[0].seconds) : retime(beats, lineSeconds);
+  const timed = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
   const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
-  // A line starts a beat after a short lead-in, so the cut lands first.
-  for (const v of voices) if (!own) v.at = fix(timed.beats[v.beat].start + 0.15);
+  // A line starts a beat after a short lead-in, so the cut lands first. Footage sound stays on its picture.
+  for (const v of voices) v.at = own ? v.at : footage.length ? fix(timed.beats[v.beat].start) : fix(timed.beats[v.beat].start + 0.15);
 
   const allWords = [];
   for (const v of voices) {
-    const heard = await words(v.file);
+    const heard = footage.length ? realWords(await words(v.file)) : await words(v.file);
     const placed = v.text ? alignWords(v.text, heard, v.seconds) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
   }
@@ -356,7 +367,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       words: allWords,
       groups: data.captions === false ? [] : captionGroups(allWords),
       track: track ? { id: track.id, title: track.title, mood } : null,
-      voice: own ? "own" : voice ? `${voice.engine}:${voice.voice}` : null,
+      voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
     },
   };
   // The waveform reads these; a template can't analyse sound itself.

@@ -16,11 +16,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { prepareAudio, muxAudio, peakTrim } from "./audio.js";
+import { prepareAudio, muxAudio, peakTrim, whisperWords } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
-import { loudness, probe, readBytes, renderProject, stills } from "./render.js";
+import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
 import { normalizeSpec } from "./spec.js";
+import { MAX_FOOTAGE_SECONDS, footageSheet, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 
 const { values: args } = parseArgs({
   options: {
@@ -84,9 +85,42 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   return { video, poster, sheet, info, sound: loud, spec: full };
 }
 
+/**
+ * "prepare-footage": no video is made. Each of the owner's clips is made easy
+ * to edit and read (length, words with times, shot changes, a contact sheet).
+ * Returns the cleaned files and what was found, for Pulse to plan from.
+ */
+async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
+  const work = await mkdtemp(join(tmpdir(), "pulse-footage-"));
+  const out = [];
+  for (const m of spec.media.filter((x) => x.kind === "video")) {
+    const url = mediaUrls[m.id];
+    if (!url) throw new Error(`Clip "${m.id}" has no download link.`);
+    const res = await fetchImpl(url);
+    if (!res.ok) throw new Error(`Couldn't download clip "${m.id}" (HTTP ${res.status}).`);
+    const raw = join(work, `${m.id}-raw`);
+    await writeFile(raw, Buffer.from(await res.arrayBuffer()));
+    const file = join(work, `${m.id}.mp4`);
+    await run("ffmpeg", normalizeArgs(raw, file, MAX_FOOTAGE_SECONDS), { quiet: true });
+    const info = await probe(file);
+    const sheet = join(work, `${m.id}-sheet.jpg`);
+    await footageSheet(file, sheet, info.durationSeconds);
+    const words = info.hasAudio ? realWords(await whisperWords(file).catch(() => [])) : [];
+    out.push({ id: m.id, file, sheet, seconds: info.durationSeconds, width: info.width, height: info.height, hasAudio: info.hasAudio, words, scenes: await sceneTimes(file, work, m.id) });
+  }
+  return out;
+}
+
 async function local() {
   const { spec, urls, fetchImpl } = await localMedia(normalizeSpec(JSON.parse(await readFile(args.spec, "utf8"))));
   const out = resolve(args.out ?? "out");
+  if (spec.template === "prepare-footage") {
+    const clips = await prepareFootage(spec, urls, fetchImpl);
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, "footage.json"), JSON.stringify(clips.map(({ file, sheet, ...c }) => c), null, 2));
+    console.log(JSON.stringify({ ok: true, out, clips: clips.map((c) => ({ id: c.id, seconds: c.seconds, words: c.words.length, scenes: c.scenes.length, file: c.file, sheet: c.sheet })) }));
+    return;
+  }
   const result = await makeVideo(spec, urls, out, fetchImpl);
   await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound }, null, 2));
   await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
@@ -101,6 +135,17 @@ async function fromPulse() {
   try {
     const manifest = await fetchManifest(args.manifest, args.render, secret);
     const spec = normalizeSpec({ ...manifest.spec, renderId: args.render });
+    if (spec.template === "prepare-footage") {
+      const clips = await prepareFootage(spec, manifest.media ?? {});
+      for (const c of clips) {
+        if (manifest.uploads[c.id]) await upload(manifest.uploads[c.id], await readBytes(c.file), "video/mp4");
+        if (manifest.uploads[`${c.id}-sheet`]) await upload(manifest.uploads[`${c.id}-sheet`], await readBytes(c.sheet), "image/jpeg");
+      }
+      const footage = clips.map(({ file, sheet, ...c }) => c);
+      await report(args.callback, { renderId: args.render, status: "done", prepared: true, footage, durationSeconds: 0, width: 0, height: 0, hasAudio: false, bytes: 0, runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
+      console.log("Prepared.");
+      return;
+    }
     const out = await mkdtemp(join(tmpdir(), "pulse-out-"));
     const r = await makeVideo(spec, manifest.media ?? {}, out);
     await upload(manifest.uploads.video, await readBytes(r.video), "video/mp4");

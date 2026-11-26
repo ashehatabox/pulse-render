@@ -53,6 +53,8 @@ copied into every project as `assets/fonts/`.
 | `before-after` | 11 Before and after (media `before` and `after`, written as full-length `<img id="m-<id>">` at `<!--__MEDIA_IMAGES__-->`; wipe reveal, then a split to compare) | V1 |
 | `audiogram` | 13 Audio clip (the owner's recording as audio media `audio`, optional photo `photo`; the recording sets the length, the end beat follows it; the worker adds `audio.levels` (30 a second, 0..1) for the moving wave; key line per beat and word captions) | V1 |
 | `personalised` | 18 Personal video (photo beats `bi<beat>` and text beats; Pulse fills {{name}}/{{offer}}/{{city}} and sends `data.person`, whose words light up in the accent colour; a "For <name>" tag over the first beats; voice and captions like type 8) | V1 |
+| `prepare-footage` | 7 and other V3 types, step 1 (no video made): each of the owner's clips (media `f0…`, kind video) is cleaned (H.264, 30 fps, short GOP, ≤1920 px, ≤180 s) and uploaded to `uploads.<id>`, a contact sheet to `uploads.<id>-sheet`; the callback carries `prepared: true` and `footage[]` {id, seconds, width, height, hasAudio, words[], scenes[]} | V3 |
+| `faceless-narrated` + footage beats | 7 Owner footage edit: beats with visual `footage`, media `f<n>`, `from` (seconds into the clip; written as `data-media-start`); with `data.footageAudio` each beat plays its own part of the clip's sound, captioned | V3 |
 
 Media videos for beats are written into the HTML by the worker where a
 template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "renderId": "local-footage",
+  "type": 7,
+  "template": "faceless-narrated",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 14,
+  "brand": {
+    "name": "Maple Crumb Bakery (demo)",
+    "ground": "#2b1d14",
+    "ink": "#ffffff",
+    "accent": "#f2a93b",
+    "cta": "Order ahead",
+    "url": "maplecrumb.example"
+  },
+  "text": {
+    "title": "The part nobody sees",
+    "subtitle": ""
+  },
+  "media": [
+    {
+      "id": "f0",
+      "kind": "video",
+      "name": "Your clip 1"
+    },
+    {
+      "id": "f1",
+      "kind": "video",
+      "name": "Your clip 2"
+    }
+  ],
+  "data": {
+    "variant": null,
+    "footageAudio": true,
+    "beats": [
+      {
+        "start": 0,
+        "seconds": 2.6,
+        "visual": "footage",
+        "media": "f0",
+        "from": 0,
+        "search": "",
+        "onScreen": "The part nobody sees",
+        "voiceover": ""
+      },
+      {
+        "start": 2.6,
+        "seconds": 4.4,
+        "visual": "footage",
+        "media": "f0",
+        "from": 2.6,
+        "search": "",
+        "onScreen": "",
+        "voiceover": ""
+      },
+      {
+        "start": 7,
+        "seconds": 3,
+        "visual": "footage",
+        "media": "f1",
+        "from": 2,
+        "search": "",
+        "onScreen": "Rested until morning",
+        "voiceover": ""
+      },
+      {
+        "start": 10,
+        "seconds": 3.5,
+        "visual": "end",
+        "media": null,
+        "search": "",
+        "onScreen": "",
+        "voiceover": ""
+      }
+    ],
+    "cta": "Order ahead",
+    "captions": true,
+    "credits": [],
+    "voice": null,
+    "music": {
+      "mood": "warm",
+      "volume": 0.35,
+      "duckDb": 12
+    },
+    "loudness": {
+      "lufs": -14,
+      "truePeak": -1.5
+    }
+  }
+}

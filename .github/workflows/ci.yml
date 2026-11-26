@@ -101,6 +101,21 @@ jobs:
           cat out/personalised/result.json
           node -e "const r=require('./out/personalised/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/personalised/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/personalised/contact.png
+      - name: Sample prepare + render, owner footage (type 7, stand-in clips with sound)
+        run: |
+          mkdir -p /tmp/ft
+          # Stand-in "phone clips": test patterns with a tone (no customer media in CI).
+          ffmpeg -v error -f lavfi -i "testsrc2=s=720x1280:r=25:d=12" -f lavfi -i "sine=frequency=220:duration=12" -shortest -c:v libx264 -c:a aac /tmp/ft/f0.mov
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1280x720:r=24:d=8,hue=h=120" -f lavfi -i "sine=frequency=330:duration=8" -shortest -c:v libx264 -c:a aac /tmp/ft/f1.mp4
+          printf '%s' '{"version":1,"renderId":"ci-prep","type":7,"template":"prepare-footage","durationSeconds":5,"media":[{"id":"f0","kind":"video"},{"id":"f1","kind":"video"}],"data":{}}' > /tmp/ft/prep.json
+          node src/cli.js --spec /tmp/ft/prep.json --media /tmp/ft --out out/prepare-footage | tee /tmp/ft/prep.out
+          node -e "const c=require('./out/prepare-footage/footage.json'); if(c.length!==2||Math.abs(c[0].seconds-12)>0.3||c[1].width!==1280) {console.error('Prepare off', c); process.exit(1)}"
+          mkdir -p /tmp/ft/edit
+          node -e "const o=JSON.parse(require('fs').readFileSync('/tmp/ft/prep.out','utf8').trim().split('\\n').pop()); for (const c of o.clips) require('fs').copyFileSync(c.file, '/tmp/ft/edit/'+c.id+'.mp4')"
+          node src/cli.js --spec test/fixtures/footage-spec.json --media /tmp/ft/edit --out out/footage
+          cat out/footage/result.json
+          node -e "const r=require('./out/footage/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/footage/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/footage/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}
