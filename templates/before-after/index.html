@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="spec.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      :root {
+        --ground: #101820;
+        --ink: #ffffff;
+        --accent: #f2b84b;
+        --unit: 10.8px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: __WIDTH__px;
+        height: __HEIGHT__px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: "Pulse Sans", sans-serif;
+        color: var(--ink);
+      }
+      /* The two real photos, full frame, the same framing so the wipe lines up. */
+      .full {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+      }
+      #m-after {
+        clip-path: inset(0 100% 0 0);
+      }
+      .divider {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: calc(var(--unit) * 0.7);
+        margin-left: calc(var(--unit) * -0.35);
+        background: #ffffff;
+        box-shadow: 0 0 calc(var(--unit) * 3) rgba(0, 0, 0, 0.55);
+        opacity: 0;
+      }
+      .divider .knob {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: calc(var(--unit) * 8);
+        height: calc(var(--unit) * 8);
+        margin: calc(var(--unit) * -4) 0 0 calc(var(--unit) * -4);
+        border-radius: 999px;
+        background: #ffffff;
+        box-shadow: 0 calc(var(--unit) * 0.6) calc(var(--unit) * 2.4) rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ground);
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 26%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.4) 100%);
+        opacity: 0;
+      }
+      .tag {
+        position: absolute;
+        bottom: 15%;
+        padding: calc(var(--unit) * 1.4) calc(var(--unit) * 3.4);
+        border-radius: 999px;
+        font-size: calc(var(--unit) * 4.4);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        opacity: 0;
+      }
+      #tag-before {
+        left: calc(var(--unit) * 6);
+        background: rgba(0, 0, 0, 0.62);
+        color: #ffffff;
+      }
+      #tag-after {
+        right: calc(var(--unit) * 6);
+        background: var(--accent);
+        color: var(--ground);
+      }
+      .wide .tag,
+      .square .tag {
+        bottom: calc(var(--unit) * 6);
+      }
+      .beat {
+        position: absolute;
+        left: calc(var(--unit) * 7);
+        right: calc(var(--unit) * 7);
+        top: calc(var(--unit) * 9);
+        opacity: 0;
+      }
+      .beat .line {
+        font-weight: 700;
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        font-size: calc(var(--unit) * 9);
+        text-wrap: balance;
+        text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 2.2) rgba(0, 0, 0, 0.5);
+      }
+      .beat.hook .line {
+        font-size: calc(var(--unit) * 10);
+      }
+      .beat .bar {
+        width: calc(var(--unit) * 12);
+        height: calc(var(--unit) * 1);
+        border-radius: 999px;
+        background: var(--accent);
+        margin-bottom: calc(var(--unit) * 3);
+        transform-origin: left center;
+      }
+      .wide .beat {
+        top: calc(var(--unit) * 8);
+        right: 36%;
+      }
+      .wide .beat .line {
+        font-size: calc(var(--unit) * 8.6);
+      }
+      .mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding-bottom: 0.08em;
+        margin-right: 0.22em;
+      }
+      .wd {
+        display: inline-block;
+      }
+      .end {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 calc(var(--unit) * 8);
+        opacity: 0;
+      }
+      .end .veil {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+        opacity: 0.8;
+      }
+      .end .inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .end .name {
+        font-size: calc(var(--unit) * 5);
+        font-weight: 500;
+        opacity: 0.85;
+        margin-bottom: calc(var(--unit) * 4);
+      }
+      .end .cta {
+        padding: calc(var(--unit) * 2.4) calc(var(--unit) * 6);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ground);
+        font-size: calc(var(--unit) * 7.2);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .end .url {
+        margin-top: calc(var(--unit) * 3.6);
+        font-size: calc(var(--unit) * 4.6);
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="__WIDTH__" data-height="__HEIGHT__">
+      <!-- The real before and after photos, written here by the worker (ids m-before, m-after). -->
+      <!--__MEDIA_IMAGES__-->
+      <div id="divider" class="divider clip" data-start="0" data-duration="__DURATION__" data-track-index="39"><div class="knob"><svg viewBox="0 0 24 24" width="62%" height="62%" aria-hidden="true"><path d="M9 6 L3 12 L9 18 M15 6 L21 12 L15 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div id="shade" class="shade clip" data-start="0" data-duration="__DURATION__" data-track-index="40"></div>
+      <div id="tag-before" class="tag clip" data-start="0" data-duration="__DURATION__" data-track-index="41">Before</div>
+      <div id="tag-after" class="tag clip" data-start="0" data-duration="__DURATION__" data-track-index="42">After</div>
+      <div id="beats" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="43"></div>
+      <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="44">
+        <div class="veil"></div>
+        <div class="inner">
+          <div id="name" class="name"></div>
+          <div id="cta" class="cta"></div>
+          <div id="url" class="url"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Type 11, before and after: the real before photo, then a wipe that
+      // reveals the real after photo, then a split to compare both. Only the
+      // owner's two photos are used; nothing is added to them.
+      const S = window.__SPEC;
+      const D = S.durationSeconds;
+      const W = S.width;
+      const B = (S.data && S.data.beats) || [];
+      const root = document.documentElement;
+      const box = document.getElementById("root");
+      root.style.setProperty("--ground", S.brand.ground);
+      root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--accent", S.brand.accent);
+      root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
+      if (S.width > S.height) box.classList.add("wide");
+      else if (S.height / S.width < 1.4) box.classList.add("square");
+      if (S.brand.font) box.style.fontFamily = '"' + S.brand.font + '", "Pulse Sans", sans-serif';
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power2.in";
+      const endIdx = B.findIndex((b) => b.visual === "end");
+      const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3);
+      const firstAfter = B.findIndex((b) => b.visual === "after");
+      // The reveal: the first "after" beat, or about 60% through if the plan has none.
+      const revealAt = firstAfter >= 0 ? B[firstAfter].start : Math.round(endAt * 0.6 * 10) / 10;
+      const WIPE = 1.1;
+      // Room to compare both side by side before the end card?
+      const compareAt = endAt - revealAt - WIPE >= 3.2 ? endAt - 1.8 : null;
+
+      const before = document.getElementById("m-before");
+      const after = document.getElementById("m-after");
+      // Same slow push-in on both photos so they stay lined up through the wipe.
+      [before, after].forEach((img) => {
+        if (!img) return;
+        tl.set(img, { opacity: 1 }, 0);
+        tl.fromTo(img, { scale: 1.02 }, { scale: 1.1, duration: D, ease: "none" }, 0);
+      });
+
+      if (after) {
+        tl.fromTo(after, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: WIPE, ease: "power3.inOut", immediateRender: false }, revealAt);
+        tl.set("#divider", { opacity: 1 }, revealAt);
+        tl.fromTo("#divider", { x: 0 }, { x: W, duration: WIPE, ease: "power3.inOut", immediateRender: false }, revealAt);
+        tl.set("#divider", { opacity: 0 }, revealAt + WIPE);
+        if (compareAt !== null) {
+          // Pull the divider back to the middle: before on the left, after on the right.
+          tl.set("#divider", { opacity: 1 }, compareAt);
+          tl.fromTo("#divider", { x: W }, { x: W / 2, duration: 0.9, ease: "power3.inOut", immediateRender: false }, compareAt);
+          tl.fromTo(after, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 50%)", duration: 0.9, ease: "power3.inOut", immediateRender: false }, compareAt);
+          tl.fromTo("#divider", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: OUT, immediateRender: false }, endAt);
+        }
+      }
+
+      // Labels: "Before" while it shows, "After" from the reveal, both while comparing.
+      tl.set("#shade", { opacity: 1 }, 0);
+      tl.to("#shade", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(0, endAt - 0.3));
+      tl.fromTo("#tag-before", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, 0.3);
+      tl.fromTo("#tag-before", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: OUT, immediateRender: false }, revealAt + 0.2);
+      tl.fromTo("#tag-after", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.15)" }, revealAt + WIPE * 0.7);
+      if (compareAt !== null) tl.fromTo("#tag-before", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: IN, immediateRender: false }, compareAt + 0.6);
+      tl.fromTo(compareAt !== null ? ["#tag-before", "#tag-after"] : "#tag-after", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: OUT, immediateRender: false }, endAt);
+
+      // Lines over the photos.
+      const beats = document.getElementById("beats");
+      B.forEach((b, i) => {
+        if (i === endIdx || !b.onScreen) return;
+        const el = document.createElement("div");
+        el.className = "beat" + (i === 0 ? " hook" : "");
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const line = document.createElement("div");
+        line.className = "line";
+        b.onScreen.split(/\s+/).forEach((w) => {
+          const m = document.createElement("span");
+          m.className = "mask";
+          const s = document.createElement("span");
+          s.className = "wd";
+          s.textContent = w;
+          m.appendChild(s);
+          line.appendChild(m);
+        });
+        el.appendChild(bar);
+        el.appendChild(line);
+        beats.appendChild(el);
+        const words = el.querySelectorAll(".wd");
+        const t0 = b.start;
+        const t1 = b.start + b.seconds;
+        if (i === 0) {
+          tl.set(el, { opacity: 1 }, 0);
+          tl.fromTo(el, { scale: 1.06 }, { scale: 1, duration: 1.2, ease: IN }, 0);
+        } else {
+          tl.set(el, { opacity: 1 }, t0);
+          tl.fromTo(bar, { scaleX: 0.2 }, { scaleX: 1, duration: 0.8, ease: IN }, t0);
+          tl.fromTo(words, { yPercent: 108, rotation: 3 }, { yPercent: 0, rotation: 0, duration: 0.8, ease: IN, stagger: 0.07 }, t0 + 0.12);
+        }
+        tl.to(el, { opacity: 0, y: -24, duration: 0.35, ease: OUT }, t1 - 0.35);
+      });
+
+      // End card over the after photo.
+      const data = S.data || {};
+      document.getElementById("name").textContent = S.brand.name || "";
+      document.getElementById("cta").textContent = data.cta || S.brand.cta || "";
+      document.getElementById("url").textContent = S.brand.url || "";
+      tl.fromTo("#end", { opacity: 0, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: 0.6, ease: IN }, endAt);
+      tl.fromTo("#cta", { scale: 0.9, y: 20 }, { scale: 1, y: 0, duration: 0.8, ease: "back.out(1.15)" }, endAt + 0.1);
+      tl.fromTo(["#name", "#url"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: IN, stagger: 0.12 }, endAt + 0.25);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

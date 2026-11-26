@@ -197,6 +197,28 @@ test("carousel fixture: one slide beat per slide, in order, no voice, an end bea
   assert.equal(beats.reduce((t, b) => t + b.seconds, 0), spec.durationSeconds);
 });
 
+test("mediaImages: one full-length img per image media, for before/after", async () => {
+  const { mediaImages, fillTemplate } = await import("../src/build.js");
+  const spec = { durationSeconds: 16, media: [{ id: "before", kind: "image" }, { id: "after", kind: "image" }, { id: "v0", kind: "video" }], files: { before: "assets/media/before.jpg", after: "assets/media/after.jpg", v0: "assets/media/v0.mp4" } };
+  const html = mediaImages(spec);
+  assert.match(html, /<img id="m-before"[^>]*src="assets\/media\/before.jpg"[^>]*data-start="0" data-duration="16"/);
+  assert.match(html, /<img id="m-after"/);
+  assert.doesNotMatch(html, /m-v0/);
+  assert.match(fillTemplate('<script src="spec.js"></script><!--__MEDIA_IMAGES__-->', spec), /m-after/);
+});
+
+test("before-after fixture: before beats, then after beats, an end beat, no voice", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/before-after-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.template, "before-after");
+  assert.deepEqual(spec.media.map((m) => m.id), ["before", "after"]);
+  const visuals = spec.data.beats.map((b) => b.visual);
+  assert.deepEqual(visuals, ["before", "before", "after", "after", "end"]);
+  assert.equal(spec.data.voice, null);
+  // No made-up numbers on screen.
+  assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen)));
+});
+
 test("ceiling: the limiter sits 1 dB under the true-peak target", () => {
   assert.equal(ceiling(-1.5), 0.75);
   assert.equal(ceiling(-1), 0.794);
