@@ -7,6 +7,8 @@ import { execFileSync } from "node:child_process";
 
 import { MUSIC, ceiling, peakTrim, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
+import { footageVoices, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
+import { beatVideos } from "../src/build.js";
 
 const hasFfmpeg = (() => {
   try {
@@ -319,4 +321,63 @@ test("peakTrim: only turns the sound down when the encoded file is over the true
   assert.equal(peakTrim(-0.2), -1.8);
   assert.equal(peakTrim(0.4, -1), -1.9);
   assert.equal(peakTrim(NaN), 0);
+});
+
+test("footage: phone clips become 30 fps H.264, at most 1920 px and 3 minutes", () => {
+  const a = normalizeArgs("in.mov", "out.mp4");
+  assert.equal(a[a.indexOf("-t") + 1], "180");
+  assert.match(a[a.indexOf("-vf") + 1], /min\(1920,iw\).*fps=30/);
+  assert.deepEqual([a[a.indexOf("-c:v") + 1], a[a.indexOf("-g") + 1]], ["libx264", "15"]);
+});
+
+test("footage: shot changes at least a second apart, not at the very start", () => {
+  const txt = "frame:0 pts:0 pts_time:0.1\nlavfi.scene_score=0.5\nframe:9 pts_time:3.2\nframe:10 pts_time:3.6\nframe:40 pts_time:8.07";
+  assert.deepEqual(parseSceneTimes(txt), [3.2, 8.07]);
+  assert.deepEqual(parseSceneTimes(""), []);
+});
+
+test("footage: whisper's phantom words in silence are dropped, real speech kept", () => {
+  assert.deepEqual(realWords([{ w: "You", start: 1, end: 1.2 }]), []);
+  assert.deepEqual(realWords([{ w: "Thank", start: 1, end: 1.2 }, { w: "you.", start: 1.2, end: 1.4 }]), []);
+  const said = [{ w: "Fold", start: 0, end: 0.3 }, { w: "it.", start: 0.3, end: 0.5 }];
+  assert.deepEqual(realWords(said), said);
+});
+
+test("footage beats: play their part of the clip and its own sound", () => {
+  const spec = {
+    durationSeconds: 10,
+    media: [{ id: "f0", kind: "video" }],
+    files: { f0: "assets/media/f0.mp4" },
+    data: { beats: [
+      { start: 0, seconds: 3, visual: "footage", media: "f0", from: 0 },
+      { start: 3, seconds: 4, visual: "footage", media: "f0", from: 12.5 },
+      { start: 7, seconds: 3, visual: "end", media: null },
+    ] },
+  };
+  const html = beatVideos(spec);
+  assert.doesNotMatch(html.split("\n")[0], /data-media-start/);
+  // Starts 0.2 s early, so the trim starts 0.2 s earlier too.
+  assert.match(html, /id="bv1"[^>]*data-start="2.8"[^>]*data-media-start="12.3"/);
+  const voices = footageVoices(spec.data.beats, spec.files, { f0: "video" });
+  assert.deepEqual(voices.map((v) => [v.beat, v.from, v.seconds, v.at]), [[0, 0, 3, 0], [1, 12.5, 4, 3]]);
+});
+
+test("prepareAudio: footage beats carry the clip's own sound and its words", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+  const work = await mkdtemp(join(tmpdir(), "ft-"));
+  await mkdir(join(work, "assets", "media"), { recursive: true });
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x568:r=30:d=8", "-f", "lavfi", "-i", "sine=frequency=200:duration=8", "-shortest", "-c:v", "libx264", "-c:a", "aac", join(work, "assets", "media", "f0.mp4")]);
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/footage-spec.json", import.meta.url), "utf8")));
+  const cuts = [];
+  const r = await prepareAudio({ ...spec, data: { ...spec.data, music: { mood: "none" } }, files: { f0: "assets/media/f0.mp4", f1: "assets/media/f0.mp4" } }, work, {
+    words: async () => [{ w: "Hello", start: 0.1, end: 0.4 }, { w: "there.", start: 0.4, end: 0.8 }],
+    cut: async (file, from, seconds, out) => {
+      cuts.push([from, seconds]);
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", out]);
+    },
+  });
+  assert.deepEqual(cuts, [[0, 2.6], [2.6, 4.4], [2, 3]]);
+  assert.equal(r.spec.audio.voice, "footage");
+  assert.equal(r.spec.audio.words.filter((w) => w.w === "Hello").length, 3);
+  assert.ok(r.mix);
 });

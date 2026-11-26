@@ -53,7 +53,10 @@ export function beatVideos(spec, lead = 0.2) {
       if (!file || kinds[b.media] !== "video") return "";
       const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
       const len = Number(b.seconds) + (Number(b.start) - start);
-      return `<video id="bv${i}" class="vid clip" src="${file}" muted playsinline data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}"></video>`;
+      // The owner's footage plays a part of its clip: `from` seconds in (less the lead, so the cut lands on it).
+      const from = Number(b.from);
+      const trim = Number.isFinite(from) && from > 0 ? ` data-media-start="${Number(Math.max(0, from - (Number(b.start) - start)).toFixed(3))}"` : "";
+      return `<video id="bv${i}" class="vid clip" src="${file}" muted playsinline data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}"${trim} data-track-index="${1 + i}"></video>`;
     })
     .filter(Boolean)
     .join("\n      ");
