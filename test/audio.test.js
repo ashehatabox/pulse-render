@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 
 import { MUSIC, ceiling, peakTrim, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
-import { footageVoices, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
+import { footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
 
 const hasFfmpeg = (() => {
@@ -380,4 +380,11 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
   assert.equal(r.spec.audio.voice, "footage");
   assert.equal(r.spec.audio.words.filter((w) => w.w === "Hello").length, 3);
   assert.ok(r.mix);
+});
+
+test("footage: a long video for shorts keeps up to 15 minutes, others 3", () => {
+  assert.equal(keepSeconds({}), 180);
+  assert.equal(keepSeconds({ maxSeconds: 600 }), 600);
+  assert.equal(keepSeconds({ maxSeconds: 5000 }), 900);
+  assert.equal(keepSeconds({ maxSeconds: "x" }), 180);
 });

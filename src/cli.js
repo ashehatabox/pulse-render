@@ -21,7 +21,7 @@ import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
 import { normalizeSpec } from "./spec.js";
-import { MAX_FOOTAGE_SECONDS, footageSheet, normalizeArgs, realWords, sceneTimes } from "./footage.js";
+import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 
 const { values: args } = parseArgs({
   options: {
@@ -101,7 +101,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     const raw = join(work, `${m.id}-raw`);
     await writeFile(raw, Buffer.from(await res.arrayBuffer()));
     const file = join(work, `${m.id}.mp4`);
-    await run("ffmpeg", normalizeArgs(raw, file, MAX_FOOTAGE_SECONDS), { quiet: true });
+    await run("ffmpeg", normalizeArgs(raw, file, keepSeconds(spec.data)), { quiet: true });
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
     await footageSheet(file, sheet, info.durationSeconds);
