@@ -93,11 +93,13 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   let loud = info.hasAudio ? await loudness(video) : null;
   const target = full.data?.loudness ?? {};
   const trim = full.audio?.mix && loud ? levelTrim(loud, target.lufs ?? -14, target.truePeak ?? -1.5) : 0;
+  if (loud) console.log(`Loudness after the encode: ${loud.lufs} LUFS, ${loud.truePeak} dBTP; gain ${trim} dB.`);
   if (trim) {
     // Off the loudness or true-peak target after the encode: mux again with a small gain.
     await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, trim);
     info = await probe(video);
     loud = await loudness(video);
+    console.log(`Loudness after the gain: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
   }
   await stills(video, poster, sheet, info.durationSeconds);
   return { video, poster, sheet, info, sound: loud, spec: full };
