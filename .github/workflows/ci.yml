@@ -145,6 +145,18 @@ jobs:
           cat out/translate/result.json
           node -e "const r=require('./out/translate/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/translate/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/translate/contact.png
+      - name: Sample render, translated video in Japanese (type 14; checks the CJK fonts install and captions without spaces)
+        run: |
+          mkdir -p /tmp/trja
+          cp /tmp/ft/edit/f0.mp4 /tmp/trja/f0.mp4
+          # Tones stand in for the Gemini lines (Kokoro has no usable Japanese voice here); the captions come from the script text.
+          ffmpeg -v error -f lavfi -i "sine=frequency=300:duration=3.2,volume=0.3" -ar 24000 -ac 1 /tmp/trja/vo0.wav
+          ffmpeg -v error -f lavfi -i "sine=frequency=260:duration=4.2,volume=0.3" -ar 24000 -ac 1 /tmp/trja/vo1.wav
+          node src/cli.js --spec test/fixtures/translate-ja-spec.json --media /tmp/trja --out out/translate-ja
+          cat out/translate-ja/result.json
+          fc-list :lang=ja family | head -3 | grep -q . || { echo "No Japanese font on the runner"; exit 1; }
+          node -e "const g=require('./out/translate-ja/spec.json').audio.groups; const l=g.map(x=>x.words.map(w=>w.w).join('')); console.log(l); if(l.length<3||l.some(x=>/ /.test(x)||[...x].length>16)){console.error('Japanese captions off');process.exit(1)}"
+          ffmpeg -v error -i out/translate-ja/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/translate-ja/contact.png
       - name: Sample render, talking to camera (type 3, the prepared stand-in clip, jump-cut punch-ins)
         run: |
           mkdir -p /tmp/th

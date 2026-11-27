@@ -23,6 +23,7 @@ import { loudness, probe, readBytes, renderProject, run, stills } from "./render
 import { normalizeSpec, timingOf } from "./spec.js";
 import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
+import { ensureFonts } from "./lang.js";
 
 const { values: args } = parseArgs({
   options: {
@@ -59,6 +60,8 @@ async function localMedia(spec) {
 
 async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   const work = await mkdtemp(join(tmpdir(), "pulse-render-"));
+  // A video in Chinese, Japanese, Hindi… needs that script's fonts on the runner (installed only when missing).
+  if (spec.data?.language) await ensureFonts(spec.data.language);
   // Type 12: cut the owner out of their clip and stand them in front of the picture first.
   const green = greenScreenPlan(spec);
   if (green) {
