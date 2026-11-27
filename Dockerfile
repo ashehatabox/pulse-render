@@ -6,7 +6,7 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ffmpeg chromium fonts-noto-core fonts-noto-color-emoji ca-certificates \
+      ffmpeg chromium libegl1 libgles2 fonts-noto-core fonts-noto-color-emoji ca-certificates \
       python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
