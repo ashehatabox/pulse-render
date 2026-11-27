@@ -60,6 +60,7 @@ copied into every project as `assets/fonts/`.
 | `faceless-narrated` + footage beats | 7 Owner footage edit: beats with visual `footage`, media `f<n>`, `from` (seconds into the clip; written as `data-media-start`); with `data.footageAudio` each beat plays its own part of the clip's sound, captioned | V3 |
 | `screen-demo` | 10 Screen demo: footage beats from the owner's screen recording, shown whole (never cropped) inside a panel with a small zoom toward a different part each step; their own sound (`footageAudio`), captions, a headline per step above the screen, end card | V3 |
 | any footage template + `data.greenScreen` | 12 Green-screen (work in progress): {person: clip media id, background: picture media id, side}. Before the build, MediaPipe's selfie segmenter (Apache 2.0, CPU, no key; model downloaded at run time) makes a person mask (biggest shape only, bottom edge faded) and ffmpeg stands the person in front of the picture at the video's size; the result replaces the clip | V3 |
+| (any template) + `data.language` | 14 Translated video and any non-English video: captions are read with the multilingual whisper model in that language; Arabic, Hebrew, Persian and Urdu captions and headlines read right to left. Type 14 uses `faceless-narrated` with footage beats under Gemini voice lines (`vo<beat>`) made by Pulse | V3 |
 
 Media videos for beats are written into the HTML by the worker where a
 template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per

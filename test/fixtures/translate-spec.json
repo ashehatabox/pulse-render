@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "renderId": "local-translate",
+  "type": 14,
+  "template": "faceless-narrated",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 11,
+  "brand": {
+    "name": "Maple Crumb Bakery (demo)",
+    "ground": "#2b1d14",
+    "ink": "#ffffff",
+    "accent": "#f2a93b",
+    "cta": "Pide con antelación",
+    "url": "maplecrumb.example"
+  },
+  "text": {
+    "title": "Lo que nadie ve",
+    "subtitle": ""
+  },
+  "media": [
+    {
+      "id": "f0",
+      "kind": "video",
+      "name": "Your video"
+    },
+    {
+      "id": "vo0",
+      "kind": "audio",
+      "name": "Voice, beat 1"
+    },
+    {
+      "id": "vo1",
+      "kind": "audio",
+      "name": "Voice, beat 2"
+    }
+  ],
+  "data": {
+    "variant": null,
+    "language": "es",
+    "beats": [
+      {
+        "start": 0,
+        "seconds": 2.6,
+        "visual": "footage",
+        "media": "f0",
+        "from": 0,
+        "search": "",
+        "onScreen": "Lo que nadie ve",
+        "voiceover": "Cada pan empieza la noche anterior."
+      },
+      {
+        "start": 2.6,
+        "seconds": 4.4,
+        "visual": "footage",
+        "media": "f0",
+        "from": 2.6,
+        "search": "",
+        "onScreen": "",
+        "voiceover": "Doblo la masa a mano tres veces, y luego reposa hasta la mañana."
+      },
+      {
+        "start": 7,
+        "seconds": 3.5,
+        "visual": "end",
+        "media": null,
+        "search": "",
+        "onScreen": "",
+        "voiceover": ""
+      }
+    ],
+    "cta": "Pide con antelación",
+    "captions": true,
+    "credits": [],
+    "voice": {
+      "engine": "gemini",
+      "voice": "Kore",
+      "speed": 0.95
+    },
+    "music": {
+      "mood": "calm",
+      "volume": 0.3,
+      "duckDb": 12
+    },
+    "loudness": {
+      "lufs": -14,
+      "truePeak": -1.5
+    }
+  }
+}
