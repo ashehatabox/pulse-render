@@ -85,3 +85,42 @@ test("pulse client: signs requests and surfaces errors", async () => {
   const thin = async () => new Response(JSON.stringify({ spec: base }), { status: 200 });
   await assert.rejects(fetchManifest("https://x", "r1", "k", thin), /incomplete/);
 });
+
+test("timing: the retimed beats and the real length go back to Pulse", async () => {
+  const { timingOf } = await import("../src/spec.js");
+  const full = { durationSeconds: 12.3, data: { beats: [{ start: 0, seconds: 3.456, visual: "stock" }, { start: 3.456, seconds: 4, visual: "end" }] }, audio: { groups: [{}, {}, {}] } };
+  const t = timingOf(full, 12.34);
+  assert.equal(t.durationSeconds, 12.34);
+  assert.deepEqual(t.beats, [{ start: 0, seconds: 3.46, visual: "stock" }, { start: 3.46, seconds: 4, visual: "end" }]);
+  assert.equal(t.captions, 3);
+  // No beats, no measured length: the spec's own length.
+  assert.deepEqual(timingOf({ durationSeconds: 5 }, 0), { durationSeconds: 5, beats: [], captions: 0 });
+  // Never more than 60 beats.
+  assert.equal(timingOf({ data: { beats: Array.from({ length: 80 }, () => ({ start: 0, seconds: 1 })) } }, 9).beats.length, 60);
+});
+
+test("green-screen: plan and composite filter (type 12)", async () => {
+  const { greenScreenPlan, compositeFilter } = await import("../src/greenscreen.js");
+  const media = [{ id: "f0", kind: "video" }, { id: "bg", kind: "image" }];
+  assert.equal(greenScreenPlan({ data: {} }), null);
+  assert.deepEqual(greenScreenPlan({ width: 1080, height: 1920, media, data: { greenScreen: { person: "f0", background: "bg" } } }), { person: "f0", background: "bg", side: "centre" });
+  assert.equal(greenScreenPlan({ width: 1920, height: 1080, media, data: { greenScreen: { person: "f0", background: "bg" } } }).side, "right");
+  assert.throws(() => greenScreenPlan({ media, data: { greenScreen: { person: "bg", background: "f0" } } }), /clip/);
+  assert.throws(() => greenScreenPlan({ media, data: { greenScreen: { person: "f0", background: "nope" } } }), /picture/);
+  const tall = compositeFilter(1080, 1920, "centre", "#2b1d14");
+  assert.match(tall, /color=c=0x2b1d14:s=1080x1920/);
+  // The picture fits the width; a tall one scrolls down the 644 px band over the clip.
+  assert.match(tall, /scale=1080:-2,setsar=1,crop=1080:'min\(ih,644\)':0:'max\(0,ih-644\)\*min\(1,max\(0,t-1\)\/10\.00\)',pad=1080:644/);
+  assert.match(tall, /overlay=x=0:y=412:shortest=1/);
+  assert.match(tall, /crop='min\(iw,ih\*3\/4\)':ih,scale=-2:730,format=rgba/);
+  assert.match(tall, /overlay=x=\(W-overlay_w\)\/2:y=H-overlay_h:shortest=1/);
+  // Wide: picture on the left under the headline (from 36% down), person on the right.
+  const wide = compositeFilter(1920, 1080, "right");
+  assert.match(wide, /pad=1190:692:/);
+  assert.match(wide, /overlay=x=0:y=388:/);
+  assert.match(wide, /overlay=x=W-overlay_w\*0\.95:y=H-overlay_h/);
+  // Square: the same side by side, the picture from 40% down.
+  const square = compositeFilter(1080, 1080, "right");
+  assert.match(square, /pad=648:648:/);
+  assert.match(square, /scale=-2:778,/);
+});

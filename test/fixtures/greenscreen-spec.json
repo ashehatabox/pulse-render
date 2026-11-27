@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "renderId": "local-green",
+  "type": 12,
+  "template": "faceless-narrated",
+  "size": "9:16",
+  "quality": "draft",
+  "durationSeconds": 13,
+  "brand": {
+    "name": "Maple Crumb Bakery (demo)",
+    "ground": "#2b1d14",
+    "ink": "#ffffff",
+    "accent": "#f2a93b",
+    "cta": "Order ahead",
+    "url": "maplecrumb.example"
+  },
+  "text": {
+    "title": "What's in the oven this week",
+    "subtitle": ""
+  },
+  "media": [
+    {
+      "id": "f0",
+      "kind": "video",
+      "name": "Your clip"
+    },
+    {
+      "id": "bg",
+      "kind": "image",
+      "name": "This week's menu"
+    }
+  ],
+  "data": {
+    "variant": null,
+    "footageAudio": true,
+    "beats": [
+      {
+        "start": 0,
+        "seconds": 3,
+        "visual": "footage",
+        "media": "f0",
+        "from": 0,
+        "search": "",
+        "onScreen": "What's in the oven this week",
+        "voiceover": ""
+      },
+      {
+        "start": 3,
+        "seconds": 3.5,
+        "visual": "footage",
+        "media": "f0",
+        "from": 3,
+        "search": "",
+        "onScreen": "",
+        "voiceover": ""
+      },
+      {
+        "start": 6.5,
+        "seconds": 3.3,
+        "visual": "footage",
+        "media": "f0",
+        "from": 6.5,
+        "search": "",
+        "onScreen": "Order ahead for Saturday",
+        "voiceover": ""
+      },
+      {
+        "start": 9.8,
+        "seconds": 3.2,
+        "visual": "end",
+        "media": null,
+        "search": "",
+        "onScreen": "",
+        "voiceover": ""
+      }
+    ],
+    "cta": "Order ahead",
+    "captions": true,
+    "credits": [],
+    "voice": null,
+    "music": {
+      "mood": "warm",
+      "volume": 0.35,
+      "duckDb": 12
+    },
+    "loudness": {
+      "lufs": -14,
+      "truePeak": -1.5
+    },
+    "greenScreen": {
+      "person": "f0",
+      "background": "bg"
+    }
+  }
+}

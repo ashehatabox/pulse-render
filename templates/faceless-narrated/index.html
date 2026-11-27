@@ -163,6 +163,16 @@
         top: calc(var(--unit) * 8);
         right: 40%;
       }
+      .green .cap {
+        top: 56.5%;
+      }
+      .wide.green .cap,
+      .square.green .cap {
+        top: auto;
+        bottom: calc(var(--unit) * 7);
+        left: calc(var(--unit) * 4);
+        right: 42%;
+      }
       .square .cap {
         top: auto;
         bottom: calc(var(--unit) * 10);
@@ -243,6 +253,8 @@
       root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
       if (S.width > S.height) box.classList.add("wide");
       else if (S.height / S.width < 1.4) box.classList.add("square");
+      // Type 12: the worker put a picture under the headline and the person at the bottom; captions sit between.
+      if (S.data && S.data.greenScreen) box.classList.add("green");
       if (S.brand.font) box.style.fontFamily = '"' + S.brand.font + '", "Pulse Sans", sans-serif';
 
       const tl = gsap.timeline({ paused: true });

@@ -17,10 +17,10 @@ export function run(cmd, args, opts = {}) {
     child.stdout.on("data", keep);
     child.stderr.on("data", keep);
     child.on("error", reject);
-    child.on("close", (code) => {
+    child.on("close", (code, signal) => {
       const out = tail.join("");
       if (code === 0) resolve(out);
-      else reject(new Error(`${cmd} ${args[0] ?? ""} failed (exit ${code}): ${out.slice(-1500)}`));
+      else reject(new Error(`${cmd} ${args.find((a) => !a.startsWith("-")) ?? ""} failed (${signal ? `killed by ${signal}` : `exit ${code}`}): ${out.slice(signal ? -5000 : -1500)}`));
     });
   });
 }

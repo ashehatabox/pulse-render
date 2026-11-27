@@ -28,7 +28,9 @@ jobs:
       - name: Install the audio tools (Kokoro voices, faster-whisper)
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install -q kokoro-onnx soundfile faster-whisper numpy
+          "$RUNNER_TEMP/py/bin/pip" install -q kokoro-onnx soundfile faster-whisper numpy mediapipe
+          # MediaPipe (green-screen cut-out, type 12) needs the EGL/GLES libraries and a Mesa EGL driver even on the CPU (without the driver it crashed on the runner).
+          (dpkg -s libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null 2>&1 || timeout 240 sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null 2>&1 || (timeout 180 sudo apt-get update -qq && timeout 240 sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null)) || echo "EGL libraries not installed; green-screen renders will fail"
           echo "HYPERFRAMES_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
           echo "PULSE_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
       - name: Tests (unit + end to end against a stand-in Pulse)
@@ -122,6 +124,16 @@ jobs:
           cat out/screen-demo/result.json
           node -e "const r=require('./out/screen-demo/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/screen-demo/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/screen-demo/contact.png
+      - name: Sample render, green-screen (type 12, the prepared stand-in clip in front of a stand-in picture)
+        run: |
+          mkdir -p /tmp/gs
+          cp /tmp/ft/edit/f0.mp4 /tmp/gs/f0.mp4
+          # A test pattern stands in for the picture; with no person in the stand-in clip, this checks the cut-out and composite run end to end.
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1080x2000:r=1" -frames:v 1 -q:v 3 /tmp/gs/bg.jpg
+          node src/cli.js --spec test/fixtures/greenscreen-spec.json --media /tmp/gs --out out/greenscreen
+          cat out/greenscreen/result.json
+          node -e "const r=require('./out/greenscreen/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/greenscreen/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/greenscreen/contact.png
       - name: Sample render, translated video (type 14, the prepared stand-in clip, Spanish captions)
         run: |
           mkdir -p /tmp/tr

@@ -20,7 +20,8 @@ import { prepareAudio, muxAudio, levelTrim, whisperWords } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
-import { normalizeSpec } from "./spec.js";
+import { normalizeSpec, timingOf } from "./spec.js";
+import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 
 const { values: args } = parseArgs({
@@ -58,6 +59,22 @@ async function localMedia(spec) {
 
 async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   const work = await mkdtemp(join(tmpdir(), "pulse-render-"));
+  // Type 12: cut the owner out of their clip and stand them in front of the picture first.
+  const green = greenScreenPlan(spec);
+  if (green) {
+    const files = {};
+    for (const id of [green.person, green.background]) {
+      const res = await fetchImpl(mediaUrls[id]);
+      if (!res.ok) throw new Error(`Couldn't download "${id}" (HTTP ${res.status}).`);
+      files[id] = join(work, `${id}-in`);
+      await writeFile(files[id], Buffer.from(await res.arrayBuffer()));
+    }
+    const made = await makeGreenScreen(green, files, spec, work);
+    const local = `file://${made}`;
+    mediaUrls = { ...mediaUrls, [green.person]: local };
+    const outer = fetchImpl;
+    fetchImpl = async (url, init) => (url === local ? new Response(await readFile(made), { headers: { "content-type": "video/mp4" } }) : outer(url, init));
+  }
   // Templates that have no sound of their own (the smoke test) skip the audio layer.
   const sound = spec.template !== "smoke-test" && process.env.PULSE_NO_AUDIO !== "1";
   const full = await buildProject(spec, work, mediaUrls, fetchImpl, sound ? { prepare: (f, dir) => prepareAudio(f, dir) } : {});
@@ -76,11 +93,28 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   let loud = info.hasAudio ? await loudness(video) : null;
   const target = full.data?.loudness ?? {};
   const trim = full.audio?.mix && loud ? levelTrim(loud, target.lufs ?? -14, target.truePeak ?? -1.5) : 0;
-  if (trim) {
-    // Off the loudness or true-peak target after the encode: mux again with a small gain.
+  if (loud) console.log(`Loudness after the encode: ${loud.lufs} LUFS, ${loud.truePeak} dBTP; gain ${trim} dB.`);
+  const tp = target.truePeak ?? -1.5;
+  if (trim < 0) {
+    // Over the true-peak target after the encode (a few transients): limit the peaks instead of turning the whole mix down,
+    // which left a -14.1 LUFS mix at -15.9 on CI. Only if that still misses, fall back to the gain.
+    await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, 0, tp - 2);
+    info = await probe(video);
+    loud = await loudness(video);
+    console.log(`Loudness after the peak limiter: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
+    const still = levelTrim(loud, target.lufs ?? -14, tp);
+    if (still) {
+      await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, still, tp - 2);
+      info = await probe(video);
+      loud = await loudness(video);
+      console.log(`Loudness after the limiter and ${still} dB: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
+    }
+  } else if (trim > 0) {
+    // A quiet short mix: mux again a little louder, within the true-peak target.
     await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, trim);
     info = await probe(video);
     loud = await loudness(video);
+    console.log(`Loudness after the gain: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
   }
   await stills(video, poster, sheet, info.durationSeconds);
   return { video, poster, sheet, info, sound: loud, spec: full };
@@ -123,7 +157,7 @@ async function local() {
     return;
   }
   const result = await makeVideo(spec, urls, out, fetchImpl);
-  await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound }, null, 2));
+  await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound, timing: timingOf(result.spec, result.info.durationSeconds) }, null, 2));
   await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
   console.log(JSON.stringify({ ok: true, out, ...result.info, loudness: result.sound }));
 }
@@ -152,7 +186,7 @@ async function fromPulse() {
     await upload(manifest.uploads.video, await readBytes(r.video), "video/mp4");
     if (manifest.uploads.poster) await upload(manifest.uploads.poster, await readBytes(r.poster), "image/jpeg");
     if (manifest.uploads.sheet) await upload(manifest.uploads.sheet, await readBytes(r.sheet), "image/jpeg");
-    await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
+    await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, timing: timingOf(r.spec, r.info.durationSeconds), runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
     console.log("Done.");
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

@@ -84,3 +84,18 @@ export function normalizeSpec(raw) {
     data: raw.data && typeof raw.data === "object" ? raw.data : {},
   };
 }
+
+/**
+ * What the worker actually made, for Pulse to keep: the final length and each
+ * beat's start and length after retiming to the voice, the owner's recording
+ * or their footage (the plan's own times can differ). At most 60 beats.
+ */
+export function timingOf(full, videoSeconds) {
+  const round = (n) => Math.round(Number(n) * 100) / 100;
+  const beats = Array.isArray(full?.data?.beats) ? full.data.beats : [];
+  return {
+    durationSeconds: round(Number.isFinite(Number(videoSeconds)) && Number(videoSeconds) > 0 ? videoSeconds : full?.durationSeconds ?? 0),
+    beats: beats.slice(0, 60).map((b) => ({ start: round(b.start ?? 0), seconds: round(b.seconds ?? 0), visual: typeof b.visual === "string" ? b.visual.slice(0, 20) : null })),
+    captions: Array.isArray(full?.audio?.groups) ? full.audio.groups.length : 0,
+  };
+}

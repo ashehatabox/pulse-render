@@ -14,6 +14,9 @@ Private: customer renders never go through `ashehatabox/video-studio`.
 4. ffmpeg makes a poster frame and a contact sheet, and measures loudness.
 5. It uploads the MP4, poster and sheet with the upload links, then calls
    `POST /api/video/render-callback` (signed) with the result or the error.
+   The result carries `timing` {durationSeconds, beats[] {start, seconds, visual},
+   captions}: the beats as rendered, after retiming to the voice, the owner's
+   recording or their footage.
 
 The worker holds no database keys. Both calls are signed with one shared
 secret, `RENDER_WEBHOOK_SECRET` (HMAC-SHA256 over `<timestamp>.<body>`,
@@ -56,6 +59,7 @@ copied into every project as `assets/fonts/`.
 | `prepare-footage` | 7 and other V3 types, step 1 (no video made): each of the owner's clips (media `f0…`, kind video) is cleaned (H.264, 30 fps, short GOP, ≤1920 px, ≤180 s, or `data.maxSeconds` up to 900 s for a long video cut into shorts) and uploaded to `uploads.<id>`, a contact sheet to `uploads.<id>-sheet`; the callback carries `prepared: true` and `footage[]` {id, seconds, width, height, hasAudio, words[], scenes[]} | V3 |
 | `faceless-narrated` + footage beats | 7 Owner footage edit: beats with visual `footage`, media `f<n>`, `from` (seconds into the clip; written as `data-media-start`); with `data.footageAudio` each beat plays its own part of the clip's sound, captioned | V3 |
 | `screen-demo` | 10 Screen demo: footage beats from the owner's screen recording, shown whole (never cropped) inside a panel with a small zoom toward a different part each step; their own sound (`footageAudio`), captions, a headline per step above the screen, end card | V3 |
+| any footage template + `data.greenScreen` | 12 Green-screen: {person: clip media id, background: picture media id, side}. Before the build, MediaPipe's selfie segmenter (Apache 2.0, CPU, no key; model downloaded at run time; needs libegl1/libgles2) makes a person mask (biggest shape only, bottom edge faded) and ffmpeg stands the person in front of the picture at the video's size; the result replaces the clip. Tall videos stack headline, picture (fit to width, a tall one scrolls), captions and the person; wide and square put the picture on the left and the person on the right (a landscape clip is cut to 3:4 around its middle) | V3 |
 | (any template) + `data.language` | 14 Translated video and any non-English video: captions are read with the multilingual whisper model in that language; Arabic, Hebrew, Persian and Urdu captions and headlines read right to left. Type 14 uses `faceless-narrated` with footage beats under Gemini voice lines (`vo<beat>`) made by Pulse | V3 |
 
 Media videos for beats are written into the HTML by the worker where a

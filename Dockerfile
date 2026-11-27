@@ -6,14 +6,14 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ffmpeg chromium fonts-noto-core fonts-noto-color-emoji ca-certificates \
+      ffmpeg chromium libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri fonts-noto-core fonts-noto-color-emoji ca-certificates \
       python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
 # Voice (Kokoro, free and local) and word-timed captions (faster-whisper),
 # used from V1 on. Installed here so the server image needs nothing at run time.
 RUN python3 -m venv /opt/tools \
-    && /opt/tools/bin/pip install --no-cache-dir kokoro-onnx soundfile faster-whisper numpy
+    && /opt/tools/bin/pip install --no-cache-dir kokoro-onnx soundfile faster-whisper numpy mediapipe
 ENV HYPERFRAMES_PYTHON=/opt/tools/bin/python \
     HYPERFRAMES_BROWSER_PATH=/usr/bin/chromium \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Person cut-out masks for a clip (type 12, green-screen), with MediaPipe's
+selfie segmenter (Apache 2.0, runs on the CPU, no key).
+
+Usage: cutout.py <clip.mp4> <mask.mp4> <model.tflite> [width]
+Writes a greyscale mask video (white = person) the same length and frame
+rate as the clip, at <width> px wide (default 512; ffmpeg scales it back up).
+Prints JSON: {"frames": n, "person": share of frames with a person in them}.
+"""
+import json
+import subprocess
+import sys
+
+import cv2
+import numpy as np
+import mediapipe as mp
+from mediapipe.tasks.python import BaseOptions
+from mediapipe.tasks.python.vision import ImageSegmenter, ImageSegmenterOptions, RunningMode
+
+
+def probe(path):
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate", "-of", "json", path],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    s = json.loads(out)["streams"][0]
+    num, den = s["r_frame_rate"].split("/")
+    return int(s["width"]), int(s["height"]), float(num) / float(den or 1)
+
+
+def main():
+    src, dst, model = sys.argv[1], sys.argv[2], sys.argv[3]
+    width = int(sys.argv[4]) if len(sys.argv) > 4 else 512
+    w0, h0, fps = probe(src)
+    w = width - width % 2
+    h = int(round(h0 * w / w0 / 2)) * 2
+    reader = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        stdout=subprocess.PIPE,
+    )
+    writer = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{w}x{h}", "-r", f"{fps}", "-i", "-",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-g", "15", dst],
+        stdin=subprocess.PIPE,
+    )
+    options = ImageSegmenterOptions(
+        base_options=BaseOptions(model_asset_path=model),
+        running_mode=RunningMode.VIDEO,
+        output_confidence_masks=True,
+        output_category_mask=False,
+    )
+    size = w * h * 3
+    fade_from = h - max(2, int(h * 0.07))
+    fade = np.linspace(1.0, 0.0, h - fade_from, dtype=np.float32)[:, None]
+    frames = 0
+    person = 0
+    prev = None
+    with ImageSegmenter.create_from_options(options) as seg:
+        while True:
+            buf = reader.stdout.read(size)
+            if len(buf) < size:
+                break
+            rgb = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)
+            # Keep the frame alive while MediaPipe reads it (the image may point at this memory, not copy it).
+            frame = np.ascontiguousarray(rgb)
+            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
+            result = seg.segment_for_video(image, int(frames * 1000 / fps))
+            # Copy out of MediaPipe's buffer: it's freed with the result, and `prev` keeps the mask for the next frame.
+            conf = np.array(result.confidence_masks[0].numpy_view(), dtype=np.float32, copy=True).reshape(h, w)
+            # A little smoothing over time keeps the edge from shimmering.
+            conf = conf if prev is None else 0.65 * conf + 0.35 * prev
+            prev = conf
+            # Soft edge: below 0.5 is background, above 0.8 is the person (stricter, so walls and props drop out).
+            alpha = np.clip((conf - 0.5) / 0.3, 0.0, 1.0)
+            # Keep only the biggest shape (the person): drops plants, cups and patches of wall.
+            n, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8), 8)
+            if n > 2:
+                keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+                near = cv2.dilate((labels == keep).astype(np.uint8), np.ones((9, 9), np.uint8))
+                alpha = alpha * near
+            # Fade the bottom edge so a cut through a desk or the frame's edge doesn't show.
+            alpha[fade_from:] *= fade
+            if alpha.mean() > 0.02:
+                person += 1
+            writer.stdin.write((alpha * 255).astype(np.uint8).tobytes())
+            frames += 1
+    writer.stdin.close()
+    writer.wait()
+    reader.wait()
+    if writer.returncode != 0:
+        raise SystemExit("ffmpeg couldn't write the mask.")
+    print(json.dumps({"frames": frames, "person": round(person / frames, 3) if frames else 0}))
+
+
+if __name__ == "__main__":
+    main()
