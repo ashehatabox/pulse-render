@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, realWords } from "./footage.js";
+import { endsClause, endsSentence, lang, noSpaces, splitWords } from "./lang.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const MUSIC = JSON.parse(readFileSync(join(HERE, "music.json"), "utf8"));
@@ -126,15 +127,15 @@ export function audioLevels(file, fps = 30, maxSeconds = MAX_OWN_SECONDS) {
   });
 }
 
-const tokens = (text) => text.split(/\s+/).filter(Boolean);
+const tokens = (text, language) => splitWords(text, language);
 
 /**
  * Puts the heard word times onto the script's own words. When whisper heard
  * the same number of words, each word takes its time; otherwise the words are
  * spread over the heard span by length (a fair guess that never drifts far).
  */
-export function alignWords(text, heard = [], lineSeconds = 0) {
-  const words = tokens(text);
+export function alignWords(text, heard = [], lineSeconds = 0, language = "") {
+  const words = tokens(text, language);
   if (words.length === 0) return [];
   if (heard.length === words.length) return words.map((w, i) => ({ w, start: fix(heard[i].start), end: fix(Math.max(heard[i].end, heard[i].start + 0.05)) }));
   const from = heard.length ? heard[0].start : 0;
@@ -153,9 +154,13 @@ export function alignWords(text, heard = [], lineSeconds = 0) {
 /**
  * Caption groups: break at a sentence end or after `max` words; a one-word
  * leftover joins the group before it. Each group stays up at least 0.7 s,
- * never past the next group's start.
+ * never past the next group's start. Languages without spaces (Chinese,
+ * Japanese, Thai…) group by characters instead: up to `maxChars` per line.
  */
-export function captionGroups(words = [], max = 6) {
+export function captionGroups(words = [], max = 6, { language = "", maxChars = 14 } = {}) {
+  const byChars = noSpaces(language);
+  const size = (g) => (byChars ? [...g.map((w) => w.w).join("")].length : g.length);
+  const limit = byChars ? maxChars : max;
   const groups = [];
   let cur = [];
   const close = () => {
@@ -163,13 +168,17 @@ export function captionGroups(words = [], max = 6) {
     cur = [];
   };
   for (const w of words) {
+    if (byChars && cur.length && size([...cur, w]) > limit) close();
+    // A long line breaks after a comma rather than leaving a short tail ("パンはどれも、" / "前の晩から始まります。").
+    else if (byChars && cur.length && endsClause(cur.at(-1).w) && size(cur) >= limit / 2) close();
     cur.push(w);
-    if (/[.!?…]["')\]]?$/.test(w.w) || cur.length >= max) close();
+    if (endsSentence(w.w) || (!byChars && cur.length >= max)) close();
   }
   close();
   for (let i = groups.length - 1; i > 0; i--) {
     const prev = groups[i - 1];
-    if (groups[i].length === 1 && prev.length < max + 2 && !/[.!?…]["')\]]?$/.test(prev.at(-1).w)) {
+    const small = byChars ? size(groups[i]) <= 2 && size([...prev, ...groups[i]]) <= limit + 2 : groups[i].length === 1 && prev.length < max + 2;
+    if (small && !endsSentence(prev.at(-1).w)) {
       prev.push(...groups[i]);
       groups.splice(i, 1);
     }
@@ -272,8 +281,8 @@ export async function kokoro(text, voice, speed, outFile) {
 /** faster-whisper word times for one file (src/py/words.py). */
 /** The whisper model for a language: the English model for English, the multilingual one for the rest. */
 export function whisperModel(language) {
-  const lang = typeof language === "string" && /^[a-z]{2}$/.test(language) ? language : "en";
-  return lang === "en" ? { model: process.env.WHISPER_MODEL ?? "base.en", language: "" } : { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: lang };
+  const l = lang(language) || "en";
+  return l === "en" ? { model: process.env.WHISPER_MODEL ?? "base.en", language: "" } : { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }
 
 export async function whisperWords(file, language = "en") {
@@ -350,7 +359,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
   for (const v of voices) {
     // Captions in the video's language (a translated video speaks its new language).
     const heard = footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
-    const placed = v.text ? alignWords(v.text, heard, v.seconds) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
+    const placed = v.text ? alignWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
   }
 
@@ -373,7 +382,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
     data: { ...data, beats: timed.beats },
     audio: {
       words: allWords,
-      groups: data.captions === false ? [] : captionGroups(allWords),
+      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language }),
       track: track ? { id: track.id, title: track.title, mood } : null,
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
     },

@@ -400,7 +400,8 @@
           const s = document.createElement("span");
           s.textContent = w.w;
           inner.appendChild(s);
-          if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
+          // Chinese, Japanese, Thai… put no spaces between words.
+          if (wi < g.words.length - 1 && !/^(zh|ja|th|lo|my|km)\b/i.test((S.data && S.data.language) || "")) inner.appendChild(document.createTextNode(" "));
           tl.to(s, { color: S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
         });
         d.appendChild(inner);

@@ -1,0 +1,111 @@
+// Languages written without spaces between words (Chinese, Japanese, Thai,
+// Lao, Burmese, Khmer) and the fonts each script needs on the render machine.
+//
+// Captions for these languages are cut into words with Intl.Segmenter, shown
+// without spaces, and grouped by characters instead of words. The fonts are
+// installed on the GitHub runner only when a video needs them, so other
+// renders don't pay for the download.
+
+import { run } from "./render.js";
+
+const NO_SPACES = new Set(["zh", "ja", "th", "lo", "my", "km"]);
+
+/** The two-letter language of a spec value ("ja", "zh-TW" → "zh"), or "". */
+export function lang(language) {
+  const m = typeof language === "string" ? /^([a-z]{2})(?:[-_].*)?$/i.exec(language.trim()) : null;
+  return m ? m[1].toLowerCase() : "";
+}
+
+/** True when the language puts no spaces between words. */
+export function noSpaces(language) {
+  return NO_SPACES.has(lang(language));
+}
+
+const PUNCT = /^[\p{P}\p{S}\s]+$/u;
+
+/**
+ * The words of a script line. Spaced languages split on spaces; the others
+ * are cut with Intl.Segmenter, and punctuation stays on the word before it.
+ */
+export function splitWords(text, language) {
+  const t = typeof text === "string" ? text.trim() : "";
+  if (!t) return [];
+  if (!noSpaces(language) || typeof Intl?.Segmenter !== "function") return t.split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const { segment } of new Intl.Segmenter(lang(language), { granularity: "word" }).segment(t)) {
+    const s = segment.trim();
+    if (!s) continue;
+    if (PUNCT.test(s) && out.length) out[out.length - 1] += s;
+    else out.push(s);
+  }
+  return out;
+}
+
+/** The text between two caption words: a space, or nothing for languages without spaces. */
+export function wordGap(language) {
+  return noSpaces(language) ? "" : " ";
+}
+
+/** A sentence ends on this word (Latin, CJK and Devanagari full stops, question and exclamation marks). */
+export function endsSentence(word) {
+  return /[.!?…。！？।॥]["')\]」』）]?$/.test(word ?? "");
+}
+
+/** A clause ends on this word (commas, including the CJK ones): a good place to break a long caption. */
+export function endsClause(word) {
+  return /[,、，;；:：]["')\]」』）]?$/.test(word ?? "");
+}
+
+// Scripts → the Debian/Ubuntu font package that covers them, and a sample
+// language fontconfig can check for.
+const FONT_PACKAGES = [
+  { langs: ["zh", "ja", "ko"], pkg: "fonts-noto-cjk" },
+  { langs: ["hi", "mr", "ne", "bn", "pa", "gu", "ta", "te", "kn", "ml", "si", "th", "lo", "my", "km", "am", "hy", "ka", "he", "ar", "fa", "ur"], pkg: "fonts-noto-core" },
+];
+
+/** The font package a language needs beyond the default Latin fonts, or null. */
+export function fontPackage(language) {
+  const l = lang(language);
+  if (!l) return null;
+  return FONT_PACKAGES.find((p) => p.langs.includes(l))?.pkg ?? null;
+}
+
+/**
+ * Makes sure the render machine can draw the language's script. When
+ * fontconfig has no font for it and this is a CI runner, installs the Noto
+ * package (with a time limit). Never throws: a missing font is logged and the
+ * render carries on with the fallback.
+ */
+export async function ensureFonts(language, { runImpl = run, env = process.env, log = console.log } = {}) {
+  const l = lang(language);
+  const pkg = fontPackage(l);
+  if (!pkg) return { language: l, pkg: null, installed: false, present: true };
+  const has = async () => {
+    try {
+      const out = await runImpl("fc-list", [`:lang=${l}`, "family"], { quiet: true });
+      return typeof out === "string" && out.trim().length > 0;
+    } catch {
+      return false;
+    }
+  };
+  if (await has()) return { language: l, pkg, installed: false, present: true };
+  if (env.CI !== "true") {
+    log(`No font for "${l}" here; install ${pkg} for this language's captions.`);
+    return { language: l, pkg, installed: false, present: false };
+  }
+  try {
+    await runImpl("timeout", ["240", "sudo", "apt-get", "install", "-y", "-qq", "--no-install-recommends", pkg], { quiet: true });
+  } catch {
+    try {
+      await runImpl("timeout", ["180", "sudo", "apt-get", "update", "-qq"], { quiet: true });
+      await runImpl("timeout", ["240", "sudo", "apt-get", "install", "-y", "-qq", "--no-install-recommends", pkg], { quiet: true });
+    } catch (e) {
+      log(`Couldn't install ${pkg} (${e?.message ?? e}); "${l}" text may show as boxes.`);
+      return { language: l, pkg, installed: false, present: false };
+    }
+  }
+  await runImpl("fc-cache", ["-f"], { quiet: true }).catch(() => {});
+  const present = await has();
+  if (!present) log(`${pkg} installed but fontconfig still has no "${l}" font.`);
+  return { language: l, pkg, installed: true, present };
+}

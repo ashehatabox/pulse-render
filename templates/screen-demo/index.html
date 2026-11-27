@@ -384,13 +384,15 @@
 
       // Captions.
       const caps = document.getElementById("caps");
-      const plain = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      // Letters and digits of any script (a Latin-only match made every Arabic, Hindi or Japanese caption look like an empty line on screen and hid it).
+      const plain = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").trim();
       const onAt = (t) => B.find((b) => t >= b.start && t < b.start + b.seconds);
       const groups = (A.groups || []).filter((g) => {
         if (g.start >= endAt) return false;
         // When the line on screen already says these words, don't say them twice.
         const b = onAt(g.start + 0.01);
-        return !(b && plain(b.onScreen) === plain(g.words.map((w) => w.w).join(" ")));
+        const said = plain(g.words.map((w) => w.w).join(""));
+        return !(b && said && plain(b.onScreen) === said);
       });
       groups.forEach((g, gi) => {
         const d = document.createElement("div");
@@ -404,7 +406,8 @@
           s.className = "w";
           s.textContent = w.w;
           inner.appendChild(s);
-          if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
+          // Chinese, Japanese, Thai… put no spaces between words.
+          if (wi < g.words.length - 1 && !/^(zh|ja|th|lo|my|km)\b/i.test((S.data && S.data.language) || "")) inner.appendChild(document.createTextNode(" "));
           tl.to(s, { color: S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
         });
         d.appendChild(inner);

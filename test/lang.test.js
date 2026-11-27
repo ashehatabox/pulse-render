@@ -1,0 +1,108 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { endsSentence, ensureFonts, fontPackage, lang, noSpaces, splitWords, wordGap } from "../src/lang.js";
+import { alignWords, captionGroups, whisperModel } from "../src/audio.js";
+
+test("lang: two-letter code from the spec value", () => {
+  assert.equal(lang("ja"), "ja");
+  assert.equal(lang("zh-TW"), "zh");
+  assert.equal(lang("pt_BR"), "pt");
+  assert.equal(lang("Japanese"), "");
+  assert.equal(lang(undefined), "");
+});
+
+test("noSpaces and wordGap: Chinese, Japanese and Thai have no spaces; Korean and Hindi do", () => {
+  for (const l of ["zh", "ja", "th"]) {
+    assert.equal(noSpaces(l), true, l);
+    assert.equal(wordGap(l), "");
+  }
+  for (const l of ["ko", "hi", "es", "ar", ""]) assert.equal(noSpaces(l), false, l);
+  assert.equal(wordGap("es"), " ");
+});
+
+test("splitWords: Japanese cut into words with punctuation kept on the word before", () => {
+  const w = splitWords("毎朝、生地を三回たたみます。", "ja");
+  assert.ok(w.length > 4, w.join("|"));
+  assert.equal(w.join(""), "毎朝、生地を三回たたみます。");
+  assert.ok(w.every((x) => !/^[、。]/.test(x)), w.join("|"));
+  assert.ok(w.at(-1).endsWith("。"));
+  assert.deepEqual(splitWords("Cada pan empieza.", "es"), ["Cada", "pan", "empieza."]);
+  assert.deepEqual(splitWords("  ", "ja"), []);
+});
+
+test("endsSentence: Latin and CJK full stops", () => {
+  for (const w of ["now.", "why?", "す。", "吗？", "好！", "「はい。」", "है।"]) assert.equal(endsSentence(w), true, w);
+  for (const w of ["now", "、", "and,"]) assert.equal(endsSentence(w), false, w);
+});
+
+test("captionGroups: Japanese groups by characters and sentence ends, not six words", () => {
+  const text = "毎朝、生地を三回たたみます。パンは前の晩から始まります。";
+  const words = splitWords(text, "ja").map((w, i) => ({ w, start: i * 0.2, end: i * 0.2 + 0.18 }));
+  const g = captionGroups(words, 6, { language: "ja" });
+  const lines = g.map((x) => x.words.map((w) => w.w).join(""));
+  assert.equal(lines.join(""), text);
+  assert.ok(lines.every((l) => [...l].length <= 16), lines.join(" / "));
+  assert.deepEqual(lines, ["毎朝、生地を三回たたみます。", "パンは前の晩から始まります。"]);
+  const long = splitWords("パンはどれも、前の晩から始まります。", "ja").map((w, i) => ({ w, start: i * 0.2, end: i * 0.2 + 0.18 }));
+  assert.deepEqual(captionGroups(long, 6, { language: "ja" }).map((x) => x.words.map((w) => w.w).join("")), ["パンはどれも、", "前の晩から始まります。"]);
+  // The English rule is unchanged.
+  const en = "One two three four five six seven. Done".split(" ").map((w, i) => ({ w, start: i * 0.3, end: i * 0.3 + 0.25 }));
+  assert.equal(captionGroups(en).length, 2);
+});
+
+test("alignWords: a Japanese script line gets one time per word, not one for the whole line", () => {
+  const placed = alignWords("パンは前の晩から始まります。", [{ w: "パン", start: 0.1, end: 0.4 }, { w: "は前の晩から始まります", start: 0.4, end: 2.0 }], 2.1, "ja");
+  assert.ok(placed.length > 3);
+  assert.equal(placed[0].start, 0.1);
+  assert.ok(Math.abs(placed.at(-1).end - 2.0) < 0.01);
+});
+
+test("whisperModel: region codes use the multilingual model", () => {
+  assert.equal(whisperModel("zh-TW").language, "zh");
+  assert.equal(whisperModel("en-US").model, process.env.WHISPER_MODEL ?? "base.en");
+});
+
+test("fontPackage: CJK and Indic scripts", () => {
+  assert.equal(fontPackage("ja"), "fonts-noto-cjk");
+  assert.equal(fontPackage("ko"), "fonts-noto-cjk");
+  assert.equal(fontPackage("hi"), "fonts-noto-core");
+  assert.equal(fontPackage("es"), null);
+});
+
+test("ensureFonts: nothing to do when fontconfig has the script", async () => {
+  const calls = [];
+  const runImpl = async (cmd, args) => (calls.push([cmd, ...args]), cmd === "fc-list" ? "Noto Sans CJK JP\n" : "");
+  const r = await ensureFonts("ja", { runImpl, env: { CI: "true" }, log: () => {} });
+  assert.equal(r.present, true);
+  assert.equal(r.installed, false);
+  assert.deepEqual(calls, [["fc-list", ":lang=ja", "family"]]);
+});
+
+test("ensureFonts: installs the package on CI when missing, never throws", async () => {
+  let installed = false;
+  const calls = [];
+  const runImpl = async (cmd, args) => {
+    calls.push([cmd, ...args].join(" "));
+    if (cmd === "fc-list") return installed ? "Noto Sans CJK SC\n" : "";
+    if (cmd === "timeout" && args.includes("install")) installed = true;
+    return "";
+  };
+  const r = await ensureFonts("zh", { runImpl, env: { CI: "true" }, log: () => {} });
+  assert.equal(r.installed, true);
+  assert.equal(r.present, true);
+  assert.ok(calls.some((c) => c.includes("apt-get install -y -qq --no-install-recommends fonts-noto-cjk")));
+
+  const fail = async (cmd) => {
+    if (cmd === "fc-list") return "";
+    throw new Error("no network");
+  };
+  const logs = [];
+  const r2 = await ensureFonts("hi", { runImpl: fail, env: { CI: "true" }, log: (m) => logs.push(m) });
+  assert.equal(r2.present, false);
+  assert.ok(logs[0].includes("fonts-noto-core"));
+
+  const local = await ensureFonts("ja", { runImpl: async () => "", env: {}, log: () => {} });
+  assert.equal(local.installed, false);
+  assert.equal((await ensureFonts("es", { runImpl: fail, env: { CI: "true" } })).pkg, null);
+});
