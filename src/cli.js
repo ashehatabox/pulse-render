@@ -140,7 +140,13 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
     await footageSheet(file, sheet, info.durationSeconds);
-    const words = info.hasAudio ? realWords(await whisperWords(file, spec.data?.sourceLanguage).catch(() => [])) : [];
+    const words = info.hasAudio ? realWords(
+          await whisperWords(file, spec.data?.sourceLanguage).catch((e) => {
+            // No words means no captions or word cuts for this clip: say so in the run's log.
+            console.error(`Couldn't read the words in ${m.id}: ${e instanceof Error ? e.message : e}`);
+            return [];
+          }),
+        ) : [];
     out.push({ id: m.id, file, sheet, seconds: info.durationSeconds, width: info.width, height: info.height, hasAudio: info.hasAudio, words, scenes: await sceneTimes(file, work, m.id) });
   }
   return out;

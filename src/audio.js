@@ -279,7 +279,7 @@ export function whisperModel(language) {
 export async function whisperWords(file, language = "en") {
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
   const w = whisperModel(language);
-  const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true });
+  const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true, full: true });
   const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
   return JSON.parse(line).words;
 }
