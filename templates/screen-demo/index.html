@@ -310,7 +310,25 @@
         const len = Number(v.getAttribute("data-duration"));
         if (i === 0) tl.set(v, { opacity: 1 }, 0);
         else tl.fromTo(v, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" }, start);
-        // A small zoom toward a different part of the screen each step, kept inside the panel.
+        // The zoom moves toward what the step is about (data.beats[i].focus, from Pulse's look at
+        // the recording), closer and quicker; without a focus, a small zoom toward a different part
+        // of the screen each step. Either way the recording stays inside the panel.
+        const f = b.focus && Number.isFinite(b.focus.x) && Number.isFinite(b.focus.y) ? b.focus : null;
+        if (f) {
+          const x = Math.min(85, Math.max(15, f.x * 100));
+          const y = Math.min(85, Math.max(15, f.y * 100));
+          tl.set(v, { transformOrigin: x + "% " + y + "%", scale: 1, clipPath: "inset(0% 0% 0% 0%)" }, start);
+          // Scale and a matching clip together, so the closer picture stays inside the panel's box.
+          const zoom = { s: 1 };
+          const draw = () => {
+            const k = 1 - 1 / zoom.s;
+            gsap.set(v, { scale: zoom.s, clipPath: "inset(" + (y * k).toFixed(2) + "% " + ((100 - x) * k).toFixed(2) + "% " + ((100 - y) * k).toFixed(2) + "% " + (x * k).toFixed(2) + "%)" });
+          };
+          const into = Math.min(1.2, len * 0.35);
+          tl.fromTo(zoom, { s: 1 }, { s: 1.16, duration: into, ease: "power3.out", immediateRender: false, onUpdate: draw }, start + 0.15);
+          tl.fromTo(zoom, { s: 1.16 }, { s: 1.2, duration: Math.max(0.1, len - into - 0.15), ease: "none", immediateRender: false, onUpdate: draw }, start + 0.15 + into);
+          return;
+        }
         const ORIGINS = ["50% 50%", "30% 40%", "70% 40%", "50% 70%"];
         tl.set(v, { transformOrigin: ORIGINS[i % ORIGINS.length] }, start);
         tl.fromTo(v, { scale: 1 }, { scale: 1.06, duration: len, ease: "sine.inOut" }, start);

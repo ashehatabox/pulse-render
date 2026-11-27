@@ -47,7 +47,11 @@
         "from": 3.6,
         "search": "",
         "onScreen": "Choose your bread",
-        "voiceover": ""
+        "voiceover": "",
+        "focus": {
+          "x": 0.3,
+          "y": 0.35
+        }
       },
       {
         "start": 6,
@@ -57,7 +61,11 @@
         "from": 6,
         "search": "",
         "onScreen": "Pay, then pick up",
-        "voiceover": ""
+        "voiceover": "",
+        "focus": {
+          "x": 0.75,
+          "y": 0.7
+        }
       },
       {
         "start": 8.6,
