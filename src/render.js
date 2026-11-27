@@ -4,22 +4,33 @@ import { readFile, stat } from "node:fs/promises";
 export const HYPERFRAMES = process.env.HYPERFRAMES_VERSION ?? "hyperframes@0.9.86";
 
 /** Runs a command, streams its output, and resolves with the last lines (for error messages). */
+/**
+ * Runs a program. Resolves with the end of its output (for logs), or with
+ * all of its stdout when `full` is set: a program that answers in JSON (the
+ * whisper words of a long clip run to tens of kilobytes on one line) must
+ * not lose the start of its answer.
+ */
 export function run(cmd, args, opts = {}) {
+  const { quiet, full, ...spawnOpts } = opts;
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"], ...opts });
+    const child = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"], ...spawnOpts });
     const tail = [];
+    const stdout = [];
     const keep = (chunk) => {
       const s = chunk.toString();
-      if (!opts.quiet) process.stdout.write(s);
+      if (!quiet) process.stdout.write(s);
       tail.push(s);
       while (tail.join("").length > 6000) tail.shift();
     };
-    child.stdout.on("data", keep);
+    child.stdout.on("data", (chunk) => {
+      if (full) stdout.push(chunk);
+      keep(chunk);
+    });
     child.stderr.on("data", keep);
     child.on("error", reject);
     child.on("close", (code, signal) => {
       const out = tail.join("");
-      if (code === 0) resolve(out);
+      if (code === 0) resolve(full ? Buffer.concat(stdout).toString() : out);
       else reject(new Error(`${cmd} ${args.find((a) => !a.startsWith("-")) ?? ""} failed (${signal ? `killed by ${signal}` : `exit ${code}`}): ${out.slice(signal ? -5000 : -1500)}`));
     });
   });
@@ -33,7 +44,7 @@ export async function renderProject(workDir, outFile, quality) {
 }
 
 export async function probe(file) {
-  const out = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height", "-of", "json", file], { quiet: true });
+  const out = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height", "-of", "json", file], { quiet: true, full: true });
   const j = JSON.parse(out);
   const video = (j.streams ?? []).find((s) => s.codec_type === "video") ?? {};
   const hasAudio = (j.streams ?? []).some((s) => s.codec_type === "audio");

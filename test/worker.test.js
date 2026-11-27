@@ -124,3 +124,16 @@ test("green-screen: plan and composite filter (type 12)", async () => {
   assert.match(square, /pad=648:648:/);
   assert.match(square, /scale=-2:778,/);
 });
+
+test("run keeps all of stdout for a long JSON answer (the whisper words of a long clip)", async () => {
+  const { run } = await import("../src/render.js");
+  // About 40 kB on one line, like whisper's words for a few minutes of talk.
+  const words = Array.from({ length: 900 }, (_, i) => ({ w: `word${i}`, start: i * 0.3, end: i * 0.3 + 0.2 }));
+  const script = `process.stderr.write("loading model\\n"); process.stdout.write(JSON.stringify({ words: ${JSON.stringify(words)} }) + "\\n")`;
+  const out = await run(process.execPath, ["-e", script], { quiet: true, full: true });
+  assert.equal(JSON.parse(out.trim()).words.length, 900);
+  // Without `full`, only the end is kept for logs.
+  const tail = await run(process.execPath, ["-e", script], { quiet: true });
+  assert.ok(tail.length <= 6000 + 65536);
+  assert.ok(!tail.trim().startsWith('{"words"'));
+});
