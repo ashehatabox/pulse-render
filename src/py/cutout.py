@@ -61,9 +61,12 @@ def main():
             if len(buf) < size:
                 break
             rgb = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)
-            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))
+            # Keep the frame alive while MediaPipe reads it (the image may point at this memory, not copy it).
+            frame = np.ascontiguousarray(rgb)
+            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
             result = seg.segment_for_video(image, int(frames * 1000 / fps))
-            conf = result.confidence_masks[0].numpy_view().reshape(h, w)
+            # Copy out of MediaPipe's buffer: it's freed with the result, and `prev` keeps the mask for the next frame.
+            conf = np.array(result.confidence_masks[0].numpy_view(), dtype=np.float32, copy=True).reshape(h, w)
             # A little smoothing over time keeps the edge from shimmering.
             conf = conf if prev is None else 0.65 * conf + 0.35 * prev
             prev = conf
