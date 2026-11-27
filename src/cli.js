@@ -94,8 +94,23 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   const target = full.data?.loudness ?? {};
   const trim = full.audio?.mix && loud ? levelTrim(loud, target.lufs ?? -14, target.truePeak ?? -1.5) : 0;
   if (loud) console.log(`Loudness after the encode: ${loud.lufs} LUFS, ${loud.truePeak} dBTP; gain ${trim} dB.`);
-  if (trim) {
-    // Off the loudness or true-peak target after the encode: mux again with a small gain.
+  const tp = target.truePeak ?? -1.5;
+  if (trim < 0) {
+    // Over the true-peak target after the encode (a few transients): limit the peaks instead of turning the whole mix down,
+    // which left a -14.1 LUFS mix at -15.9 on CI. Only if that still misses, fall back to the gain.
+    await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, 0, tp - 2);
+    info = await probe(video);
+    loud = await loudness(video);
+    console.log(`Loudness after the peak limiter: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
+    const still = levelTrim(loud, target.lufs ?? -14, tp);
+    if (still) {
+      await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, still, tp - 2);
+      info = await probe(video);
+      loud = await loudness(video);
+      console.log(`Loudness after the limiter and ${still} dB: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
+    }
+  } else if (trim > 0) {
+    // A quiet short mix: mux again a little louder, within the true-peak target.
     await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, trim);
     info = await probe(video);
     loud = await loudness(video);

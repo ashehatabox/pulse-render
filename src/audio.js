@@ -390,8 +390,12 @@ export async function prepareAudio(full, workDir, deps = {}) {
 }
 
 /** Puts the mix on the rendered (silent) video without re-encoding the picture. */
-export async function muxAudio(videoFile, mixFile, outFile, runImpl = run, gainDb = 0) {
-  const gain = gainDb ? ["-af", `volume=${gainDb.toFixed(2)}dB`] : [];
+export async function muxAudio(videoFile, mixFile, outFile, runImpl = run, gainDb = 0, limitDb = null) {
+  const filters = [];
+  if (gainDb) filters.push(`volume=${gainDb.toFixed(2)}dB`);
+  // A sample-peak limiter a little under the true-peak target: catches the few transients the AAC encode pushes over, without turning the whole mix down.
+  if (limitDb !== null) filters.push(`alimiter=limit=${Math.pow(10, limitDb / 20).toFixed(4)}:attack=1:release=50:level=disabled`);
+  const gain = filters.length ? ["-af", filters.join(",")] : [];
   await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-i", videoFile, "-i", mixFile, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", ...gain, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outFile], { quiet: true });
 }
 
