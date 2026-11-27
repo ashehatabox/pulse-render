@@ -145,6 +145,14 @@ jobs:
           cat out/translate/result.json
           node -e "const r=require('./out/translate/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/translate/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/translate/contact.png
+      - name: Sample render, talking to camera (type 3, the prepared stand-in clip, jump-cut punch-ins)
+        run: |
+          mkdir -p /tmp/th
+          cp /tmp/ft/edit/f0.mp4 /tmp/th/f0.mp4
+          node src/cli.js --spec test/fixtures/talking-spec.json --media /tmp/th --out out/talking
+          cat out/talking/result.json
+          node -e "const r=require('./out/talking/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/talking/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/talking/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}

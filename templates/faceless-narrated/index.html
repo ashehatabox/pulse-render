@@ -272,6 +272,13 @@
         if (!v) return;
         const start = Number(v.getAttribute("data-start"));
         const len = Number(v.getAttribute("data-duration"));
+        // Talking to camera (type 3): hard jump cuts that switch between a wide and a close frame on the face.
+        if (S.data && S.data.punchIn) {
+          tl.set(v, { opacity: 1, transformOrigin: "50% 32%" }, start);
+          const close = i % 2 === 1;
+          tl.fromTo(v, { scale: close ? 1.22 : 1.0 }, { scale: close ? 1.25 : 1.03, duration: len, ease: "none" }, start);
+          return;
+        }
         if (i === 0) tl.set(v, { opacity: 1 }, 0);
         else tl.fromTo(v, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" }, start);
         tl.fromTo(v, { scale: 1.02 }, { scale: 1.1, duration: len, ease: "none" }, start);

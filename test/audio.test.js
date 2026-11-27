@@ -424,3 +424,13 @@ test("levelTrim: turns a quiet short mix up as far as the peak allows, and an ov
   assert.equal(levelTrim({ lufs: -14, truePeak: -0.2 }), -1.8);
   assert.equal(levelTrim(null), 0);
 });
+
+test("talking fixture: type 3, footage beats with their own sound and jump-cut punch-ins", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/talking-spec.json", import.meta.url), "utf8")));
+  assert.equal(spec.type, 3);
+  assert.equal(spec.data.punchIn, true);
+  assert.equal(spec.data.footageAudio, true);
+  assert.ok(spec.data.beats.filter((b) => b.visual === "footage").length >= 3);
+  assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
+});
