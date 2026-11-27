@@ -322,6 +322,20 @@
         tl.to("#forwho", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(0.9, until - 0.3));
       }
 
+      // Headline size in units for a line of text, or null to keep the stylesheet's size.
+      // Counted from the letters, not measured, so every frame and every runner agrees.
+      function fitSize(text, base, roomy) {
+        const t = String(text || "").trim();
+        const longest = t.split(/\s+/).reduce((m, w) => Math.max(m, w.length), 0);
+        const wide = box.classList.contains("wide") ? 0.6 : 1;
+        let size = base;
+        if (t.length > roomy) size = base * Math.sqrt(roomy / t.length);
+        // About 0.56 em per letter in a bold sans; the beat is 86 units wide (less on 16:9).
+        if (longest) size = Math.min(size, (86 * wide) / (0.56 * longest));
+        size = Math.max(base * 0.58, Math.round(size * 10) / 10);
+        return size < base ? size : null;
+      }
+
       // Beat text.
       const beats = document.getElementById("beats");
       B.forEach((b, i) => {
@@ -345,6 +359,10 @@
         });
         el.appendChild(bar);
         el.appendChild(line);
+        // A long name, offer or city makes a longer line than the plan had: shrink it so it stays
+        // in three lines and clear of the captions, and so the longest word fits the width.
+        const size = fitSize(b.onScreen, i === 0 ? 10 : over ? 7.4 : 10.5, i === 0 ? 32 : over ? 34 : 24);
+        if (size) line.style.fontSize = "calc(var(--unit) * " + size + ")";
         beats.appendChild(el);
         const words = el.querySelectorAll(".wd");
         const t0 = b.start;
