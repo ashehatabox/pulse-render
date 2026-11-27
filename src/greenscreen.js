@@ -76,7 +76,8 @@ export async function makeGreenScreen(plan, files, spec, work, deps = {}) {
   }
   const mask = join(work, `${plan.person}-mask.mp4`);
   const out = join(work, `${plan.person}-green.mp4`);
-  await runImpl(py, [CUTOUT, files[plan.person], mask, model, "512"], { quiet: true });
+  // -X faulthandler: if the segmenter crashes, the log shows where.
+  await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512"], { quiet: true });
   await runImpl(
     "ffmpeg",
     ["-v", "error", "-y", "-i", files[plan.person], "-loop", "1", "-i", files[plan.background], "-i", mask,
