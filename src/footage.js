@@ -93,7 +93,12 @@ export function footageVoices(beats = [], files = {}, kinds = {}) {
 
 /** Cuts one beat's sound from its clip into a WAV (48 kHz stereo). */
 export async function cutAudio(file, from, seconds, outFile, runImpl = run) {
-  await runImpl("ffmpeg", ["-y", "-v", "error", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", "-af", "afade=t=in:d=0.04,areverse,afade=t=in:d=0.08,areverse", outFile], { quiet: true });
+  try {
+    await runImpl("ffmpeg", ["-y", "-v", "error", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", "-af", "afade=t=in:d=0.04,areverse,afade=t=in:d=0.08,areverse", outFile], { quiet: true });
+  } catch {
+    // A clip with no sound: silence for that beat, so the edit still renders.
+    await runImpl("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", String(seconds), outFile], { quiet: true });
+  }
 }
 
 /** Words whisper tends to "hear" in silence or music; a clip with only these said nothing. */

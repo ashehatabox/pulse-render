@@ -26,32 +26,38 @@ export function greenScreenPlan(spec) {
   const background = byId.get(String(g.background ?? ""));
   if (!person || person.kind !== "video") throw new Error("Green-screen needs the owner's clip as a video media file.");
   if (!background || background.kind !== "image") throw new Error("Green-screen needs a picture to stand in front of.");
-  const side = ["left", "right", "centre"].includes(g.side) ? g.side : spec.width > spec.height ? "right" : "centre";
+  const side = ["left", "right", "centre"].includes(g.side) ? g.side : spec.width >= spec.height ? "right" : "centre";
   return { person: person.id, background: background.id, side };
 }
 
 /**
  * The ffmpeg filter. Tall and square videos: the headline area at the top
- * stays brand colour, the picture (cover, read from its top edge) fills the
+ * stays brand colour, the picture (fit to width; a tall one scrolls) fills the
  * band from 21.5% to 55% of the height, and the person stands at the bottom
  * (38% of the height). Wide videos: the picture fills the lower-left 62% and
  * the person stands on the right. The mask is eroded a pixel and feathered so the edge isn't hard.
  */
-export function compositeFilter(w, h, side, ground = "#101820") {
+export function compositeFilter(w, h, side, ground = "#101820", seconds = 12) {
+  // A tall picture scrolls over the clip, leaving a second at each end.
+  const scroll = Math.max(2, Number(seconds) - 2).toFixed(2);
   const even = (n) => Math.round(n / 2) * 2;
-  const wide = w > h;
+  // Wide and square videos put the picture on the left and the person on the right; tall ones stack them.
+  const wide = w >= h;
+  const square = wide && w < h * 1.3;
   // The top stays clear for the beat headline; the captions sit between the picture and the person.
-  const top = even(h * (wide ? 0.3 : 0.215));
-  const bw = wide ? even(w * 0.62) : w;
-  const bh = even(h * (wide ? 0.7 : 0.335));
-  const ph = even(h * (wide ? 0.8 : 0.38));
-  const x = wide || side === "right" ? "W-overlay_w*0.9" : side === "left" ? "-overlay_w*0.1" : "(W-overlay_w)/2";
+  const top = even(h * (wide ? (square ? 0.4 : 0.36) : 0.215));
+  const bw = wide ? even(w * (square ? 0.6 : 0.62)) : w;
+  const bh = even(wide ? h - top : h * 0.335);
+  const ph = even(h * (wide ? (square ? 0.72 : 0.8) : 0.38));
+  const x = wide || side === "right" ? "W-overlay_w*0.95" : side === "left" ? "-overlay_w*0.1" : "(W-overlay_w)/2";
   return [
     `color=c=${ground.replace("#", "0x")}:s=${w}x${h}:r=30[g]`,
-    `[1:v]scale=${bw}:${bh}:force_original_aspect_ratio=increase,crop=${bw}:${bh}:(iw-${bw})/2:0,setsar=1[pic]`,
+    // The picture fits the band's width; a tall one (a long screenshot or menu) scrolls slowly from top to bottom.
+    `[1:v]scale=${bw}:-2,setsar=1,crop=${bw}:'min(ih,${bh})':0:'max(0,ih-${bh})*min(1,max(0,t-1)/${scroll})',pad=${bw}:${bh}:0:'(oh-ih)/2':color=${ground.replace("#", "0x")}[pic]`,
     `[g][pic]overlay=x=0:y=${top}:shortest=1,format=yuv420p[bg]`,
-    `[0:v]scale=-2:${ph},format=rgba[p]`,
-    `[2:v]scale=-2:${ph},erosion,boxblur=2:1,format=gray[m]`,
+    // A landscape clip is cut to a 3:4 window around its middle, where the person usually is, so they stand beside the picture.
+    `[0:v]crop='min(iw,ih*3/4)':ih,scale=-2:${ph},format=rgba[p]`,
+    `[2:v]crop='min(iw,ih*3/4)':ih,scale=-2:${ph},erosion,boxblur=2:1,format=gray[m]`,
     `[p][m]alphamerge[cut]`,
     `[bg][cut]overlay=x=${x}:y=H-overlay_h:shortest=1,format=yuv420p[v]`,
   ].join(";");
@@ -74,7 +80,7 @@ export async function makeGreenScreen(plan, files, spec, work, deps = {}) {
   await runImpl(
     "ffmpeg",
     ["-v", "error", "-y", "-i", files[plan.person], "-loop", "1", "-i", files[plan.background], "-i", mask,
-      "-t", String(deps.seconds ?? 180), "-filter_complex", compositeFilter(spec.width, spec.height, plan.side, spec.brand?.ground), "-map", "[v]", "-map", "0:a?",
+      "-t", String(deps.seconds ?? 180), "-filter_complex", compositeFilter(spec.width, spec.height, plan.side, spec.brand?.ground, spec.durationSeconds), "-map", "[v]", "-map", "0:a?",
       "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-g", "15", "-r", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out],
     { quiet: true },
   );

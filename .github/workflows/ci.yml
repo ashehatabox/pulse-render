@@ -122,6 +122,16 @@ jobs:
           cat out/screen-demo/result.json
           node -e "const r=require('./out/screen-demo/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/screen-demo/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/screen-demo/contact.png
+      - name: Sample render, green-screen (type 12, the prepared stand-in clip in front of a stand-in picture)
+        run: |
+          mkdir -p /tmp/gs
+          cp /tmp/ft/edit/f0.mp4 /tmp/gs/f0.mp4
+          # A test pattern stands in for the picture; with no person in the stand-in clip, this checks the cut-out and composite run end to end.
+          ffmpeg -v error -f lavfi -i "testsrc2=s=1080x2000:r=1" -frames:v 1 -q:v 3 /tmp/gs/bg.jpg
+          node src/cli.js --spec test/fixtures/greenscreen-spec.json --media /tmp/gs --out out/greenscreen
+          cat out/greenscreen/result.json
+          node -e "const r=require('./out/greenscreen/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1.5||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          ffmpeg -v error -i out/greenscreen/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/greenscreen/contact.png
       - uses: actions/upload-artifact@v4
         with:
           name: samples-${{ github.run_number }}
