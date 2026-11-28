@@ -281,6 +281,8 @@ export async function kokoro(text, voice, speed, outFile) {
 /** faster-whisper word times for one file (src/py/words.py). */
 /** The whisper model for a language: the English model for English, the multilingual one for the rest. */
 export function whisperModel(language) {
+  // "auto": the owner didn't say what language their video is in, so whisper works it out.
+  if (typeof language === "string" && language.trim().toLowerCase() === "auto") return { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: "" };
   const l = lang(language) || "en";
   return l === "en" ? { model: process.env.WHISPER_MODEL ?? "base.en", language: "" } : { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }

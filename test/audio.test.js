@@ -404,6 +404,8 @@ test("whisperModel: English uses the English model, other languages the multilin
   assert.deepEqual(whisperModel("en"), { model: "base.en", language: "" });
   assert.deepEqual(whisperModel("es"), { model: "base", language: "es" });
   assert.deepEqual(whisperModel("not a code"), { model: "base.en", language: "" });
+  // The owner's video in a language they didn't name: the multilingual model detects it.
+  assert.deepEqual(whisperModel("auto"), { model: "base", language: "" });
 });
 
 test("translate fixture: the owner's footage under a voice in another language, lines from Pulse", async () => {
