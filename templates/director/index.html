@@ -279,6 +279,11 @@
         font-size: calc(var(--unit) * 4.8);
         color: var(--em, var(--accent));
       }
+      .end .credits {
+        margin-top: calc(var(--unit) * 5);
+        font-size: calc(var(--unit) * 2.6);
+        opacity: 0.7;
+      }
       .end-cut {
         top: 31%;
         height: 28%;
@@ -329,6 +334,7 @@
           <div id="rule" class="rule"></div>
           <div id="cta" class="cta"></div>
           <div id="url" class="url"></div>
+          <div id="credits" class="credits"></div>
         </div>
       </div>
     </div>
@@ -617,6 +623,8 @@
       el("cta").textContent = data.cta || S.brand.cta || "";
       el("url").textContent = S.brand.url || "";
       if (!el("url").textContent) el("url").style.display = "none";
+      // Stock libraries ask for a credit; AI clips are labelled.
+      el("credits").textContent = (data.credits || []).join(" · ");
       if (!el("cta").textContent) el("cta").style.display = "none";
       const endCut = el("coend");
       if (endCut) set("--end-top", "calc(var(--unit) * 52)");
@@ -630,6 +638,7 @@
       tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: IN }, endAt + 0.55);
       tl.fromTo("#cta", { opacity: 0, scale: 0.86, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: LAND }, endAt + 0.8);
       tl.to("#cta", { scale: 1.04, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, endAt + 1.8);
+      tl.fromTo("#credits", { opacity: 0 }, { opacity: 0.7, duration: 0.6, ease: "power1.out" }, endAt + 1.3);
       tl.fromTo("#url", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: IN }, endAt + 1.05);
 
       window.__timelines = window.__timelines || {};
