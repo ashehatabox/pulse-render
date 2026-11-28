@@ -43,6 +43,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.transition === "zoom"/);
   assert.match(director, /b\.textFx === "highlight"/);
   assert.match(director, /typeof b\.time === "string"/);
+  assert.match(director, /data\.pattern === "process-reveal"/);
+  assert.match(director, /data\.pattern === "loop"/);
+  assert.match(director, /b\.recipe === "break"/);
+  assert.match(director, /b\.transition === "blackout"/);
+  assert.match(director, /const co = b\.callout/);
 });
 
 test("director template stays deterministic", () => {
