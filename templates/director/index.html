@@ -296,6 +296,126 @@
         width: 84%;
         z-index: 9;
       }
+
+      /* 2.5D lift: the product cut out of its own photo, full frame, moving faster than the photo. */
+      .cut.lift {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: drop-shadow(0 calc(var(--unit) * 2) calc(var(--unit) * 3) rgba(0, 0, 0, 0.35));
+      }
+      /* Split screen: two photos side by side, a drawn divider, small labels. */
+      /* Portrait: one photo above the other; wide: side by side. */
+      .pic.split-a {
+        height: 50%;
+      }
+      .pic2 {
+        top: 50%;
+        height: 50%;
+      }
+      .wide .pic.split-a {
+        height: 100%;
+        width: 50%;
+      }
+      .wide .pic2 {
+        top: 0;
+        height: 100%;
+        left: 50%;
+        width: 50%;
+      }
+      .divider {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: calc(var(--unit) * 0.5);
+        margin-top: calc(var(--unit) * -0.25);
+        background: var(--accent);
+        transform-origin: left center;
+        opacity: 0;
+        z-index: 4;
+      }
+      .tag {
+        position: absolute;
+        padding: calc(var(--unit) * 0.9) calc(var(--unit) * 2.2);
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #ffffff;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 3.2);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0;
+        z-index: 5;
+      }
+      /* Brand-colour wipe between shots: two skewed panels sweep across and hide the cut. */
+      .wipe {
+        position: absolute;
+        top: -10%;
+        bottom: -10%;
+        left: 0;
+        width: 140%;
+        transform-origin: center center;
+        z-index: 6;
+        opacity: 0;
+      }
+      /* Viewfinder corners that draw in around a photo. */
+      .corner {
+        position: absolute;
+        width: calc(var(--unit) * 9);
+        height: calc(var(--unit) * 9);
+        border-color: var(--photo-ink, #ffffff);
+        border-style: solid;
+        border-width: 0;
+        opacity: 0;
+        z-index: 4;
+      }
+      .corner.tl { left: calc(var(--unit) * 5); top: calc(var(--unit) * 5); border-top-width: calc(var(--unit) * 0.45); border-left-width: calc(var(--unit) * 0.45); transform-origin: left top; }
+      .corner.tr { right: calc(var(--unit) * 5); top: calc(var(--unit) * 5); border-top-width: calc(var(--unit) * 0.45); border-right-width: calc(var(--unit) * 0.45); transform-origin: right top; }
+      .corner.bl { left: calc(var(--unit) * 5); bottom: calc(var(--unit) * 5); border-bottom-width: calc(var(--unit) * 0.45); border-left-width: calc(var(--unit) * 0.45); transform-origin: left bottom; }
+      .corner.br { right: calc(var(--unit) * 5); bottom: calc(var(--unit) * 5); border-bottom-width: calc(var(--unit) * 0.45); border-right-width: calc(var(--unit) * 0.45); transform-origin: right bottom; }
+      /* The emphasis word gets a line drawn under it. */
+      .head em {
+        position: relative;
+      }
+      .head em .ul {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -0.06em;
+        height: 0.06em;
+        background: currentColor;
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+      /* Stacked words: one per line, huge, punched in. */
+      .card.stack .head {
+        font-size: calc(var(--unit) * 15);
+        line-height: 0.98;
+      }
+      .card.stack .mask {
+        display: block;
+        margin-right: 0;
+      }
+      /* Film grain over everything, very light. */
+      .grain {
+        position: absolute;
+        left: -50%;
+        top: -50%;
+        width: 200%;
+        height: 200%;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        opacity: 0.07;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+        z-index: 20;
+      }
+      .end .name .lt {
+        display: inline-block;
+      }
       .wide .card {
         right: 40%;
         top: calc(var(--unit) * 10);
@@ -331,8 +451,10 @@
       <div id="shade" class="shade clip" data-start="0" data-duration="__DURATION__" data-track-index="80"></div>
       <!--__CUTOUTS__-->
       <div id="sweeps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
+      <div id="fx" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="84"></div>
       <div id="cards" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="82"></div>
       <div id="caps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="83"></div>
+      <div id="wipes" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="89"></div>
       <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="90">
         <div class="veil"></div>
         <div class="inner">
@@ -343,6 +465,7 @@
           <div id="credits" class="credits"></div>
         </div>
       </div>
+      <div id="grainbox" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="99"><div id="grain" class="grain"></div></div>
     </div>
     <script>
       // The Director: draws any shot list. Each beat names a recipe:
@@ -415,7 +538,9 @@
       const recipeOf = (b, i) => {
         if (i === endIdx) return "end";
         if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
-        if (b.recipe && b.recipe !== "end") return (b.recipe === "macro" || b.recipe === "iris") && !el("bi" + i) && !el("bv" + i) ? "statement" : b.recipe;
+        if (b.recipe === "parallax" && !el("co" + i)) return el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "split" && !el("bi" + i + "b")) return el("bi" + i) ? "drift" : "statement";
+        if (b.recipe && b.recipe !== "end") return (b.recipe === "macro" || b.recipe === "iris" || b.recipe === "parallax" || b.recipe === "split") && !el("bi" + i) && !el("bv" + i) ? "statement" : b.recipe;
         if (el("co" + i)) return "hero";
         if (el("bv" + i)) return "footage";
         if (el("bi" + i)) return "drift";
@@ -522,6 +647,51 @@
             drifts += 1;
             tl.fromTo(pic, m.from, { ...m.to, duration: mLen, ease: "none" }, mStart);
           }
+        } else if (r === "parallax" && pic && cut) {
+          // 2.5D: photo and its own cut-out start aligned, then the product drifts nearer than the room.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const cs = startOf(cut, t0);
+          gsap.set(cut, { xPercent: 0, yPercent: 0, filter: "none" });
+          tl.set(pic, { transformOrigin: origin }, 0);
+          tl.set(cut, { transformOrigin: origin }, 0);
+          tl.fromTo(pic, { scale: 1.14, xPercent: 0 }, { scale: 1.04, xPercent: 2.2, duration: mLen, ease: "none" }, mStart);
+          const k0 = 1.14 - (0.1 * (cs - mStart)) / Math.max(0.1, mLen);
+          tl.fromTo(cut, { opacity: 0, scale: k0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, cs);
+          tl.fromTo(cut, { scale: k0, xPercent: 0.0001 }, { scale: 1.2, xPercent: -2.6, duration: Math.max(0.5, t1 - cs), ease: "power1.inOut" }, cs);
+          tl.to(cut, { opacity: 0, duration: 0.3, ease: OUT }, leaveAt(i));
+        } else if (r === "split" && pic) {
+          // Split screen: the two photos slide in from opposite ends, a divider draws between them.
+          shadeOn.push([t0, t1]);
+          const two = el("bi" + i + "b");
+          pic.classList.add("split-a");
+          tl.set([pic, two], { opacity: 1 }, mStart);
+          const wideSplit = S.width > S.height;
+          tl.fromTo(pic, wideSplit ? { yPercent: -100 } : { xPercent: -100 }, { yPercent: 0, xPercent: 0, duration: 0.9, ease: IN }, t0);
+          tl.fromTo(two, wideSplit ? { yPercent: 100 } : { xPercent: 100 }, { yPercent: 0, xPercent: 0, duration: 0.9, ease: IN }, t0 + 0.08);
+          tl.fromTo([pic, two], { scale: 1.0 }, { scale: 1.08, duration: Math.max(0.5, b.seconds), ease: "none" }, t0);
+          const dv = document.createElement("div");
+          dv.className = "divider";
+          el("fx").appendChild(dv);
+          if (S.width > S.height) Object.assign(dv.style, { left: "50%", right: "auto", top: "0", bottom: "0", height: "auto", width: "calc(var(--unit) * 0.5)", marginTop: "0" });
+          tl.fromTo(dv, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: IN }, t0 + 0.4);
+          tl.to(dv, { opacity: 0, duration: 0.3, ease: OUT }, leaveAt(i));
+          (b.labels || []).slice(0, 2).forEach((label, k) => {
+            if (!label) return;
+            const tg = document.createElement("div");
+            tg.className = "tag";
+            tg.textContent = label;
+            if (S.width > S.height) {
+              tg.style.left = k === 0 ? "calc(var(--unit) * 5)" : "calc(50% + var(--unit) * 5)";
+              tg.style.bottom = "calc(var(--unit) * 8)";
+            } else {
+              tg.style.right = "calc(var(--unit) * 5)";
+              tg.style.top = k === 0 ? "calc(50% - var(--unit) * 10)" : "calc(100% - var(--unit) * 26)";
+            }
+            el("fx").appendChild(tg);
+            tl.fromTo(tg, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, t0 + 0.7 + k * 0.12);
+            tl.to(tg, { opacity: 0, duration: 0.25, ease: OUT }, leaveAt(i));
+          });
         } else if (r === "statement") {
           glowOn.push([t0, t1]);
           // A card on the brand ground: whatever photo or clip is still on screen leaves first.
@@ -532,6 +702,44 @@
           });
         }
       });
+
+
+      // Viewfinder corners draw in on photo shots (not on cut-out or brand-ground shots).
+      B.forEach((b, i) => {
+        const r = recipeOf(b, i);
+        if (!["drift", "macro", "iris", "parallax"].includes(r) || b.seconds < 2) return;
+        const t0 = b.start + (r === "iris" ? 0.7 : 0.35);
+        ["tl", "tr", "bl", "br"].forEach((k, n) => {
+          const c = document.createElement("div");
+          c.className = "corner " + k;
+          el("fx").appendChild(c);
+          tl.fromTo(c, { opacity: 0, scale: 0.3 }, { opacity: 0.9, scale: 1, duration: 0.7, ease: IN }, t0 + n * 0.04);
+          tl.to(c, { opacity: 0, duration: 0.25, ease: OUT }, leaveAt(i));
+        });
+      });
+
+      // Brand-colour wipes hide some cuts between shots: every second change of picture, or where the plan asks.
+      let changes = 0;
+      B.forEach((b, i) => {
+        const n = B[i + 1];
+        if (!n || i + 1 === endIdx) return;
+        const want = n.transition === "wipe" || (n.transition !== "dissolve" && changes % 2 === 1);
+        changes += 1;
+        if (!want) return;
+        const at = n.start;
+        [S.brand.accent, S.brand.ground].forEach((col, k) => {
+          const w = document.createElement("div");
+          w.className = "wipe";
+          w.style.background = col;
+          el("wipes").appendChild(w);
+          tl.set(w, { opacity: 1, skewX: -14 }, at - 0.5);
+          tl.fromTo(w, { xPercent: -120 }, { xPercent: 120, duration: 0.95, ease: "power3.inOut" }, at - 0.5 + k * 0.07);
+          tl.set(w, { opacity: 0 }, at + 0.6);
+        });
+      });
+
+      // Film grain: a still noise layer that jumps a little every frame-ish (stepped, deterministic).
+      tl.fromTo("#grain", { x: 0, y: 0 }, { x: -60, y: 40, duration: D, ease: "steps(" + Math.max(8, Math.round(D * 12)) + ")" }, 0);
 
       // The shade under text over photos, and the glow on brand-ground shots.
       const spans = (list) => list.sort((a, b) => a[0] - b[0]).reduce((out, s) => {
@@ -563,7 +771,8 @@
         const r = recipeOf(b, i);
         const solo = r === "statement";
         const c = document.createElement("div");
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "");
+        const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "");
         if (b.kicker) {
           const k = document.createElement("div");
           k.className = "kicker";
@@ -581,6 +790,9 @@
           if (em) {
             const e = document.createElement("em");
             e.textContent = em[1];
+            const ul = document.createElement("span");
+            ul.className = "ul";
+            e.appendChild(ul);
             s.appendChild(e);
             if (em[2]) s.appendChild(document.createTextNode(em[2]));
           } else s.textContent = w.replace(/\*/g, "");
@@ -609,7 +821,9 @@
           if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
           tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, at + (kick ? 0.15 : 0));
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
+          if (c.classList.contains("stack")) tl.fromTo(words, { scale: 1.35 }, { scale: 1, duration: 0.7, ease: LAND, stagger: 0.12 }, at + (kick ? 0.15 : 0));
         }
+        c.querySelectorAll(".ul").forEach((u) => tl.to(u, { scaleX: 1, duration: 0.6, ease: IN }, (i === 0 ? 0.6 : t0 + 0.9)));
         const gone = Math.min(t1, leaveAt(i) + 0.3);
         tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: 0.025 }, gone - 0.4);
         tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
@@ -670,7 +884,18 @@
         tl.fromTo(endCut, { opacity: 0, scale: 0.9, yPercent: -44, xPercent: -50, filter: "blur(10px) drop-shadow(0 20px 30px rgba(0,0,0,0.4))" }, { opacity: 1, scale: 1, yPercent: -50, xPercent: -50, filter: "blur(0px) drop-shadow(0 20px 30px rgba(0,0,0,0.4))", duration: 1.0, ease: IN }, endAt + 0.15);
         tl.to(endCut, { y: -10, duration: Math.max(0.5, D - endAt - 1.2), ease: "sine.inOut" }, endAt + 1.15);
       }
-      tl.fromTo("#name", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.0, ease: IN }, endAt + 0.2);
+      // The name drops in letter by letter.
+      const nameEl = el("name");
+      const letters = Array.from(nameEl.textContent);
+      nameEl.textContent = "";
+      letters.forEach((ch) => {
+        const sp = document.createElement("span");
+        sp.className = "lt";
+        sp.textContent = ch === " " ? "\u00a0" : ch;
+        nameEl.appendChild(sp);
+      });
+      tl.set("#name", { opacity: 1 }, 0);
+      tl.fromTo("#name .lt", { opacity: 0, yPercent: -80 }, { opacity: 1, yPercent: 0, duration: 0.55, ease: LAND, stagger: Math.min(0.05, 0.9 / Math.max(1, letters.length)) }, endAt + 0.2);
       tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: IN }, endAt + 0.55);
       tl.fromTo("#cta", { opacity: 0, scale: 0.86, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: LAND }, endAt + 0.8);
       tl.to("#cta", { scale: 1.04, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, endAt + 1.8);

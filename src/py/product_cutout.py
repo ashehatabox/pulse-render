@@ -28,6 +28,8 @@ def smooth(mask: Image.Image) -> Image.Image:
 def main():
     src, out = sys.argv[1], sys.argv[2]
     max_side = int(sys.argv[3]) if len(sys.argv) > 3 else 1400
+    # "full": keep the whole frame (for a 2.5D lift, the cut-out sits exactly on its own photo).
+    full = len(sys.argv) > 4 and sys.argv[4] == "full"
     from rembg import new_session, remove
 
     img = Image.open(src).convert("RGB")
@@ -53,11 +55,11 @@ def main():
     box = (max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad))
     rgba = img.copy()
     rgba.putalpha(mask)
-    rgba.crop(box).save(out, optimize=True)
+    (rgba if full else rgba.crop(box)).save(out, optimize=True)
     print(json.dumps({
         "ok": True,
-        "width": int(box[2] - box[0]),
-        "height": int(box[3] - box[1]),
+        "width": int(W if full else box[2] - box[0]),
+        "height": int(H if full else box[3] - box[1]),
         "cover": round(cover, 3),
         "edge": round(edge, 3),
         "cx": round(float((x0 + x1) / 2 / W), 3),
