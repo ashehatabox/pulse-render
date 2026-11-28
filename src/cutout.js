@@ -20,6 +20,7 @@ export async function directorCutouts(full, workDir, deps = {}) {
   const files = { ...full.files };
   const media = [...full.media];
   const made = {};
+  const sizes = {};
   let first = null;
   const beats = [];
   for (const b of full.data?.beats ?? []) {
@@ -36,9 +37,12 @@ export async function directorCutouts(full, workDir, deps = {}) {
         const res = JSON.parse(String(out).trim().split("\n").pop() || "{}");
         // A cut-out that is nearly the whole frame (or nothing) isn't a product on its own.
         if (!res.ok || res.cover > 0.7) throw new Error(res.error || "the product fills the whole photo");
+        // A product cut off by the photo's edge would float with a sliced side.
+        if (Number(res.edge) > 0.03) throw new Error("the product runs off the edge of the photo");
         files[id] = rel;
         media.push({ id, kind: "image", name: "cut-out" });
         made[b.media] = id;
+        sizes[id] = { cutW: Number(res.width) || 0, cutH: Number(res.height) || 0 };
       } catch (e) {
         log(`No cut-out for ${b.media} (${String(e.message || e).slice(0, 160)}); showing the photo instead.`);
         beats.push({ ...b, recipe: "drift" });
@@ -46,11 +50,14 @@ export async function directorCutouts(full, workDir, deps = {}) {
       }
     }
     first = first ?? id;
-    beats.push({ ...b, cutout: id });
+    beats.push({ ...b, cutout: id, ...sizes[id] });
   }
   const data = { ...full.data, beats };
   if (data.endCutout === "auto") {
-    if (first) data.endCutout = first;
+    if (first) {
+      data.endCutout = first;
+      Object.assign(data, sizes[first] ? { endCutW: sizes[first].cutW, endCutH: sizes[first].cutH } : {});
+    }
     else delete data.endCutout;
   }
   return { ...full, files, media, data };
