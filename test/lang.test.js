@@ -106,3 +106,9 @@ test("ensureFonts: installs the package on CI when missing, never throws", async
   assert.equal(local.installed, false);
   assert.equal((await ensureFonts("es", { runImpl: fail, env: { CI: "true" } })).pkg, null);
 });
+
+test("whisperModel: Hindi uses the small model (base writes it in Urdu script)", () => {
+  assert.deepEqual(whisperModel("hi"), { model: "small", language: "hi" });
+  assert.deepEqual(whisperModel("hi-IN"), { model: "small", language: "hi" });
+  assert.deepEqual(whisperModel("ur"), { model: "base", language: "ur" });
+});

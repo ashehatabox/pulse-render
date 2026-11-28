@@ -282,7 +282,10 @@ export async function kokoro(text, voice, speed, outFile) {
 /** The whisper model for a language: the English model for English, the multilingual one for the rest. */
 export function whisperModel(language) {
   const l = lang(language) || "en";
-  return l === "en" ? { model: process.env.WHISPER_MODEL ?? "base.en", language: "" } : { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
+  if (l === "en") return { model: process.env.WHISPER_MODEL ?? "base.en", language: "" };
+  // Hindi: the base model writes Hindi speech in Urdu script; small writes Devanagari (checked 2026-11-28).
+  if (l === "hi") return { model: process.env.WHISPER_HINDI_MODEL ?? "small", language: l };
+  return { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }
 
 export async function whisperWords(file, language = "en") {
