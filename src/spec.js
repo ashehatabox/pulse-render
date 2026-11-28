@@ -56,6 +56,12 @@ export function normalizeSpec(raw) {
     cta: text(b.cta, 80),
     url: text(b.url, 120),
   };
+  // Text drawn over photos and video sits on a dark shade, so it must be light.
+  // A brand whose text colour is dark (it reads on a light ground) gets white there.
+  brand.photoInk = luminance(brand.ink) >= 0.55 ? brand.ink : "#ffffff";
+  // The spoken word in the captions lights up on a dark box: a dark accent
+  // (deep red, navy) is lightened toward white until it reads there.
+  brand.captionAccent = lighten(brand.accent, 0.3);
 
   const t = raw.text ?? {};
   const words = { title: text(t.title, 120), subtitle: text(t.subtitle, 200) };
@@ -98,4 +104,27 @@ export function timingOf(full, videoSeconds) {
     beats: beats.slice(0, 60).map((b) => ({ start: round(b.start ?? 0), seconds: round(b.seconds ?? 0), visual: typeof b.visual === "string" ? b.visual.slice(0, 20) : null })),
     captions: Array.isArray(full?.audio?.groups) ? full.audio.groups.length : 0,
   };
+}
+
+/** Relative luminance of a #rrggbb colour, 0 (black) to 1 (white). */
+export function luminance(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex));
+  if (!m) return 1;
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(m[1].slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The colour mixed toward white just enough to reach a luminance of at least `min`. */
+export function lighten(hex, min) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex));
+  if (!m || luminance(hex) >= min) return hex;
+  const rgb = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+  for (let t = 0.05; t <= 1.0001; t += 0.05) {
+    const out = "#" + rgb.map((c) => Math.round(c + (255 - c) * t).toString(16).padStart(2, "0")).join("");
+    if (luminance(out) >= min) return out;
+  }
+  return "#ffffff";
 }

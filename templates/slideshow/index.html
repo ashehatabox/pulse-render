@@ -41,7 +41,8 @@
         overflow: hidden;
         background: var(--ground);
         font-family: "Pulse Sans", sans-serif;
-        color: var(--ink);
+        /* Over photos and video: light text (the brand's own when it's light). */
+        color: var(--photo-ink, var(--ink));
       }
       .glow {
         position: absolute;
@@ -124,6 +125,7 @@
         font-size: calc(var(--unit) * 10);
       }
       .beat.solo .line {
+        color: var(--ink);
         font-size: calc(var(--unit) * 10.5);
         text-shadow: none;
       }
@@ -168,6 +170,7 @@
       }
       /* End card: slides up over the last photo, darkened in the brand colour. */
       .end {
+        color: var(--ink);
         position: absolute;
         inset: 0;
         display: flex;
@@ -182,7 +185,7 @@
         position: absolute;
         inset: 0;
         background: var(--ground);
-        opacity: 0.78;
+        opacity: 0.9;
       }
       .end .inner {
         position: relative;
@@ -240,6 +243,7 @@
       const box = document.getElementById("root");
       root.style.setProperty("--ground", S.brand.ground);
       root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--photo-ink", S.brand.photoInk || S.brand.ink);
       root.style.setProperty("--accent", S.brand.accent);
       root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
       if (S.width > S.height) box.classList.add("wide");

@@ -137,3 +137,25 @@ test("run keeps all of stdout for a long JSON answer (the whisper words of a lon
   assert.ok(tail.length <= 6000 + 65536);
   assert.ok(!tail.trim().startsWith('{"words"'));
 });
+
+test("brand colours: dark brand text becomes white over photos; the brand's font is fetched when it's open", async () => {
+  const { normalizeSpec, luminance } = await import("../src/spec.js");
+  const { brandFont, fontSlug } = await import("../src/build.js");
+  assert.ok(luminance("#111111") < 0.05 && luminance("#ffffff") > 0.99);
+  const base = JSON.parse(await readFile(new URL("./fixtures/slideshow-spec.json", import.meta.url), "utf8"));
+  assert.equal(normalizeSpec({ ...base, brand: { ...base.brand, ink: "#111111" } }).brand.photoInk, "#ffffff");
+  assert.equal(normalizeSpec({ ...base, brand: { ...base.brand, ink: "#fff5e0" } }).brand.photoInk, "#fff5e0");
+  assert.equal(fontSlug("Playfair Display"), "playfair-display");
+  const dir = await mkdtemp(join(tmpdir(), "font-"));
+  const woff = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(2000)]);
+  const asked = [];
+  const css = await brandFont("Lora", dir, async (url) => {
+    asked.push(url);
+    return new Response(url.includes("-500-") ? "nope" : woff, { status: url.includes("-500-") ? 404 : 200 });
+  });
+  assert.equal(asked[0], "https://cdn.jsdelivr.net/npm/@fontsource/lora/files/lora-latin-400-normal.woff2");
+  assert.match(css, /font-family: "Lora"; src: url\("assets\/fonts\/brand-400\.woff2"\)/);
+  assert.doesNotMatch(css, /brand-500/);
+  assert.equal(await brandFont("Lora", dir, async () => { throw new Error("offline"); }, () => {}), "");
+  assert.equal(await brandFont("DM Sans", dir, async () => { throw new Error("not asked"); }), "");
+});
