@@ -85,7 +85,10 @@ export function beatImages(spec, lead = 0.6) {
       const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
       const until = i === lastImage && holdToEnd ? D : Number(b.start) + Number(b.seconds);
       const len = Math.max(0.1, until - start);
-      return `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
+      const one = `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
+      // A split screen's second photo (the Director's "split" recipe).
+      const two = b.media2 && files[b.media2] && kinds[b.media2] === "image" ? `\n      <img id="bi${i}b" class="pic pic2 clip" src="${files[b.media2]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${61 + i}" />` : "";
+      return one + two;
     })
     .filter(Boolean)
     .join("\n      ");
@@ -122,7 +125,7 @@ export function cutouts(spec, lead = 0.2) {
     if (!b || !ok(b.cutout)) return "";
     const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
     const len = Math.max(0.1, Number(b.start) + Number(b.seconds) - start);
-    return `<img id="co${i}" class="cut clip" src="${files[b.cutout]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${30 + i}" />`;
+    return `<img id="co${i}" class="cut${b.lift ? " lift" : ""} clip" src="${files[b.cutout]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${30 + i}" />`;
   });
   const endCut = spec.data?.endCutout;
   if (ok(endCut)) out.push(`<img id="coend" class="cut end-cut clip" src="${files[endCut]}" alt="" data-start="0" data-duration="${D}" data-track-index="95" />`);
