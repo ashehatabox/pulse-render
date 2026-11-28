@@ -416,6 +416,29 @@
       .end .name .lt {
         display: inline-block;
       }
+
+      /* ---- Style packs ---- */
+      .style-bold .head { font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; font-size: calc(var(--unit) * 11); line-height: 0.95; }
+      .style-bold .card.solo .head { font-size: calc(var(--unit) * 14); }
+      .style-bold .head em { font-style: normal; background: var(--accent); color: var(--cta-ink, #111) !important; padding: 0 0.12em; }
+      .style-bold .head em .ul { display: none; }
+      .style-bold .kicker { background: var(--accent); color: var(--cta-ink, #111) !important; padding: 0.3em 0.7em; letter-spacing: 0.14em; }
+      .style-bold .cap span.box { font-size: calc(var(--unit) * 6.6); text-transform: uppercase; }
+      .style-playful .head { font-family: var(--body); font-weight: 700; }
+      .style-playful .card:not(.solo) .head { text-shadow: none; line-height: 1.25; }
+      .style-playful .card:not(.solo) .wd { background: rgba(255, 255, 255, 0.94); color: #1a1a1a; padding: 0.02em 0.16em; border-radius: 0.22em; }
+      .style-playful .card:not(.solo) .mask { margin-right: 0.12em; padding-bottom: 0.14em; }
+      .style-playful .card { transform-origin: left top; }
+      .style-playful .kicker { background: var(--accent); color: var(--cta-ink, #111) !important; border-radius: 999px; padding: 0.35em 0.9em; transform: rotate(-3deg); }
+      .style-playful .cap span.box { border-radius: 999px; background: rgba(255, 255, 255, 0.94); }
+      .style-playful .cap .w { color: #1a1a1a; }
+      .style-cinematic .card:not(.solo) { top: calc(9% + var(--unit) * 5); }
+      .style-cinematic .head { font-size: calc(var(--unit) * 8); letter-spacing: 0.01em; }
+      .style-cinematic .kicker { letter-spacing: 0.4em; }
+      .style-cinematic .cap { top: 77%; }
+      .style-minimal .head { font-size: calc(var(--unit) * 7.6); font-weight: 400; text-shadow: none; }
+      .style-minimal .kicker { opacity: 0.85; }
+      .style-minimal .shade { opacity: 0.6; }
       .wide .card {
         right: 40%;
         top: calc(var(--unit) * 10);
@@ -529,7 +552,18 @@
       // Cut-outs and their sweeps are centred on their box with GSAP (so later moves add to it).
       gsap.set(".cut, .sweep", { xPercent: -50, yPercent: -50 });
       const tl = gsap.timeline({ paused: true });
-      const IN = "expo.out";
+      // Style packs: the same shot list, five different looks (chosen by Pulse's strategist).
+      const STYLES = {
+        editorial: { wipes: "skew", every: 2, corners: true, grain: 0.07, letterbox: false, wordIn: "rise", ease: "expo.out" },
+        bold: { wipes: "block", every: 1, corners: false, grain: 0.05, letterbox: false, wordIn: "punch", ease: "power4.out" },
+        playful: { wipes: "circle", every: 2, corners: false, grain: 0, letterbox: false, wordIn: "pop", ease: "back.out(1.7)" },
+        cinematic: { wipes: "none", every: 0, corners: false, grain: 0.11, letterbox: true, wordIn: "fade", ease: "power2.out" },
+        minimal: { wipes: "none", every: 0, corners: false, grain: 0, letterbox: false, wordIn: "fade", ease: "power3.out" },
+      };
+      const STYLE = STYLES[data.style] ? data.style : "editorial";
+      const SP = STYLES[STYLE];
+      box.classList.add("style-" + STYLE);
+      const IN = SP.ease;
       const OUT = "power3.in";
       const LAND = "back.out(1.15)";
       const endIdx = B.findIndex((b) => b.visual === "end" || b.recipe === "end");
@@ -707,7 +741,7 @@
       // Viewfinder corners draw in on photo shots (not on cut-out or brand-ground shots).
       B.forEach((b, i) => {
         const r = recipeOf(b, i);
-        if (!["drift", "macro", "iris", "parallax"].includes(r) || b.seconds < 2) return;
+        if (!SP.corners || !["drift", "macro", "iris", "parallax"].includes(r) || b.seconds < 2) return;
         const t0 = b.start + (r === "iris" ? 0.7 : 0.35);
         ["tl", "tr", "bl", "br"].forEach((k, n) => {
           const c = document.createElement("div");
@@ -723,10 +757,35 @@
       B.forEach((b, i) => {
         const n = B[i + 1];
         if (!n || i + 1 === endIdx) return;
-        const want = n.transition === "wipe" || (n.transition !== "dissolve" && changes % 2 === 1);
+        const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want) return;
+        if (!want || SP.wipes === "none") return;
         const at = n.start;
+        if (SP.wipes === "circle") {
+          // Playful: an accent circle grows from the centre and shrinks away over the cut.
+          const w = document.createElement("div");
+          w.className = "wipe";
+          Object.assign(w.style, { background: S.brand.accent, left: "50%", top: "50%", width: "260vmax", height: "260vmax", marginLeft: "-130vmax", marginTop: "-130vmax", borderRadius: "50%", bottom: "auto" });
+          el("wipes").appendChild(w);
+          tl.fromTo(w, { opacity: 1, scale: 0 }, { scale: 1, duration: 0.45, ease: "power3.in" }, at - 0.45);
+          tl.to(w, { scale: 0, duration: 0.45, ease: "power3.out" }, at);
+          tl.set(w, { opacity: 0 }, at + 0.46);
+          return;
+        }
+        if (SP.wipes === "block") {
+          // Bold: three hard accent bars slam across, staggered.
+          [0, 1, 2].forEach((k) => {
+            const w = document.createElement("div");
+            w.className = "wipe";
+            Object.assign(w.style, { background: k === 1 ? S.brand.ground : S.brand.accent, top: k * 33.4 + "%", bottom: "auto", height: "33.4%", width: "100%" });
+            el("wipes").appendChild(w);
+            tl.set(w, { opacity: 1 }, at - 0.35);
+            tl.fromTo(w, { xPercent: k % 2 ? 100 : -100 }, { xPercent: 0, duration: 0.3, ease: "power4.in" }, at - 0.35 + k * 0.03);
+            tl.to(w, { xPercent: k % 2 ? -100 : 100, duration: 0.3, ease: "power4.out" }, at + 0.02 + k * 0.03);
+            tl.set(w, { opacity: 0 }, at + 0.45);
+          });
+          return;
+        }
         [S.brand.accent, S.brand.ground].forEach((col, k) => {
           const w = document.createElement("div");
           w.className = "wipe";
@@ -737,6 +796,18 @@
           tl.set(w, { opacity: 0 }, at + 0.6);
         });
       });
+
+      // Cinematic: letterbox bars slide in and stay.
+      if (SP.letterbox) {
+        ["top", "bottom"].forEach((edge) => {
+          const bar = document.createElement("div");
+          Object.assign(bar.style, { position: "absolute", left: "0", right: "0", height: "9%", background: "#000", zIndex: "19", [edge]: "0" });
+          el("wipes").appendChild(bar);
+          tl.fromTo(bar, { yPercent: edge === "top" ? -100 : 100 }, { yPercent: 0, duration: 1.2, ease: "power2.out" }, 0);
+          tl.to(bar, { yPercent: edge === "top" ? -100 : 100, duration: 0.6, ease: OUT }, Math.max(0.5, endAt - 0.4));
+        });
+      }
+      el("grain").style.opacity = String(SP.grain);
 
       // Film grain: a still noise layer that jumps a little every frame-ish (stepped, deterministic).
       tl.fromTo("#grain", { x: 0, y: 0 }, { x: -60, y: 40, duration: D, ease: "steps(" + Math.max(8, Math.round(D * 12)) + ")" }, 0);
@@ -806,6 +877,7 @@
           c.appendChild(hr);
         }
         cards.appendChild(c);
+        if (STYLE === "playful" && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.5 : -1.5) + "deg)";
         const t0 = b.start;
         const t1 = b.start + b.seconds;
         const words = c.querySelectorAll(".wd");
@@ -819,7 +891,11 @@
           const at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : 0.15);
           tl.set(c, { opacity: 1 }, at);
           if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
-          tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, at + (kick ? 0.15 : 0));
+          const w0 = at + (kick ? 0.15 : 0);
+          if (SP.wordIn === "punch") tl.fromTo(words, { yPercent: 0, scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power4.out", stagger: 0.09 }, w0);
+          else if (SP.wordIn === "pop") tl.fromTo(words, { yPercent: 40, scale: 0.4, rotation: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2)", stagger: 0.07 }, w0);
+          else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
+          else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
           if (c.classList.contains("stack")) tl.fromTo(words, { scale: 1.35 }, { scale: 1, duration: 0.7, ease: LAND, stagger: 0.12 }, at + (kick ? 0.15 : 0));
         }
@@ -851,7 +927,7 @@
           s.textContent = w.w;
           inner.appendChild(s);
           if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
-          tl.to(s, { color: S.brand.captionAccent || S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+          tl.to(s, { color: STYLE === "playful" ? (contrast(S.brand.accent, "#ffffff") >= 3 ? S.brand.accent : "#000000") : S.brand.captionAccent || S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
         });
         d.appendChild(inner);
         caps.appendChild(d);
