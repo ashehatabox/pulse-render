@@ -299,6 +299,14 @@ async function download(url, file, fetchImpl) {
   await writeFile(file, Buffer.from(await res.arrayBuffer()));
 }
 
+/** How much to speed up a line that runs well past its planned beat: 1 (no change) up to 1.25. */
+export function speedUpFor(lineSeconds, plannedSeconds) {
+  if (!(plannedSeconds > 0) || !(lineSeconds > 0)) return 1;
+  const ratio = lineSeconds / (plannedSeconds - 0.3);
+  if (ratio <= 1.15) return 1;
+  return Math.round(Math.min(1.25, ratio / 1.1) * 100) / 100;
+}
+
 /**
  * Makes the sound for a project already built in workDir (media downloaded,
  * `full.files` filled). Returns the updated spec (beats retimed, `audio` with
@@ -344,7 +352,18 @@ export async function prepareAudio(full, workDir, deps = {}) {
         file = join(dir, `${line.id}.wav`);
         await tts(line.text, voice.voice, voice.speed, file);
       }
-      const s = await seconds(file, runImpl);
+      let s = await seconds(file, runImpl);
+      // A line read much slower than its beat was planned for (some voices drag) is brought
+      // closer to the plan, at most 1.25x, so a 20-second video doesn't become 40.
+      const planned = Number(beats[line.beat]?.seconds) || 0;
+      // Only voices made elsewhere (Gemini); the free voice is read at the speed the plan chose.
+      const k = given ? speedUpFor(s, planned) : 1;
+      if (k > 1) {
+        const fast = join(dir, `${line.id}-fit.wav`);
+        await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-i", file, "-filter:a", `atempo=${k}`, fast], { quiet: true });
+        file = fast;
+        s = await seconds(file, runImpl);
+      }
       lineSeconds[line.beat] = s;
       voices.push({ beat: line.beat, file, at: 0, seconds: s, text: line.text });
     }

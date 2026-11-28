@@ -81,3 +81,12 @@ test("checkCustomBeats turns refused custom shots into drifts", () => {
   assert.equal(out.data.beats[0].code, undefined);
   assert.equal(out.data.beats[1].recipe, "custom");
 });
+
+import { speedUpFor } from "../src/audio.js";
+
+test("speedUpFor: a dragging line is brought closer to its beat, never past 1.25x", () => {
+  assert.equal(speedUpFor(3, 3.5), 1);
+  assert.equal(speedUpFor(6, 3), 1.25);
+  assert.ok(speedUpFor(4, 3.3) > 1 && speedUpFor(4, 3.3) <= 1.25);
+  assert.equal(speedUpFor(4, 0), 1);
+});
