@@ -572,6 +572,7 @@
       const recipeOf = (b, i) => {
         if (i === endIdx) return "end";
         if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "custom") return typeof b.code === "string" && b.code ? "custom" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "parallax" && !el("co" + i)) return el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "split" && !el("bi" + i + "b")) return el("bi" + i) ? "drift" : "statement";
         if (b.recipe && b.recipe !== "end") return (b.recipe === "macro" || b.recipe === "iris" || b.recipe === "parallax" || b.recipe === "split") && !el("bi" + i) && !el("bv" + i) ? "statement" : b.recipe;
@@ -681,6 +682,55 @@
             drifts += 1;
             tl.fromTo(pic, m.from, { ...m.to, duration: mLen, ease: "none" }, mStart);
           }
+        } else if (r === "custom") {
+          // An animation written for this shot. It gets the timeline, the shot's own elements and a layer to draw on.
+          if (media) shadeOn.push([t0, t1]);
+          if (media) fadeIn(media, 12);
+          const layer = document.createElement("div");
+          layer.className = "layer";
+          el("fx").appendChild(layer);
+          const api = {
+            tl, gsap, t0, t1, seconds: b.seconds, leave: leaveAt(i), photo: pic || null, clip: vid || null, cutout: cut || null, layer,
+            unit: Math.min(S.width, S.height) / 100, width: S.width, height: S.height, wide: S.width > S.height,
+            colors: { accent: S.brand.accent, ground: S.brand.ground, ink: S.brand.ink, photoInk: S.brand.photoInk || "#ffffff" },
+            focus: { x: fx, y: fy },
+            ease: { in: IN, out: OUT, land: LAND },
+            make: (tag, style, text) => {
+              const n = document.createElement(["div", "span", "svg"].includes(tag) ? tag : "div");
+              if (style) Object.assign(n.style, style);
+              if (text) n.textContent = String(text).slice(0, 80);
+              layer.appendChild(n);
+              return n;
+            },
+            svg: (w, h) => {
+              const n = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              n.setAttribute("viewBox", "0 0 " + w + " " + h);
+              Object.assign(n.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
+              layer.appendChild(n);
+              return n;
+            },
+            path: (svgEl, d, stroke, width) => {
+              const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              p.setAttribute("d", String(d).slice(0, 2000));
+              p.setAttribute("fill", "none");
+              p.setAttribute("stroke", stroke || S.brand.accent);
+              p.setAttribute("stroke-width", String(width || 6));
+              p.setAttribute("stroke-linecap", "round");
+              svgEl.appendChild(p);
+              return p;
+            },
+          };
+          let ran = false;
+          try {
+            const shot = new Function("api", '"use strict";\n' + b.code);
+            shot(api);
+            ran = true;
+          } catch (e) {
+            ran = false;
+          }
+          // If the shot's code fails, the photo still moves.
+          if (!ran && pic) tl.fromTo(pic, { scale: 1.06 }, { scale: 1.14, duration: mLen, ease: "none" }, mStart);
+          tl.set(layer, { opacity: 0 }, Math.min(t1, leaveAt(i) + 0.3));
         } else if (r === "parallax" && pic && cut) {
           // 2.5D: photo and its own cut-out start aligned, then the product drifts nearer than the room.
           shadeOn.push([t0, t1]);

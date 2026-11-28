@@ -64,3 +64,20 @@ test("normalizeSpec keeps the headline font and the logo id", () => {
   assert.equal(s.brand.headFont, "Libre Caslon Text");
   assert.equal(s.brand.logo, "logo");
 });
+
+import { customMotionProblem, checkCustomBeats } from "../src/custom-motion.js";
+
+test("custom shots: plain animation code passes, anything reaching outside the page is refused", () => {
+  assert.equal(customMotionProblem("const { tl, photo, t0 } = api; tl.fromTo(photo, { scale: 1.3 }, { scale: 1, duration: 1 }, t0);"), null);
+  assert.match(customMotionProblem("fetch('https://x.y')"), /may not/);
+  assert.match(customMotionProblem("api.layer.innerHTML = '<img>'"), /may not/);
+  assert.match(customMotionProblem("tl.to(x, {"), /unbalanced/);
+  assert.match(customMotionProblem("Math.random()"), /may not/);
+});
+
+test("checkCustomBeats turns refused custom shots into drifts", () => {
+  const out = checkCustomBeats({ data: { beats: [{ recipe: "custom", media: "p0", code: "fetch('x')" }, { recipe: "custom", code: "api.tl.set(api.layer, { opacity: 1 }, api.t0);" }] } }, () => {});
+  assert.equal(out.data.beats[0].recipe, "drift");
+  assert.equal(out.data.beats[0].code, undefined);
+  assert.equal(out.data.beats[1].recipe, "custom");
+});
