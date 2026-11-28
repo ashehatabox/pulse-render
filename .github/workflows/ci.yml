@@ -28,7 +28,7 @@ jobs:
       - name: Install the audio tools (Kokoro voices, faster-whisper)
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install -q kokoro-onnx soundfile faster-whisper numpy mediapipe
+          "$RUNNER_TEMP/py/bin/pip" install -q kokoro-onnx soundfile faster-whisper numpy mediapipe "rembg[cpu]" pillow
           # MediaPipe (green-screen cut-out, type 12) needs the EGL/GLES libraries and a Mesa EGL driver even on the CPU (without the driver it crashed on the runner).
           (dpkg -s libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null 2>&1 || timeout 240 sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null 2>&1 || (timeout 180 sudo apt-get update -qq && timeout 240 sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null)) || echo "EGL libraries not installed; green-screen renders will fail"
           echo "HYPERFRAMES_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
@@ -45,6 +45,7 @@ jobs:
           done
       - name: Sample render, narrated (type 8, Kokoro voice, Mixkit music, word captions; no stock clips in CI)
         run: |
+          node src/cli.js --spec test/fixtures/director-spec.json --out out/director
           node src/cli.js --spec test/fixtures/narrated-spec.json --out out/narrated
           cat out/narrated/result.json
           node -e "const r=require('./out/narrated/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1) {console.error('Loudness off', r.loudness); process.exit(1)}"

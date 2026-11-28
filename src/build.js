@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { directorCutouts } from "./cutout.js";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,6 +32,7 @@ export function fillTemplate(html, spec) {
     .replace("<!--__BEAT_VIDEOS__-->", beatVideos(spec))
     .replace("<!--__BEAT_IMAGES__-->", beatImages(spec))
     .replace("<!--__MEDIA_IMAGES__-->", mediaImages(spec))
+    .replace("<!--__CUTOUTS__-->", cutouts(spec))
     .replaceAll("__WIDTH__", String(spec.width))
     .replaceAll("__HEIGHT__", String(spec.height))
     .replaceAll("__DURATION__", String(spec.durationSeconds));
@@ -104,6 +106,32 @@ export function mediaImages(spec) {
 }
 
 /**
+ * The Director's product cut-outs: one <img> per beat with a `cutout` image
+ * (ids "co<beat>"), plus the end card's cut-out ("coend", from data.endCutout)
+ * and the logo ("logo", from brand.logo). Written where the template puts
+ * <!--__CUTOUTS__-->. A cut-out is on screen for its beat only, with a small
+ * lead so its entrance has room.
+ */
+export function cutouts(spec, lead = 0.2) {
+  const beats = spec.data?.beats ?? [];
+  const files = spec.files ?? {};
+  const kinds = Object.fromEntries((spec.media ?? []).map((m) => [m.id, m.kind]));
+  const D = Number(spec.durationSeconds);
+  const ok = (id) => id && files[id] && kinds[id] === "image";
+  const out = beats.map((b, i) => {
+    if (!b || !ok(b.cutout)) return "";
+    const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
+    const len = Math.max(0.1, Number(b.start) + Number(b.seconds) - start);
+    return `<img id="co${i}" class="cut clip" src="${files[b.cutout]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${30 + i}" />`;
+  });
+  const endCut = spec.data?.endCutout;
+  if (ok(endCut)) out.push(`<img id="coend" class="cut end-cut clip" src="${files[endCut]}" alt="" data-start="0" data-duration="${D}" data-track-index="95" />`);
+  const logo = spec.brand?.logo;
+  if (ok(logo)) out.push(`<img id="logo" class="logo clip" src="${files[logo]}" alt="" data-start="0" data-duration="${D}" data-track-index="96" />`);
+  return out.filter(Boolean).join("\n      ");
+}
+
+/**
  * Copies the template into workDir, downloads media and writes spec.js.
  * `prepare(full, workDir)` (the audio layer) may change the spec before it is
  * written, e.g. stretch beats to fit the voiceover; it returns { spec, mix }.
@@ -129,9 +157,11 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
     files[m.id] = `assets/media/${name}`;
   }
 
-  const fontFaces = spec.brand?.font ? await brandFont(spec.brand.font, workDir, fetchImpl) : "";
+  let fontFaces = spec.brand?.font ? await brandFont(spec.brand.font, workDir, fetchImpl) : "";
+  if (spec.brand?.headFont && spec.brand.headFont !== spec.brand.font) fontFaces += await brandFont(spec.brand.headFont, workDir, fetchImpl, console.log, "head");
 
   let full = { ...spec, files };
+  if (spec.template === "director") full = await (opts.cutouts ?? directorCutouts)(full, workDir);
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");
@@ -156,23 +186,26 @@ export function fontSlug(family) {
  * brand font first, so this is all they need. Anything missing → "" and the
  * video keeps the shared font; a font never stops a render.
  */
-export async function brandFont(family, workDir, fetchImpl = fetch, log = console.log) {
+export async function brandFont(family, workDir, fetchImpl = fetch, log = console.log, prefix = "brand") {
   const slug = fontSlug(family);
   if (!slug || slug === "dm-sans" || slug.length > 60) return "";
   const name = String(family).replace(/["\\<>]/g, "").slice(0, 80);
   let css = "";
   for (const weight of [400, 500, 700]) {
-    const file = `${slug}-latin-${weight}-normal.woff2`;
+    for (const style of prefix === "head" ? ["normal", "italic"] : ["normal"]) {
+    const file = `${slug}-latin-${weight}-${style}.woff2`;
     try {
       const res = await fetchImpl(`https://cdn.jsdelivr.net/npm/@fontsource/${slug}/files/${file}`);
       if (!res.ok) continue;
       const bytes = Buffer.from(await res.arrayBuffer());
       if (bytes.length < 1000 || bytes.subarray(0, 4).toString("latin1") !== "wOF2") continue;
       await mkdir(join(workDir, "assets", "fonts"), { recursive: true });
-      await writeFile(join(workDir, "assets", "fonts", `brand-${weight}.woff2`), bytes);
-      css += `      @font-face { font-family: "${name}"; src: url("assets/fonts/brand-${weight}.woff2") format("woff2"); font-weight: ${weight}; font-style: normal; font-display: block; }\n`;
+      const local = `${prefix}-${weight}${style === "italic" ? "i" : ""}.woff2`;
+      await writeFile(join(workDir, "assets", "fonts", local), bytes);
+      css += `      @font-face { font-family: "${name}"; src: url("assets/fonts/${local}") format("woff2"); font-weight: ${weight}; font-style: ${style}; font-display: block; }\n`;
     } catch {
       // Network trouble: try the next weight, and fall back to the shared font if none came.
+    }
     }
   }
   if (!css) log(`Brand font "${name}" isn't an open font Pulse can fetch; using the shared font.`);

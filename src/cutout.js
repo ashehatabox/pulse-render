@@ -1,0 +1,57 @@
+// Product cut-outs for the Director's hero shots (rembg, free, on the runner).
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { run } from "./render.js";
+
+const SCRIPT = fileURLToPath(new URL("./py/product_cutout.py", import.meta.url));
+
+/**
+ * For a director video: every "hero" beat that shows a photo but has no
+ * cut-out yet gets one made from that photo; data.endCutout "auto" takes the
+ * first one made. A photo the tool can't cut out turns its beat into a plain
+ * drifting photo, so a cut-out never stops a render. Returns the new spec.
+ */
+export async function directorCutouts(full, workDir, deps = {}) {
+  if (full.template !== "director") return full;
+  const runImpl = deps.run ?? run;
+  const log = deps.log ?? console.log;
+  const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
+  const kinds = Object.fromEntries((full.media ?? []).map((m) => [m.id, m.kind]));
+  const files = { ...full.files };
+  const media = [...full.media];
+  const made = {};
+  let first = null;
+  const beats = [];
+  for (const b of full.data?.beats ?? []) {
+    if (!b || b.recipe !== "hero" || b.cutout || !b.media || kinds[b.media] !== "image" || !files[b.media]) {
+      beats.push(b);
+      continue;
+    }
+    let id = made[b.media];
+    if (!id) {
+      id = `cut_${b.media}`.slice(0, 80);
+      const rel = `assets/media/${id}.png`;
+      try {
+        const out = await runImpl(py, [SCRIPT, join(workDir, files[b.media]), join(workDir, rel), "1400"], { quiet: true, full: true });
+        const res = JSON.parse(String(out).trim().split("\n").pop() || "{}");
+        // A cut-out that is nearly the whole frame (or nothing) isn't a product on its own.
+        if (!res.ok || res.cover > 0.7) throw new Error(res.error || "the product fills the whole photo");
+        files[id] = rel;
+        media.push({ id, kind: "image", name: "cut-out" });
+        made[b.media] = id;
+      } catch (e) {
+        log(`No cut-out for ${b.media} (${String(e.message || e).slice(0, 160)}); showing the photo instead.`);
+        beats.push({ ...b, recipe: "drift" });
+        continue;
+      }
+    }
+    first = first ?? id;
+    beats.push({ ...b, cutout: id });
+  }
+  const data = { ...full.data, beats };
+  if (data.endCutout === "auto") {
+    if (first) data.endCutout = first;
+    else delete data.endCutout;
+  }
+  return { ...full, files, media, data };
+}
