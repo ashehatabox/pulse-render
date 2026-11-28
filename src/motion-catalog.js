@@ -133,6 +133,37 @@ const ADDED = [
     differsFrom: "transition.dissolve — the dissolve cross-fades through blur; here there is no cross-fade at all: a beat of solid brand colour, then the new picture snaps in bright and finds its exposure.",
     scores: { polish: 8, readability: 9, brand: 9, originality: 8, trend: 8 },
   }),
+  // Run 3 — 2026-11-28
+  base("template.catalog", "Catalog rhythm", "template", "lively", ["editorial", "bold"], ["product"], { pattern: "catalog", chip: "<product name per beat>" }, {
+    safe: "One product per photo beat, an even rhythm of 1.8–2.4 s; hard cuts; every product gets the same slow push and its name chip (b.chip or the kicker, ≤ 28 characters, names only from the plan) at 59% height with a row of dots that fills one by one (no numbers drawn); only the first beat (hook) and the last product beat (the offer line) show a headline card. Whip or blackout cuts allowed between products.",
+    source: "Trend: instagram.com/reel/Df-lKZJTE9v (glass ornament collection drop, Nov 20 2026; vidIQ watch: 8 products on hard cuts every ~2 s, the launch line on the first shot only, the last shot carries the closing line) and instagram.com/reel/DgFmlJ5uBYF (product-by-product rhythm, 19x) — idea only. Code is our own.",
+    differsFrom: "template.pov-montage — pov pins one hook over cuts that speed up and punch in; here the rhythm stays even, the frame and push are identical for every product, and each product is named by a chip in a fixed spot while progress dots fill, so it reads as a lineup rather than a story.",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8, trend: 8 },
+  }),
+  base("text.ask", "Question bubble + answer stamp", "text", "lively", ["playful", "editorial"], ["text", "product", "people"], { ask: "<a question customers really ask>", answer: "<short answer on a later beat>" }, {
+    safe: "b.ask ≤ 48 characters and only a question the owner says customers ask (never invented); the bubble sits at 55% height, left, clear of the headline and captions, and pops from its tail (LAND) with the words following; b.answer ≤ 14 characters, stamped in the accent at 47% height with a 4° tilt, held ≥ 1.2 s. Either can be used alone.",
+    source: "Trend: instagram.com/reel/DgPwHDeRg-K (spoon-ring cart, 21x median, Nov 27 2026; vidIQ watch: opens on a viewer-style question 'You sell spoons in the park?', the answer 'Yea…' lands mid-video on the beat) — idea only, rebuilt as our own bubble (accent bar, brand font), not Instagram's comment sticker. Code is our own.",
+    differsFrom: "text.kicker-fade — a kicker is a small label above the headline; here a question appears as a white speech bubble with a tail and an accent bar, and its answer comes back later as a big tilted accent stamp, so the video plays as a question and its reply.",
+    scores: { polish: 9, readability: 9, brand: 8, originality: 9, trend: 8 },
+  }),
+  base("transition.whip", "Whip pan", "transition", "punchy", ["bold", "playful"], ["product", "place"], { transition: "whip" }, {
+    safe: "Photo or clip on both sides; 0.22 s fling (power3.in, 14% stretch, 16 px blur) with the new picture riding the same strip a frame-width behind, then a 0.5 s brake (expo.out); direction alternates; works on dissolve shots and on hard-cut patterns (catalog, process, loop); at most every other cut.",
+    source: "Trend: the fast shelf pan in instagram.com/reel/Df9zow0hzuc (local shop showcase, 18x median, Nov 20 2026) and the whip transition in Instagram Edits' transition set (socialmediatoday.com/news/instagram-edits-video-editing-app-adds-transitions-granular-editing/749718/) — idea only. Code is our own.",
+    differsFrom: "transition.skew-wipe — the brand wipe hides the cut behind two coloured panels; here no panel is used: the pictures themselves swing sideways on one strip with a motion stretch and blur, like a camera whipping from one product to the next (and unlike zoom-through, the move is lateral, not in depth).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+  }),
+  base("text.outline", "Outline → fill", "text", "lively", ["bold", "editorial"], ["text", "product"], { textFx: "outline" }, {
+    safe: "The line lands as a 0.03 em outline (photo ink, the emphasis word in the accent), then a filled twin wipes across it 0.75 s later in 0.7 s, so the outline is only a short beat and the line reads filled for the rest of its hold; over photos the shade stays on.",
+    source: "Trend: Instagram Edits' text controls with a secondary colour around the text outline (gizbot.com, Edits templates update) and the queue's outline-to-fill idea — rebuilt as an animated wipe. Code is our own.",
+    differsFrom: "text.highlight — highlight wipes a marker band behind one emphasis word; here the whole line arrives hollow (outline only) and a filled copy of the line wipes over it left to right, no band.",
+    scores: { polish: 8, readability: 8, brand: 9, originality: 8, trend: 8 },
+  }),
+  base("shot.snap", "Snap zoom on the detail", "shot", "punchy", ["bold", "playful"], ["detail", "product"], { recipe: "snap", zoom: "1.6–2.2" }, {
+    safe: "One photo with a real detail at the focus point; holds wide on a slow push for 40% of the beat (0.8–1.4 s), snaps in to 1.85× in 0.32 s (back.out 1.3, a 5 px blur peak), then holds close; beat ≥ 2.6 s; falls back to the footage or a card without a photo.",
+    source: "Queue (shot recipes: video-shotcraft 'snap zoom', Apache-2.0 idea); the snap-in to a detail is a staple of the fast product Reels scouted this week (e.g. instagram.com/reel/DgBqvNDpJGn). Code is our own.",
+    differsFrom: "shot.macro — macro opens close and slowly pulls back; here the photo starts wide and the camera snaps in fast to the detail with a blur peak and a small overshoot (and unlike the pov-montage punch-in, it is a visible camera move, not a cut).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];
