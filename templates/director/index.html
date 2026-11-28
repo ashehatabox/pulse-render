@@ -886,13 +886,22 @@
       }
       // The name drops in letter by letter.
       const nameEl = el("name");
-      const letters = Array.from(nameEl.textContent);
+      const letters = Array.from(nameEl.textContent.replace(/\s+/g, ""));
+      const words = nameEl.textContent.trim().split(/\s+/);
       nameEl.textContent = "";
-      letters.forEach((ch) => {
-        const sp = document.createElement("span");
-        sp.className = "lt";
-        sp.textContent = ch === " " ? "\u00a0" : ch;
-        nameEl.appendChild(sp);
+      // Letters sit inside word boxes, so a long name still wraps between words.
+      words.forEach((w, wi) => {
+        const wd = document.createElement("span");
+        wd.style.display = "inline-block";
+        wd.style.whiteSpace = "nowrap";
+        Array.from(w).forEach((ch) => {
+          const sp = document.createElement("span");
+          sp.className = "lt";
+          sp.textContent = ch;
+          wd.appendChild(sp);
+        });
+        nameEl.appendChild(wd);
+        if (wi < words.length - 1) nameEl.appendChild(document.createTextNode(" "));
       });
       tl.set("#name", { opacity: 1 }, 0);
       tl.fromTo("#name .lt", { opacity: 0, yPercent: -80 }, { opacity: 1, yPercent: 0, duration: 0.55, ease: LAND, stagger: Math.min(0.05, 0.9 / Math.max(1, letters.length)) }, endAt + 0.2);
