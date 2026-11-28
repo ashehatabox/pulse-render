@@ -130,6 +130,8 @@ export function cutouts(spec, lead = 0.2) {
   });
   const endCut = spec.data?.endCutout;
   if (ok(endCut)) out.push(`<img id="coend" class="cut end-cut clip" src="${files[endCut]}" alt="" data-start="0" data-duration="${D}" data-track-index="95" />`);
+  const frame = spec.brand?.frame;
+  if (ok(frame)) out.push(`<img id="brandframe" class="brandframe clip" src="${files[frame]}" alt="" data-start="0" data-duration="${D}" data-track-index="94" />`);
   const logo = spec.brand?.logo;
   if (ok(logo)) out.push(`<img id="logo" class="logo clip" src="${files[logo]}" alt="" data-start="0" data-duration="${D}" data-track-index="96" />`);
   return out.filter(Boolean).join("\n      ");

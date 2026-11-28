@@ -417,6 +417,17 @@
         display: inline-block;
       }
 
+      /* The brand's own frame (from its Canva kit) around brand cards and the end card. */
+      .brandframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        opacity: 0;
+        z-index: 12;
+        pointer-events: none;
+      }
       /* ---- Style packs ---- */
       .style-bold .head { font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; font-size: calc(var(--unit) * 11); line-height: 0.95; }
       .style-bold .card.solo .head { font-size: calc(var(--unit) * 14); }
@@ -846,6 +857,19 @@
           tl.set(w, { opacity: 0 }, at + 0.6);
         });
       });
+
+      // The brand frame shows on brand cards and the end card.
+      const frameEl = el("brandframe");
+      if (frameEl) {
+        B.forEach((b, i) => {
+          const r = recipeOf(b, i);
+          if (r !== "statement" && r !== "end") return;
+          const a = b.start;
+          const z = r === "end" ? D : Math.min(b.start + b.seconds, leaveAt(i) + 0.3);
+          tl.fromTo(frameEl, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.6, ease: IN, immediateRender: false }, a + 0.1);
+          if (r !== "end") tl.to(frameEl, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.7, z - 0.3));
+        });
+      }
 
       // Cinematic: letterbox bars slide in and stay.
       if (SP.letterbox) {

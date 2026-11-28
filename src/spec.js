@@ -57,6 +57,8 @@ export function normalizeSpec(raw) {
     headFont: b.headFont ? text(b.headFont, 80) : "",
     // The brand's logo, as a media id (an image in media).
     logo: b.logo && ID.test(String(b.logo)) ? String(b.logo) : "",
+    // A brand frame (from the client's Canva kit: corners, sprigs, a border), as a media id; shown on brand cards.
+    frame: b.frame && ID.test(String(b.frame)) ? String(b.frame) : "",
     cta: text(b.cta, 80),
     url: text(b.url, 120),
   };
