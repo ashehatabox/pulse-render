@@ -21,6 +21,7 @@ export async function directorCutouts(full, workDir, deps = {}) {
   const media = [...full.media];
   const made = {};
   const sizes = {};
+  const failed = new Set();
   let first = null;
   const beats = [];
   for (const b of full.data?.beats ?? []) {
@@ -28,26 +29,39 @@ export async function directorCutouts(full, workDir, deps = {}) {
       beats.push(b);
       continue;
     }
-    let id = made[b.media];
-    if (!id) {
-      id = `cut_${b.media}`.slice(0, 80);
-      const rel = `assets/media/${id}.png`;
+    // The beat's own photo first; if the product runs off its edge, the other photos of the same product.
+    const tries = [b.media, ...media.filter((m) => m.kind === "image" && m.id !== b.media && !m.id.startsWith("cut_") && files[m.id]).map((m) => m.id)].slice(0, 4);
+    let id = null;
+    for (const src of tries) {
+      if (made[src]) {
+        id = made[src];
+        break;
+      }
+      if (failed.has(src)) continue;
+      const cid = `cut_${src}`.slice(0, 80);
+      const rel = `assets/media/${cid}.png`;
       try {
-        const out = await runImpl(py, [SCRIPT, join(workDir, files[b.media]), join(workDir, rel), "1400"], { quiet: true, full: true });
+        const out = await runImpl(py, [SCRIPT, join(workDir, files[src]), join(workDir, rel), "1400"], { quiet: true, full: true });
         const res = JSON.parse(String(out).trim().split("\n").pop() || "{}");
         // A cut-out that is nearly the whole frame (or nothing) isn't a product on its own.
         if (!res.ok || res.cover > 0.7) throw new Error(res.error || "the product fills the whole photo");
         // A product cut off by the photo's edge would float with a sliced side.
         if (Number(res.edge) > 0.03) throw new Error("the product runs off the edge of the photo");
-        files[id] = rel;
-        media.push({ id, kind: "image", name: "cut-out" });
-        made[b.media] = id;
-        sizes[id] = { cutW: Number(res.width) || 0, cutH: Number(res.height) || 0 };
+        files[cid] = rel;
+        media.push({ id: cid, kind: "image", name: "cut-out" });
+        made[src] = cid;
+        sizes[cid] = { cutW: Number(res.width) || 0, cutH: Number(res.height) || 0 };
+        id = cid;
+        break;
       } catch (e) {
-        log(`No cut-out for ${b.media} (${String(e.message || e).slice(0, 160)}); showing the photo instead.`);
-        beats.push({ ...b, recipe: "drift" });
-        continue;
+        failed.add(src);
+        log(`No cut-out from ${src} (${String(e.message || e).slice(0, 160)}).`);
       }
+    }
+    if (!id) {
+      log(`No photo of the product could be cut out cleanly for beat ${beats.length + 1}; showing the photo instead.`);
+      beats.push({ ...b, recipe: "drift" });
+      continue;
     }
     first = first ?? id;
     beats.push({ ...b, cutout: id, ...sizes[id] });
