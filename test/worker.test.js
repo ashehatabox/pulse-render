@@ -84,6 +84,12 @@ test("pulse client: signs requests and surfaces errors", async () => {
   await assert.rejects(report("https://pulse.test/cb", { renderId: "r1" }, "k", bad), /401: Bad signature/);
   const thin = async () => new Response(JSON.stringify({ spec: base }), { status: 200 });
   await assert.rejects(fetchManifest("https://x", "r1", "k", thin), /incomplete/);
+  // Preparing footage: Pulse sends one upload link per clip (and its sheet), no "video" link. Found live 2026-11-27.
+  const prep = { ...base, template: "prepare-footage", media: [{ id: "f0", kind: "video" }, { id: "f1", kind: "video" }] };
+  const answer = (uploads) => async () => new Response(JSON.stringify({ spec: prep, media: {}, uploads }), { status: 200 });
+  const pm = await fetchManifest("https://x", "r1", "k", answer({ f0: "https://u0", "f0-sheet": "https://s0", f1: "https://u1", "f1-sheet": "https://s1" }));
+  assert.equal(pm.uploads.f1, "https://u1");
+  await assert.rejects(fetchManifest("https://x", "r1", "k", answer({ f0: "https://u0" })), /incomplete/);
 });
 
 test("timing: the retimed beats and the real length go back to Pulse", async () => {

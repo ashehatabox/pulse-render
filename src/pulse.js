@@ -25,7 +25,11 @@ async function postSigned(url, payload, secret, fetchImpl) {
  */
 export async function fetchManifest(manifestUrl, renderId, secret, fetchImpl = fetch) {
   const m = await postSigned(manifestUrl, { renderId }, secret, fetchImpl);
-  if (!m || !m.spec || !m.uploads?.video) throw new Error("Pulse sent an incomplete manifest.");
+  // A render uploads one video; preparing footage uploads each cleaned clip (f0, f0-sheet, …) instead.
+  const prepare = m?.spec?.template === "prepare-footage";
+  const media = (m?.spec?.media ?? []).map((x) => x && x.id).filter(Boolean);
+  const ok = prepare ? media.length > 0 && media.every((id) => m.uploads?.[id]) : Boolean(m?.uploads?.video);
+  if (!m || !m.spec || !ok) throw new Error("Pulse sent an incomplete manifest.");
   return m;
 }
 
