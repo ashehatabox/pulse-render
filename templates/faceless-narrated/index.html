@@ -328,7 +328,11 @@
         }
         const next = B[i + 1];
         const sameLook = next && next.onScreen && hasClip(next) === over && i + 1 !== endIdx;
-        tl.to(el, { opacity: 0, y: over ? -20 : -40, duration: sameLook ? 0.2 : 0.4, ease: OUT }, t1 - (sameLook ? 0.2 : 0.4));
+        // A text card leaves before the next photo or clip starts fading in over it (they start a little early).
+        const media = next && !over ? document.getElementById("bi" + (i + 1)) || document.getElementById("bv" + (i + 1)) : null;
+        const until = media ? Math.max(t0 + 0.6, Math.min(t1, Number(media.getAttribute("data-start")))) : t1;
+        const out = sameLook ? 0.2 : 0.4;
+        tl.to(el, { opacity: 0, y: over ? -20 : -40, duration: out, ease: OUT }, until - out);
       });
 
       // The top shade only while footage plays (keeps headline and captions readable).

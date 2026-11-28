@@ -68,6 +68,10 @@
       .beat .wd.me {
         color: var(--accent);
       }
+      /* Over a photo the line sits on a dark shade: a dark accent is lightened so the name still reads. */
+      .beat.over .wd.me {
+        color: var(--caption-accent, var(--accent));
+      }
       .pic {
         position: absolute;
         inset: 0;
@@ -266,6 +270,7 @@
       root.style.setProperty("--ground", S.brand.ground);
       root.style.setProperty("--ink", S.brand.ink);
       root.style.setProperty("--photo-ink", S.brand.photoInk || S.brand.ink);
+      root.style.setProperty("--caption-accent", S.brand.captionAccent || S.brand.accent);
       root.style.setProperty("--accent", S.brand.accent);
       root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
       if (S.width > S.height) box.classList.add("wide");
@@ -383,7 +388,11 @@
         }
         const next = B[i + 1];
         const sameLook = next && next.onScreen && hasClip(next) === over && i + 1 !== endIdx;
-        tl.to(el, { opacity: 0, y: over ? -20 : -40, duration: sameLook ? 0.2 : 0.4, ease: OUT }, t1 - (sameLook ? 0.2 : 0.4));
+        // A text card leaves before the next photo or clip starts fading in over it (they start a little early).
+        const media = next && !over ? document.getElementById("bi" + (i + 1)) || document.getElementById("bv" + (i + 1)) : null;
+        const until = media ? Math.max(t0 + 0.6, Math.min(t1, Number(media.getAttribute("data-start")))) : t1;
+        const out = sameLook ? 0.2 : 0.4;
+        tl.to(el, { opacity: 0, y: over ? -20 : -40, duration: out, ease: OUT }, until - out);
       });
 
       // The top shade only while footage plays (keeps headline and captions readable).
