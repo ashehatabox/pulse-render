@@ -166,6 +166,12 @@
         font-style: italic;
         color: var(--em, var(--accent));
       }
+      /* Over photos the kicker is light with a soft shadow (a pale accent got lost on bright photos). */
+      .card:not(.solo) .kicker {
+        color: var(--photo-ink, #ffffff);
+        text-shadow: 0 1px calc(var(--unit) * 1.2) rgba(0, 0, 0, 0.7);
+        opacity: 0.95;
+      }
       .card.solo .kicker,
       .card.solo .head em,
       .end .url {
@@ -444,7 +450,7 @@
       .style-playful .cap span.box { border-radius: 999px; background: rgba(255, 255, 255, 0.94); }
       .style-playful .cap .w { color: #1a1a1a; }
       .style-cinematic .card:not(.solo) { top: calc(9% + var(--unit) * 5); }
-      .style-cinematic .head { font-size: calc(var(--unit) * 8); letter-spacing: 0.01em; }
+      .style-cinematic .head { font-size: calc(var(--unit) * 9); letter-spacing: 0.01em; text-shadow: 0 2px calc(var(--unit) * 2.5) rgba(0, 0, 0, 0.75); }
       .style-cinematic .kicker { letter-spacing: 0.4em; }
       .style-cinematic .cap { top: 77%; }
       .style-minimal .head { font-size: calc(var(--unit) * 7.6); font-weight: 400; text-shadow: none; }
@@ -486,8 +492,8 @@
       <!--__CUTOUTS__-->
       <div id="sweeps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
       <div id="fx" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="84"></div>
-      <div id="cards" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="82"></div>
-      <div id="caps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="83"></div>
+      <div id="cards" class="layer clip" style="z-index: 7" data-start="0" data-duration="__DURATION__" data-track-index="82"></div>
+      <div id="caps" class="layer clip" style="z-index: 7" data-start="0" data-duration="__DURATION__" data-track-index="83"></div>
       <div id="wipes" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="89"></div>
       <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="90">
         <div class="veil"></div>
