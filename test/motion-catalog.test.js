@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { MOTION, KINDS, activeMotion, pickable, countsByKind } from "../src/motion-catalog.js";
+
+const director = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+
+test("motion catalog: unique ids, known kinds, tags filled", () => {
+  const ids = new Set();
+  for (const m of MOTION) {
+    assert.ok(!ids.has(m.id), "duplicate id " + m.id);
+    ids.add(m.id);
+    assert.ok(KINDS.includes(m.kind), m.id + " kind");
+    assert.ok(["calm", "lively", "punchy"].includes(m.tags.energy), m.id + " energy");
+    assert.ok(m.tags.mood.length && m.tags.bestFor.length, m.id + " tags");
+    assert.ok(m.id.startsWith(m.kind + "."), m.id + " id starts with its kind");
+  }
+});
+
+test("motion catalog: every added item names an existing item it differs from, a source, safe settings and scores of 8+", () => {
+  const added = MOTION.filter((m) => m.differsFrom);
+  assert.ok(added.length >= 5);
+  for (const m of added) {
+    const closest = m.differsFrom.split(" ")[0];
+    assert.ok(MOTION.some((o) => o.id === closest && o.id !== m.id), m.id + " differsFrom names a real id");
+    assert.ok(m.source && m.safe, m.id + " source and safe");
+    assert.ok(m.scores, m.id + " scored");
+    for (const [k, v] of Object.entries(m.scores)) assert.ok(v >= 8 || m.retired, `${m.id} ${k} ${v}`);
+  }
+});
+
+test("motion catalog: retired items are left out of picking", () => {
+  assert.equal(activeMotion().length, MOTION.filter((m) => !m.retired).length);
+  assert.ok(pickable("transition").some((m) => m.id === "transition.zoom-through"));
+  assert.ok(pickable("shot", { energy: "lively", mood: "playful" }).some((m) => m.id === "shot.polaroid"));
+  const c = countsByKind();
+  assert.equal(Object.values(c).reduce((a, b) => a + b, 0), activeMotion().length);
+});
+
+test("director template knows every added item's switch", () => {
+  assert.match(director, /data\.pattern === "pov-montage"/);
+  assert.match(director, /b\.recipe === "polaroid"/);
+  assert.match(director, /b\.transition === "zoom"/);
+  assert.match(director, /b\.textFx === "highlight"/);
+  assert.match(director, /typeof b\.time === "string"/);
+});
+
+test("director template stays deterministic", () => {
+  assert.doesNotMatch(director, /Math\.random|setTimeout|setInterval|transition:\s/);
+});

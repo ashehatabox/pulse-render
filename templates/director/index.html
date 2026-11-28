@@ -456,6 +456,105 @@
       .style-minimal .head { font-size: calc(var(--unit) * 7.6); font-weight: 400; text-shadow: none; }
       .style-minimal .kicker { opacity: 0.85; }
       .style-minimal .shade { opacity: 0.6; }
+      /* ---- Motion library (src/motion-catalog.js) ---- */
+      /* shot.polaroid: the photo becomes a white-bordered print on the brand ground. */
+      .pic.print {
+        inset: auto;
+        left: 50%;
+        top: 52%;
+        width: 76%;
+        height: 40%;
+        padding: calc(var(--unit) * 2.2) calc(var(--unit) * 2.2) calc(var(--unit) * 8.5);
+        background: #fbf8f2;
+        box-shadow: 0 calc(var(--unit) * 2.4) calc(var(--unit) * 5) rgba(0, 0, 0, 0.42);
+        z-index: 2;
+      }
+      .wide .pic.print {
+        width: 40%;
+        height: 72%;
+        left: 66%;
+      }
+      /* text.highlight: a marker band wipes across the emphasis word; inside it a twin of the word in ink-on-accent. */
+      .head em .hl {
+        position: absolute;
+        left: -0.1em;
+        right: -0.1em;
+        top: 0;
+        bottom: 0;
+        padding-left: 0.1em;
+        background: var(--accent);
+        color: var(--cta-ink, #111);
+        text-shadow: none;
+        white-space: nowrap;
+        border-radius: 0.06em;
+        box-shadow: 0 0.05em 0 var(--accent);
+        clip-path: inset(0 100% 0 0);
+      }
+      /* text.time-roll: a time chip that rolls to the next time, the task beside it. */
+      .timechip {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        top: calc(var(--unit) * 7);
+        display: flex;
+        align-items: center;
+        gap: calc(var(--unit) * 2.2);
+        z-index: 9;
+        opacity: 0;
+      }
+      .timechip .t {
+        padding: calc(var(--unit) * 1.2) calc(var(--unit) * 2.6);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--cta-ink, #111);
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 5);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+      .timechip .win {
+        display: block;
+        height: 1.15em;
+        overflow: hidden;
+      }
+      .timechip .strip i {
+        display: block;
+        text-align: center;
+        height: 1.15em;
+        font-style: normal;
+        white-space: nowrap;
+      }
+      .timechip .task {
+        position: relative;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 5);
+        color: var(--photo-ink, #fff);
+        text-shadow: 0 1px calc(var(--unit) * 1.2) rgba(0, 0, 0, 0.75);
+        white-space: nowrap;
+      }
+      .timechip .task span {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        clip-path: inset(0 100% 0 0);
+      }
+      .has-time .card:not(.center):not(.solo) {
+        top: calc(var(--unit) * 20);
+      }
+      /* template.pov-montage: the pinned hook reads over every cut. */
+      .card.pinned .head {
+        text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 3) rgba(0, 0, 0, 0.7);
+      }
+      /* It sits over many different photos, so the emphasis word stays light and the accent goes to its underline. */
+      .card.pinned .head em {
+        color: var(--photo-ink, #fff);
+      }
+      .card.pinned .head em .ul {
+        background: var(--accent);
+        height: 0.08em;
+      }
       .wide .card {
         right: 40%;
         top: calc(var(--unit) * 10);
@@ -586,8 +685,16 @@
       const endIdx = B.findIndex((b) => b.visual === "end" || b.recipe === "end");
       const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3.2);
       const el = (id) => document.getElementById(id);
+      // template.pov-montage: one hook line pinned over hard-cut photos that speed up (trend item).
+      const POV = data.pattern === "pov-montage";
       const recipeOf = (b, i) => {
+        const r = baseRecipe(b, i);
+        if (POV && ["drift", "macro", "iris"].includes(r) && el("bi" + i)) return "povcut";
+        return r;
+      };
+      const baseRecipe = (b, i) => {
         if (i === endIdx) return "end";
+        if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
         if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "custom") return typeof b.code === "string" && b.code ? "custom" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "parallax" && !el("co" + i)) return el("bi" + i) ? "drift" : "statement";
@@ -621,6 +728,15 @@
         { from: { scale: 1.1, xPercent: 3 }, to: { scale: 1.1, xPercent: -3 } },
         { from: { scale: 1.04, yPercent: -1.5 }, to: { scale: 1.15, yPercent: 1.5 } },
       ];
+      // Photos or clips still on screen at t leave (blur fade) so a brand-ground shot starts clean.
+      const clearUnder = (t, keep) => {
+        document.querySelectorAll(".pic, .vid").forEach((p) => {
+          if (p === keep) return;
+          const ps = Number(p.getAttribute("data-start"));
+          const pe = ps + Number(p.getAttribute("data-duration"));
+          if (ps < t && pe > t + 0.05) tl.to(p, { opacity: 0, filter: "blur(14px)", duration: 0.7, ease: "power2.inOut" }, Math.max(ps + 0.1, t - 0.35));
+        });
+      };
       let drifts = 0;
       let shadeOn = [];
       let glowOn = [];
@@ -639,7 +755,18 @@
         const media = pic || vid;
         const mStart = startOf(media, t0);
         const mLen = lenOf(media, b.seconds);
+        // transition.zoom-through: the old photo rushes toward the camera, the new one lands out of the rush.
+        // It moves in depth (z), not scale, so it stacks on top of any drift or pull-back.
+        const prevMedia = i > 0 ? el("bi" + (i - 1)) || el("bv" + (i - 1)) : null;
+        const zoomIn = b.transition === "zoom" && !POV && prevMedia && ["drift", "footage", "macro", "custom"].includes(recipeOf(B[i - 1], i - 1));
         const fadeIn = (node, blur) => {
+          if (zoomIn && !first) {
+            gsap.set([prevMedia, node], { transformPerspective: 900 });
+            tl.to(prevMedia, { z: 360, filter: "blur(14px)", duration: 0.3, ease: "power2.in" }, t0 - 0.3);
+            tl.set(node, { opacity: 1 }, t0);
+            tl.fromTo(node, { z: 360, filter: "blur(14px)" }, { z: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, t0);
+            return;
+          }
           if (first) tl.set(node, { opacity: 1, filter: "blur(0px)" }, 0);
           else tl.fromTo(node, { opacity: 0, filter: "blur(" + (blur || 16) + "px)" }, { opacity: 1, filter: "blur(0px)", duration: Math.max(0.35, Math.min(0.7, t0 - mStart + 0.15)), ease: "power2.out" }, mStart);
         };
@@ -793,14 +920,47 @@
             tl.fromTo(tg, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, t0 + 0.7 + k * 0.12);
             tl.to(tg, { opacity: 0, duration: 0.25, ease: OUT }, leaveAt(i));
           });
+        } else if (r === "polaroid" && pic) {
+          // shot.polaroid: the photo drops in as a tilted print, lands with a small overshoot, settles, lifts away.
+          glowOn.push([t0, t1]);
+          clearUnder(t0, pic);
+          pic.classList.add("print");
+          pic.style.objectPosition = origin;
+          const H = S.height;
+          const tilt = i % 2 ? 3.5 : -3.5;
+          const out = leaveAt(i);
+          gsap.set(pic, { xPercent: -50, yPercent: -50 });
+          if (first) tl.set(pic, { opacity: 1, y: 0, rotation: tilt }, 0);
+          else {
+            tl.set(pic, { opacity: 1 }, t0);
+            tl.fromTo(pic, { y: -H * 0.62, rotation: tilt * 4, scale: 1.06 }, { y: 0, rotation: tilt, scale: 1, duration: 0.9, ease: LAND }, t0);
+          }
+          const settleAt = first ? 0 : t0 + 0.9;
+          tl.to(pic, { rotation: tilt * 0.55, scale: 1.035, duration: Math.max(0.3, out - settleAt), ease: "sine.inOut" }, settleAt);
+          tl.to(pic, { y: -H * 0.1, opacity: 0, duration: 0.4, ease: OUT }, out);
+        } else if (r === "povcut" && pic) {
+          // template.pov-montage: a hard cut in, a small camera move; long beats get a punch-in cut to the focus halfway.
+          shadeOn.push([t0, t1]);
+          tl.set(pic, { opacity: 1, filter: "blur(0px)" }, first ? 0 : t0);
+          tl.set(pic, { transformOrigin: origin }, 0);
+          const MOVES = [
+            { from: { scale: 1.04, xPercent: 0 }, to: { scale: 1.11, xPercent: 0 } },
+            { from: { scale: 1.12, xPercent: -2.5 }, to: { scale: 1.12, xPercent: 2.5 } },
+            { from: { scale: 1.14, yPercent: 1.5 }, to: { scale: 1.07, yPercent: -1.5 } },
+          ];
+          const m = MOVES[drifts % MOVES.length];
+          drifts += 1;
+          const a = first ? 0 : t0;
+          if (b.seconds >= 2.4) {
+            const half = t0 + b.seconds * 0.52;
+            tl.fromTo(pic, m.from, { ...m.to, duration: half - a, ease: "none" }, a);
+            tl.set(pic, { scale: 1.42, xPercent: 0, yPercent: 0 }, half);
+            tl.to(pic, { scale: 1.5, duration: Math.max(0.3, t1 - half), ease: "none" }, half);
+          } else tl.fromTo(pic, m.from, { ...m.to, duration: Math.max(0.3, t1 - a), ease: "none" }, a);
         } else if (r === "statement") {
           glowOn.push([t0, t1]);
           // A card on the brand ground: whatever photo or clip is still on screen leaves first.
-          document.querySelectorAll(".pic, .vid").forEach((p) => {
-            const ps = Number(p.getAttribute("data-start"));
-            const pe = ps + Number(p.getAttribute("data-duration"));
-            if (ps < t0 && pe > t0 + 0.05) tl.to(p, { opacity: 0, filter: "blur(14px)", duration: 0.7, ease: "power2.inOut" }, Math.max(ps + 0.1, t0 - 0.35));
-          });
+          clearUnder(t0, null);
         }
       });
 
@@ -826,7 +986,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none") return;
+        if (!want || SP.wipes === "none" || POV || n.transition === "zoom") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -917,14 +1077,23 @@
         const n = String(text || "").split(/\s+/).filter(Boolean).length;
         return 1 + Math.max(0, n - 3) * 0.25;
       };
+      // template.pov-montage: the first photo beat's line is pinned until the end card; other photo beats show no card.
+      const pinIdx = POV ? B.findIndex((b, i) => i !== endIdx && b.onScreen && recipeOf(b, i) !== "statement") : -1;
+      const hasTimes = B.some((b) => typeof b.time === "string" && b.time.trim());
+      const cardShown = (b, i) => {
+        if (i === endIdx || !b.onScreen) return false;
+        if (POV && i !== pinIdx && recipeOf(b, i) !== "statement") return false;
+        return true;
+      };
       B.forEach((b, i) => {
-        if (i === endIdx || !b.onScreen) return;
+        if (!cardShown(b, i)) return;
         const r = recipeOf(b, i);
         const solo = r === "statement";
+        const pinned = i === pinIdx;
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "");
-        if (b.kicker) {
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "");
+        if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
           k.className = "kicker";
           k.textContent = b.kicker;
@@ -942,7 +1111,10 @@
             const e = document.createElement("em");
             e.textContent = em[1];
             const ul = document.createElement("span");
-            ul.className = "ul";
+            if (b.textFx === "highlight") {
+              ul.className = "hl";
+              ul.textContent = em[1];
+            } else ul.className = "ul";
             e.appendChild(ul);
             s.appendChild(e);
             if (em[2]) s.appendChild(document.createTextNode(em[2]));
@@ -980,7 +1152,10 @@
           if (c.classList.contains("stack")) tl.fromTo(words, { scale: 1.35 }, { scale: 1, duration: 0.7, ease: LAND, stagger: 0.12 }, at + (kick ? 0.15 : 0));
         }
         c.querySelectorAll(".ul").forEach((u) => tl.to(u, { scaleX: 1, duration: 0.6, ease: IN }, (i === 0 ? 0.6 : t0 + 0.9)));
-        const gone = Math.min(t1, leaveAt(i) + 0.3);
+        // text.highlight: the marker band wipes across once the words have landed.
+        const hlAt = i === 0 ? 0.5 : t0 + 0.3 + (kick ? 0.15 : 0) + 0.6 + words.length * 0.075;
+        c.querySelectorAll(".hl").forEach((u) => tl.fromTo(u, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power2.out" }, hlAt));
+        const gone = pinned ? endAt : Math.min(t1, leaveAt(i) + 0.3);
         tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: 0.025 }, gone - 0.4);
         tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
       });
@@ -994,7 +1169,7 @@
         const b = onAt(g.start + 0.01);
         if (b && recipeOf(b, B.indexOf(b)) === "statement" && b.onScreen) return false;
         const said = plain(g.words.map((w) => w.w).join(""));
-        return !(b && said && plain(b.onScreen).includes(said));
+        return !(b && said && cardShown(b, B.indexOf(b)) && plain(b.onScreen).includes(said));
       });
       groups.forEach((g, gi) => {
         const d = document.createElement("div");
@@ -1016,6 +1191,68 @@
         tl.fromTo(d, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, Math.max(0, g.start - 0.08));
         tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, Math.max(g.start + 0.2, end - 0.12));
       });
+
+      // text.time-roll: a day-in-the-life log. Beats carry the owner's own times ("8:10am") and a task
+      // (b.task or the kicker). One chip stays on screen; the time rolls up when it changes, the task wipes in beside it.
+      if (hasTimes) {
+        box.classList.add("has-time");
+        const blocks = [];
+        let last = null;
+        B.forEach((b, i) => {
+          if (i === endIdx || b.start >= endAt) return;
+          const own = typeof b.time === "string" && b.time.trim() ? b.time.trim().slice(0, 8) : null;
+          const t = own || (last && last.time);
+          if (!t) return;
+          const task = String(b.task || b.kicker || "").trim().slice(0, 32);
+          const timeChanged = !last || t !== last.time;
+          if (timeChanged || (task && task !== last.task)) {
+            last = { at: b.start, time: t, task: task || (last && !timeChanged ? last.task : ""), timeChanged };
+            blocks.push(last);
+          }
+        });
+        const chip = document.createElement("div");
+        chip.className = "timechip";
+        const pill = document.createElement("div");
+        pill.className = "t";
+        const win = document.createElement("span");
+        win.className = "win";
+        const strip = document.createElement("span");
+        strip.className = "strip";
+        strip.style.display = "block";
+        const rows = blocks.filter((k) => k.timeChanged);
+        rows.forEach((k) => {
+          const r = document.createElement("i");
+          r.textContent = k.time;
+          strip.appendChild(r);
+        });
+        win.appendChild(strip);
+        pill.appendChild(win);
+        chip.appendChild(pill);
+        const taskBox = document.createElement("div");
+        taskBox.className = "task";
+        chip.appendChild(taskBox);
+        el("cards").appendChild(chip);
+        const t0 = blocks.length ? blocks[0].at : 0;
+        if (t0 <= 0.01) tl.set(chip, { opacity: 1 }, 0);
+        else tl.fromTo(chip, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.6, ease: IN }, t0 + 0.15);
+        let row = 0;
+        blocks.forEach((k, n) => {
+          if (n > 0 && k.timeChanged) {
+            row += 1;
+            tl.to(strip, { yPercent: (-100 * row) / rows.length, duration: 0.55, ease: LAND }, k.at + 0.1);
+          }
+          if (!k.task) return;
+          const s = document.createElement("span");
+          s.textContent = k.task;
+          taskBox.appendChild(s);
+          const inAt = n === 0 && k.at <= 0.01 ? 0 : k.at + 0.3;
+          if (inAt === 0) tl.set(s, { clipPath: "inset(0% 0% 0% 0%)" }, 0);
+          else tl.fromTo(s, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: IN }, inAt);
+          const nextAt = blocks[n + 1] ? blocks[n + 1].at : endAt - 0.3;
+          tl.to(s, { opacity: 0, duration: 0.2, ease: OUT }, Math.max(inAt + 0.5, nextAt - 0.05));
+        });
+        tl.to(chip, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(t0 + 0.8, endAt - 0.3));
+      }
 
       // The logo, small in the corner while photos play (not on the end card, which has the name).
       const logo = el("logo");
