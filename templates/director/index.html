@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="spec.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Pulse Sans";
+        src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+        font-weight: 700;
+      }
+      :root {
+        --ground: #101820;
+        --ink: #ffffff;
+        --accent: #f2b84b;
+        --unit: 10.8px;
+        --body: "Pulse Sans", sans-serif;
+        --head: "Pulse Sans", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: __WIDTH__px;
+        height: __HEIGHT__px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--body);
+        color: var(--photo-ink, var(--ink));
+      }
+      /* Brand ground: the colour, a soft accent glow that drifts, a vignette. */
+      .ground {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(120% 80% at 50% 40%, color-mix(in srgb, var(--ground) 82%, #ffffff 18%) 0%, var(--ground) 62%);
+      }
+      .glow {
+        position: absolute;
+        width: calc(var(--unit) * 130);
+        height: calc(var(--unit) * 130);
+        left: 50%;
+        top: 52%;
+        margin-left: calc(var(--unit) * -65);
+        margin-top: calc(var(--unit) * -65);
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--accent) 0%, transparent 62%);
+        opacity: 0;
+      }
+      .pic {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+      }
+      /* A product cut-out floats over the ground, with a soft shadow under it. */
+      .cut {
+        position: absolute;
+        left: 50%;
+        top: 57%;
+        width: 92%;
+        height: 50%;
+        object-fit: contain;
+        opacity: 0;
+        z-index: 2;
+        filter: drop-shadow(0 calc(var(--unit) * 3) calc(var(--unit) * 4) rgba(0, 0, 0, 0.45));
+      }
+      .sweep {
+        position: absolute;
+        left: 50%;
+        top: 57%;
+        width: 92%;
+        height: 50%;
+        z-index: 3;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .sweep i {
+        position: absolute;
+        top: -20%;
+        bottom: -20%;
+        width: 34%;
+        left: 0;
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+        transform: skewX(-14deg);
+        mix-blend-mode: screen;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.32) 24%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%);
+        opacity: 0;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      /* Kicker + headline: small spaced caps in the accent, then the big line. */
+      .card {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        right: calc(var(--unit) * 8);
+        top: calc(var(--unit) * 14);
+        opacity: 0;
+      }
+      .card.center {
+        top: 50%;
+        transform: translateY(-50%);
+        text-align: center;
+      }
+      .card.low {
+        top: auto;
+        bottom: calc(var(--unit) * 30);
+      }
+      .kicker {
+        display: inline-block;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 3.7);
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--kick, var(--accent));
+        margin-bottom: calc(var(--unit) * 2.6);
+      }
+      .head {
+        font-family: var(--head);
+        font-weight: 400;
+        font-size: calc(var(--unit) * 10.2);
+        line-height: 1.04;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+        text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 2.4) rgba(0, 0, 0, 0.45);
+      }
+      .card.solo .head {
+        color: var(--ink);
+        text-shadow: none;
+        font-size: calc(var(--unit) * 11.5);
+      }
+      .head em {
+        font-style: italic;
+        color: var(--em, var(--accent));
+      }
+      .hair {
+        height: calc(var(--unit) * 0.35);
+        width: calc(var(--unit) * 16);
+        background: var(--accent);
+        margin-top: calc(var(--unit) * 4);
+        transform-origin: left center;
+      }
+      .card.center .hair {
+        margin-left: auto;
+        margin-right: auto;
+        transform-origin: center center;
+      }
+      .mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding-bottom: 0.1em;
+        margin-right: 0.24em;
+      }
+      .wd {
+        display: inline-block;
+      }
+      /* Captions: one short group at a time, the spoken word lights up. */
+      .cap {
+        position: absolute;
+        left: calc(var(--unit) * 7);
+        right: calc(var(--unit) * 7);
+        top: 76%;
+        text-align: center;
+        text-wrap: balance;
+        opacity: 0;
+      }
+      .cap span.box {
+        display: inline;
+        padding: calc(var(--unit) * 0.4) calc(var(--unit) * 1.5);
+        background: rgba(0, 0, 0, 0.55);
+        border-radius: calc(var(--unit) * 1.3);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+        font-size: calc(var(--unit) * 5.2);
+        line-height: 1.5;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .cap .w {
+        color: #ffffff;
+      }
+      .logo {
+        position: absolute;
+        top: calc(var(--unit) * 6);
+        right: calc(var(--unit) * 6);
+        height: calc(var(--unit) * 7);
+        width: auto;
+        max-width: calc(var(--unit) * 26);
+        object-fit: contain;
+        opacity: 0;
+        z-index: 10;
+      }
+      /* End card. */
+      .end {
+        position: absolute;
+        inset: 0;
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 calc(var(--unit) * 8);
+        opacity: 0;
+        z-index: 8;
+      }
+      .end .veil {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(120% 80% at 50% 40%, color-mix(in srgb, var(--ground) 84%, #ffffff 16%) 0%, var(--ground) 64%);
+      }
+      .end .inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: var(--end-top, 0);
+      }
+      .end .name {
+        font-family: var(--head);
+        font-weight: 400;
+        font-size: calc(var(--unit) * 9.4);
+        letter-spacing: 0.02em;
+        line-height: 1.1;
+      }
+      .end .rule {
+        width: calc(var(--unit) * 22);
+        height: calc(var(--unit) * 0.3);
+        background: var(--accent);
+        margin: calc(var(--unit) * 4) 0 calc(var(--unit) * 5);
+        transform-origin: center center;
+      }
+      .end .cta {
+        padding: calc(var(--unit) * 2.4) calc(var(--unit) * 6.5);
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--cta-ink, var(--ground));
+        font-size: calc(var(--unit) * 6.4);
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .end .url {
+        margin-top: calc(var(--unit) * 4);
+        font-family: var(--head);
+        font-style: italic;
+        font-size: calc(var(--unit) * 4.8);
+        color: var(--em, var(--accent));
+      }
+      .end-cut {
+        top: 31%;
+        height: 28%;
+        width: 84%;
+        z-index: 9;
+      }
+      .wide .card {
+        right: 40%;
+        top: calc(var(--unit) * 10);
+      }
+      .wide .card.center,
+      .wide .card.solo {
+        right: calc(var(--unit) * 8);
+      }
+      .wide .cut,
+      .wide .sweep {
+        left: 68%;
+        top: 54%;
+        width: 52%;
+        height: 72%;
+      }
+      .wide .cap {
+        top: auto;
+        bottom: calc(var(--unit) * 6);
+      }
+      .wide .end-cut {
+        left: 50%;
+        top: 24%;
+        height: 26%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-width="__WIDTH__" data-height="__HEIGHT__">
+      <div id="ground" class="ground clip" data-start="0" data-duration="__DURATION__" data-track-index="0"></div>
+      <div id="glow" class="glow clip" data-start="0" data-duration="__DURATION__" data-track-index="1"></div>
+      <!--__BEAT_IMAGES__-->
+      <!--__BEAT_VIDEOS__-->
+      <div id="shade" class="shade clip" data-start="0" data-duration="__DURATION__" data-track-index="80"></div>
+      <!--__CUTOUTS__-->
+      <div id="sweeps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
+      <div id="cards" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="82"></div>
+      <div id="caps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="83"></div>
+      <div id="end" class="end clip" data-start="0" data-duration="__DURATION__" data-track-index="90">
+        <div class="veil"></div>
+        <div class="inner">
+          <div id="name" class="name"></div>
+          <div id="rule" class="rule"></div>
+          <div id="cta" class="cta"></div>
+          <div id="url" class="url"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // The Director: draws any shot list. Each beat names a recipe:
+      //   hero      the product cut out on the brand ground, glow, one light sweep
+      //   drift     a photo that enters already moving, blur dissolve
+      //   macro     opens close on a detail and pulls back (open inside the subject)
+      //   iris      a circle opens onto the photo while it settles from close up
+      //   statement a card on the brand ground: kicker, headline, emphasis word, hairline
+      //   footage   the owner's clip
+      //   end       wordmark, hairline, CTA, link
+      // Motion rules (motion-style-scout): entrances expo.out, exits ease-in at
+      // half the length, one thing moves at a time, reading holds, frame 0 strong.
+      const S = window.__SPEC;
+      const D = S.durationSeconds;
+      const data = S.data || {};
+      const B = data.beats || [];
+      const A = S.audio || { groups: [] };
+      const root = document.documentElement;
+      const box = document.getElementById("root");
+      const set = (k, v) => root.style.setProperty(k, v);
+      set("--ground", S.brand.ground);
+      set("--ink", S.brand.ink);
+      set("--photo-ink", S.brand.photoInk || S.brand.ink);
+      set("--accent", S.brand.accent);
+      set("--em", S.brand.captionAccent || S.brand.accent);
+      set("--kick", S.brand.captionAccent || S.brand.accent);
+      set("--unit", Math.min(S.width, S.height) / 100 + "px");
+      if (S.brand.font) set("--body", '"' + S.brand.font + '", "Pulse Sans", sans-serif');
+      const headFamily = S.brand.headFont || S.brand.font;
+      if (headFamily) set("--head", '"' + headFamily + '", "Pulse Sans", serif');
+      if (S.width > S.height) box.classList.add("wide");
+      // The CTA's text: the ground colour when it reads on the accent, else dark or white.
+      const lum = (hex) => {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+        if (!m) return 1;
+        const c = [0, 2, 4].map((i) => {
+          const v = parseInt(m[1].slice(i, i + 2), 16) / 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      };
+      const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+      set("--cta-ink", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.ground : lum(S.brand.accent) > 0.4 ? "#141414" : "#ffffff");
+
+      // Cut-outs and their sweeps are centred on their box with GSAP (so later moves add to it).
+      gsap.set(".cut, .sweep", { xPercent: -50, yPercent: -50 });
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power3.in";
+      const LAND = "back.out(1.15)";
+      const endIdx = B.findIndex((b) => b.visual === "end" || b.recipe === "end");
+      const endAt = endIdx >= 0 ? B[endIdx].start : Math.max(0, D - 3.2);
+      const el = (id) => document.getElementById(id);
+      const recipeOf = (b, i) => {
+        if (i === endIdx) return "end";
+        if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe && b.recipe !== "end") return (b.recipe === "macro" || b.recipe === "iris") && !el("bi" + i) && !el("bv" + i) ? "statement" : b.recipe;
+        if (el("co" + i)) return "hero";
+        if (el("bv" + i)) return "footage";
+        if (el("bi" + i)) return "drift";
+        return "statement";
+      };
+      const startOf = (node, fallback) => (node ? Number(node.getAttribute("data-start")) : fallback);
+      const lenOf = (node, fallback) => (node ? Number(node.getAttribute("data-duration")) : fallback);
+
+      tl.fromTo("#glow", { scale: 0.85, x: -40 }, { scale: 1.15, x: 40, duration: D, ease: "none" }, 0);
+
+      // Drift moves, taking turns so no two shots in a row move the same way.
+      const DRIFTS = [
+        { from: { scale: 1.06, xPercent: -2.5 }, to: { scale: 1.14, xPercent: 2.5 } },
+        { from: { scale: 1.18, yPercent: 2 }, to: { scale: 1.08, yPercent: -2 } },
+        { from: { scale: 1.1, xPercent: 3 }, to: { scale: 1.1, xPercent: -3 } },
+        { from: { scale: 1.04, yPercent: -1.5 }, to: { scale: 1.15, yPercent: 1.5 } },
+      ];
+      let drifts = 0;
+      let shadeOn = [];
+      let glowOn = [];
+
+      B.forEach((b, i) => {
+        const r = recipeOf(b, i);
+        const t0 = b.start;
+        const t1 = b.start + b.seconds;
+        const pic = el("bi" + i);
+        const vid = el("bv" + i);
+        const cut = el("co" + i);
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        const origin = fx * 100 + "% " + fy * 100 + "%";
+        const first = i === 0;
+        const media = pic || vid;
+        const mStart = startOf(media, t0);
+        const mLen = lenOf(media, b.seconds);
+        const fadeIn = (node, blur) => {
+          if (first) tl.set(node, { opacity: 1, filter: "blur(0px)" }, 0);
+          else tl.fromTo(node, { opacity: 0, filter: "blur(" + (blur || 16) + "px)" }, { opacity: 1, filter: "blur(0px)", duration: Math.max(0.35, Math.min(0.7, t0 - mStart + 0.15)), ease: "power2.out" }, mStart);
+        };
+
+        if (r === "hero") {
+          glowOn.push([t0, t1]);
+          if (pic) {
+            // The photo behind, deep in blur and dark, so the product sits in its own world.
+            tl.set(pic, { filter: "blur(30px) brightness(0.42) saturate(1.1)", scale: 1.25 }, 0);
+            if (first) tl.set(pic, { opacity: 1 }, 0);
+            else tl.fromTo(pic, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.inOut" }, mStart);
+            tl.to(pic, { scale: 1.32, duration: mLen, ease: "none" }, mStart);
+          }
+          if (cut) {
+            const cs = startOf(cut, t0);
+            if (first) tl.set(cut, { opacity: 1, filter: "blur(0px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))" }, 0);
+            tl.fromTo(cut, { opacity: first ? 1 : 0, scale: first ? 1 : 0.86, yPercent: first ? -50 : -42, xPercent: -50, filter: first ? "blur(0px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))" : "blur(12px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))" }, { opacity: 1, scale: 1, yPercent: -50, xPercent: -50, filter: "blur(0px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))", duration: first ? 0.01 : 1.1, ease: IN }, first ? 0 : cs + 0.1);
+            // Idle breathing: a slow float while it's on screen.
+            tl.to(cut, { y: -14, scale: 1.035, duration: Math.max(0.5, t1 - cs - 1.3), ease: "sine.inOut" }, cs + 1.2);
+            // One light sweep across the product, masked to its shape.
+            const sw = document.createElement("div");
+            sw.className = "sweep";
+            const src = cut.getAttribute("src");
+            sw.style.webkitMaskImage = "url(" + src + ")";
+            sw.style.maskImage = "url(" + src + ")";
+            const band = document.createElement("i");
+            sw.appendChild(band);
+            el("sweeps").appendChild(sw);
+            gsap.set(sw, { xPercent: -50, yPercent: -50 });
+            const at = cs + (first ? 0.5 : 1.0);
+            tl.set(sw, { opacity: 1 }, at);
+            tl.fromTo(band, { xPercent: -130 }, { xPercent: 330, duration: 1.2, ease: "power2.inOut" }, at);
+            tl.to(sw, { y: -14, scale: 1.035, duration: Math.max(0.5, t1 - cs - 1.3), ease: "sine.inOut" }, cs + 1.2);
+            tl.set(sw, { opacity: 0 }, at + 1.25);
+            tl.to(cut, { opacity: 0, scale: 1.06, duration: 0.35, ease: OUT }, t1 - 0.3);
+          }
+        } else if (r === "macro" && media) {
+          shadeOn.push([t0, t1]);
+          fadeIn(media, 10);
+          // Open inside the subject: close on the detail, pull back to show it.
+          tl.set(media, { transformOrigin: origin }, 0);
+          tl.fromTo(media, { scale: Number(b.zoom) || 1.6 }, { scale: 1.08, duration: mLen, ease: "power2.out" }, mStart);
+        } else if (r === "iris" && media) {
+          shadeOn.push([t0 + 0.5, t1]);
+          const cx = fx * 100 + "%";
+          const cy = fy * 100 + "%";
+          tl.set(media, { opacity: 1, transformOrigin: origin }, mStart);
+          tl.fromTo(media, { clipPath: "circle(0% at " + cx + " " + cy + ")" }, { clipPath: "circle(150% at " + cx + " " + cy + ")", duration: 1.0, ease: IN }, t0);
+          tl.fromTo(media, { scale: 1.9 }, { scale: 1.04, duration: Math.max(1.2, mLen), ease: "power3.out" }, t0);
+        } else if ((r === "drift" || r === "footage") && media) {
+          shadeOn.push([t0, t1]);
+          fadeIn(media, 18);
+          if (pic) {
+            const m = DRIFTS[drifts % DRIFTS.length];
+            drifts += 1;
+            tl.fromTo(pic, m.from, { ...m.to, duration: mLen, ease: "none" }, mStart);
+          }
+        } else if (r === "statement") {
+          glowOn.push([t0, t1]);
+          // A card on the brand ground: whatever photo or clip is still on screen leaves first.
+          document.querySelectorAll(".pic, .vid").forEach((p) => {
+            const ps = Number(p.getAttribute("data-start"));
+            const pe = ps + Number(p.getAttribute("data-duration"));
+            if (ps < t0 && pe > t0 + 0.05) tl.to(p, { opacity: 0, duration: 0.45, ease: OUT }, Math.max(ps + 0.1, t0 - 0.15));
+          });
+        }
+      });
+
+      // The shade under text over photos, and the glow on brand-ground shots.
+      const spans = (list) => list.sort((a, b) => a[0] - b[0]).reduce((out, s) => {
+        const last = out[out.length - 1];
+        if (last && s[0] <= last[1] + 0.05) last[1] = Math.max(last[1], s[1]);
+        else out.push([s[0], s[1]]);
+        return out;
+      }, []);
+      spans(shadeOn).forEach(([a, b]) => {
+        if (a <= 0.01) tl.set("#shade", { opacity: 1 }, 0);
+        else tl.to("#shade", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
+        tl.to("#shade", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
+      });
+      spans(glowOn).forEach(([a, b]) => {
+        if (a <= 0.01) tl.set("#glow", { opacity: 0.22 }, 0);
+        else tl.to("#glow", { opacity: 0.22, duration: 0.6, ease: "power1.out" }, a);
+        tl.to("#glow", { opacity: 0, duration: 0.4, ease: OUT }, Math.max(a + 0.6, b - 0.4));
+      });
+
+      // Kicker + headline per beat. *word* in the line is the emphasis word (accent italic).
+      const cards = el("cards");
+      const reading = (text) => {
+        const n = String(text || "").split(/\s+/).filter(Boolean).length;
+        return 1 + Math.max(0, n - 3) * 0.25;
+      };
+      B.forEach((b, i) => {
+        if (i === endIdx || !b.onScreen) return;
+        const r = recipeOf(b, i);
+        const solo = r === "statement";
+        const c = document.createElement("div");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "");
+        if (b.kicker) {
+          const k = document.createElement("div");
+          k.className = "kicker";
+          k.textContent = b.kicker;
+          c.appendChild(k);
+        }
+        const h = document.createElement("div");
+        h.className = "head";
+        b.onScreen.split(/\s+/).forEach((w) => {
+          const m = document.createElement("span");
+          m.className = "mask";
+          const s = document.createElement("span");
+          s.className = "wd";
+          const em = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
+          if (em) {
+            const e = document.createElement("em");
+            e.textContent = em[1];
+            s.appendChild(e);
+            if (em[2]) s.appendChild(document.createTextNode(em[2]));
+          } else s.textContent = w.replace(/\*/g, "");
+          m.appendChild(s);
+          h.appendChild(m);
+        });
+        c.appendChild(h);
+        if (solo) {
+          const hr = document.createElement("div");
+          hr.className = "hair";
+          c.appendChild(hr);
+        }
+        cards.appendChild(c);
+        const t0 = b.start;
+        const t1 = b.start + b.seconds;
+        const words = c.querySelectorAll(".wd");
+        const kick = c.querySelector(".kicker");
+        const hair = c.querySelector(".hair");
+        if (i === 0) {
+          // Frame 0 is already a finished frame (it's the thumbnail).
+          tl.set(c, { opacity: 1 }, 0);
+          tl.fromTo(c, { scale: 1.05 }, { scale: 1, duration: 1.4, ease: IN }, 0);
+        } else {
+          const at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : 0.15);
+          tl.set(c, { opacity: 1 }, at);
+          if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
+          tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, at + (kick ? 0.15 : 0));
+          if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
+        }
+        const out = Math.max(t0 + 0.6 + reading(b.onScreen), t1 - 0.32);
+        tl.to(words, { yPercent: -110, duration: 0.32, ease: OUT, stagger: 0.03 }, Math.min(out, t1 - 0.32));
+        tl.to(c, { opacity: 0, duration: 0.2, ease: OUT }, t1 - 0.2);
+      });
+
+      // Captions under the picture, unless the card already says the words.
+      const caps = el("caps");
+      const plain = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").trim();
+      const onAt = (t) => B.find((b) => t >= b.start && t < b.start + b.seconds);
+      const groups = data.captions === false ? [] : (A.groups || []).filter((g) => {
+        if (g.start >= endAt - 0.05) return false;
+        const b = onAt(g.start + 0.01);
+        if (b && recipeOf(b, B.indexOf(b)) === "statement" && b.onScreen) return false;
+        const said = plain(g.words.map((w) => w.w).join(""));
+        return !(b && said && plain(b.onScreen).includes(said));
+      });
+      groups.forEach((g, gi) => {
+        const d = document.createElement("div");
+        d.className = "cap";
+        const inner = document.createElement("span");
+        inner.className = "box";
+        g.words.forEach((w, wi) => {
+          const s = document.createElement("span");
+          s.className = "w";
+          s.textContent = w.w;
+          inner.appendChild(s);
+          if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
+          tl.to(s, { color: S.brand.captionAccent || S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+        });
+        d.appendChild(inner);
+        caps.appendChild(d);
+        const next = groups[gi + 1] ? groups[gi + 1].start - 0.08 : Infinity;
+        const end = Math.min(g.end + 0.25, endAt, next);
+        tl.fromTo(d, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, Math.max(0, g.start - 0.08));
+        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, Math.max(g.start + 0.2, end - 0.12));
+      });
+
+      // The logo, small in the corner while photos play (not on the end card, which has the name).
+      const logo = el("logo");
+      if (logo) {
+        tl.fromTo(logo, { opacity: 0 }, { opacity: 0.92, duration: 0.6, ease: "power1.out" }, 0.4);
+        tl.to(logo, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(0.8, endAt - 0.3));
+      }
+
+      // End card: the name settles, a hairline draws, the CTA lands and breathes once, the link.
+      el("name").textContent = data.endName || S.brand.name || "";
+      el("cta").textContent = data.cta || S.brand.cta || "";
+      el("url").textContent = S.brand.url || "";
+      if (!el("url").textContent) el("url").style.display = "none";
+      if (!el("cta").textContent) el("cta").style.display = "none";
+      const endCut = el("coend");
+      if (endCut) set("--end-top", "calc(var(--unit) * 52)");
+      tl.fromTo("#end", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, endAt);
+      if (endCut) {
+        tl.set(endCut, { opacity: 0 }, 0);
+        tl.fromTo(endCut, { opacity: 0, scale: 0.9, yPercent: -44, xPercent: -50, filter: "blur(10px) drop-shadow(0 20px 30px rgba(0,0,0,0.4))" }, { opacity: 1, scale: 1, yPercent: -50, xPercent: -50, filter: "blur(0px) drop-shadow(0 20px 30px rgba(0,0,0,0.4))", duration: 1.0, ease: IN }, endAt + 0.15);
+        tl.to(endCut, { y: -10, duration: Math.max(0.5, D - endAt - 1.2), ease: "sine.inOut" }, endAt + 1.15);
+      }
+      tl.fromTo("#name", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.0, ease: IN }, endAt + 0.2);
+      tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: IN }, endAt + 0.55);
+      tl.fromTo("#cta", { opacity: 0, scale: 0.86, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: LAND }, endAt + 0.8);
+      tl.to("#cta", { scale: 1.04, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, endAt + 1.8);
+      tl.fromTo("#url", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: IN }, endAt + 1.05);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
