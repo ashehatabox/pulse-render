@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Product cut-out for the Director's hero shot, with rembg (isnet-general-use,
+MIT, runs on the CPU, no key). Same recipe as the Everlore ring film:
+smooth the mask (upscale, blur, re-threshold, downscale, 1 px erode, light
+blur) so bright edges don't stair-step, then crop to the product with a margin.
+
+Usage: product_cutout.py <photo> <out.png> [max_side]
+Prints JSON: {"ok": true, "width": w, "height": h, "cover": share of the
+frame the product fills, "edge": share of the photo's border it touches, "cx": centre x 0..1, "cy": centre y 0..1}
+"""
+import json
+import sys
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+
+def smooth(mask: Image.Image) -> Image.Image:
+    w, h = mask.size
+    big = mask.resize((w * 4, h * 4), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3))
+    arr = np.array(big)
+    arr = np.where(arr > 127, 255, 0).astype("uint8")
+    m = Image.fromarray(arr).resize((w, h), Image.LANCZOS)
+    m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    return m
+
+
+def main():
+    src, out = sys.argv[1], sys.argv[2]
+    max_side = int(sys.argv[3]) if len(sys.argv) > 3 else 1400
+    # "full": keep the whole frame (for a 2.5D lift, the cut-out sits exactly on its own photo).
+    full = len(sys.argv) > 4 and sys.argv[4] == "full"
+    from rembg import new_session, remove
+
+    img = Image.open(src).convert("RGB")
+    img.thumbnail((max_side, max_side), Image.LANCZOS)
+    session = new_session("isnet-general-use")
+    mask = remove(img, session=session, only_mask=True, post_process_mask=True)
+    mask = smooth(mask.convert("L"))
+    arr = np.array(mask)
+    ys, xs = np.where(arr > 40)
+    if len(xs) < 200:
+        print(json.dumps({"ok": False, "error": "no product found"}))
+        return
+    cover = float((arr > 127).mean())
+    # How much of the photo's edge the product touches: a product cut by the
+    # frame comes out with straight, cut-off sides, so it shouldn't float alone.
+    solid = arr > 127
+    border = np.concatenate([solid[0, :], solid[-1, :], solid[:, 0], solid[:, -1]])
+    edge = float(border.mean())
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    W, H = img.size
+    pad = int(0.06 * max(x1 - x0, y1 - y0))
+    x0, x1, y0, y1 = int(x0), int(x1), int(y0), int(y1)
+    box = (max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad))
+    rgba = img.copy()
+    rgba.putalpha(mask)
+    (rgba if full else rgba.crop(box)).save(out, optimize=True)
+    print(json.dumps({
+        "ok": True,
+        "width": int(W if full else box[2] - box[0]),
+        "height": int(H if full else box[3] - box[1]),
+        "cover": round(cover, 3),
+        "edge": round(edge, 3),
+        "cx": round(float((x0 + x1) / 2 / W), 3),
+        "cy": round(float((y0 + y1) / 2 / H), 3),
+    }))
+
+
+if __name__ == "__main__":
+    main()

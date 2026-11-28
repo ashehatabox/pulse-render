@@ -54,7 +54,7 @@ async function localMedia(spec) {
     if (!f) throw new Error(`No file for media "${m.id}" in ${args.media}.`);
     urls[m.id] = join(resolve(args.media), f);
   }
-  const fetchImpl = async (path) => new Response(await readFile(path), { headers: { "content-type": LOCAL_TYPES[path.slice(path.lastIndexOf(".")).toLowerCase()] ?? "application/octet-stream" } });
+  const fetchImpl = async (path) => /^https?:/.test(path) ? fetch(path) : new Response(await readFile(path), { headers: { "content-type": LOCAL_TYPES[path.slice(path.lastIndexOf(".")).toLowerCase()] ?? "application/octet-stream" } });
   return { spec, urls, fetchImpl };
 }
 

@@ -1,0 +1,14 @@
+{
+  "version": 1, "renderId": "local-director", "type": 5, "template": "director", "size": "9:16", "quality": "draft", "durationSeconds": 12,
+  "brand": { "name": "Pulse", "ground": "#2e2622", "ink": "#fbf6ec", "accent": "#e8a55a", "font": "Lora", "headFont": "Libre Caslon Text", "cta": "Made with Pulse", "url": "pulsetwins.com" },
+  "data": {
+    "music": { "mood": "none" },
+    "cta": "Made with Pulse",
+    "beats": [
+      { "start": 0, "seconds": 3, "recipe": "statement", "kicker": "The Director", "onScreen": "Every shot *planned*." },
+      { "start": 3, "seconds": 3, "recipe": "hero", "kicker": "Free", "onScreen": "Your product, *centre* stage." },
+      { "start": 6, "seconds": 3, "recipe": "statement", "kicker": "On brand", "onScreen": "Your fonts. Your *colours*." },
+      { "start": 9, "seconds": 3, "visual": "end", "recipe": "end" }
+    ]
+  }
+}
