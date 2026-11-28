@@ -76,9 +76,9 @@
       .cut {
         position: absolute;
         left: 50%;
-        top: 57%;
+        top: 52%;
         width: 92%;
-        height: 50%;
+        height: 40%;
         object-fit: contain;
         opacity: 0;
         z-index: 2;
@@ -87,9 +87,9 @@
       .sweep {
         position: absolute;
         left: 50%;
-        top: 57%;
+        top: 52%;
         width: 92%;
-        height: 50%;
+        height: 40%;
         z-index: 3;
         -webkit-mask-size: contain;
         mask-size: contain;
@@ -382,6 +382,19 @@
       const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
       set("--cta-ink", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.ground : lum(S.brand.accent) > 0.4 ? "#141414" : "#ffffff");
 
+      // A small cut-out isn't blown up past 2.4x its own pixels (it would go soft).
+      const capSize = (node, w, h, boxW, boxH) => {
+        if (!node || !(w > 0) || !(h > 0)) return;
+        const k = Math.min(boxW / w, boxH / h, 2.4);
+        node.style.width = Math.round(w * k) + "px";
+        node.style.height = Math.round(h * k) + "px";
+      };
+      const wideFrame = S.width > S.height;
+      B.forEach((b, i) => {
+        const c = document.getElementById("co" + i);
+        if (c && b.cutW) capSize(c, b.cutW, b.cutH, S.width * (wideFrame ? 0.52 : 0.92), S.height * (wideFrame ? 0.72 : 0.4));
+      });
+      if (data.endCutW) capSize(document.getElementById("coend"), data.endCutW, data.endCutH, S.width * (wideFrame ? 0.5 : 0.84), S.height * (wideFrame ? 0.26 : 0.28));
       // Cut-outs and their sweeps are centred on their box with GSAP (so later moves add to it).
       gsap.set(".cut, .sweep", { xPercent: -50, yPercent: -50 });
       const tl = gsap.timeline({ paused: true });
@@ -399,6 +412,17 @@
         if (el("bv" + i)) return "footage";
         if (el("bi" + i)) return "drift";
         return "statement";
+      };
+      // Overlays (cut-outs, cards) leave before the next picture starts to dissolve in under them.
+      const nextMediaAt = (i) => {
+        const n = B[i + 1];
+        if (!n) return Infinity;
+        const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
+        return m ? Number(m.getAttribute("data-start")) : n.start;
+      };
+      const leaveAt = (i) => {
+        const b = B[i];
+        return Math.max(b.start + 0.8, Math.min(b.start + b.seconds, nextMediaAt(i)) - 0.35);
       };
       const startOf = (node, fallback) => (node ? Number(node.getAttribute("data-start")) : fallback);
       const lenOf = (node, fallback) => (node ? Number(node.getAttribute("data-duration")) : fallback);
@@ -449,11 +473,13 @@
             if (first) tl.set(cut, { opacity: 1, filter: "blur(0px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))" }, 0);
             tl.fromTo(cut, { opacity: first ? 1 : 0, scale: first ? 1 : 0.86, yPercent: first ? -50 : -42, xPercent: -50, filter: first ? "blur(0px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))" : "blur(12px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))" }, { opacity: 1, scale: 1, yPercent: -50, xPercent: -50, filter: "blur(0px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))", duration: first ? 0.01 : 1.1, ease: IN }, first ? 0 : cs + 0.1);
             // Idle breathing: a slow float while it's on screen.
-            tl.to(cut, { y: -14, scale: 1.035, duration: Math.max(0.5, t1 - cs - 1.3), ease: "sine.inOut" }, cs + 1.2);
+            tl.to(cut, { y: -14, scale: 1.035, duration: Math.max(0.3, leaveAt(i) - cs - 1.2), ease: "sine.inOut" }, cs + 1.2);
             // One light sweep across the product, masked to its shape.
             const sw = document.createElement("div");
             sw.className = "sweep";
             const src = cut.getAttribute("src");
+            sw.style.width = cut.style.width || "";
+            sw.style.height = cut.style.height || "";
             sw.style.webkitMaskImage = "url(" + src + ")";
             sw.style.maskImage = "url(" + src + ")";
             const band = document.createElement("i");
@@ -463,9 +489,9 @@
             const at = cs + (first ? 0.5 : 1.0);
             tl.set(sw, { opacity: 1 }, at);
             tl.fromTo(band, { xPercent: -130 }, { xPercent: 330, duration: 1.2, ease: "power2.inOut" }, at);
-            tl.to(sw, { y: -14, scale: 1.035, duration: Math.max(0.5, t1 - cs - 1.3), ease: "sine.inOut" }, cs + 1.2);
+            tl.to(sw, { y: -14, scale: 1.035, duration: Math.max(0.3, leaveAt(i) - cs - 1.2), ease: "sine.inOut" }, cs + 1.2);
             tl.set(sw, { opacity: 0 }, at + 1.25);
-            tl.to(cut, { opacity: 0, scale: 1.06, duration: 0.35, ease: OUT }, t1 - 0.3);
+            tl.to([cut, sw], { opacity: 0, scale: 1.06, filter: "blur(8px) drop-shadow(0 30px 40px rgba(0,0,0,0.45))", duration: 0.35, ease: OUT }, leaveAt(i));
           }
         } else if (r === "macro" && media) {
           shadeOn.push([t0, t1]);
@@ -575,9 +601,9 @@
           tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, at + (kick ? 0.15 : 0));
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
         }
-        const out = Math.max(t0 + 0.6 + reading(b.onScreen), t1 - 0.32);
-        tl.to(words, { yPercent: -110, duration: 0.32, ease: OUT, stagger: 0.03 }, Math.min(out, t1 - 0.32));
-        tl.to(c, { opacity: 0, duration: 0.2, ease: OUT }, t1 - 0.2);
+        const gone = Math.min(t1, leaveAt(i) + 0.3);
+        tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: 0.025 }, gone - 0.4);
+        tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
       });
 
       // Captions under the picture, unless the card already says the words.

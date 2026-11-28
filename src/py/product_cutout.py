@@ -6,7 +6,7 @@ blur) so bright edges don't stair-step, then crop to the product with a margin.
 
 Usage: product_cutout.py <photo> <out.png> [max_side]
 Prints JSON: {"ok": true, "width": w, "height": h, "cover": share of the
-frame the product fills, "cx": centre x 0..1, "cy": centre y 0..1}
+frame the product fills, "edge": share of the photo's border it touches, "cx": centre x 0..1, "cy": centre y 0..1}
 """
 import json
 import sys
@@ -41,6 +41,11 @@ def main():
         print(json.dumps({"ok": False, "error": "no product found"}))
         return
     cover = float((arr > 127).mean())
+    # How much of the photo's edge the product touches: a product cut by the
+    # frame comes out with straight, cut-off sides, so it shouldn't float alone.
+    solid = arr > 127
+    border = np.concatenate([solid[0, :], solid[-1, :], solid[:, 0], solid[:, -1]])
+    edge = float(border.mean())
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     W, H = img.size
     pad = int(0.06 * max(x1 - x0, y1 - y0))
@@ -54,6 +59,7 @@ def main():
         "width": int(box[2] - box[0]),
         "height": int(box[3] - box[1]),
         "cover": round(cover, 3),
+        "edge": round(edge, 3),
         "cx": round(float((x0 + x1) / 2 / W), 3),
         "cy": round(float((y0 + y1) / 2 / H), 3),
     }))
