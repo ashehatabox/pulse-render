@@ -84,6 +84,12 @@ test("pulse client: signs requests and surfaces errors", async () => {
   await assert.rejects(report("https://pulse.test/cb", { renderId: "r1" }, "k", bad), /401: Bad signature/);
   const thin = async () => new Response(JSON.stringify({ spec: base }), { status: 200 });
   await assert.rejects(fetchManifest("https://x", "r1", "k", thin), /incomplete/);
+  // Preparing footage: Pulse sends one upload link per clip (and its sheet), no "video" link. Found live 2026-11-27.
+  const prep = { ...base, template: "prepare-footage", media: [{ id: "f0", kind: "video" }, { id: "f1", kind: "video" }] };
+  const answer = (uploads) => async () => new Response(JSON.stringify({ spec: prep, media: {}, uploads }), { status: 200 });
+  const pm = await fetchManifest("https://x", "r1", "k", answer({ f0: "https://u0", "f0-sheet": "https://s0", f1: "https://u1", "f1-sheet": "https://s1" }));
+  assert.equal(pm.uploads.f1, "https://u1");
+  await assert.rejects(fetchManifest("https://x", "r1", "k", answer({ f0: "https://u0" })), /incomplete/);
 });
 
 test("timing: the retimed beats and the real length go back to Pulse", async () => {
@@ -136,4 +142,26 @@ test("run keeps all of stdout for a long JSON answer (the whisper words of a lon
   const tail = await run(process.execPath, ["-e", script], { quiet: true });
   assert.ok(tail.length <= 6000 + 65536);
   assert.ok(!tail.trim().startsWith('{"words"'));
+});
+
+test("brand colours: dark brand text becomes white over photos; the brand's font is fetched when it's open", async () => {
+  const { normalizeSpec, luminance } = await import("../src/spec.js");
+  const { brandFont, fontSlug } = await import("../src/build.js");
+  assert.ok(luminance("#111111") < 0.05 && luminance("#ffffff") > 0.99);
+  const base = JSON.parse(await readFile(new URL("./fixtures/slideshow-spec.json", import.meta.url), "utf8"));
+  assert.equal(normalizeSpec({ ...base, brand: { ...base.brand, ink: "#111111" } }).brand.photoInk, "#ffffff");
+  assert.equal(normalizeSpec({ ...base, brand: { ...base.brand, ink: "#fff5e0" } }).brand.photoInk, "#fff5e0");
+  assert.equal(fontSlug("Playfair Display"), "playfair-display");
+  const dir = await mkdtemp(join(tmpdir(), "font-"));
+  const woff = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(2000)]);
+  const asked = [];
+  const css = await brandFont("Lora", dir, async (url) => {
+    asked.push(url);
+    return new Response(url.includes("-500-") ? "nope" : woff, { status: url.includes("-500-") ? 404 : 200 });
+  });
+  assert.equal(asked[0], "https://cdn.jsdelivr.net/npm/@fontsource/lora/files/lora-latin-400-normal.woff2");
+  assert.match(css, /font-family: "Lora"; src: url\("assets\/fonts\/brand-400\.woff2"\)/);
+  assert.doesNotMatch(css, /brand-500/);
+  assert.equal(await brandFont("Lora", dir, async () => { throw new Error("offline"); }, () => {}), "");
+  assert.equal(await brandFont("DM Sans", dir, async () => { throw new Error("not asked"); }), "");
 });

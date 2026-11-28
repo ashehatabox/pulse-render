@@ -129,10 +129,52 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
     files[m.id] = `assets/media/${name}`;
   }
 
+  const fontFaces = spec.brand?.font ? await brandFont(spec.brand.font, workDir, fetchImpl) : "";
+
   let full = { ...spec, files };
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");
-  await writeFile(join(workDir, "index.html"), fillTemplate(html, full));
+  const filled = fillTemplate(html, full);
+  await writeFile(join(workDir, "index.html"), fontFaces ? filled.replace("</head>", `    <style>\n${fontFaces}    </style>\n  </head>`) : filled);
   return full;
+}
+
+/** The fontsource package name for a Google font family ("Playfair Display" → "playfair-display"). */
+export function fontSlug(family) {
+  return String(family)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * The brand's font, when it's an open Google font: downloads its Latin files
+ * (regular, medium, bold) from the fontsource packages on jsDelivr into
+ * assets/fonts and returns the @font-face rules. Templates already ask for the
+ * brand font first, so this is all they need. Anything missing → "" and the
+ * video keeps the shared font; a font never stops a render.
+ */
+export async function brandFont(family, workDir, fetchImpl = fetch, log = console.log) {
+  const slug = fontSlug(family);
+  if (!slug || slug === "dm-sans" || slug.length > 60) return "";
+  const name = String(family).replace(/["\\<>]/g, "").slice(0, 80);
+  let css = "";
+  for (const weight of [400, 500, 700]) {
+    const file = `${slug}-latin-${weight}-normal.woff2`;
+    try {
+      const res = await fetchImpl(`https://cdn.jsdelivr.net/npm/@fontsource/${slug}/files/${file}`);
+      if (!res.ok) continue;
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (bytes.length < 1000 || bytes.subarray(0, 4).toString("latin1") !== "wOF2") continue;
+      await mkdir(join(workDir, "assets", "fonts"), { recursive: true });
+      await writeFile(join(workDir, "assets", "fonts", `brand-${weight}.woff2`), bytes);
+      css += `      @font-face { font-family: "${name}"; src: url("assets/fonts/brand-${weight}.woff2") format("woff2"); font-weight: ${weight}; font-style: normal; font-display: block; }\n`;
+    } catch {
+      // Network trouble: try the next weight, and fall back to the shared font if none came.
+    }
+  }
+  if (!css) log(`Brand font "${name}" isn't an open font Pulse can fetch; using the shared font.`);
+  return css;
 }

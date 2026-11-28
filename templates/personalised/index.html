@@ -41,7 +41,8 @@
         overflow: hidden;
         background: var(--ground);
         font-family: "Pulse Sans", sans-serif;
-        color: var(--ink);
+        /* Over photos and video: light text (the brand's own when it's light). */
+        color: var(--photo-ink, var(--ink));
       }
       /* For whom: a small pill at the top while the first beats play. */
       .forwho {
@@ -66,6 +67,10 @@
       }
       .beat .wd.me {
         color: var(--accent);
+      }
+      /* Over a photo the line sits on a dark shade: a dark accent is lightened so the name still reads. */
+      .beat.over .wd.me {
+        color: var(--caption-accent, var(--accent));
       }
       .pic {
         position: absolute;
@@ -125,6 +130,7 @@
         font-size: calc(var(--unit) * 10);
       }
       .beat.solo .line {
+        color: var(--ink);
         font-size: calc(var(--unit) * 10.5);
         text-shadow: none;
       }
@@ -161,6 +167,7 @@
         opacity: 0;
       }
       .cap span.box {
+        color: #ffffff;
         display: inline;
         padding: calc(var(--unit) * 0.5) calc(var(--unit) * 1.6);
         background: rgba(0, 0, 0, 0.62);
@@ -190,6 +197,7 @@
       }
       /* End card */
       .end {
+        color: var(--ink);
         position: absolute;
         inset: 0;
         display: flex;
@@ -261,6 +269,8 @@
       const box = document.getElementById("root");
       root.style.setProperty("--ground", S.brand.ground);
       root.style.setProperty("--ink", S.brand.ink);
+      root.style.setProperty("--photo-ink", S.brand.photoInk || S.brand.ink);
+      root.style.setProperty("--caption-accent", S.brand.captionAccent || S.brand.accent);
       root.style.setProperty("--accent", S.brand.accent);
       root.style.setProperty("--unit", Math.min(S.width, S.height) / 100 + "px");
       if (S.width > S.height) box.classList.add("wide");
@@ -378,7 +388,11 @@
         }
         const next = B[i + 1];
         const sameLook = next && next.onScreen && hasClip(next) === over && i + 1 !== endIdx;
-        tl.to(el, { opacity: 0, y: over ? -20 : -40, duration: sameLook ? 0.2 : 0.4, ease: OUT }, t1 - (sameLook ? 0.2 : 0.4));
+        // A text card leaves before the next photo or clip starts fading in over it (they start a little early).
+        const media = next && !over ? document.getElementById("bi" + (i + 1)) || document.getElementById("bv" + (i + 1)) : null;
+        const until = media ? Math.max(t0 + 0.6, Math.min(t1, Number(media.getAttribute("data-start")))) : t1;
+        const out = sameLook ? 0.2 : 0.4;
+        tl.to(el, { opacity: 0, y: over ? -20 : -40, duration: out, ease: OUT }, until - out);
       });
 
       // The top shade only while footage plays (keeps headline and captions readable).
@@ -414,7 +428,7 @@
           inner.appendChild(s);
           // Chinese, Japanese, Thai… put no spaces between words.
           if (wi < g.words.length - 1 && !/^(zh|ja|th|lo|my|km)\b/i.test((S.data && S.data.language) || "")) inner.appendChild(document.createTextNode(" "));
-          tl.to(s, { color: S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+          tl.to(s, { color: S.brand.captionAccent || S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
         });
         d.appendChild(inner);
         caps.appendChild(d);
