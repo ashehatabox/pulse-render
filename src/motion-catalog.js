@@ -256,6 +256,37 @@ const ADDED = [
     differsFrom: "overlay.callout — the callout marks a detail with a dot, a ring ping, a leader line and a label; here there is no text or line: three small stars twinkle beside the detail to say 'look how good this is' (and unlike the process-reveal glint, nothing sweeps across the photo).",
     scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
   }),
+  // Run 7 — 2026-11-29
+  base("template.dump", "Photo-dump pile (flick the top print away)", "template", "lively", ["playful", "editorial"], ["product", "place", "people"], { pattern: "dump" }, {
+    safe: "4–8 photo beats of 1.5–2.5 s (first ≥ 2.2 s with the hook line, last ≥ 2.5 s with the closing line; the cards in between can stay empty); every photo is a white-bordered print on the brand ground at a fixed tilt (−4° to +4.4°, alternating sides) over two blank prints that land with the first one; 0.45 s before each cut the next print is already lying under the top one and the top print is flicked off sideways (0.42 s power3.in, +26° spin, alternating direction); each print breathes 3.5% while it is on top; the last print lifts away (0.4 s ease-in) before the end card. Prints sit at 32–72% height, clear of the headline and captions. Plan transitions are ignored inside the pile.",
+    source: "Trend: the 'Hello December' / December photo-dump CapCut and Edits templates (e.g. tiktok.com/@emmabeme/video/7710903192598482206, Nov 2026; the year-end dump wave scouted runs 6–7) — idea only: a pile of photos dealt one after another. No template, song, sticker or text copied; code is our own.",
+    differsFrom: "shot.polaroid — the polaroid drops one print in from above and lifts it away; here a whole pile is dealt across the video: the next print is already underneath and each cut flicks the top one off the pile sideways (and unlike template.recap's grid, the prints never spread out — they stack in one place).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 9, trend: 8 },
+  }),
+  base("transition.double", "Double-exposure cut", "transition", "calm", ["cinematic", "editorial", "minimal"], ["place", "product", "people"], { transition: "double" }, {
+    safe: "Photo on both sides (falls back to the normal cut for clips); ~0.95 s before the beat a ghost of the new photo (screen blend, 72% at most, 1.2→1.1× scale, drifting 5→2% sideways, direction alternates) grows over the old photo while the old one dims to 74% brightness, so both are seen at once for ~0.6 s; the new photo then takes the frame in 0.3 s and finishes on the beat. Best between two photos with different shapes (a close-up into a wide shot). At most every other cut; not inside hard-cut patterns' fast cuts (< 1.5 s).",
+    source: "Trend: the 'End of 2026 / New Beginning' double-exposure photo templates (e.g. facebook.com/Monishtailor0/videos/2233362920909890, scouted run 6, and the year-end template wave of late Nov 2026) — idea only, no template or music used. Code is our own (one screen-blended layer).",
+    differsFrom: "transition.dissolve — the dissolve is a quick blurred crossfade; here the new photo is overlaid as a light, offset and larger ghost that holds with the old photo for ~0.6 s like two exposures on one frame, before a short handover (and unlike transition.leak, no light is added — the picture itself is the second exposure).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 8, trend: 8 },
+  }),
+  base("shot.arch", "Arch window opens to full frame", "shot", "calm", ["editorial", "minimal", "cinematic"], ["product", "detail", "place"], { recipe: "arch" }, {
+    safe: "One photo; on the brand ground an accent arch outline (0.5 units) draws in 0.6 s, the photo fades in inside the arch window (60% of the width, 31%–69% of the height, so the headline above and captions below stay clear; on wide frames the arch sits right of the card) while it settles from 1.24× to 1.06×; after 45% of the beat (1.3–2.2 s) the arch opens out to the full frame in 0.9 s (power3.inOut) as the outline fades, and the top shade comes in. Beat ≥ 2.8 s. Works as frame 0 (arch already drawn).",
+    source: "Queue (shot recipes: 'shape reveal — arch/pill mask'; arch frames are a common Canva and Instagram Edits layout) — idea only. Code is our own (one clip-path inset with rounded top corners driven by a tween, plus an SVG outline).",
+    differsFrom: "shot.iris — the iris opens a circle from a point straight to full frame in 1 s; here the photo first sits framed in an arch window on the brand ground with a drawn accent outline (a held, composed frame the card reads against), then the window itself grows out to the frame edges (and unlike template.peek, the window is a shape with a rounded top, not a band, and it opens once).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
+  }),
+  base("text.split", "Split halves meet", "text", "lively", ["editorial", "bold", "minimal"], ["text"], { textFx: "split" }, {
+    safe: "Any style; every word of the card is drawn twice, a top half and a bottom half (clipped on the middle line), which slide in from opposite sides inside the word's own mask (0.8 s expo.out, 0.07 s between words, the bottom half 0.05 s later) and meet; exit is the normal word exit. Not with typewriter, highlight or circle on the same card. Card ≤ 6 words.",
+    source: "Queue (text animations: 'split top/bottom reveal'); the sliced-text entrance is common in Animista/Splitting.js demos (MIT / free) and Edits text presets — idea only, our own code.",
+    differsFrom: "text.rise — rise lifts each whole word up out of its mask; here each word arrives in two horizontal halves sliding in from left and right that lock together on the middle line (and unlike text.outline, nothing is redrawn after landing).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
+  base("text.slot", "Slot-reel emphasis word", "text", "lively", ["playful", "editorial", "minimal"], ["text"], { textFx: "slot", slot: ["<plan word>", "<plan word>"], onScreen: "… *word*" }, {
+    safe: "b.slot = 1–3 real words from the plan (≤ 12 letters each, true for the business); the line lands with the first of them in the emphasis spot, then the word rolls like a slot reel (0.2 s steps, power3.inOut, 0.36 s apart) and lands on the real *emphasis* word with a small overshoot (0.5 s back.out); punctuation after it waits for the landing. Best when the emphasis word ends its line (longer reel words run to the right). Not in the bold style (its accent box) — falls back to the plain emphasis. Beat ≥ 3 s so the final word holds ≥ 1 s.",
+    source: "Queue (text animations: 'word slot-machine roll'); rolling-word headlines are common in CodePen GSAP picks and Canva text animations — idea only, our own code (one em translated in steps inside a clipped mask).",
+    differsFrom: "text.time-roll — the time chip rolls numbers in a separate chip beside a task; here the headline's own emphasis word rolls through the plan's alternative words and lands on the real one (and unlike text.typewriter, whole words swap vertically instead of letters appearing).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];
