@@ -85,6 +85,16 @@ any script runs.
   peak limiter 1 dB under the true-peak target (music-only mixes stay under it
   after the AAC encode). The render
   is silent; the mix is added after with ffmpeg (picture not re-encoded).
+- **Sound effects (optional):** `data.sfx` turns on [earshot](https://github.com/Leonxlnx/earshot)
+  (MIT, v1.0.0, CPU only, no model or key; rendered sounds are free for
+  commercial use without credit). `"auto"` or `{ kit: "soft" | "crisp" | "bold" }`
+  puts a cut sound on each beat change (none on frame 0, at least 1.2 s apart)
+  and a sting on the last beat; `{ cues: [{ beat, sound } | { at, sound }] }`
+  picks sounds by id from `earshot sounds`. Each sound's peak lands on its
+  cut; effects sit at 0.35 and drop 6 dB under the voice. Missing earshot or a
+  failed sound means no effects, never a failed render (`spec.audio.sfx.warning`).
+  Locally: `pip install "earshot @ git+https://github.com/Leonxlnx/earshot@v1.0.0"`
+  and `EARSHOT_BIN=earshot`.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
   words) for the templates. Type 13 uses the owner's own audio as the voice.
