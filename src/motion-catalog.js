@@ -195,6 +195,37 @@ const ADDED = [
     differsFrom: "text.rise — rise lifts whole words out of a mask with a tilt; here nothing moves: letters appear one at a time in place with a caret leading them, like the line is being written live.",
     scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
   }),
+  // Run 5 — 2026-11-29
+  base("template.recap", "Moments recap → grid", "template", "lively", ["editorial", "playful"], ["product", "place", "people"], { pattern: "recap", chip: "<the owner's month, day or step per beat>" }, {
+    safe: "Beat 0 carries the hook card (e.g. the plan's own 'I thought this year was quiet…'); then one photo per beat at ~1 s (0.8–1.4 s), hard cuts, a small push that alternates in/out; each moment's label (b.chip ≤ 14 characters, only real months/days from the owner) rises big in the brand italic at 60% height with an accent tick and a soft dark scrim, and cuts away with its picture; the last photo beat (≥ 3.5 s) becomes a grid of every moment as white-bordered prints (3 columns, 33–69% height) landing one after another (0.09 s apart, LAND), then breathing under the closing card. Needs ≥ 4 moments.",
+    source: "Trend: 'I feel like I haven't done much this year' year-recap Reels (e.g. instagram.com/reel/DfnKK0av0w-, 480K views, spotted Nov 20 2026 in chatfuel.com/blog/instagram-reels-trends: opening line over the first clip, then one ~1 s clip per month labelled with the month, cut on the beat) — idea only, no song; the grid payoff is the queue's 'grid mosaic assemble' (video-shotcraft idea, Apache-2.0). Code is our own.",
+    differsFrom: "template.catalog — catalog runs an even ~2 s product lineup with a name chip in a pill and progress dots; here the cuts are twice as fast, each moment is labelled by a big italic date word rising out of a mask (no pill, no dots), and the video pays off by putting every moment back on screen at once as a grid of prints.",
+    scores: { polish: 8, readability: 8, brand: 9, originality: 9, trend: 9 },
+  }),
+  base("template.peek", "Peek teaser → open", "template", "punchy", ["bold", "cinematic"], ["product", "detail"], { pattern: "peek" }, {
+    safe: "Beat 0 carries the tease card (≤ 5 words, no product name); every photo beat but the last is seen only through a band 16–20% tall (centred 43–51% height, a different one each cut) with the photo at 1.5× panning behind it and two accent lines on the band's edges; hard cuts, 1.2–1.8 s each, no cards. The last photo beat holds the band 0.4 s, then the band opens to the full frame in 0.9 s (power3.inOut) while the photo settles 1.5 → 1.06, and its card (the offer, from the plan) lands at +1.3 s. Leak or blackout cuts allowed (a leak stays inside the bands).",
+    source: "Trend: 'The Black Friday story reveal' (e.g. tiktok.com/@indigo.ca/video/7710295695953251602, 425K views, week of Nov 23 2026, per chatfuel.com/blog/instagram-reels-trends: a short story that hides the brand and product until the last beat, then the offer) — idea only, rebuilt as glimpses of the client's own photos. Code is our own.",
+    differsFrom: "shot.iris — iris opens one shot through a growing circle; here the whole video withholds the picture behind a narrow moving band (glimpses, not an opening), and only the final shot opens the band to full frame with the offer.",
+    scores: { polish: 8, readability: 8, brand: 9, originality: 9, trend: 8 },
+  }),
+  base("text.toggle", "Switch flips on", "text", "lively", ["playful", "editorial", "minimal"], ["text", "place", "product"], { toggle: "<short label, e.g. 'Holiday hours'>" }, {
+    safe: "b.toggle ≤ 26 characters, the plan's own words for something that is really on (hours, pre-orders, a new service); a white settings row at 44% height (10 units from each side, clear of the headline and captions) pops in (0.45 s), 0.6 s later the knob slides with a small stretch (back.out 1.6) and the track fills with the accent, the row nods once; it leaves at the card's exit (0.25 s ease-in). On beat 0 the row is already there (frame 0) and flips at 0.6 s.",
+    source: "Trend: 'Toggle on' news-alert hook (e.g. instagram.com/reel/De1zHpsRXMa, 68K views, listed in chatfuel.com/blog/instagram-reels-trends, Nov 2026: an animated ON switch announces holiday hours / a new service) — idea only, rebuilt as our own row (brand font, accent track), not any app's UI. Code is our own.",
+    differsFrom: "text.ask — ask pops a speech bubble with a question and stamps an answer later; here a settings-style row with a real switch flips from off to on (a state change, no question or reply), which reads as 'now available'.",
+    scores: { polish: 9, readability: 9, brand: 8, originality: 9, trend: 8 },
+  }),
+  base("transition.leak", "Light leak flash", "transition", "lively", ["cinematic", "editorial"], ["place", "product", "people"], { transition: "leak" }, {
+    safe: "Photo or clip on both sides; a soft warm-white + accent light (two radial glows, screen blend, no rainbow) drifts in over 0.5 s (power1.in) while the old picture flares to 145%, the cut lands at the peak, the new picture starts 138% bright and settles in 0.7 s (expo.out) as the light drifts off; in template.peek the light stays inside the bands. Not in pov-montage; at most every other cut.",
+    source: "Queue (transitions: light-leak flash); light-leak transitions are a staple of Instagram Edits' and Canva's transition sets — idea only. Code is our own (CSS radial gradients, no footage overlay).",
+    differsFrom: "transition.blackout — blackout dips to solid brand colour for three frames and snaps in over-exposed; here there is no dip: a moving warm light washes over the old picture, hides the cut at its brightest point and drifts off the new one.",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
+  base("text.circle", "Hand-drawn circle around the word", "text", "lively", ["editorial", "cinematic", "minimal"], ["text", "product"], { textFx: "circle", onScreen: "*word*" }, {
+    safe: "One emphasis word; an accent loop (stroke ≈ 0.75 units, round caps) is drawn around it in 0.65 s (power2.inOut) after the words land, overshooting its own start like a pen; the word's mask opens only while the loop shows and the word gets 0.14 em air each side. Editorial, cinematic and minimal only (playful and bold already box the word; there it falls back to their own emphasis).",
+    source: "Queue (text animations: circle-around the key word); the marker-circle note is common in Canva text animations and CodePen SVG stroke demos — idea only. Code is our own (SVG path, pathLength 1, stroke-dashoffset).",
+    differsFrom: "text.underline — underline draws a straight line under the word; here a loose hand-drawn loop encircles the whole word (and unlike text.highlight, nothing fills behind it).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

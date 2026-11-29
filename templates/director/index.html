@@ -882,6 +882,151 @@
         background: var(--accent);
         opacity: 0;
       }
+      /* text.circle: a hand-drawn accent loop around the emphasis word. */
+      .head em .ring {
+        position: absolute;
+        left: -0.24em;
+        right: -0.24em;
+        top: -0.16em;
+        bottom: -0.2em;
+        width: calc(100% + 0.48em);
+        height: calc(100% + 0.36em);
+        overflow: visible;
+        pointer-events: none;
+      }
+      .mask.circled {
+        padding-left: 0.14em;
+        padding-right: 0.14em;
+      }
+      .head.fillin em .ring {
+        display: none;
+      }
+      /* template.recap: a big label per moment, then the moments assemble into a grid. */
+      .recaplabel {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        top: 60%;
+        z-index: 5;
+        opacity: 0;
+      }
+      .recaplabel .m {
+        overflow: hidden;
+        padding-bottom: 0.08em;
+      }
+      .recaplabel span {
+        display: block;
+        font-family: var(--head, var(--body));
+        font-style: italic;
+        font-size: calc(var(--unit) * 13);
+        line-height: 1;
+        color: var(--photo-ink, #fff);
+        text-shadow: 0 0 calc(var(--unit) * 4) rgba(0, 0, 0, 0.55), 0 2px calc(var(--unit) * 1) rgba(0, 0, 0, 0.45);
+      }
+      .recaplabel::before {
+        content: "";
+        position: absolute;
+        left: calc(var(--unit) * -14);
+        right: calc(var(--unit) * -14);
+        top: calc(var(--unit) * -8);
+        bottom: calc(var(--unit) * -8);
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 100%);
+        z-index: -1;
+      }
+      .recaplabel i {
+        display: block;
+        height: calc(var(--unit) * 0.6);
+        width: calc(var(--unit) * 14);
+        margin-top: calc(var(--unit) * 1.2);
+        background: var(--accent);
+        transform-origin: left center;
+      }
+      .recapgrid {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        opacity: 0;
+      }
+      .recapgrid .tile {
+        position: absolute;
+        background-size: cover;
+        background-position: 50% 50%;
+        border: calc(var(--unit) * 0.7) solid #fbf8f2;
+        box-shadow: 0 calc(var(--unit) * 1.2) calc(var(--unit) * 3) rgba(0, 0, 0, 0.4);
+        opacity: 0;
+      }
+      /* template.peek: glimpses through a narrow band, the frame opens on the last shot. */
+      .peekline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: calc(var(--unit) * 0.45);
+        background: var(--accent);
+        z-index: 3;
+        opacity: 0;
+        transform-origin: center center;
+      }
+      /* text.toggle: a settings row whose switch flips on. */
+      .toggle {
+        position: absolute;
+        left: calc(var(--unit) * 10);
+        right: calc(var(--unit) * 10);
+        top: 44%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(var(--unit) * 4);
+        padding: calc(var(--unit) * 3.4) calc(var(--unit) * 4.4);
+        border-radius: calc(var(--unit) * 4.5);
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 calc(var(--unit) * 1.6) calc(var(--unit) * 5) rgba(0, 0, 0, 0.38);
+        z-index: 6;
+        opacity: 0;
+      }
+      .toggle .lbl {
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 6.4);
+        line-height: 1.1;
+        color: #1a1a1a;
+      }
+      .toggle .sw {
+        position: relative;
+        flex: none;
+        width: calc(var(--unit) * 17);
+        height: calc(var(--unit) * 9.6);
+        border-radius: 999px;
+        background: #c9c5bf;
+        overflow: hidden;
+      }
+      .toggle .sw .on {
+        position: absolute;
+        inset: 0;
+        background: var(--accent);
+        opacity: 0;
+      }
+      .toggle .sw .knob {
+        position: absolute;
+        left: calc(var(--unit) * 0.9);
+        top: calc(var(--unit) * 0.9);
+        width: calc(var(--unit) * 7.8);
+        height: calc(var(--unit) * 7.8);
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 calc(var(--unit) * 0.4) calc(var(--unit) * 1.2) rgba(0, 0, 0, 0.3);
+      }
+      /* transition.leak: a warm light leak passes over the cut. */
+      .leak {
+        position: absolute;
+        left: -40%;
+        top: -20%;
+        width: 180%;
+        height: 140%;
+        mix-blend-mode: screen;
+        pointer-events: none;
+        z-index: 9;
+        opacity: 0;
+      }
       .wide .card {
         right: 40%;
         top: calc(var(--unit) * 10);
@@ -973,6 +1118,11 @@
         });
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       };
+      const rgba = (hex, a) => {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+        const n = m ? parseInt(m[1], 16) : 0xe8a55a;
+        return "rgba(" + ((n >> 16) & 255) + ", " + ((n >> 8) & 255) + ", " + (n & 255) + ", " + a + ")";
+      };
       const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
       // On the brand ground, kickers, emphasis and the link use the accent itself when it reads there (else the text colour).
       set("--accent-ground", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.accent : S.brand.ink);
@@ -1022,6 +1172,10 @@
       const CAT = data.pattern === "catalog";
       // template.pingpong: process framings and the finished product alternate on every cut, then the finished product holds (trend item).
       const PING = data.pattern === "pingpong";
+      // template.recap: one ~1 s moment per beat with a big label (the owner's month or day), then every moment lands in a grid (trend item).
+      const RECAP = data.pattern === "recap";
+      // template.peek: the product is only glimpsed through a narrow band until the last shot opens the frame (trend item).
+      const PEEK = data.pattern === "peek";
       const PHOTO = ["drift", "macro", "iris"];
       let revealIdx = -2;
       const revealOf = () => {
@@ -1040,6 +1194,8 @@
         if (LOOP && PHOTO.includes(r) && el("bi" + i)) return "loopcut";
         if (CAT && PHOTO.includes(r) && el("bi" + i)) return "catcut";
         if (PING && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "pingpay" : "pingcut";
+        if (RECAP && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() && i > 1 ? "recapgrid" : "recapcut";
+        if (PEEK && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "peekopen" : "peekcut";
         return r;
       };
       const baseRecipe = (b, i) => {
@@ -1063,7 +1219,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT || PING) return n.start;
+        if (POV || PROC || LOOP || CAT || PING || RECAP || PEEK) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -1099,6 +1255,15 @@
       let loopStart = null;
       let loopCard = null;
       let whips = 0;
+      let peeks = 0;
+      let peekLast = null;
+      // template.peek: band centre and height (fractions of the frame), all inside 35-58% so headline and captions stay clear.
+      const PEEKBANDS = [
+        [0.46, 0.2],
+        [0.51, 0.17],
+        [0.43, 0.19],
+        [0.49, 0.16],
+      ];
       const catBeats = CAT ? B.map((b, i) => i).filter((i) => recipeOf(B[i], i) === "catcut") : [];
       const procFirst = PROC ? B.find((b, i) => recipeOf(b, i) === "proccut") : null;
       const procStart = procFirst ? procFirst.start : 0;
@@ -1138,6 +1303,33 @@
         // The bounce runs on a wrapper around the picture, so the shot's own scale moves keep working; it never shrinks
         // below the frame (stretch and squash are both >= 100%), so no ground shows.
         const bounceIn = b.transition === "bounce" && !first && prevMedia && !blackIn && !whipIn && !zoomIn;
+        // transition.leak: a warm light leak (warm white + the accent, screen blend) drifts across and peaks on the cut;
+        // the old picture flares into it, the new one comes out of it over-bright and settles. Hard cut under the light.
+        const leakIn = b.transition === "leak" && !first && !POV && prevMedia && !blackIn && !whipIn && !zoomIn && !bounceIn;
+        const leak = (node) => {
+          const lk = document.createElement("div");
+          lk.className = "leak";
+          lk.style.background = "radial-gradient(ellipse 44% 30% at 42% 52%, rgba(255, 240, 215, 1) 0%, rgba(255, 228, 190, 0.6) 40%, rgba(255, 228, 190, 0) 72%), radial-gradient(ellipse 34% 24% at 62% 44%, " + rgba(S.brand.accent, 0.9) + " 0%, " + rgba(S.brand.accent, 0) + " 74%)";
+          // In a peek the light stays inside the bands: it grows in the old band, then fades out of the new one.
+          const inBand = (n) => PEEK && n && n.parentNode && n.parentNode.classList.contains("layer") && n.parentNode.style.clipPath ? n.parentNode : null;
+          const bandA = inBand(prevMedia);
+          const bandB = inBand(node);
+          if (bandA && bandB) {
+            const lk2 = lk.cloneNode(true);
+            bandA.appendChild(lk);
+            bandB.appendChild(lk2);
+            tl.fromTo(lk, { opacity: 0, xPercent: -26, rotation: -6 }, { opacity: 1, xPercent: -3, rotation: -2, duration: 0.5, ease: "power1.in", immediateRender: false }, t0 - 0.5);
+            tl.set(lk, { opacity: 0 }, t0);
+            tl.fromTo(lk2, { opacity: 1, xPercent: -3, rotation: -2 }, { opacity: 0, xPercent: 20, rotation: 3, duration: 0.65, ease: "power2.out", immediateRender: false }, t0);
+          } else {
+            el("wipes").appendChild(lk);
+            tl.fromTo(lk, { opacity: 0, xPercent: -26, rotation: -6 }, { opacity: 1, xPercent: -3, rotation: -2, duration: 0.5, ease: "power1.in", immediateRender: false }, t0 - 0.5);
+            tl.to(lk, { opacity: 0, xPercent: 20, rotation: 3, duration: 0.65, ease: "power2.out" }, t0);
+          }
+          tl.fromTo(prevMedia, { filter: "brightness(1) saturate(1)" }, { filter: "brightness(1.45) saturate(1.1)", duration: 0.5, ease: "power1.in", immediateRender: false }, t0 - 0.5);
+          tl.set(node, { opacity: 1 }, t0);
+          tl.fromTo(node, { filter: "brightness(1.38) saturate(1.1)" }, { filter: "brightness(1) saturate(1)", duration: 0.7, ease: "expo.out", immediateRender: false }, t0);
+        };
         const bounce = (node) => {
           const wrap = document.createElement("div");
           wrap.className = "layer";
@@ -1159,6 +1351,7 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (leakIn) return leak(node);
           if (bounceIn) return bounce(node);
           if (whipIn) return whip(node);
           if (!blackIn) return;
@@ -1175,6 +1368,7 @@
           }
           if (whipIn) return whip(node);
           if (bounceIn) return bounce(node);
+          if (leakIn) return leak(node);
           if (zoomIn && !first) {
             gsap.set([prevMedia, node], { transformPerspective: 900 });
             tl.to(prevMedia, { z: 360, filter: "blur(14px)", duration: 0.3, ease: "power2.in" }, t0 - 0.3);
@@ -1630,6 +1824,105 @@
           // fills the frame cleanly whatever the letter shapes are.
           tl.to(g, { scale: 9, duration: 0.6, ease: "power3.in" }, dive);
           tl.to(svg, { opacity: 0, duration: 0.42, ease: "power1.in" }, dive + 0.18);
+        } else if (r === "recapcut" && pic) {
+          // template.recap: a hard cut to the next moment (~1 s each), a small push that alternates in and out.
+          shadeOn.push([t0, t1]);
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, first ? 0 : t0);
+          hardIn(pic);
+          const RM = [
+            { from: { scale: 1.04 }, to: { scale: 1.12 } },
+            { from: { scale: 1.14 }, to: { scale: 1.06 } },
+          ];
+          const m = RM[drifts % RM.length];
+          drifts += 1;
+          tl.fromTo(pic, m.from, { ...m.to, duration: Math.max(0.3, t1 - t0), ease: "none" }, first ? 0 : t0);
+        } else if (r === "recapgrid") {
+          // The payoff of the recap: every moment of the video lands, one after another, in a grid of prints
+          // on the brand ground ("look how much happened"), then the grid breathes under the closing line.
+          glowOn.push([t0, t1]);
+          const list = B.map((bb, k) => k).filter((k) => k !== endIdx && el("bi" + k) && (recipeOf(B[k], k) === "recapcut" || k === i));
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const n = list.length;
+          const cols = wideFrame ? Math.min(5, Math.ceil(n / 2)) : n <= 4 ? 2 : 3;
+          const rows = Math.ceil(n / cols);
+          const ax = wideFrame ? 0.08 * W : 0.07 * W;
+          const aw = wideFrame ? 0.84 * W : 0.86 * W;
+          const ay = wideFrame ? 0.34 * H : 0.33 * H;
+          const ah = wideFrame ? 0.5 * H : 0.36 * H;
+          const gap = 2.4 * u;
+          const tw = (aw - gap * (cols - 1)) / cols;
+          const th = (ah - gap * (rows - 1)) / rows;
+          const grid = document.createElement("div");
+          grid.className = "recapgrid";
+          const tiles = list.map((k, q) => {
+            const row = Math.floor(q / cols);
+            const inRow = row === rows - 1 ? n - row * cols : cols;
+            const off = ((cols - inRow) * (tw + gap)) / 2;
+            const t = document.createElement("div");
+            t.className = "tile";
+            const kb = B[k];
+            t.style.backgroundImage = 'url("' + el("bi" + k).getAttribute("src") + '")';
+            t.style.backgroundPosition = (Number.isFinite(kb.focusX) ? kb.focusX : 0.5) * 100 + "% " + (Number.isFinite(kb.focusY) ? kb.focusY : 0.5) * 100 + "%";
+            Object.assign(t.style, { left: ax + off + (q % cols) * (tw + gap) + "px", top: ay + row * (th + gap) + "px", width: tw + "px", height: th + "px" });
+            grid.appendChild(t);
+            return t;
+          });
+          box.insertBefore(grid, el("shade"));
+          clearUnder(t0, null);
+          tl.set(grid, { opacity: 1 }, first ? 0 : t0);
+          const step = Math.min(0.09, 0.9 / Math.max(1, n));
+          tiles.forEach((t, q) => {
+            const rot = q % 2 ? 1.4 : -1.4;
+            tl.fromTo(t, { opacity: 0, scale: 1.4, rotation: rot * 3, y: -2 * u }, { opacity: 1, scale: 1, rotation: rot, y: 0, duration: 0.5, ease: LAND, immediateRender: false }, t0 + 0.05 + q * step);
+          });
+          const settle = t0 + 0.6 + n * step;
+          tl.fromTo(grid, { scale: 1 }, { scale: 1.035, duration: Math.max(0.3, t1 - settle), ease: "sine.inOut", immediateRender: false }, settle);
+          tl.to(grid, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(settle + 0.4, t1 - 0.3));
+        } else if ((r === "peekcut" || r === "peekopen") && pic) {
+          // template.peek: hard cuts; each shot is seen only through a narrow band (a different height each time)
+          // with the photo panning close behind it, framed by two accent lines. The last photo shot starts as a band
+          // and opens to the full frame: the product is shown for the first time, then its line (the offer) lands.
+          const band = r === "peekopen" && peekLast ? peekLast : PEEKBANDS[peeks % PEEKBANDS.length];
+          if (r === "peekcut") peeks += 1;
+          peekLast = band;
+          const [cy, bh] = band;
+          const topP = (cy - bh / 2) * 100;
+          const botP = 100 - (cy + bh / 2) * 100;
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          pic.parentNode.insertBefore(wrap, pic);
+          wrap.appendChild(pic);
+          const slit = "inset(" + topP + "% 0% " + botP + "% 0%)";
+          gsap.set(wrap, { clipPath: slit });
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, first ? 0 : t0);
+          hardIn(pic);
+          const H = S.height;
+          const lines = [topP, 100 - botP].map((pc) => {
+            const ln = document.createElement("div");
+            ln.className = "peekline";
+            el("fx").appendChild(ln);
+            gsap.set(ln, { y: (pc / 100) * H - 1 });
+            return ln;
+          });
+          if (r === "peekcut") {
+            const dir = peeks % 2 ? 1 : -1;
+            tl.fromTo(pic, { scale: 1.5, xPercent: -3 * dir }, { scale: 1.58, xPercent: 3 * dir, duration: Math.max(0.3, t1 - t0), ease: "none" }, first ? 0 : t0);
+            if (first) tl.set(lines, { opacity: 1, scaleX: 1 }, 0);
+            else tl.fromTo(lines, { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: IN, immediateRender: false }, t0);
+            tl.set(lines, { opacity: 0 }, t1);
+          } else {
+            const open = t0 + 0.4;
+            shadeOn.push([t0 + 1.0, t1]);
+            tl.fromTo(lines, { opacity: 1, scaleX: 1 }, { opacity: 1, duration: 0.01, immediateRender: false }, t0);
+            tl.to(lines[0], { y: -2, duration: 0.9, ease: "power3.inOut" }, open);
+            tl.to(lines[1], { y: H + 2, duration: 0.9, ease: "power3.inOut" }, open);
+            tl.set(lines, { opacity: 0 }, open + 0.92);
+            tl.fromTo(wrap, { clipPath: slit }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.inOut", immediateRender: false }, open);
+            tl.fromTo(pic, { scale: 1.5 }, { scale: 1.06, duration: 1.4, ease: "power3.out", immediateRender: false }, t0);
+            tl.to(pic, { scale: 1.1, duration: Math.max(0.3, t1 - t0 - 1.4), ease: "none" }, t0 + 1.4);
+          }
         } else if (r === "statement") {
           glowOn.push([t0, t1]);
           // A card on the brand ground: whatever photo or clip is still on screen leaves first.
@@ -1659,7 +1952,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || POV || PROC || LOOP || CAT || PING || n.transition === "zoom" || n.transition === "blackout" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -1759,6 +2052,7 @@
         if (PROC && i !== 0 && !["reveal", "statement"].includes(recipeOf(b, i))) return false;
         if (PING && i !== 0 && recipeOf(b, i) === "pingcut") return false;
         if (recipeOf(b, i) === "wordmask") return false;
+        if ((RECAP || PEEK) && i !== 0 && ["recapcut", "peekcut"].includes(recipeOf(b, i))) return false;
         if (CAT && i !== 0 && recipeOf(b, i) === "catcut" && i !== catBeats[catBeats.length - 1]) return false;
         return true;
       };
@@ -1792,8 +2086,31 @@
             if (b.textFx === "highlight") {
               ul.className = "hl";
               ul.textContent = em[1];
-            } else ul.className = "ul";
-            e.appendChild(ul);
+              e.appendChild(ul);
+            } else if (b.textFx === "circle" && STYLE !== "playful" && STYLE !== "bold") {
+              // text.circle: one hand-drawn loop around the word (it overshoots its own start, like a pen).
+              const NS = "http://www.w3.org/2000/svg";
+              const ring = document.createElementNS(NS, "svg");
+              ring.setAttribute("class", "ring");
+              ring.setAttribute("viewBox", "0 0 200 80");
+              ring.setAttribute("preserveAspectRatio", "none");
+              const pth = document.createElementNS(NS, "path");
+              pth.setAttribute("d", "M 34 16 C 84 2, 172 4, 192 30 C 204 52, 152 77, 98 77 C 42 77, 4 64, 7 41 C 10 19, 58 6, 124 7");
+              pth.setAttribute("fill", "none");
+              pth.setAttribute("stroke", S.brand.accent);
+              pth.setAttribute("stroke-width", String(Math.max(3, (Math.min(S.width, S.height) / 100) * 0.75)));
+              pth.setAttribute("stroke-linecap", "round");
+              pth.setAttribute("vector-effect", "non-scaling-stroke");
+              pth.setAttribute("pathLength", "1");
+              pth.setAttribute("stroke-dasharray", "1");
+              pth.setAttribute("stroke-dashoffset", "1");
+              ring.appendChild(pth);
+              e.appendChild(ring);
+              m.classList.add("circled");
+            } else {
+              ul.className = "ul";
+              e.appendChild(ul);
+            }
             s.appendChild(e);
             if (em[2]) s.appendChild(document.createTextNode(em[2]));
           } else s.textContent = w.replace(/\*/g, "");
@@ -1851,7 +2168,7 @@
           tl.set(c, { opacity: 1 }, 0);
           tl.fromTo(c, { scale: 1.05 }, { scale: 1, duration: 1.4, ease: IN }, 0);
         } else {
-          const at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : 0.15);
+          const at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : 0.15);
           tl.set(c, { opacity: 1 }, at);
           if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
           const w0 = at + (kick ? 0.15 : 0);
@@ -1883,6 +2200,13 @@
         // text.highlight: the marker band wipes across once the words have landed.
         const hlAt = i === 0 ? 0.5 : t0 + 0.3 + (kick ? 0.15 : 0) + 0.6 + words.length * 0.075;
         c.querySelectorAll(".hl").forEach((u) => tl.fromTo(u, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power2.out" }, hlAt));
+        c.querySelectorAll(".head:not(.fillin) .ring path").forEach((u) => tl.fromTo(u, { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.65, ease: "power2.inOut" }, hlAt + 0.05));
+        // The loop reaches past the word's mask: the mask opens once the word has landed and closes before it leaves.
+        const ringMasks = Array.from(c.querySelectorAll(".head:not(.fillin) .ring")).map((u) => u.closest(".mask"));
+        if (ringMasks.length) {
+          tl.set(ringMasks, { overflow: "visible" }, hlAt);
+          tl.set(ringMasks, { overflow: "hidden" }, (pinned ? endAt : PROC && i === 0 ? t1 : Math.min(t1, leaveAt(i) + 0.3)) - 0.42);
+        }
         const fillAt = i === 0 ? 0.35 : t0 + 0.15 + (r === "reveal" ? 0.85 : 0) + (kick ? 0.15 : 0) + 0.75 + nWords * 0.075;
         c.querySelectorAll(".fillin").forEach((u) => tl.fromTo(u, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: 0.7, ease: "power2.inOut" }, fillAt));
         const gone = pinned ? endAt : PROC && i === 0 ? t1 : Math.min(t1, leaveAt(i) + 0.3);
@@ -2022,6 +2346,73 @@
           tl.to(chip, { opacity: 0, x: 8, duration: 0.2, ease: OUT }, Math.max(t0 + 1.2, t1 - 0.22));
         });
       }
+
+      // template.recap: each moment gets its label (b.chip: the owner's month, day or step, ≤ 14 characters) big
+      // in the brand's italic, rising out of a mask with an accent tick; it cuts away with its picture.
+      if (RECAP) {
+        B.forEach((b, i) => {
+          const name = String(b.chip || "").trim().slice(0, 14);
+          if (!name || recipeOf(b, i) !== "recapcut" || b.start >= endAt) return;
+          const t0 = b.start;
+          const t1 = Math.min(b.start + b.seconds, endAt);
+          const lb = document.createElement("div");
+          lb.className = "recaplabel";
+          const sp = document.createElement("span");
+          sp.textContent = name;
+          const tick = document.createElement("i");
+          const mk = document.createElement("div");
+          mk.className = "m";
+          mk.appendChild(sp);
+          lb.appendChild(mk);
+          lb.appendChild(tick);
+          el("fx").appendChild(lb);
+          if (t0 <= 0.01) {
+            tl.set(lb, { opacity: 1 }, 0);
+            tl.set(tick, { scaleX: 1 }, 0);
+          } else {
+            tl.set(lb, { opacity: 1 }, t0);
+            tl.fromTo(sp, { yPercent: 105 }, { yPercent: 0, duration: 0.42, ease: "power4.out", immediateRender: false }, t0 + 0.04);
+            tl.fromTo(tick, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: IN, immediateRender: false }, t0 + 0.14);
+          }
+          tl.set(lb, { opacity: 0 }, t1);
+        });
+      }
+
+      // text.toggle: b.toggle = a short label (≤ 26 characters, the plan's own words, e.g. "Holiday hours") on a
+      // white settings row whose switch flips on: the knob slides with a small stretch, the track fills with the accent.
+      B.forEach((b, i) => {
+        const label = String(b.toggle || "").trim().slice(0, 26);
+        if (!label || i === endIdx || b.start >= endAt) return;
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const u = Math.min(S.width, S.height) / 100;
+        const row = document.createElement("div");
+        row.className = "toggle";
+        const lb = document.createElement("div");
+        lb.className = "lbl";
+        lb.textContent = label;
+        const sw = document.createElement("div");
+        sw.className = "sw";
+        const on = document.createElement("div");
+        on.className = "on";
+        const knob = document.createElement("div");
+        knob.className = "knob";
+        sw.appendChild(on);
+        sw.appendChild(knob);
+        row.appendChild(lb);
+        row.appendChild(sw);
+        el("cards").appendChild(row);
+        const at = i === 0 ? 0 : t0 + 0.3;
+        const flip = at + 0.6;
+        if (at === 0) tl.set(row, { opacity: 1 }, 0);
+        else tl.fromTo(row, { opacity: 0, scale: 0.9, y: 3 * u }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: IN, immediateRender: false }, at);
+        tl.fromTo(knob, { x: 0 }, { x: 7.4 * u, duration: 0.42, ease: "back.out(1.6)", immediateRender: false }, flip);
+        tl.fromTo(knob, { scaleX: 1 }, { scaleX: 1.16, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, flip);
+        tl.fromTo(on, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", immediateRender: false }, flip + 0.05);
+        tl.fromTo(row, { scale: 1 }, { scale: 1.035, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, flip + 0.32);
+        const out = Math.max(flip + 1.4, Math.min(t1, leaveAt(i) + 0.3) - 0.3);
+        tl.to(row, { opacity: 0, y: -2 * u, duration: 0.25, ease: OUT }, out);
+      });
 
       // text.ask: b.ask = a question (the plan's own words, e.g. one customers really ask) in a speech bubble
       // that pops from its tail; text.answer: b.answer = the short answer (≤ 14 characters) stamped in on its beat.
