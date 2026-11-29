@@ -554,6 +554,14 @@
       .card.pinned .head {
         text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 3) rgba(0, 0, 0, 0.7);
       }
+      /* Over a photo the light accent got lost on bright pictures: the emphasis word stays light (italic) and the accent goes to a thicker underline. */
+      .card:not(.solo) .head em {
+        color: var(--photo-ink, #fff);
+      }
+      .card:not(.solo) .head em .ul {
+        background: var(--accent);
+        height: 0.08em;
+      }
       /* It sits over many different photos, so the emphasis word stays light and the accent goes to its underline. */
       .card.pinned .head em {
         color: var(--photo-ink, #fff);
