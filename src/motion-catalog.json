@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 74,
+ "count": 79,
  "items": [
   {
    "id": "shot.macro",
@@ -1961,6 +1961,165 @@
     "readability": 9,
     "brand": 8,
     "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.wordart",
+   "name": "WordArt pop (stepped brand extrude)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "textFx": "wordart",
+    "onScreen": "… *word*"
+   },
+   "safe": "Editorial, cinematic, minimal and festive (bold and playful keep their own emphasis boxes); once the line has landed the *emphasis* word lifts up-left 3 steps, grows to 110% and tilts −4° (0.55 s back.out(1.6)) while six stacked copies in darker steps of the accent step out behind it (0.5 s power3.out) into a solid extrude; the face turns cream with a thin dark rim so it reads on any photo; it holds still to be read and folds back in (0.25 s ease-in) before the line leaves. One emphasis word, ≤ 12 letters.",
+   "source": "Trend: the late-Nov 2026 'WordArt is the hottest holiday design trend' wave (e.g. instagram.com/p/DgFluA-AXlL — retro Microsoft-WordArt-style text) — idea only: chunky extruded display text. Brand accent only (no rainbow gradients); code is our own (stacked spans moved with transforms).",
+   "differsFrom": "text.outline — outline lands hollow and a filled twin wipes across it (flat, nothing comes off the page); here the emphasis word physically pops out of the line on a deep stepped extrude and tilts, like retro WordArt (and unlike text.highlight, nothing is drawn behind the word as a band).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.chat",
+   "name": "Message thread (typing, then the bubble)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "chat": [
+     "<plan line>",
+     "<plan line>"
+    ]
+   },
+   "safe": "b.chat = 1–3 short lines (≤ 40 characters) in the business's own words (strings, accent bubbles on the right); { from: \"them\", text } (white bubble, left) only for a message a customer really sent — never invented. Each message gets ≥ 1.3 s: a typing bubble pops (0.25 s back.out), its three dots bounce once, then the message pops from its corner (0.42 s back.out(1.4)) and the thread slides up (0.35 s) to make room for the next; extra lines are dropped when the beat is short. The thread sits between ~45% and 67% height (headline and captions clear); text 5.2 units. Beat ≥ 2.6 s.",
+   "source": "Trend: the CapCut 'Text Bubble Edit' (e.g. facebook.com/kevkevkiwi/videos/…/1126776600158173, late Nov 2026: message bubbles narrating a trip) — idea only, no template or font copied; code is our own.",
+   "differsFrom": "text.ask — ask shows one white speech-bubble question (and later an answer stamp); here a whole message thread unfolds over the beat: typing dots, bubbles popping one after another from their corner and the thread scrolling up like a chat (and unlike overlay.captions, it is not the spoken words).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.clock",
+   "name": "Clock wipe",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "clock"
+   },
+   "safe": "Photo or clip on both sides; ~0.72 s before the beat an accent hand (0.7 units, soft shadow) sweeps once clockwise from 12 o'clock around the frame centre (power2.inOut) and the new picture fills in behind it like a pie; finishes on the beat while the old picture (and a rack shot's cut-out) is still underneath. Good for countdowns, 'time' stories and advent-style posts. At most once or twice a video.",
+   "source": "Queue (transitions: 'radial clock wipe'); the clock wipe is a classic editor transition (CapCut / Edits transition sets) — idea only. Code is our own (clip-path polygon driven by a tween + one rotated div).",
+   "differsFrom": "transition.circle — the playful circle wipe grows an accent disc from the centre that covers the whole frame; here nothing covers the frame: the new picture itself is revealed by a sweeping hand, angle by angle (and unlike transition.ink, the edge is a straight radius turning round the centre, not a ragged edge travelling sideways).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.rack",
+   "name": "Rack focus onto the subject",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "rack"
+   },
+   "safe": "One photo with a clear subject (cut out of its own photo, like the 2.5D lift; no clear subject → a drift). The room is sharp and the subject soft (the photo is blurred under a sharp copy masked to everything but the cut-out); ~40% into the shot (1.1–2.2 s) the focus pulls in 0.8 s (power2.inOut): the sharp room blurs away, the sharp subject comes in, the room ends at blur 13 and 90% brightness; a slow 105→112% push throughout. The cut-out stacks with the pictures, so the next transition covers it. Beat ≥ 2.8 s; not as frame 0 (a soft subject is a weak thumbnail). Works best when the room has detail (shelves, a window).",
+   "source": "Queue (shot recipes: video-shotcraft 'rack focus', Apache-2.0 idea). Code is our own (CSS mask-composite exclude with the cut-out PNG, filters on three aligned layers).",
+   "differsFrom": "shot.parallax — parallax moves the cut-out nearer than the room (depth by motion); here nothing moves apart: the focus itself travels from the room to the subject, so the eye is led by sharpness (and unlike shot.spotlight, by focus rather than light).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.festive",
+   "name": "Festive (snow + warm)",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "style": "festive"
+   },
+   "safe": "A style pack: ~34 seeded snowflakes (0.55–1.6 units, far ones blurred, near ones with a soft glow) fall slowly at three depths with a gentle sway over the pictures but under the words and the end card's text; a warm multiply vignette; the serif headline with a soft warm glow; words settle in from a blur (1.0 s expo.out, 0.1 s apart); no brand wipes (dissolves and the plan's own transitions), light grain. For December / holiday posts only — the strategist picks it by date, never all year.",
+   "source": "Trend: the December 2026 Christmas Reel template wave (snow overlays and cosy holiday edits, e.g. tiktok.com/discover/christmas-reel-templates and instagram.com/p/DgNqrf1Ep-T) — idea only, no overlay file, sticker or music used; the snow is our own seeded code.",
+   "differsFrom": "style.cinematic — cinematic adds letterbox bars, heavy grain and blur-fade words; festive has no bars, light grain, a warm vignette, falling snow and words that settle out of a soft glow (and unlike style.playful, no word boxes, rotation or circle wipes).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
    },
    "added": "2026-11-28"
   },
