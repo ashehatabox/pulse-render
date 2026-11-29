@@ -478,6 +478,37 @@ const ADDED = [
     differsFrom: "style.festive — festive is a warm slow look with falling snow and words settling out of a glow; retro is a faded 70s grade with a vignette, flat double offset shadows on the words, racing stripes and a skewed groove-in (and unlike text.wordart the shadows are on the whole line, flat, from the start — no word pops off the page).",
     scores: { polish: 8, readability: 8, brand: 9, originality: 8 },
   }),
+  // Run 14 (2026-11-29).
+  base("shot.tree", "Photo tree (my kind of Christmas tree)", "shot", "lively", ["playful", "editorial"], ["product", "detail"], { recipe: "tree" }, {
+    safe: "b.recipe = \"tree\" on a photo beat, ≥ 4.5 s, in a video with at least 3 different photos (the beat's photo + 2 others; up to 5 others are used). A hard cut to the brand ground; a tree is drawn in one hand-drawn accent line (0.9 s) with a trunk and two pale garlands; the video's other photos pop onto its branches one by one as round baubles with an accent rim and a cap (back.out, 0.12–0.24 s apart, lower tier first), plain accent baubles fill the empty spots, and last the beat's own photo lands on top as a star on an accent star (0.7 s back.out). Baubles sway from their caps until the cut. The tree sits under the headline (portrait 28–87% height; square/wide 41–94%, baubles and star 0.72× smaller). The card is ink on the ground. Fewer than 3 photos → a drift. No brand wipe on that cut.",
+    source: "Trend: \"My Kind of Christmas Tree\" — products placed on a tree graphic as ornaments with the best seller as the star (newengen.com/insights/instagram-trends, Nov 27 2026) — idea only; recreated as motion with the client's own photos. Our own drawing and code; no template, sticker or layout copied.",
+    differsFrom: "template.catalog — catalog shows each product full-frame one after another on hard cuts; tree gathers all the photos at once as small baubles hung on a drawn tree, with the beat's photo as the star (and unlike shot.triptych it isn't a three-panel layout: one drawn object assembles piece by piece).",
+    scores: { polish: 8, readability: 8, brand: 9, originality: 9, trend: 8 },
+  }),
+  base("text.neon", "Neon switch-on", "text", "lively", ["bold", "cinematic", "playful"], ["text", "place"], { textFx: "neon" }, {
+    safe: "b.textFx = \"neon\" on any line except the first card (frame 0 must be still), not on stacked cards. The stressed *word* lands as an unlit tube (warm white at 38%); once the line has been read (~0.35 s after it lands) it flickers on in fixed steps (lit, dim, lit, dim, lit over 0.5 s, each step ≥ 2 frames) and glows in the accent (three soft drop-shadows); the glow then hums gently (75–100%, 1.6 s cycles) until the card leaves. The word's mask opens while it glows so the light isn't clipped. Short cards just light it. Best for evenings, late hours, bars, cafés, events.",
+    source: "Queue (text: 'neon flicker (seeded)'); neon-sign text presets of Edits/CapCut and CodePen neon demos — idea only. Code is our own (fixed flicker steps, filter glow).",
+    differsFrom: "text.highlight — highlight sweeps a marker band behind the word; neon turns the word itself into a lit tube that flickers on and glows (and unlike text.beat nothing is replaced or flashed big; unlike text.outline the letters are filled light, not outlined).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
+  base("transition.switch", "TV switch-off", "transition", "punchy", ["playful", "bold"], ["product", "place", "people"], { transition: "switch" }, {
+    safe: "b.transition = \"switch\" on a photo beat whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, footage); otherwise it's ignored. At most twice a video. Over ~0.3 s before the beat the old picture squashes into a bright horizontal line (power3.in, brightness up), the line shrinks to a dot (0.1 s) on a dark screen; on the beat the new picture opens out of a line, over-bright, and settles (0.5 s expo.out). Each picture squashes on its own wrapper so the shots' own moves keep working. No brand wipe on that cut.",
+    source: "Queue (transitions); the old-TV switch-off/on transition of CapCut and Edits retro templates — idea only. Code is our own (scaleY/scaleX on wrappers, brightness filter).",
+    differsFrom: "transition.blinds — blinds opens the new picture through many slats from the top; switch collapses the whole old picture into one bright line and a dot, then opens the new one out of a line (and unlike transition.blackout the dark moment is an old-TV squash, not a dip to the brand colour; unlike the cinematic letterbox no bars stay on screen).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
+  base("overlay.arrow", "Hand-drawn arrow", "overlay", "lively", ["playful", "editorial"], ["detail", "product"], { arrow: true }, {
+    safe: "b.arrow = true on a steady photo shot (drift, macro, snap, reveal, catalog/loop/stages/encore/quote cuts), ≥ 2.4 s, whose focus point sits between 38% and 72% height and 15–85% across. About 0.9 s in, a hand-drawn arrow in the accent (one wobbly line with a small loop, soft shadow) draws from just under the headline on the side with more room down to a point a little short of the focus point (0.7 s power2.out), its two-stroke head flicks on (0.14 s), then it nudges at the detail twice; it fades before the shot leaves. The headline (top 30%) and captions stay clear.",
+    source: "Queue (overlays: 'Lottie-style elements — arrow'); the hand-drawn arrow stickers of Instagram Stories/Edits and LottieFiles free doodle arrows — idea only, no file used. Code is our own (fixed wobble, SVG stroke draw).",
+    differsFrom: "overlay.callout — callout pins a dot on the detail with a straight leader line to a label pill; arrow is an unlabelled, hand-drawn looping arrow that sweeps in from the headline side and nudges at the detail (and unlike text.circle it points at the picture, not at a word).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 8 },
+  }),
+  base("style.zine", "Street zine", "style", "punchy", ["bold", "playful"], ["product", "people", "text"], { style: "zine" }, {
+    safe: "data.style = \"zine\". A photocopy look over the pictures from frame 0 until the end card: mono, a light accent tint and a fine halftone screen; heavier grain; no brand wipes. On photo lines every word sits on its own black label (warm white text) and is stamped down one by one at a small fixed tilt (0.2 s power4.out, 0.11 s apart); the stressed word is on an accent label (dark or white ink by contrast); the kicker is a white label; labels are pulled off last word first. Brand-ground cards and the end card stay as usual. Best for streetwear, coffee, records, food trucks, events, bold sales.",
+    source: "Queue (style packs: 'street/zine'); ransom-note / label-maker text and photocopy looks of Canva and Edits zine templates — idea only, no template copied. CSS and code are our own.",
+    differsFrom: "style.scrapbook — scrapbook keeps colour photos and puts each line on a cream paper strip with washi tape; zine turns the photos mono with a halftone and puts every single word on its own black label stamped down one at a time (and unlike text.highlight the label is under every word, not a marker sweep on one).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];
