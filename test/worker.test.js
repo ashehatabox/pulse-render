@@ -165,3 +165,17 @@ test("brand colours: dark brand text becomes white over photos; the brand's font
   assert.equal(await brandFont("Lora", dir, async () => { throw new Error("offline"); }, () => {}), "");
   assert.equal(await brandFont("DM Sans", dir, async () => { throw new Error("not asked"); }), "");
 });
+
+test("screen demo: the worker passes each clip's width and height to the template", async () => {
+  const { videoSizes } = await import("../src/build.js");
+  const spec = { media: [{ id: "f0", kind: "video" }, { id: "f1", kind: "video" }, { id: "logo", kind: "image" }] };
+  const files = { f0: "assets/media/f0.mp4", f1: "assets/media/f1.mp4", logo: "assets/media/logo.png" };
+  const seen = [];
+  const sizes = await videoSizes(spec, "/w", files, async (file) => {
+    seen.push(file);
+    if (file.endsWith("f1.mp4")) throw new Error("unreadable");
+    return { width: 1920, height: 1080 };
+  });
+  assert.deepEqual(sizes, { f0: [1920, 1080] });
+  assert.equal(seen.length, 2);
+});

@@ -71,11 +71,22 @@ export async function sceneTimes(file, workDir, id, runImpl = run) {
   return parseSceneTimes(await readFile(out, "utf8").catch(() => ""));
 }
 
-/** A contact sheet of one clip: a frame every few seconds, for the plan and for review. */
-export async function footageSheet(file, sheetFile, seconds, runImpl = run) {
+/**
+ * How one clip's contact sheet is laid out: 4 to 12 frames, evenly spaced,
+ * 6 across (Pulse numbers them the same way). Screen recordings (type 10)
+ * get frames 560 px wide instead of 240, because Pulse looks at this sheet
+ * to find the button or field each step is about, and at 240 px the words
+ * on a recorded screen can't be read. One row when the frames fit in it.
+ */
+export function sheetLayout(seconds, type) {
   const frames = Math.min(12, Math.max(4, Math.round(seconds / 4)));
-  const fps = (frames / Math.max(1, seconds)).toFixed(4);
-  await runImpl("ffmpeg", ["-y", "-v", "error", "-i", file, "-vf", `fps=${fps},scale=240:-1,tile=6x2:padding=4:color=white`, "-frames:v", "1", "-q:v", "4", sheetFile], { quiet: true });
+  return { frames, rows: Math.ceil(frames / 6), width: Number(type) === 10 ? 560 : 240, fps: (frames / Math.max(1, seconds)).toFixed(4) };
+}
+
+/** A contact sheet of one clip: a frame every few seconds, for the plan and for review. */
+export async function footageSheet(file, sheetFile, seconds, runImpl = run, type = null) {
+  const { rows, width, fps } = sheetLayout(seconds, type);
+  await runImpl("ffmpeg", ["-y", "-v", "error", "-i", file, "-vf", `fps=${fps},scale=${width}:-2,tile=6x${rows}:padding=4:color=white`, "-frames:v", "1", "-q:v", "4", sheetFile], { quiet: true });
 }
 
 /**

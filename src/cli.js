@@ -145,7 +145,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     await run("ffmpeg", normalizeArgs(raw, file, keepSeconds(spec.data)), { quiet: true });
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
-    await footageSheet(file, sheet, info.durationSeconds);
+    await footageSheet(file, sheet, info.durationSeconds, undefined, spec.type);
     const words = info.hasAudio ? realWords(
           await whisperWords(file, spec.data?.sourceLanguage).catch((e) => {
             // No words means no captions or word cuts for this clip: say so in the run's log.

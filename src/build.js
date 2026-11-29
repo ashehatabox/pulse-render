@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { checkCustomBeats } from "./custom-motion.js";
+import { probe } from "./render.js";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -170,6 +171,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   if (spec.brand?.headFont && spec.brand.headFont !== spec.brand.font) fontFaces += await brandFont(spec.brand.headFont, workDir, fetchImpl, console.log, "head");
 
   let full = { ...spec, files };
+  // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
+  if (spec.template === "screen-demo") full.sizes = await videoSizes(spec, workDir, files, opts.probe ?? probe);
   if (spec.template === "director") full = checkCustomBeats(await (opts.cutouts ?? directorCutouts)(full, workDir));
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
@@ -177,6 +180,21 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   const filled = fillTemplate(html, full);
   await writeFile(join(workDir, "index.html"), fontFaces ? filled.replace("</head>", `    <style>\n${fontFaces}    </style>\n  </head>`) : filled);
   return full;
+}
+
+/** Width and height of each video file, by media id; a clip that can't be read is left out. */
+export async function videoSizes(spec, workDir, files, probeImpl = probe) {
+  const out = {};
+  for (const m of spec.media ?? []) {
+    if (m.kind !== "video" || !files[m.id]) continue;
+    try {
+      const info = await probeImpl(join(workDir, files[m.id]));
+      if (info.width > 0 && info.height > 0) out[m.id] = [info.width, info.height];
+    } catch {
+      // Unknown shape: the template treats the picture as filling its box.
+    }
+  }
+  return out;
 }
 
 /** The fontsource package name for a Google font family ("Playfair Display" → "playfair-display"). */
