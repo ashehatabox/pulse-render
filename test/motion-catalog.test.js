@@ -78,6 +78,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.textFx === "wordart"/);
   assert.match(director, /Array\.isArray\(b\.chat\)/);
   assert.match(director, /b\.transition === "clock"/);
+  assert.match(director, /data\.pattern === "stages"/);
+  assert.match(director, /b\.textFx === "blank"/);
+  assert.match(director, /b\.transition === "blinds"/);
+  assert.match(director, /typeof b\.marquee === "string"/);
+  assert.match(director, /luxe: \{/);
   assert.match(director, /b\.recipe === "rack"/);
   assert.match(director, /festive: \{/);
   assert.match(director, /b\.recipe === "unwrap"/);
