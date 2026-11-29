@@ -79,7 +79,7 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 9 },
   }),
   base("text.time-roll", "Timestamp roll (day-in-the-life log)", "text", "lively", ["editorial", "playful"], ["people", "place", "product"], { time: "8:10am", kicker: "<task>" }, {
-    safe: "Times come only from the plan (the owner's real schedule); ≤ 8 characters; the label ≤ 4 words; chip sits top-left in the headline zone; same time on the next beat → no roll.",
+    safe: "Times come only from the plan (the owner's real schedule); ≤ 8 characters; the label ≤ 4 words; chip sits top-left in the headline zone; same time on the next beat → no roll; with the cinematic style the chip and card sit below the letterbox bars (audit run 4 fix: the bars hid the chip).",
     source: "Trend: instagram.com/reel/Df4yV9wKcEN (small-business 'morning as a full-time owner' log, 11.6x median, Nov 2026) — idea only: [time] + [task] markers that change per task block. Rebuilt as a brand chip whose digits roll like a flip clock.",
     differsFrom: "text.kicker-fade — the kicker fades in per beat; here one persistent chip stays on screen and only the characters that change roll up (odometer), with the task label wiping in beside the time.",
     scores: { polish: 8, readability: 9, brand: 9, originality: 9, trend: 8 },
@@ -163,6 +163,37 @@ const ADDED = [
     source: "Queue (shot recipes: video-shotcraft 'snap zoom', Apache-2.0 idea); the snap-in to a detail is a staple of the fast product Reels scouted this week (e.g. instagram.com/reel/DgBqvNDpJGn). Code is our own.",
     differsFrom: "shot.macro — macro opens close and slowly pulls back; here the photo starts wide and the camera snaps in fast to the detail with a blur peak and a small overshoot (and unlike the pov-montage punch-in, it is a visible camera move, not a cut).",
     scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
+  // Run 4 — 2026-11-29
+  base("template.pingpong", "Ping-pong cut", "template", "punchy", ["bold", "playful"], ["product", "detail"], { pattern: "pingpong" }, {
+    safe: "The last photo beat is the finished product (the payoff); every earlier photo beat alternates its own framing (0.7 s, wide then close on the focus) with a 0.45 s flash of the payoff photo, hard cuts only; the first beat carries the hook card, process beats show no card, the payoff holds ≥ 3 s with an eased settle and its card. Whip, blackout or bounce cuts allowed between beats.",
+    source: "Trend: instagram.com/reel/DgPqGnTosJu (crochet keychain packing, 14x median, Nov 27 2026: fast cuts alternating a process close-up and the finished product under one line) and instagram.com/reel/DgSQ-EehapG (handmade quilted clothing, 9.7x, Nov 28: quick cuts between stages of production and finished pieces) — idea only. Code is our own.",
+    differsFrom: "template.process-reveal — process-reveal chops each process photo into tighter and tighter framings and shows the finished product only once at the end; here the finished product flashes in on every other cut from the first second (a promise repeated), on a steady 0.7 / 0.45 s ping-pong, and the end holds it without the glint.",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+  }),
+  base("shot.wordmask", "Word window dive", "shot", "punchy", ["bold", "editorial"], ["product", "text", "detail"], { recipe: "wordmask", word: "<one word ≤ 10 letters>" }, {
+    safe: "One word (b.word, else the *emphasis* word, else the first word of the line; ≤ 10 letters, upper case, from the plan) fills ~82% of the width at 47% height on the brand ground with the photo seen through its letters and a thin accent rim; it lands (1.16 → 1, 0.8 s), holds ≥ 1.3 s to be read, then the word rushes past the camera toward its thickest letter stroke (scale 9, 0.6 s power3.in) while the ground melts away (0.42 s) into the full photo. Beat ≥ 2.4 s; the beat shows no card (the word is the text). Works as frame 0 (a strong thumbnail).",
+    source: "Trend: instagram.com/reel/DgDeHumpHdv (skincare 'Hand-made' one-word hook, 63x median, Nov 19 2026: a single huge word over a close-up) + the queue's 'mask wipe through text' (video-shotcraft idea, Apache-2.0). Code is our own (SVG mask + canvas search for the dive point).",
+    differsFrom: "shot.stack — stack punches huge words in as solid type over a card; here one word is a window cut out of the brand ground, the photo is only visible through its letters, and the shot ends by flying through a letter into the photo (the text becomes the transition).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 9, trend: 8 },
+  }),
+  base("text.countdown", "Countdown to the reveal", "text", "punchy", ["bold", "playful"], ["product", "text"], { countdown: 3 }, {
+    safe: "Only when the plan sets b.countdown (2–5) on the beat before a reveal; the numbers tick in the last part of the beat (0.34–0.5 s each) so the cut lands on 'go'; each numeral punches in (1.55 → 1, power4.out) inside a dark disc while an accent ring redraws; centred at 50% height (clear of the headline and captions), gone 0.1 s before the cut. Not a claim: it counts beats, nothing else.",
+    source: "Trend: instagram.com/reel/Df48X9WKyTC (knitwear 'yarn → sweater' transition edit, 66.7x median, Nov 18 2026; vidIQ watch: the maker counts '1, 2, 3' on the beat and the one cut lands on the reveal) — idea only, rebuilt as an on-screen count in our type and colours. Code is our own.",
+    differsFrom: "text.time-roll — time-roll keeps a chip of the owner's real clock times that rolls like an odometer per task block; here a short count ticks down on the beat in a ring at the centre and vanishes on the cut, building anticipation for the next shot.",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 9, trend: 8 },
+  }),
+  base("transition.bounce", "Bounce land", "transition", "lively", ["playful", "bold"], ["product", "place"], { transition: "bounce" }, {
+    safe: "Photo or clip on both sides; hard cut, the new picture drops 3% while stretched to 109% tall, squashes to 106% wide in 0.14 s (power2.in) and settles with back.out(2.2) in 0.5 s; it runs on a wrapper so the shot's own move continues, and both stretch and squash stay ≥ 100% so no ground shows. At most every other cut.",
+    source: "Trend: Instagram Edits' 'bounce' video effect (socialmediatoday.com/news/edits-gets-ig-links-weekly-ideas-and-new-video-effects-features/809644/) — idea only. Code is our own.",
+    differsFrom: "transition.blackout — blackout dips to brand colour and snaps in over-exposed; here there is no dip or flash: the new picture itself lands with a small physical squash-and-settle, like it was dropped into the frame (and unlike text.pop, it moves the whole picture, not the words).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+  }),
+  base("text.typewriter", "Typewriter with caret", "text", "calm", ["editorial", "minimal"], ["text"], { textFx: "type" }, {
+    safe: "The beat's line types on at ~0.035 s a letter (+0.06 s between words) behind a thin accent caret that rides the newest letter, then blinks twice and goes; keep lines ≤ 6 words so typing ends inside 1.2 s; not on beat 0 (frame 0 stays a finished frame).",
+    source: "Queue (text animations: typewriter); the typing reveal is common in Canva text animations and CodePen GSAP picks. Code is our own.",
+    differsFrom: "text.rise — rise lifts whole words out of a mask with a tilt; here nothing moves: letters appear one at a time in place with a caret leading them, like the line is being written live.",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
   }),
 ];
 

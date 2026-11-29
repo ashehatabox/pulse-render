@@ -543,6 +543,13 @@
       .has-time .card:not(.center):not(.solo) {
         top: calc(var(--unit) * 20);
       }
+      /* Cinematic letterbox bars cover the top 9%: the time chip and the card sit below them (audit run 4). */
+      .style-cinematic .timechip {
+        top: calc(9% + var(--unit) * 3);
+      }
+      .style-cinematic.has-time .card:not(.center):not(.solo) {
+        top: calc(9% + var(--unit) * 14);
+      }
       /* template.pov-montage: the pinned hook reads over every cut. */
       .card.pinned .head {
         text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 3) rgba(0, 0, 0, 0.7);
@@ -791,6 +798,90 @@
         z-index: 6;
         opacity: 0;
       }
+      /* template.pingpong: the finished product flashes in between process framings. */
+      .pingb {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+      .pingb .ph {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: 50% 50%;
+      }
+      /* shot.wordmask: one giant word on the brand ground with the photo seen through its letters. */
+      .wordmask {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        opacity: 0;
+        z-index: 6;
+      }
+      /* text.countdown: a numeral ticks down inside a ring that redraws each beat. */
+      .cdown {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(var(--unit) * 30);
+        height: calc(var(--unit) * 30);
+        margin: calc(var(--unit) * -15) 0 0 calc(var(--unit) * -15);
+        z-index: 6;
+        opacity: 0;
+      }
+      .cdown .disc {
+        position: absolute;
+        inset: calc(var(--unit) * 1.6);
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .cdown svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+        overflow: visible;
+      }
+      .cdown .num {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--head);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 17);
+        line-height: 1;
+        color: var(--photo-ink, #fff);
+        font-variant-numeric: tabular-nums;
+        opacity: 0;
+      }
+      /* text.typewriter: letters appear one by one behind an accent caret. */
+      .card.typed .mask {
+        overflow: visible;
+      }
+      .style-bold .card.typed .head em {
+        background: none;
+        color: var(--em, var(--accent)) !important;
+        padding: 0;
+      }
+      .head .ch {
+        position: relative;
+        opacity: 0;
+      }
+      .head .ch .cr {
+        position: absolute;
+        right: -0.07em;
+        top: 0.08em;
+        width: 0.06em;
+        height: 0.92em;
+        background: var(--accent);
+        opacity: 0;
+      }
       .wide .card {
         right: 40%;
         top: calc(var(--unit) * 10);
@@ -929,6 +1020,8 @@
       const LOOP = data.pattern === "loop";
       // template.catalog: one product per beat on an even rhythm, the same frame and a name chip each time (trend item).
       const CAT = data.pattern === "catalog";
+      // template.pingpong: process framings and the finished product alternate on every cut, then the finished product holds (trend item).
+      const PING = data.pattern === "pingpong";
       const PHOTO = ["drift", "macro", "iris"];
       let revealIdx = -2;
       const revealOf = () => {
@@ -946,12 +1039,14 @@
         if (PROC && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "reveal" : "proccut";
         if (LOOP && PHOTO.includes(r) && el("bi" + i)) return "loopcut";
         if (CAT && PHOTO.includes(r) && el("bi" + i)) return "catcut";
+        if (PING && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "pingpay" : "pingcut";
         return r;
       };
       const baseRecipe = (b, i) => {
         if (i === endIdx) return "end";
         if (b.recipe === "break") return el("bi" + i) && el("bi" + i + "b") ? "break" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
+        if (b.recipe === "wordmask") return el("bi" + i) ? "wordmask" : "statement";
         if (b.recipe === "snap") return el("bi" + i) ? "snap" : el("bv" + i) ? "footage" : "statement";
         if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "custom") return typeof b.code === "string" && b.code ? "custom" : el("bi" + i) ? "drift" : "statement";
@@ -968,7 +1063,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT) return n.start;
+        if (POV || PROC || LOOP || CAT || PING) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -1039,6 +1134,19 @@
         // transition.whip: a fast camera whip. The old picture is flung sideways (stretched, blurred) and the
         // new one rides in on the same swing and brakes hard; direction alternates. It moves x (px), so drifts keep their xPercent.
         const whipIn = b.transition === "whip" && !first && prevMedia && !blackIn && !(zoomIn && !first);
+        // transition.bounce: the new picture drops in on the cut, stretched a little, squashes as it lands and settles.
+        // The bounce runs on a wrapper around the picture, so the shot's own scale moves keep working; it never shrinks
+        // below the frame (stretch and squash are both >= 100%), so no ground shows.
+        const bounceIn = b.transition === "bounce" && !first && prevMedia && !blackIn && !whipIn && !zoomIn;
+        const bounce = (node) => {
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          node.parentNode.insertBefore(wrap, node);
+          wrap.appendChild(node);
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, t0);
+          tl.fromTo(wrap, { yPercent: -3, scaleY: 1.09, scaleX: 1.0 }, { yPercent: 0, scaleY: 1.0, scaleX: 1.06, duration: 0.14, ease: "power2.in", immediateRender: false }, t0);
+          tl.to(wrap, { scaleX: 1, scaleY: 1, duration: 0.5, ease: "back.out(2.2)" }, t0 + 0.14);
+        };
         const whip = (node) => {
           const dir = whips % 2 ? -1 : 1;
           whips += 1;
@@ -1051,6 +1159,7 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (bounceIn) return bounce(node);
           if (whipIn) return whip(node);
           if (!blackIn) return;
           dip(t0);
@@ -1065,6 +1174,7 @@
             return;
           }
           if (whipIn) return whip(node);
+          if (bounceIn) return bounce(node);
           if (zoomIn && !first) {
             gsap.set([prevMedia, node], { transformPerspective: 900 });
             tl.to(prevMedia, { z: 360, filter: "blur(14px)", duration: 0.3, ease: "power2.in" }, t0 - 0.3);
@@ -1369,6 +1479,157 @@
           tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, first ? 0 : t0);
           hardIn(pic);
           tl.fromTo(pic, { scale: 1.04 }, { scale: 1.1, duration: Math.max(0.3, t1 - t0), ease: "none" }, first ? 0 : t0);
+        } else if ((r === "pingcut" || r === "pingpay") && pic) {
+          // template.pingpong: hard cuts. A process beat alternates its own framing (0.7 s) with a flash of the
+          // finished product (0.45 s), ping-pong, so the payoff is promised on every other cut; the last photo beat holds it.
+          shadeOn.push([t0, t1]);
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, first ? 0 : t0);
+          hardIn(pic);
+          const pi = revealOf();
+          if (r === "pingpay" || pi < 0) {
+            tl.fromTo(pic, { scale: 1.16 }, { scale: 1.05, duration: 0.9, ease: "power3.out" }, t0);
+            tl.to(pic, { scale: 1.09, duration: Math.max(0.3, t1 - t0 - 0.9), ease: "none" }, t0 + 0.9);
+          } else {
+            const pay = el("bi" + pi);
+            const pb = B[pi];
+            const pfx = Number.isFinite(pb.focusX) ? pb.focusX : 0.5;
+            const pfy = Number.isFinite(pb.focusY) ? pb.focusY : 0.5;
+            const wrapB = document.createElement("div");
+            wrapB.className = "pingb";
+            const ph = document.createElement("div");
+            ph.className = "ph";
+            ph.style.backgroundImage = 'url("' + pay.getAttribute("src") + '")';
+            ph.style.backgroundPosition = pfx * 100 + "% " + pfy * 100 + "%";
+            ph.style.transformOrigin = pfx * 100 + "% " + pfy * 100 + "%";
+            wrapB.appendChild(ph);
+            box.insertBefore(wrapB, el("shade"));
+            const FA = [
+              { scale: 1.08, xPercent: 0, yPercent: 0 },
+              { scale: 1.45, xPercent: 0, yPercent: 0 },
+            ];
+            let a = t0;
+            let k = 0;
+            while (a < t1 - 0.2) {
+              const flash = k % 2 === 1;
+              const len = Math.min(flash ? 0.45 : 0.7, t1 - a);
+              if (flash) {
+                tl.set(wrapB, { opacity: 1 }, a);
+                tl.fromTo(ph, { scale: 1.06 }, { scale: 1.11, duration: Math.max(0.1, len), ease: "none", immediateRender: false }, a);
+                tl.set(wrapB, { opacity: 0 }, a + len);
+              } else {
+                const f = FA[subcuts % FA.length];
+                subcuts += 1;
+                tl.set(pic, f, a);
+                tl.to(pic, { scale: f.scale * 1.04, duration: Math.max(0.1, len), ease: "none" }, a);
+              }
+              a += len;
+              k += 1;
+            }
+          }
+        } else if (r === "wordmask" && pic) {
+          // shot.wordmask: one giant word on the brand ground, the photo seen through its letters; it holds to be read,
+          // then the camera dives through a letter until the photo fills the frame.
+          shadeOn.push([t1 - Math.max(0.6, b.seconds * 0.35), t1]);
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, first ? 0 : t0);
+          tl.fromTo(pic, { scale: 1.12 }, { scale: 1.04, duration: Math.max(0.5, b.seconds), ease: "power1.out" }, first ? 0 : t0);
+          const em = /\*([^*\s]+)\*/.exec(b.onScreen || "");
+          const word = String(b.word || (em && em[1]) || (b.onScreen || "").split(/\s+/)[0] || "").replace(/[*.,!?;:]/g, "").slice(0, 10).toUpperCase();
+          const W = S.width;
+          const H = S.height;
+          const fam = getComputedStyle(root).getPropertyValue("--body").trim() || "sans-serif";
+          const fs = Math.min((W * 0.82) / Math.max(1, word.length * 0.66), H * 0.34);
+          const NS = "http://www.w3.org/2000/svg";
+          const svg = document.createElementNS(NS, "svg");
+          svg.setAttribute("class", "wordmask");
+          svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+          const mid = "wm" + i;
+          const defs = document.createElementNS(NS, "defs");
+          const mask = document.createElementNS(NS, "mask");
+          mask.setAttribute("id", mid);
+          mask.setAttribute("maskUnits", "userSpaceOnUse");
+          mask.setAttribute("x", String(-W * 40));
+          mask.setAttribute("y", String(-H * 40));
+          mask.setAttribute("width", String(W * 81));
+          mask.setAttribute("height", String(H * 81));
+          const mr = document.createElementNS(NS, "rect");
+          ["x", "y", "width", "height"].forEach((k2) => mr.setAttribute(k2, mask.getAttribute(k2)));
+          mr.setAttribute("fill", "#fff");
+          mask.appendChild(mr);
+          const mkText = (fill) => {
+            const t = document.createElementNS(NS, "text");
+            t.setAttribute("x", String(W / 2));
+            t.setAttribute("y", String(H * 0.47));
+            t.setAttribute("text-anchor", "middle");
+            t.setAttribute("dominant-baseline", "central");
+            t.setAttribute("font-family", fam);
+            t.setAttribute("font-weight", "700");
+            t.setAttribute("font-size", String(fs));
+            t.setAttribute("letter-spacing", String(-fs * 0.02));
+            t.setAttribute("fill", fill);
+            t.textContent = word;
+            return t;
+          };
+          mask.appendChild(mkText("#000"));
+          defs.appendChild(mask);
+          svg.appendChild(defs);
+          const g = document.createElementNS(NS, "g");
+          const cover = document.createElementNS(NS, "rect");
+          ["x", "y", "width", "height"].forEach((k2) => cover.setAttribute(k2, mask.getAttribute(k2)));
+          cover.setAttribute("fill", S.brand.ground);
+          cover.setAttribute("mask", "url(#" + mid + ")");
+          g.appendChild(cover);
+          const rim = mkText("none");
+          rim.setAttribute("stroke", S.brand.accent);
+          rim.setAttribute("stroke-width", String(Math.max(2, fs * 0.012)));
+          g.appendChild(rim);
+          svg.appendChild(g);
+          box.insertBefore(svg, el("shade"));
+          // The dive point: the middle of the thickest letter stroke near the centre (found on a canvas, deterministic).
+          let ox = W / 2;
+          let oy = H * 0.47;
+          try {
+            const cv = document.createElement("canvas");
+            cv.width = Math.round(W / 4);
+            cv.height = Math.round(H / 4);
+            const cx = cv.getContext("2d");
+            cx.font = "700 " + fs / 4 + "px " + fam;
+            cx.textAlign = "center";
+            cx.letterSpacing = -fs * 0.02 / 4 + "px";
+            cx.textBaseline = "middle";
+            cx.fillStyle = "#000";
+            cx.fillText(word, cv.width / 2, cv.height * 0.47);
+            const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+            const on = (x, y) => x >= 0 && y >= 0 && x < cv.width && y < cv.height && px[(y * cv.width + x) * 4 + 3] > 128;
+            let best = -1;
+            for (let y = Math.round(cv.height * 0.47 - fs / 16); y <= Math.round(cv.height * 0.47 + fs / 16); y += 1) {
+              for (let x = 0; x < cv.width; x += 1) {
+                if (!on(x, y)) continue;
+                let r2 = 0;
+                while (r2 < 60 && on(x + r2, y) && on(x - r2, y) && on(x, y + r2) && on(x, y - r2)) r2 += 1;
+                const score = r2 * 10 - Math.abs(x - cv.width / 2) * 0.05;
+                if (score > best) {
+                  best = score;
+                  ox = x * 4;
+                  oy = y * 4;
+                }
+              }
+            }
+          } catch (e) {
+            ox = W / 2;
+          }
+          gsap.set(g, { svgOrigin: ox + " " + oy });
+          const dive = Math.max(t0 + 1.3, t1 - Math.max(0.6, b.seconds * 0.35));
+          if (first) tl.set(svg, { opacity: 1 }, 0);
+          else {
+            tl.set(svg, { opacity: 1 }, t0);
+            tl.fromTo(g, { scale: 1.16 }, { scale: 1, duration: 0.8, ease: IN, immediateRender: false }, t0);
+          }
+          tl.to(g, { scale: first ? 1.03 : 1.03, duration: Math.max(0.2, dive - (first ? 0 : t0 + 0.8)), ease: "none" }, first ? 0 : t0 + 0.8);
+          tl.to(rim, { opacity: 0, duration: 0.2, ease: OUT }, dive);
+          // The word rushes past the camera toward a letter stroke while the brand ground melts away, so the photo
+          // fills the frame cleanly whatever the letter shapes are.
+          tl.to(g, { scale: 9, duration: 0.6, ease: "power3.in" }, dive);
+          tl.to(svg, { opacity: 0, duration: 0.42, ease: "power1.in" }, dive + 0.18);
         } else if (r === "statement") {
           glowOn.push([t0, t1]);
           // A card on the brand ground: whatever photo or clip is still on screen leaves first.
@@ -1398,7 +1659,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || POV || PROC || LOOP || CAT || n.transition === "zoom" || n.transition === "blackout" || n.transition === "whip") return;
+        if (!want || SP.wipes === "none" || POV || PROC || LOOP || CAT || PING || n.transition === "zoom" || n.transition === "blackout" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -1496,6 +1757,8 @@
         if (i === endIdx || !b.onScreen) return false;
         if (POV && i !== pinIdx && recipeOf(b, i) !== "statement") return false;
         if (PROC && i !== 0 && !["reveal", "statement"].includes(recipeOf(b, i))) return false;
+        if (PING && i !== 0 && recipeOf(b, i) === "pingcut") return false;
+        if (recipeOf(b, i) === "wordmask") return false;
         if (CAT && i !== 0 && recipeOf(b, i) === "catcut" && i !== catBeats[catBeats.length - 1]) return false;
         return true;
       };
@@ -1506,7 +1769,8 @@
         const pinned = i === pinIdx;
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "");
+        const typed = b.textFx === "type" && i !== 0;
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "");
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
           k.className = "kicker";
@@ -1536,6 +1800,25 @@
           m.appendChild(s);
           h.appendChild(m);
         });
+        if (typed) {
+          // text.typewriter: every letter becomes its own span with a caret after it.
+          h.querySelectorAll(".wd, .wd em").forEach((wd) => {
+            Array.from(wd.childNodes).forEach((n) => {
+              if (n.nodeType !== 3) return;
+              const frag = document.createDocumentFragment();
+              Array.from(n.textContent).forEach((ch) => {
+                const sp = document.createElement("span");
+                sp.className = "ch";
+                sp.textContent = ch;
+                const cr = document.createElement("i");
+                cr.className = "cr";
+                sp.appendChild(cr);
+                frag.appendChild(sp);
+              });
+              wd.replaceChild(frag, n);
+            });
+          });
+        }
         if (b.textFx === "outline") {
           // text.outline: the words land as an outline; a filled twin of the line wipes across once they have landed.
           const wrapH = document.createElement("div");
@@ -1572,7 +1855,24 @@
           tl.set(c, { opacity: 1 }, at);
           if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
           const w0 = at + (kick ? 0.15 : 0);
-          if (SP.wordIn === "punch") tl.fromTo(words, { yPercent: 0, scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power4.out", stagger: 0.09 }, w0);
+          if (typed) {
+            // ~0.035 s a letter (0.06 s between words); the caret rides the newest letter, then blinks twice and goes.
+            const chs = Array.from(c.querySelectorAll(".ch"));
+            let tt = w0;
+            let prev = null;
+            chs.forEach((ch, n) => {
+              const cr = ch.querySelector(".cr");
+              tl.set(ch, { opacity: 1 }, tt);
+              tl.set(cr, { opacity: 1 }, tt);
+              if (prev) tl.set(prev, { opacity: 0 }, tt);
+              prev = cr;
+              const nx = chs[n + 1];
+              tt += nx && nx.closest(".wd") !== ch.closest(".wd") ? 0.06 + 0.035 : 0.035;
+            });
+            if (prev) {
+              [0.3, 0.6, 0.9, 1.2].forEach((d, k2) => tl.set(prev, { opacity: k2 % 2 ? 1 : 0 }, tt + d));
+            }
+          } else if (SP.wordIn === "punch") tl.fromTo(words, { yPercent: 0, scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power4.out", stagger: 0.09 }, w0);
           else if (SP.wordIn === "pop") tl.fromTo(words, { yPercent: 40, scale: 0.4, rotation: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2)", stagger: 0.07 }, w0);
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
           else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
@@ -1766,6 +2066,56 @@
           tl.fromTo(st, { scale: 1.6, rotation: -9 }, { scale: 1, rotation: -4, duration: 0.45, ease: LAND, immediateRender: false }, at);
           tl.to(st, { opacity: 0, scale: 1.08, duration: 0.25, ease: OUT }, Math.max(at + 1.2, out));
         }
+      });
+
+      // text.countdown: b.countdown = 3 (2–5). The numbers tick down at the end of the beat, one per step, each in a ring
+      // that redraws, so the cut to the next beat lands on "go". Only when the plan asks for it.
+      B.forEach((b, i) => {
+        const n = Math.round(Number(b.countdown));
+        if (!(n >= 2 && n <= 5) || i === endIdx || b.start >= endAt) return;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const step = Math.min(0.5, Math.max(0.34, (b.seconds - 0.6) / n));
+        const a0 = t1 - step * n;
+        if (a0 < b.start + 0.3) return;
+        const cd = document.createElement("div");
+        cd.className = "cdown";
+        const disc = document.createElement("div");
+        disc.className = "disc";
+        cd.appendChild(disc);
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        const ring = document.createElementNS(NS, "circle");
+        ring.setAttribute("cx", "50");
+        ring.setAttribute("cy", "50");
+        ring.setAttribute("r", "46");
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", S.brand.accent);
+        ring.setAttribute("stroke-width", "4");
+        ring.setAttribute("stroke-linecap", "round");
+        const C = 2 * Math.PI * 46;
+        ring.setAttribute("stroke-dasharray", String(C));
+        ring.setAttribute("stroke-dashoffset", String(C));
+        svg.appendChild(ring);
+        cd.appendChild(svg);
+        const nums = [];
+        for (let k = n; k >= 1; k--) {
+          const s = document.createElement("div");
+          s.className = "num";
+          s.textContent = String(k);
+          cd.appendChild(s);
+          nums.push(s);
+        }
+        el("cards").appendChild(cd);
+        tl.fromTo(cd, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.25, ease: LAND, immediateRender: false }, a0 - 0.12);
+        nums.forEach((s, k) => {
+          const at = a0 + k * step;
+          tl.set(s, { opacity: 1 }, at);
+          tl.fromTo(s, { scale: 1.55 }, { scale: 1, duration: Math.min(0.3, step * 0.7), ease: "power4.out", immediateRender: false }, at);
+          tl.fromTo(ring, { strokeDashoffset: C }, { strokeDashoffset: 0, duration: step * 0.92, ease: "power2.out", immediateRender: false }, at);
+          if (k < nums.length - 1) tl.set(s, { opacity: 0 }, at + step);
+        });
+        tl.to(cd, { opacity: 0, scale: 1.12, duration: 0.12, ease: OUT }, t1 - 0.1);
       });
 
       // overlay.callout: b.callout = "label" or { label, x, y } (x, y on the photo, default the focus point).
