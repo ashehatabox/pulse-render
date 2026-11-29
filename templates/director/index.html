@@ -870,6 +870,73 @@
         display: none;
       }
       /* template.catalog: a name chip and a progress row in the same place for every product. */
+      /* shot.sweep (before and after): a white divider with a round handle slides across; the "after" photo is
+         uncovered behind it. b.tag puts a small pill ("Before", "After") low on the picture for the whole beat. */
+      .sweepline {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: calc(var(--unit) * 0.7);
+        margin-left: calc(var(--unit) * -0.35);
+        background: #fff;
+        box-shadow: 0 0 calc(var(--unit) * 2) rgba(0, 0, 0, 0.35);
+        z-index: 5;
+        opacity: 0;
+      }
+      .sweepline i {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: calc(var(--unit) * 9);
+        height: calc(var(--unit) * 9);
+        margin: calc(var(--unit) * -4.5) 0 0 calc(var(--unit) * -4.5);
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 calc(var(--unit) * 0.5) calc(var(--unit) * 2) rgba(0, 0, 0, 0.35);
+      }
+      .sweepline i::before,
+      .sweepline i::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 0;
+        height: 0;
+        margin-top: calc(var(--unit) * -1.4);
+        border: calc(var(--unit) * 1.4) solid transparent;
+      }
+      .sweepline i::before {
+        left: calc(var(--unit) * 0.6);
+        border-right-color: var(--accent);
+      }
+      .sweepline i::after {
+        right: calc(var(--unit) * 0.6);
+        border-left-color: var(--accent);
+      }
+      .tagpill {
+        position: absolute;
+        bottom: 13%;
+        padding: calc(var(--unit) * 1.1) calc(var(--unit) * 2.8);
+        border-radius: 999px;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 4.4);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        box-shadow: 0 calc(var(--unit) * 0.5) calc(var(--unit) * 1.8) rgba(0, 0, 0, 0.3);
+        z-index: 6;
+        opacity: 0;
+      }
+      .tagpill.left {
+        left: calc(var(--unit) * 6);
+        background: var(--accent);
+        color: var(--cta-ink, #fff);
+      }
+      .tagpill.right {
+        right: calc(var(--unit) * 6);
+        background: rgba(17, 17, 17, 0.78);
+        color: #fff;
+      }
       .catchip {
         position: absolute;
         left: calc(var(--unit) * 8);
@@ -1647,6 +1714,7 @@
       const baseRecipe = (b, i) => {
         if (i === endIdx) return "end";
         if (b.recipe === "break") return el("bi" + i) && el("bi" + i + "b") ? "break" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "sweep") return el("bi" + i) && el("bi" + i + "b") ? "sweep" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "unwrap") return el("bi" + i) ? "drift" : "statement";
@@ -2354,6 +2422,44 @@
           drifts += 1;
           tl.fromTo(pic, m.from, { ...m.to, duration: Math.max(0.3, t1 - t0), ease: "none" }, t0);
           if (first) loopStart = { src: pic.getAttribute("src"), origin, from: m.from };
+        } else if (r === "sweep" && pic) {
+          // shot.sweep: media = the before photo on top, media2 = the after photo underneath. Both hold still a moment,
+          // then a white divider slides left to right and the after photo is uncovered behind it (~1.3 s).
+          shadeOn.push([t0, t1]);
+          const after = el("bi" + i + "b");
+          after.classList.add("under");
+          // The after photo is the later element (it would paint on top): keep the before photo above it until uncovered.
+          after.style.zIndex = "1";
+          pic.style.zIndex = "2";
+          fadeIn(pic, 14);
+          tl.set(after, { opacity: 1 }, first ? 0 : t0);
+          const line = document.createElement("div");
+          line.className = "sweepline";
+          line.appendChild(document.createElement("i"));
+          box.insertBefore(line, el("shade"));
+          const go = t0 + Math.min(0.9, b.seconds * 0.25);
+          const dur = Math.min(1.4, Math.max(0.8, b.seconds * 0.35));
+          const pr = { p: 0 };
+          const show = () => {
+            pic.style.clipPath = "inset(0 0 0 " + (pr.p * 100).toFixed(2) + "%)";
+            line.style.left = (pr.p * 100).toFixed(2) + "%";
+          };
+          tl.set(line, { opacity: 1 }, go - 0.15);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: dur, ease: "power2.inOut", immediateRender: false, onUpdate: show }, go);
+          tl.to(line, { opacity: 0, duration: 0.2, ease: OUT }, go + dur - 0.12);
+          tl.fromTo(after, { scale: 1.06 }, { scale: 1, duration: b.seconds, ease: "none" }, t0);
+          const tagB = document.createElement("div");
+          tagB.className = "tagpill right";
+          tagB.textContent = String((b.labels && b.labels[0]) || "Before").slice(0, 14);
+          const tagA = document.createElement("div");
+          tagA.className = "tagpill left";
+          tagA.textContent = String((b.labels && b.labels[1]) || "After").slice(0, 14);
+          el("fx").appendChild(tagB);
+          el("fx").appendChild(tagA);
+          tl.fromTo(tagB, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", immediateRender: false }, first ? 0 : t0 + 0.1);
+          tl.to(tagB, { opacity: 0, duration: 0.2, ease: OUT }, go + dur * 0.62);
+          tl.fromTo(tagA, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.3, ease: IN, immediateRender: false }, go + dur * 0.3);
+          tl.to(tagA, { opacity: 0, duration: 0.2, ease: OUT }, Math.max(go + dur + 0.4, leaveAt(i) - 0.22));
         } else if (r === "break" && pic) {
           // shot.break-open: the photo holds, a seam draws down its middle, the halves part (a slight turn each)
           // and the second photo underneath settles from close up.
@@ -3608,6 +3714,23 @@
         });
         tl.to(chip, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(s0 + 0.8, endAt - 0.3));
       }
+
+      // b.tag: a small pill low on the picture for the whole beat ("Before" in dark on the right, "After" in the accent
+      // on the left). The sweep shot draws its own pair.
+      B.forEach((b, i) => {
+        const tag = String(b.tag || "").trim().slice(0, 14);
+        if (!tag || i === endIdx || recipeOf(b, i) === "sweep" || !el("bi" + i)) return;
+        const after = /after|now|today/i.test(tag);
+        const p = document.createElement("div");
+        p.className = "tagpill " + (after ? "left" : "right");
+        p.textContent = tag;
+        el("fx").appendChild(p);
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        if (t0 <= 0.01) tl.set(p, { opacity: 1 }, 0);
+        else tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", immediateRender: false }, t0 + 0.15);
+        tl.to(p, { opacity: 0, duration: 0.2, ease: OUT }, Math.max(t0 + 0.6, t1 - 0.22));
+      });
 
       // template.catalog: each product beat gets its name chip (b.chip or the kicker) in the same place,
       // and a row of dots fills one by one so the viewer sees how many are left.
