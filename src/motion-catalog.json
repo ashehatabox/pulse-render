@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 89,
+ "count": 94,
  "items": [
   {
    "id": "shot.macro",
@@ -2469,6 +2469,161 @@
     "polish": 8,
     "readability": 9,
     "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.comeback",
+   "name": "Setback → comeback",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "comeback",
+    "turn": "true on the beat where things turn (default: the second beat)"
+   },
+   "safe": "data.pattern = \"comeback\". The beats before the turn are the setback (the owner's real story: \"Monday. The oven quit.\"): the photo is muted (saturation 16%, a little darker) and sags — the camera droops 2% and tilts −1.3° (sine.in) while it slowly pulls back. On the turn beat (b.turn, else the second) a hard cut: the colour floods back over-bright and settles (0.8 s expo.out), the shot springs up from 6% low (0.8 s expo.out) and a thin accent line rises through the frame in 0.42 s. Every later photo beat is a hard cut in full colour that keeps rising slowly. No brand wipes or other transitions on these cuts. 1–2 setback beats, ≥ 2 beats after the turn; the setback must be true.",
+   "source": "Trend: the \"Get up, diva\" setback → comeback Reels (a setback clip, then a comeback clip; the cut between them carries the message; later.com/blog/instagram-reels-trends Nov 20 2026, example https://www.instagram.com/p/Dd4ee-TPx6a/) — idea only: the low → high arc on one cut. Our own grade, moves and code; no audio.",
+   "differsFrom": "template.process-reveal — process-reveal accelerates sub-cuts of one product toward a held reveal; comeback is a mood arc: muted, sagging setback shots, then one turn cut where colour floods back and the camera springs up, and rising shots after (and unlike the before-after template it doesn't compare one scene twice: the photos can all differ).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.glitch",
+   "name": "Glitch slices",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "transition": "glitch"
+   },
+   "safe": "b.transition = \"glitch\" on a photo beat (not the first), best in bold or playful posts; at most twice a video. Over the last ~0.42 s before the beat, six slices of the new picture flick in at seeded heights and jump sideways in 7 stepped looks (about one every two frames), growing and settling as the beat nears; a thin accent bar rides one slice edge and the old picture shivers sideways in the same steps. On the beat the whole new picture holds still. Deterministic (seeded by the beat); no RGB split or noise.",
+   "source": "Queue (transitions: 'glitch slice (deterministic clip steps)'); the slice-glitch cut is a staple of CapCut's 'viral transition' templates (capcut.com/explore/trending-instagram-reels-2026) and Animista/CodePen glitch demos — idea only. Code is our own (background-image slices with stepped inset clips).",
+   "differsFrom": "transition.blinds — blinds open the new picture through even slats in a smooth top-to-bottom ripple, every slat in place; glitch flicks in uneven slices at random heights that jump sideways in stepped, jerky looks (and unlike transition.whip, the frame never travels as one strip).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.scramble",
+   "name": "Letter scramble lock-in",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "scramble",
+    "onScreen": "… *word* …"
+   },
+   "safe": "b.textFx = \"scramble\" on a line with one *emphasis* word of 3–14 letters, not the first card (frame 0 must read). The word enters with the line already shuffled — seeded anagrams of its own letters, a new look every ~0.07 s — and the letters lock in from left to right over 0.95 s; the word keeps its final width so the line doesn't move. Needs ≥ 2.2 s of card after the entrance, else the word is simply there. Not with typewriter, slot or blank.",
+   "source": "Queue (text: 'scramble-to-text (seeded)'); the decode/scramble headline is a classic of CodePen GSAP demos and Splitting.js examples (MIT) — idea only. Code is our own (seeded anagram frames driven by one progress value).",
+   "differsFrom": "text.typewriter — typewriter reveals letters one by one behind a caret (nothing changes once shown); scramble shows the whole word at once with its letters shuffled and lets them lock into place left to right (and unlike text.slot, the word doesn't roll through other plan words: it decodes itself).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.series",
+   "name": "Series tab (Part 1 / 3)",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "bold",
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "series": "{ part, of, next?, label? }"
+   },
+   "safe": "data.series = { part, of (2–8), next: \"<next part's short title>\" (optional), label: \"Part\" (or the post's language) } — only for a real series the owner is posting. A white tab \"PART 2 / 3\" with one segment per part (done parts white, this part accent) sits on the left at 63% height from frame 0 (it reads on the thumbnail), nods once at 0.6 s and slides away when the first shot leaves. When more parts follow, an accent pill \"Part 3 · <next> →\" pops onto the end card 1.3 s in (above the name on portrait, under the link on square/wide) and its arrow nudges twice. Not with b.marquee.",
+   "source": "Series-style Reels ('Part 1 of 3' with a 'Part 2' nudge) as recommended in klap.app/blog/instagram-reels-trends (series formats keep viewers coming back); queue item 'series tag' — idea only. Code is our own.",
+   "differsFrom": "overlay.loading — loading is a battery bar + percentage at the top that climbs on every cut through one video; series marks where this video sits in a run of posts (a fixed Part n / N tab on the first shot, segments per part) and points to the next post on the end card (and unlike template.stages, it counts posts, not steps inside the video).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.scrapbook",
+   "name": "Scrapbook (paper strips + tape)",
+   "kind": "style",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "detail"
+    ]
+   },
+   "use": {
+    "style": "scrapbook"
+   },
+   "safe": "data.style = \"scrapbook\". Every photo line sits on cream paper strips (one per line, dark ink, the emphasis word italic with a thick accent underline) and the card is slapped down from a bigger, tilted pose (0.5 s back.out) to ±1.2°; the kicker is a strip of accent washi tape with jagged ends, a piece of translucent tape holds the card's corner; light grain; photos dissolve, no brand wipes; the card peels away upwards with a twist. Brand-ground cards and the end card stay as usual. Best for handmade goods, bakeries, crafts, gift guides.",
+   "source": "Queue (style packs: 'handmade/scrapbook'); the cut-paper, taped-label look of handmade-shop Reels and Canva scrapbook templates — idea only, no template, texture or sticker copied. CSS and code are our own.",
+   "differsFrom": "style.playful — playful puts each word in its own white rounded box that pops in with a bounce and uses circle wipes; scrapbook lays whole lines on cream paper strips with dark serif ink, slaps the card down as one piece, adds washi-tape kicker and corner tape, and peels it off (no wipes).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
     "originality": 8
    },
    "added": "2026-11-28"

@@ -1171,6 +1171,32 @@
       /* shot.rack: the sharp room around the subject (the photo masked to everything but its cut-out). */
       .rackbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; -webkit-mask-size: cover, cover; mask-size: cover, cover; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: xor; mask-composite: exclude; }
       /* transition.blinds: thin accent edges on the opening slats. */
+      /* transition.glitch: slices of the new picture jump in sideways in stepped looks; a thin accent bar rides one slice edge. */
+      .glit { background-size: cover; background-repeat: no-repeat; pointer-events: none; opacity: 0; }
+      .glitbar { position: absolute; left: 0; width: 100%; height: calc(var(--unit) * 0.45); background: var(--accent); opacity: 0; pointer-events: none; }
+      /* text.scramble: the emphasis word keeps its final width while its letters shuffle. */
+      .head em.scr { display: inline-block; white-space: nowrap; text-align: left; }
+      /* overlay.series: a "Part 1 / 3" tab with one segment per part; a "next part" nudge on the end card. */
+      .series { position: absolute; left: calc(var(--unit) * 7); top: 63%; z-index: 6; opacity: 0; display: flex; flex-direction: column; gap: calc(var(--unit) * 1.1); font-family: var(--body); }
+      .series .tab { display: inline-flex; align-items: baseline; gap: 0.32em; background: rgba(255, 255, 255, 0.95); color: #161616; border-radius: calc(var(--unit) * 1.2); padding: 0.32em 0.62em 0.28em; font-size: calc(var(--unit) * 4.3); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 calc(var(--unit) * 0.5) calc(var(--unit) * 2) rgba(0, 0, 0, 0.3); align-self: flex-start; }
+      .series .tab b { color: var(--accent-ground, var(--accent)); font-size: 1.25em; letter-spacing: 0; }
+      .series .tab .of { opacity: 0.55; letter-spacing: 0.02em; }
+      .series .segs { display: flex; gap: calc(var(--unit) * 0.8); }
+      .series .segs i { display: block; width: calc(var(--unit) * 6.5); height: calc(var(--unit) * 0.9); border-radius: 999px; background: rgba(255, 255, 255, 0.5); box-shadow: 0 1px calc(var(--unit) * 0.8) rgba(0, 0, 0, 0.35); overflow: hidden; }
+      .series .segs i.on::after { content: ""; display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; }
+      .series .segs i.done::after { content: ""; display: block; height: 100%; background: rgba(255, 255, 255, 0.95); }
+      .nextpart { position: absolute; left: 50%; top: 15%; z-index: 8; opacity: 0; transform: translateX(-50%); background: var(--accent); color: var(--cta-ink, #111); font-family: var(--body); font-weight: 800; font-size: calc(var(--unit) * 4); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.5em 1em; border-radius: 999px; white-space: nowrap; box-shadow: 0 calc(var(--unit) * 0.6) calc(var(--unit) * 2) rgba(0, 0, 0, 0.25); }
+      .nextpart .ar { display: inline-block; margin-left: 0.4em; }
+      /* template.comeback: a thin accent line rises through the frame on the turn. */
+      .riseline { position: absolute; left: -5%; width: 110%; top: 0; height: calc(var(--unit) * 0.6); background: var(--accent); opacity: 0; z-index: 4; box-shadow: 0 0 calc(var(--unit) * 3) var(--accent); }
+      /* style.scrapbook: lines on torn cream paper strips, a washi-tape kicker, a strip of tape on the card corner. */
+      .style-scrapbook .card:not(.solo) .head { display: inline; background: #f7f0e3; color: #2b241f; text-shadow: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0.04em 0.26em 0.1em; line-height: 1.36; font-size: calc(var(--unit) * 8.8); box-shadow: 0 0.05em 0.2em rgba(0, 0, 0, 0.35); }
+      .style-scrapbook .card:not(.solo) .head em { color: #2b241f; }
+      .style-scrapbook .card:not(.solo) .head em .ul { background: var(--accent); height: 0.12em; opacity: 0.9; }
+      .style-scrapbook .card:not(.solo) .mask { padding-bottom: 0.04em; }
+      .style-scrapbook .card { transform-origin: 0% 0%; }
+      .style-scrapbook .card:not(.solo) .kicker { display: table; background: var(--accent); color: var(--cta-ink, #111); text-shadow: none; opacity: 0.92; padding: 0.42em 1em; margin-bottom: calc(var(--unit) * 1.8); clip-path: polygon(0% 8%, 3% 0%, 6% 10%, 9% 2%, 100% 0%, 97% 30%, 100% 55%, 96% 78%, 100% 100%, 8% 96%, 5% 100%, 2% 90%, 0% 100%, 3% 50%); transform: rotate(-2deg); }
+      .style-scrapbook .card:not(.solo)::before { content: ""; position: absolute; left: calc(var(--unit) * -3.5); top: calc(var(--unit) * -2.4); width: calc(var(--unit) * 13); height: calc(var(--unit) * 4.2); background: rgba(255, 255, 255, 0.62); transform: rotate(-24deg); clip-path: polygon(0% 10%, 4% 0%, 8% 12%, 100% 0%, 96% 40%, 100% 70%, 97% 100%, 6% 92%, 2% 100%, 3% 60%); z-index: 2; box-shadow: inset 0 0 calc(var(--unit) * 0.6) rgba(0, 0, 0, 0.08); }
       .blindedge { position: absolute; left: 0; width: 100%; height: calc(var(--unit) * 0.35); background: var(--accent); opacity: 0; z-index: 3; transform-origin: 50% 50%; }
       /* template.stages: a split-flap stage counter (each half of each number is its own flap). */
       .stagetile { position: absolute; left: calc(var(--unit) * 8); top: 56%; display: flex; align-items: flex-end; gap: calc(var(--unit) * 1.6); z-index: 6; opacity: 0; }
@@ -1516,6 +1542,8 @@
         festive: { wipes: "none", every: 0, corners: false, grain: 0.04, letterbox: false, wordIn: "settle", ease: "expo.out", snow: true },
         // style.luxe: quiet and expensive; a fine double hairline frame, no grain or wipes, words unveiled left to right, slow dissolves.
         luxe: { wipes: "none", every: 0, corners: false, grain: 0, letterbox: false, wordIn: "unveil", ease: "expo.out", frame: true },
+        // style.scrapbook: handmade; every line sits on a cream paper strip, slapped down with a tilt; washi-tape kicker, tape on the card corner, light grain, dissolves.
+        scrapbook: { wipes: "none", every: 0, corners: false, grain: 0.05, letterbox: false, wordIn: "slap", ease: "expo.out", tape: true },
       };
       const STYLE = STYLES[data.style] ? data.style : "editorial";
       const SP = STYLES[STYLE];
@@ -1548,6 +1576,8 @@
       const DUMP = data.pattern === "dump";
       // template.stages: "N stages of ..." — a title beat, then one photo per stage on hard cuts with a split-flap stage counter (trend item).
       const STAGES = data.pattern === "stages";
+      // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
+      const COMEBACK = data.pattern === "comeback";
       // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
       const TEXTONLY = !B.some((b) => b.media);
       const INV = new Set();
@@ -1582,7 +1612,12 @@
         if (QUOTE && PHOTO.includes(r) && el("bi" + i)) return "quotecut";
         if (DUMP && PHOTO.includes(r) && el("bi" + i)) return "dumpcut";
         if (STAGES && PHOTO.includes(r) && el("bi" + i)) return "stagecut";
+        if (COMEBACK && PHOTO.includes(r) && el("bi" + i)) return i < turnOf() ? "downcut" : "upcut";
         return r;
+      };
+      const turnOf = () => {
+        const t = B.findIndex((b, i) => b.turn && i > 0 && i !== endIdx);
+        return t > 0 ? t : 1;
       };
       const baseRecipe = (b, i) => {
         if (i === endIdx) return "end";
@@ -1611,7 +1646,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES) return n.start;
+        if (POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -1751,6 +1786,64 @@
         // transition.blinds: venetian blinds. The new picture opens through horizontal slats that turn open one after
         // another from the top (each slat grows from its own centre line, led by a thin accent edge); it finishes on the beat.
         const blindsIn = b.transition === "blinds" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !bounceIn && !leakIn && !inkIn && !dblIn && !clockIn;
+        // transition.glitch: over the last ~0.4 s before the beat, slices of the new picture flick in at seeded heights,
+        // jumping sideways in stepped looks (about one look every two frames) that grow and settle; a thin accent bar rides
+        // one slice edge. On the beat the whole new picture holds still. Deterministic (seeded by the beat).
+        const glitchIn = b.transition === "glitch" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !bounceIn && !leakIn && !inkIn && !dblIn && !clockIn && !blindsIn;
+        const glitch = (node) => {
+          const src = node.getAttribute("src");
+          const pos = node.style.objectPosition || "50% 50%";
+          const a = Math.max(mStart + 0.01, t0 - 0.42);
+          const dur = Math.max(0.25, t0 - a);
+          const STEPS = 7;
+          const N = 6;
+          const rnd = (n) => {
+            const x = Math.sin(n * 12.9898 + (i + 1) * 78.233) * 43758.5453;
+            return x - Math.floor(x);
+          };
+          const sl = [];
+          let after = node;
+          for (let k = 0; k < N; k++) {
+            const d = document.createElement("div");
+            d.className = "layer glit";
+            d.style.backgroundImage = 'url("' + src + '")';
+            d.style.backgroundPosition = pos;
+            after.parentNode.insertBefore(d, after.nextSibling);
+            after = d;
+            sl.push(d);
+          }
+          const bar = document.createElement("div");
+          bar.className = "glitbar";
+          after.parentNode.insertBefore(bar, after.nextSibling);
+          const st = { p: 0 };
+          const look = () => {
+            if (st.p >= 0.999 || st.p <= 0) {
+              sl.forEach((d) => (d.style.opacity = "0"));
+              bar.style.opacity = "0";
+              return;
+            }
+            const s = Math.min(STEPS - 1, Math.floor(st.p * STEPS));
+            const share = (s + 1) / STEPS;
+            sl.forEach((d, k) => {
+              const h = 4 + rnd(s * 17 + k * 3) * (8 + share * 14);
+              const y0 = rnd(s * 31 + k * 7) * (100 - h);
+              const on = rnd(s * 13 + k * 5) < 0.4 + share * 0.6;
+              const dx = (rnd(s * 11 + k * 19) - 0.5) * 2 * (1.15 - share) * 8;
+              d.style.clipPath = "inset(" + y0.toFixed(2) + "% 0% " + (100 - y0 - h).toFixed(2) + "% 0%)";
+              d.style.transform = "translateX(" + dx.toFixed(2) + "%)";
+              d.style.opacity = on ? "1" : "0";
+              if (k === 0) {
+                bar.style.top = y0.toFixed(2) + "%";
+                bar.style.transform = "translateX(" + dx.toFixed(2) + "%)";
+                bar.style.opacity = on && s < STEPS - 1 ? "0.95" : "0";
+              }
+            });
+          };
+          tl.fromTo(st, { p: 0 }, { p: 1, duration: dur, ease: "none", immediateRender: false, onUpdate: look }, a);
+          // The old picture shivers sideways in the same stepped rhythm, then the new one holds still from the beat.
+          tl.fromTo(prevMedia, { x: 0 }, { x: S.width * 0.012, duration: dur, ease: "steps(" + STEPS + ")", immediateRender: false }, a);
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, t0);
+        };
         const blinds = (node) => {
           const wrap = document.createElement("div");
           wrap.className = "layer";
@@ -1899,6 +1992,7 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (glitchIn) return glitch(node);
           if (blindsIn) return blinds(node);
           if (clockIn) return clock(node);
           if (dblIn) return dbl(node);
@@ -1924,6 +2018,7 @@
           if (inkIn) return ink(node);
           if (dblIn) return dbl(node);
           if (clockIn) return clock(node);
+          if (glitchIn) return glitch(node);
           if (blindsIn) return blinds(node);
           if (zoomIn && !first) {
             gsap.set([prevMedia, node], { transformPerspective: 900 });
@@ -2285,6 +2380,38 @@
           tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, first ? 0 : t0);
           hardIn(pic);
           tl.fromTo(pic, { scale: 1.04 }, { scale: 1.1, duration: Math.max(0.3, t1 - t0), ease: "none" }, first ? 0 : t0);
+        } else if ((r === "downcut" || r === "upcut") && pic) {
+          // template.comeback: the setback beats are muted and sag (the camera droops and tilts a little); on the turn the
+          // colour floods back on a hard cut, the shot springs up and an accent line rises through the frame; later shots rise.
+          shadeOn.push([t0, t1]);
+          const H = S.height;
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          pic.parentNode.insertBefore(wrap, pic);
+          wrap.appendChild(pic);
+          const at = first ? 0 : t0;
+          const len = Math.max(0.3, t1 - at);
+          tl.set(pic, { opacity: 1, transformOrigin: origin }, at);
+          if (r === "downcut") {
+            tl.set(pic, { filter: "saturate(0.16) brightness(0.8) contrast(1.05)" }, at);
+            tl.fromTo(pic, { scale: 1.09 }, { scale: 1.04, duration: len, ease: "none" }, at);
+            tl.fromTo(wrap, { y: 0, rotation: 0 }, { y: H * 0.02, rotation: -1.3, duration: len, ease: "sine.in" }, at);
+          } else if (i === turnOf()) {
+            tl.fromTo(pic, { filter: "saturate(1.75) brightness(1.3) contrast(1)" }, { filter: "saturate(1.08) brightness(1) contrast(1)", duration: 0.8, ease: "expo.out", immediateRender: false }, t0);
+            tl.fromTo(pic, { scale: 1.14 }, { scale: 1.05, duration: 0.8, ease: "expo.out", immediateRender: false }, t0);
+            tl.to(pic, { scale: 1.09, duration: Math.max(0.3, t1 - t0 - 0.8), ease: "none" }, t0 + 0.8);
+            tl.fromTo(wrap, { y: H * 0.06 }, { y: 0, duration: 0.8, ease: "expo.out", immediateRender: false }, t0);
+            const rl = document.createElement("div");
+            rl.className = "riseline";
+            wrap.parentNode.insertBefore(rl, wrap.nextSibling);
+            tl.set(rl, { opacity: 0.95 }, t0);
+            tl.fromTo(rl, { y: H }, { y: -H * 0.04, duration: 0.42, ease: "power3.out", immediateRender: false }, t0);
+            tl.set(rl, { opacity: 0 }, t0 + 0.43);
+          } else {
+            tl.set(pic, { filter: "saturate(1.08) brightness(1) contrast(1)" }, t0);
+            tl.fromTo(pic, { scale: 1.05 }, { scale: 1.1, duration: len, ease: "none" }, t0);
+            tl.fromTo(wrap, { y: H * 0.025 }, { y: 0, duration: len, ease: "none" }, t0);
+          }
         } else if ((r === "pingcut" || r === "pingpay") && pic) {
           // template.pingpong: hard cuts. A process beat alternates its own framing (0.7 s) with a flash of the
           // finished product (0.45 s), ping-pong, so the payoff is promised on every other cut; the last photo beat holds it.
@@ -2809,7 +2936,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || n.transition === "glitch" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -3040,6 +3167,8 @@
               });
               m.classList.add("slotmask");
             }
+            // text.scramble: the emphasis word lands with its own letters shuffled, then they lock into place left to right.
+            if (b.textFx === "scramble" && !typed && !reel.length && i !== 0 && !e.classList.contains("blank") && em[1].length >= 3 && em[1].length <= 14) e.classList.add("scr");
             s.appendChild(e);
             if (em[2] && reel.length) {
               // The punctuation waits for the reel to land (a longer plan word would run over it).
@@ -3103,6 +3232,7 @@
         }
         cards.appendChild(c);
         if (STYLE === "playful" && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.5 : -1.5) + "deg)";
+        if (SP.tape && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.2 : -1.2) + "deg)";
         // template.loop keeps a copy of the first card as it looks on frame 0.
         if (LOOP && i === 0) loopCard = c.cloneNode(true);
         const t0 = b.start;
@@ -3178,6 +3308,11 @@
           else if (SP.wordIn === "pop") tl.fromTo(words, { yPercent: 40, scale: 0.4, rotation: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2)", stagger: 0.07 }, w0);
           else if (SP.wordIn === "settle") tl.fromTo(words, { yPercent: 45, opacity: 0, filter: "blur(8px)", scale: 1.06 }, { yPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.0, ease: "expo.out", stagger: 0.1 }, w0);
           else if (SP.wordIn === "unveil") tl.fromTo(words, { clipPath: "inset(-20% 100% -20% 0%)", x: -10 }, { clipPath: "inset(-20% -4% -20% 0%)", x: 0, duration: 1.25, ease: "power2.inOut", stagger: 0.16 }, w0);
+          else if (SP.wordIn === "slap" && !solo) {
+            // style.scrapbook: the paper strip is slapped down from a bigger, more tilted pose and settles with a small overshoot.
+            tl.fromTo(words, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", immediateRender: false }, w0);
+            tl.fromTo(c, { scale: 1.14, rotation: (i % 2 ? 1.2 : -1.2) - 5, y: -14 }, { scale: 1, rotation: i % 2 ? 1.2 : -1.2, y: 0, duration: 0.5, ease: "back.out(1.6)", immediateRender: false }, w0);
+          } else if (SP.wordIn === "slap") tl.fromTo(words, { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)", stagger: 0.08 }, w0);
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
           else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
@@ -3253,8 +3388,46 @@
           tl.to(e, { scale: 1, rotation: 0, x: 0, y: 0, duration: 0.25, ease: "power3.in" }, back);
           tl.set(mk, { overflow: "hidden" }, back + 0.27);
         });
-        tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: 0.025 }, gone - 0.4);
-        tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
+        // text.scramble: seeded shuffles of the word's own letters (a new look every ~0.06 s) lock in left to right.
+        c.querySelectorAll("em.scr").forEach((e) => {
+          const tn = Array.from(e.childNodes).find((n) => n.nodeType === 3);
+          if (!tn) return;
+          const word = tn.textContent;
+          const pool = Array.from(word).filter((ch) => /\S/.test(ch));
+          // It starts as the line enters, so the word arrives shuffled and has settled ~1 s later.
+          const sAt = t0 + 0.15 + (kick ? 0.15 : 0) + 0.1;
+          if (sAt + 2.2 > gone) return;
+          const rnd = (n) => {
+            const x = Math.sin(n * 91.7 + (i + 1) * 7.13) * 43758.5453;
+            return x - Math.floor(x);
+          };
+          const look = (p) => {
+            if (p >= 1) return word;
+            const step = Math.floor(p * 14);
+            const lock = Math.floor(Math.pow(p, 1.3) * word.length);
+            return Array.from(word).map((ch, k) => {
+              if (k < lock || !/\S/.test(ch)) return ch;
+              const pick = pool[Math.floor(rnd(step * 13 + k * 5) * pool.length)];
+              return ch === ch.toUpperCase() ? pick.toUpperCase() : pick.toLowerCase();
+            }).join("");
+          };
+          const st = { p: 0 };
+          tl.fromTo(st, { p: 0 }, { p: 1, duration: 0.95, ease: "none", immediateRender: false, onUpdate: () => {
+            // Measured on the first frame drawn (fonts are loaded by then): the word keeps its final width while it shuffles.
+            if (!e.style.width) {
+              tn.textContent = word;
+              e.style.width = e.offsetWidth + "px";
+            }
+            tn.textContent = look(st.p);
+          } }, sAt);
+        });
+        if (SP.tape && !solo) {
+          // style.scrapbook: the strip is peeled off upwards with a twist.
+          tl.to(c, { opacity: 0, y: -18, rotation: i % 2 ? 4 : -4, duration: 0.3, ease: OUT }, gone - 0.32);
+        } else {
+          tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: 0.025 }, gone - 0.4);
+          tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
+        }
       });
 
       // Captions under the picture, unless the card already says the words.
@@ -3717,6 +3890,63 @@
           tl.set(h.b, { zIndex: 2 }, T + 0.4);
         });
         tl.to(tile, { opacity: 0, x: -10, duration: 0.3, ease: OUT }, Math.max(s0 + 1, Math.min(last.start + last.seconds, endAt) - 0.32));
+      }
+
+      // overlay.series: data.series = { part, of, next?, label? }. A white "Part 1 / 3" tab with one segment per part sits on
+      // the left at 63% height from frame 0 (it is the thumbnail's series marker); the current segment fills in the accent.
+      // It slides away when the first shot leaves. On the end card a "Part 2 · <next> →" accent pill nudges to the next part.
+      const SER = data.series && Number.isFinite(Number(data.series.part)) && Number.isFinite(Number(data.series.of)) ? data.series : null;
+      const serPart = SER ? Math.round(Number(SER.part)) : 0;
+      const serOf = SER ? Math.round(Number(SER.of)) : 0;
+      if (SER && serPart >= 1 && serOf >= 2 && serOf <= 8 && serPart <= serOf && B.length > 1 && !B.some((b) => b.marquee)) {
+        const lab = typeof SER.label === "string" && SER.label.trim() ? SER.label.trim().slice(0, 10) : "Part";
+        const box2 = document.createElement("div");
+        box2.className = "series";
+        const tab = document.createElement("div");
+        tab.className = "tab";
+        const l1 = document.createElement("span");
+        l1.textContent = lab;
+        const nb = document.createElement("b");
+        nb.textContent = String(serPart);
+        const l2 = document.createElement("span");
+        l2.className = "of";
+        l2.textContent = "/ " + serOf;
+        tab.append(l1, nb, l2);
+        const segs = document.createElement("div");
+        segs.className = "segs";
+        for (let k = 1; k <= serOf; k++) {
+          const sg = document.createElement("i");
+          if (k < serPart) sg.className = "done";
+          if (k === serPart) sg.className = "on";
+          segs.appendChild(sg);
+        }
+        box2.append(tab, segs);
+        el("fx").appendChild(box2);
+        tl.set(box2, { opacity: 1 }, 0);
+        const lv = endIdx === 0 ? B[0].seconds : leaveAt(0);
+        tl.fromTo(tab, { scale: 1 }, { scale: 1.06, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 0.6);
+        tl.to(box2, { opacity: 0, x: -24, duration: 0.3, ease: OUT }, Math.max(1.2, lv - 0.3));
+        if (serPart < serOf && endIdx > 0) {
+          const nx = document.createElement("div");
+          nx.className = "nextpart";
+          const nt = typeof SER.next === "string" && SER.next.trim() ? " · " + SER.next.trim().slice(0, 22) : "";
+          nx.textContent = lab + " " + (serPart + 1) + nt;
+          const ar = document.createElement("span");
+          ar.className = "ar";
+          ar.textContent = "→";
+          nx.appendChild(ar);
+          // Square and wide end cards have no room above the name: the nudge sits under the link instead.
+          if (S.height < S.width * 1.3) {
+            nx.style.top = "auto";
+            nx.style.bottom = "11%";
+          }
+          el("end").appendChild(nx);
+          const na = endAt + 1.3;
+          if (na < D - 1.2) {
+            tl.fromTo(nx, { opacity: 0, y: 24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)", immediateRender: false }, na);
+            tl.fromTo(ar, { x: 0 }, { x: 8, duration: 0.22, ease: "power2.inOut", yoyo: true, repeat: 3, immediateRender: false }, na + 0.7);
+          }
+        }
       }
 
       // style.luxe: the fine double hairline frame draws in once and stays until the end card.
