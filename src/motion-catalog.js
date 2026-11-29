@@ -121,6 +121,18 @@ const ADDED = [
     differsFrom: "shot.split — split slides two photos in from opposite sides into a fixed side-by-side frame; here one photo holds whole, an accent seam draws down its middle, its own two halves part like a door and the second photo is underneath (one picture opening into another, not two pictures compared).",
     scores: { polish: 8, readability: 9, brand: 8, originality: 9, trend: 8 },
   }),
+  base("shot.sweep", "Before/after sweep", "shot", "lively", ["editorial", "bold", "minimal"], ["product", "place", "detail"], { recipe: "sweep", media: "<before photo>", media2: "<after photo>", labels: ["Before", "After"] }, {
+    safe: "Two real photos of the same thing, before and after (best framed alike). The before holds ~0.9 s, then a white divider with a round handle slides left to right in 0.8–1.4 s (power2.inOut) and the after photo is uncovered behind it; a dark \"Before\" pill (right) gives way to an accent \"After\" pill (left). Beat ≥ 3 s. Falls back to drift without the second photo.",
+    source: "The classic before/after slider (pulse-render templates/before-after); rebuilt in the Director for Abdallah's request of 2026-11-29: keep both reveal options and let the Director choose. Code is our own.",
+    differsFrom: "transition.ink — ink paints the next picture in on a cut with a wobbly accent edge; here both photos share one beat, a straight white divider with a handle uncovers the after photo, and Before/After pills name each side (and unlike shot.split, nothing is shown side by side).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
+  base("overlay.tag", "Before/After tag", "overlay", "calm", ["editorial", "bold", "minimal", "cinematic", "playful"], ["product", "place"], { tag: "<Before | After | Now… ≤ 14 chars>" }, {
+    safe: "A small pill low on the picture for the whole beat: words with after/now/today sit left in the accent, others right in dark. Only on photo beats; the sweep shot draws its own pair.",
+    source: "Before/after reels keep a persistent label on each side (pulse-render templates/before-after). Code is our own.",
+    differsFrom: "template.catalog — the catalog's name chip names a product mid-left in the accent on every product beat with progress dots; this pill is a fixed before/after label at the bottom, dark or accent by meaning, with no dots.",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+  }),
   base("overlay.callout", "Feature callout", "overlay", "lively", ["editorial", "bold"], ["product", "detail"], { callout: "<label ≤ 24 chars>", calloutXY: "{ label, x, y } on the photo, default the focus point" }, {
     safe: "Label from the plan only (a real feature, ≤ 24 characters); only on steady photo shots (drift, macro, loop, reveal) of ≥ 1.8 s; skipped unless the point sits between 30% and 70% height, so headline and captions stay clear; the pill sits 17 units above or below the point inside the frame.",
     source: "Trend: instagram.com/reel/DgGONwKCsK_ (rapid-fire feature clips, each with a label snapped in beside the feature, Nov 23 2026) — idea only. Code is our own (SVG stroke draw + clip-path wipe).",
