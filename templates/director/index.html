@@ -72,6 +72,31 @@
         object-fit: cover;
         opacity: 0;
       }
+      /* A whole slide (b.fit = "contain", e.g. a designed carousel slide with its own words): shown uncropped on the brand
+         ground under the headline zone, with a soft shadow, so no word of the slide is cut off. */
+      .pic.whole {
+        inset: auto;
+        left: 6%;
+        top: 30%;
+        width: 88%;
+        height: 64%;
+        object-fit: contain;
+        filter: drop-shadow(0 1.2em 1.6em rgba(0, 0, 0, 0.22));
+      }
+      .wide .pic.whole {
+        left: 30%;
+        top: 8%;
+        width: 66%;
+        height: 84%;
+      }
+      .card.onground:not(.solo) .head,
+      .card.onground:not(.solo) .kicker {
+        color: var(--ink);
+        text-shadow: none;
+      }
+      .card.onground:not(.solo) .head em {
+        color: var(--accent);
+      }
       /* A product cut-out floats over the ground, with a soft shadow under it. */
       .cut {
         position: absolute;
@@ -2290,7 +2315,8 @@
           tl.fromTo(media, { clipPath: "circle(0% at " + cx + " " + cy + ")" }, { clipPath: "circle(150% at " + cx + " " + cy + ")", duration: 1.0, ease: IN }, t0);
           tl.fromTo(media, { scale: 1.9 }, { scale: 1.04, duration: Math.max(1.2, mLen), ease: "power3.out" }, t0);
         } else if ((r === "drift" || r === "footage") && media) {
-          shadeOn.push([t0, t1]);
+          if (pic && b.fit === "contain") pic.classList.add("whole");
+          else shadeOn.push([t0, t1]);
           fadeIn(media, 18);
           if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
@@ -3395,7 +3421,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + (b.fit === "contain" && b.media && baseRecipe(b, i) === "drift" ? " onground" : "");
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
           k.className = "kicker";
