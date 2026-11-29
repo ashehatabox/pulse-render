@@ -122,3 +122,9 @@ test("captionGroups: a Hindi verb's last word stays with its line, and long line
   const en = "Every loaf rests overnight, then we bake it at dawn for you.".split(" ").map((w, i) => ({ w, start: i * 0.3, end: i * 0.3 + 0.25 }));
   assert.equal(captionGroups(en)[0].words.map((w) => w.w).join(" "), "Every loaf rests overnight,");
 });
+
+test("whisperModel: Hindi uses the small model (base writes it in Urdu script)", () => {
+  assert.deepEqual(whisperModel("hi"), { model: "small", language: "hi" });
+  assert.deepEqual(whisperModel("hi-IN"), { model: "small", language: "hi" });
+  assert.deepEqual(whisperModel("ur"), { model: "base", language: "ur" });
+});
