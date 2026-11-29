@@ -122,7 +122,7 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     loud = await loudness(video);
     console.log(`Loudness after the gain: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
   }
-  await stills(video, poster, sheet, info.durationSeconds);
+  await stills(video, poster, sheet, info.durationSeconds, full.data?.beats);
   return { video, poster, sheet, info, sound: loud, spec: full };
 }
 
