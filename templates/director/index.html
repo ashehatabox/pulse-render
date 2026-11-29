@@ -3200,7 +3200,8 @@
             });
           });
         }
-        const split = b.textFx === "split" && !typed;
+        // Stacked words (one huge word per line) and split halves fought each other: a stacked card keeps its punch-in.
+        const split = b.textFx === "split" && !typed && !stack;
         if (split) {
           // text.split: every word is two halves (top and bottom) that slide in from opposite sides and meet.
           h.querySelectorAll(".mask").forEach((mk) => {
