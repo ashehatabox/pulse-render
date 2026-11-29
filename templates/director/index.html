@@ -1176,6 +1176,8 @@
       const RECAP = data.pattern === "recap";
       // template.peek: the product is only glimpsed through a narrow band until the last shot opens the frame (trend item).
       const PEEK = data.pattern === "peek";
+      // template.story-film: three scenes on one arc, each a clip with its own camera move; cuts are only the plan's own (no brand wipes over the film).
+      const STORY = data.pattern === "story-film";
       const PHOTO = ["drift", "macro", "iris"];
       let revealIdx = -2;
       const revealOf = () => {
@@ -1952,7 +1954,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
