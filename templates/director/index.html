@@ -1235,6 +1235,26 @@
       .style-pastel .card:not(.solo) .head em.stk .stko { color: #3b302b; }
       .style-pastel .card:not(.solo) .kicker { color: #3b302b; text-shadow: none; background: var(--pastel-tint); padding: 0.4em 0.95em; border-radius: 999px; letter-spacing: 0.16em; font-size: calc(var(--unit) * 3.2); opacity: 1; }
       .pastelwash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      /* transition.peel: the old picture is peeled off from a corner like a print; the back of the print is paper with an accent fold edge. */
+      .peelshade { position: absolute; inset: 0; pointer-events: none; }
+      .peelflap { position: absolute; inset: 0; opacity: 0; }
+      /* style.retro: two flat offset shadows (accent, deep accent), groove-in words, three racing stripes over the line, a warm faded grade. */
+      .style-retro .card:not(.solo) .head { text-shadow: 0.045em 0.045em 0 var(--accent), 0.09em 0.09em 0 var(--retro-deep), 0 0.12em 0.6em rgba(0, 0, 0, 0.3); }
+      .style-retro .card:not(.solo) .head em { color: var(--ink); text-shadow: 0.045em 0.045em 0 var(--retro-deep), 0.09em 0.09em 0 rgba(0, 0, 0, 0.4); }
+      .style-retro .card:not(.solo) .head em .ul { background: var(--accent); }
+      .style-retro .card:not(.solo) .mask { padding-right: 0.11em; margin-right: 0.13em; padding-bottom: 0.16em; }
+      .style-retro .card:not(.solo) .kicker { letter-spacing: 0.22em; }
+      .retrostripes { display: flex; flex-direction: column; gap: calc(var(--unit) * 0.55); margin-bottom: calc(var(--unit) * 1.6); width: calc(var(--unit) * 22); }
+      .retrostripes i { display: block; height: calc(var(--unit) * 0.9); border-radius: 999px; transform-origin: 0% 50%; }
+      .card.center .retrostripes, .card.center-top .retrostripes { margin-left: auto; margin-right: auto; }
+      .retrograde { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      /* template.encore: the stressed word grows a step on every repeat. */
+      .encore .card:not(.solo) .head em { font-size: calc(1em * var(--enc, 1)); color: var(--accent); }
+      /* text.wave: letters of the landed line, so a ripple can pass through them once. */
+      .wv { display: inline-block; }
+      /* overlay.bokeh: soft out-of-focus lights drifting over the picture. */
+      .bokeh { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; }
+      .bokeh i { position: absolute; display: block; border-radius: 50%; }
       /* text.blank: the emphasis word starts as an empty accent blank, then drops onto it. */
       .head em.blank .fillw { display: inline-block; }
       .card .head em.blank .ul { transform: scaleX(1); background: var(--accent); height: 0.1em; bottom: -0.04em; box-shadow: 0 1px calc(var(--unit) * 0.8) rgba(0, 0, 0, 0.45); }
@@ -1538,6 +1558,7 @@
       const lightGround = lum(S.brand.ground) > 0.5;
       set("--cta-ink", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.ground : lum(S.brand.accent) > 0.4 ? "#141414" : "#ffffff");
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
+      set("--retro-deep", darker(S.brand.accent, 0.55));
 
       // A small cut-out isn't blown up past 2.4x its own pixels (it would go soft).
       const capSize = (node, w, h, boxW, boxH) => {
@@ -1570,6 +1591,8 @@
         scrapbook: { wipes: "none", every: 0, corners: false, grain: 0.05, letterbox: false, wordIn: "slap", ease: "expo.out", tape: true },
         // style.pastel: soft and light; lines sit on a rounded frosted cream panel in dark ink, words float up, a pale wash of the accent over the photos, dissolves.
         pastel: { wipes: "none", every: 0, corners: false, grain: 0, letterbox: false, wordIn: "float", ease: "sine.out", pastel: true },
+        // style.retro: warm 70s; a faded warm grade with a rounded vignette, lines with two flat offset shadows, words groove in with a skew, three racing stripes over the line.
+        retro: { wipes: "none", every: 0, corners: false, grain: 0.06, letterbox: false, wordIn: "groove", ease: "back.out(1.4)", retro: true },
       };
       const STYLE = STYLES[data.style] ? data.style : "editorial";
       const SP = STYLES[STYLE];
@@ -1604,6 +1627,9 @@
       const STAGES = data.pattern === "stages";
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
       const COMEBACK = data.pattern === "comeback";
+      // template.encore: the same shot is played again 2-4 times on hard cuts, each repeat punched in tighter after a short rewind flick, the stressed word moving and growing (trend item).
+      const ENCORE = data.pattern === "encore";
+      if (ENCORE) box.classList.add("encore");
       // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
       const TEXTONLY = !B.some((b) => b.media);
       const INV = new Set();
@@ -1639,6 +1665,7 @@
         if (DUMP && PHOTO.includes(r) && el("bi" + i)) return "dumpcut";
         if (STAGES && PHOTO.includes(r) && el("bi" + i)) return "stagecut";
         if (COMEBACK && PHOTO.includes(r) && el("bi" + i)) return i < turnOf() ? "downcut" : "upcut";
+        if (ENCORE && PHOTO.includes(r) && el("bi" + i)) return "encorecut";
         return r;
       };
       const turnOf = () => {
@@ -1673,7 +1700,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK) return n.start;
+        if (POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -1722,6 +1749,13 @@
         [0.49, 0.16],
       ];
       const catBeats = CAT ? B.map((b, i) => i).filter((i) => recipeOf(B[i], i) === "catcut") : [];
+      const encBeats = ENCORE ? B.map((b, i) => i).filter((i) => recipeOf(B[i], i) === "encorecut") : [];
+      // How many times in a row the same picture has already played before this beat (0 = first play).
+      const encRep = (i) => {
+        let k = 0;
+        while (encBeats.includes(i - k - 1) && B[i - k - 1].media && B[i - k - 1].media === B[i].media) k += 1;
+        return Math.min(3, k);
+      };
       const procFirst = PROC ? B.find((b, i) => recipeOf(b, i) === "proccut") : null;
       const procStart = procFirst ? procFirst.start : 0;
       // transition.blackout: three frames of the brand ground on the beat, then a hard cut in.
@@ -1820,6 +1854,10 @@
         // transition.tiles: the new picture opens through a grid of square tiles that pop open from their centres in a
         // fixed scattered order (seeded by the beat); about one in five flash an accent square first. Finishes on the beat.
         const tilesIn = b.transition === "tiles" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !bounceIn && !leakIn && !inkIn && !dblIn && !clockIn && !blindsIn && !glitchIn;
+        // transition.peel: the old picture is peeled off from a corner like a print (flat, no 3D): the fold line sweeps across
+        // the frame, the new picture shows where the print has lifted, and the print's paper back (accent fold edge, soft
+        // shadow) lies folded over the old picture. Corner alternates top-right / bottom-right. Finishes on the beat.
+        const peelIn = b.transition === "peel" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !bounceIn && !leakIn && !inkIn && !dblIn && !clockIn && !blindsIn && !glitchIn && !tilesIn;
         const tiles = (node) => {
           const wrap = document.createElement("div");
           wrap.className = "layer";
@@ -1885,6 +1923,79 @@
           acc.style.opacity = "0";
           tl.set(node, { opacity: 1, filter: "blur(0px)" }, a);
           tl.fromTo(st, { p: 0 }, { p: 1, duration: dur, ease: "none", immediateRender: false, onUpdate: draw }, a);
+        };
+        const peel = (node) => {
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          node.parentNode.insertBefore(wrap, node);
+          wrap.appendChild(node);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const shade = document.createElement("div");
+          shade.className = "peelshade";
+          shade.style.filter = "drop-shadow(" + (-0.6 * u).toFixed(1) + "px " + (0.8 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.38))";
+          const flap = document.createElement("div");
+          flap.className = "peelflap";
+          shade.appendChild(flap);
+          wrap.parentNode.insertBefore(shade, wrap.nextSibling);
+          const low = i % 2 === 1;
+          // From the corner (W, 0) towards bottom-left, or from (W, H) towards top-left.
+          const cx = W;
+          const cy = low ? H : 0;
+          const dx = -Math.SQRT1_2;
+          const dy = low ? -Math.SQRT1_2 : Math.SQRT1_2;
+          const proj = (x, y) => (x - cx) * dx + (y - cy) * dy;
+          const SMAX = (W + H) * Math.SQRT1_2;
+          const RECT = [[0, 0], [W, 0], [W, H], [0, H]];
+          const keep = (s) => {
+            const out = [];
+            for (let k = 0; k < 4; k++) {
+              const a0 = RECT[k];
+              const a1 = RECT[(k + 1) % 4];
+              const p0 = proj(a0[0], a0[1]) - s;
+              const p1 = proj(a1[0], a1[1]) - s;
+              if (p0 <= 0) out.push(a0);
+              if ((p0 < 0 && p1 > 0) || (p0 > 0 && p1 < 0)) {
+                const t = p0 / (p0 - p1);
+                out.push([a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t]);
+              }
+            }
+            return out;
+          };
+          const poly = (pts) => "polygon(" + pts.map((q) => q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px").join(", ") + ")";
+          const NONE = "polygon(0px 0px, 0px 0px, 0px 0px)";
+          const ang = low ? 315 : 225;
+          const paper = "#f5efe4";
+          const st = { p: 0 };
+          const draw = () => {
+            if (st.p >= 0.999) {
+              wrap.style.clipPath = "none";
+              flap.style.opacity = "0";
+              return;
+            }
+            const s = st.p * SMAX * 1.02;
+            const pts = keep(s);
+            if (pts.length < 3) {
+              wrap.style.clipPath = NONE;
+              flap.style.opacity = "0";
+              return;
+            }
+            wrap.style.clipPath = poly(pts);
+            // The lifted part of the print, mirrored over the fold line, is its paper back.
+            const back = pts.map((q) => {
+              const d = 2 * (s - proj(q[0], q[1]));
+              return [q[0] + d * dx, q[1] + d * dy];
+            });
+            flap.style.clipPath = poly(back);
+            flap.style.background = "linear-gradient(" + ang + "deg, transparent " + (s - 1).toFixed(1) + "px, " + S.brand.accent + " " + s.toFixed(1) + "px, " + S.brand.accent + " " + (s + 0.55 * u).toFixed(1) + "px, #ddd3c4 " + (s + 0.6 * u).toFixed(1) + "px, " + paper + " " + (s + Math.max(4 * u, s * 0.35)).toFixed(1) + "px, #fffaf2 " + (2 * s).toFixed(1) + "px)";
+            flap.style.opacity = "1";
+          };
+          wrap.style.clipPath = NONE;
+          const a = Math.max(mStart + 0.01, t0 - 0.72);
+          const dur = Math.max(0.4, t0 - 0.02 - a);
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, a);
+          tl.fromTo(st, { p: 0 }, { p: 1, duration: dur, ease: "power2.inOut", immediateRender: false, onUpdate: draw }, a);
         };
         const glitch = (node) => {
           const src = node.getAttribute("src");
@@ -2088,6 +2199,7 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (peelIn) return peel(node);
           if (tilesIn) return tiles(node);
           if (glitchIn) return glitch(node);
           if (blindsIn) return blinds(node);
@@ -2102,6 +2214,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (peelIn) return peel(node);
           if (blackIn) {
             // The new picture arrives a little over-exposed and settles, like a camera finding its exposure.
             dip(t0);
@@ -2590,6 +2703,23 @@
             tl.set(pic, { filter: "saturate(1.08) brightness(1) contrast(1)" }, t0);
             tl.fromTo(pic, { scale: 1.05 }, { scale: 1.1, duration: len, ease: "none" }, t0);
             tl.fromTo(wrap, { y: H * 0.025 }, { y: 0, duration: len, ease: "none" }, t0);
+          }
+        } else if (r === "encorecut" && pic) {
+          // template.encore: hard cuts; every repeat starts a step tighter (punched in with a small overshoot) and holds on
+          // a slow push; just before the next repeat the shot flicks back (a short rewind jolt with a little blur).
+          shadeOn.push([t0, t1]);
+          const k = encRep(i);
+          const s0 = Math.min(1.5, 1.04 + 0.18 * k);
+          const at = first ? 0 : t0;
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, at);
+          hardIn(pic);
+          if (first || k <= 0) tl.fromTo(pic, { scale: s0 }, { scale: s0 * 1.04, duration: Math.max(0.3, t1 - at), ease: "none" }, at);
+          else {
+            tl.fromTo(pic, { scale: s0 * (1.1 + 0.04 * k) }, { scale: s0, duration: 0.38, ease: "back.out(1.4)", immediateRender: false }, at);
+            tl.to(pic, { scale: s0 * 1.035, duration: Math.max(0.3, t1 - at - 0.38), ease: "none" }, at + 0.38);
+          }
+          if (encBeats.includes(i + 1) && encRep(i + 1) > 0) {
+            tl.fromTo(pic, { x: 0, filter: "blur(0px)" }, { x: -S.width * 0.04, filter: "blur(5px)", duration: 0.2, ease: "power2.in", immediateRender: false }, t1 - 0.2);
           }
         } else if ((r === "pingcut" || r === "pingpay") && pic) {
           // template.pingpong: hard cuts. A process beat alternates its own framing (0.7 s) with a flash of the
@@ -3115,7 +3245,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "peel" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -3397,6 +3527,23 @@
             });
           });
         }
+        // text.wave: every letter becomes its own span, so a ripple can pass through the landed line once.
+        const wave = b.textFx === "wave" && i !== 0 && !typed && !stack;
+        if (wave) {
+          h.querySelectorAll(".wd, .wd em").forEach((wd) => {
+            Array.from(wd.childNodes).forEach((n) => {
+              if (n.nodeType !== 3) return;
+              const frag = document.createDocumentFragment();
+              Array.from(n.textContent).forEach((ch) => {
+                const sp = document.createElement("span");
+                sp.className = "wv";
+                sp.textContent = ch;
+                frag.appendChild(sp);
+              });
+              wd.replaceChild(frag, n);
+            });
+          });
+        }
         // Stacked words (one huge word per line) and split halves fought each other: a stacked card keeps its punch-in.
         const split = b.textFx === "split" && !typed && !stack;
         if (split) {
@@ -3429,6 +3576,19 @@
           c.appendChild(hr);
         }
         cards.appendChild(c);
+        // style.retro: three racing stripes (accent, deep accent, light accent) sit over the line.
+        if (SP.retro && !solo) {
+          const rs = document.createElement("div");
+          rs.className = "retrostripes";
+          [S.brand.accent, darker(S.brand.accent, 0.55), rgba(S.brand.accent, 0.55)].forEach((col) => {
+            const bar = document.createElement("i");
+            bar.style.background = col;
+            rs.appendChild(bar);
+          });
+          c.insertBefore(rs, c.firstChild);
+        }
+        // template.encore: the stressed word is a step bigger on each repeat.
+        if (ENCORE && encBeats.includes(i)) c.style.setProperty("--enc", String(Math.min(1.45, 1 + 0.18 * encRep(i))));
         if (STYLE === "playful" && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.5 : -1.5) + "deg)";
         if (SP.tape && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.2 : -1.2) + "deg)";
         // template.loop keeps a copy of the first card as it looks on frame 0.
@@ -3512,10 +3672,12 @@
             tl.fromTo(c, { scale: 1.14, rotation: (i % 2 ? 1.2 : -1.2) - 5, y: -14 }, { scale: 1, rotation: i % 2 ? 1.2 : -1.2, y: 0, duration: 0.5, ease: "back.out(1.6)", immediateRender: false }, w0);
           } else if (SP.wordIn === "slap") tl.fromTo(words, { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)", stagger: 0.08 }, w0);
           else if (SP.wordIn === "float") tl.fromTo(words, { yPercent: 38, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, ease: "sine.out", stagger: 0.09 }, w0);
+          else if (SP.wordIn === "groove") tl.fromTo(words, { xPercent: -26, skewX: -14, opacity: 0 }, { xPercent: 0, skewX: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)", stagger: 0.07 }, w0);
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
           else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
           // style.pastel: the panel floats up a little as its words arrive.
+          if (SP.retro && !solo) tl.fromTo(c.querySelectorAll(".retrostripes i"), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 }, at);
           if (SP.pastel && !solo && !c.classList.contains("center") && !c.classList.contains("center-top")) tl.fromTo(c, { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.75, ease: "sine.out", immediateRender: false }, at);
           if (c.classList.contains("stack")) tl.fromTo(words, { scale: 1.35 }, { scale: 1, duration: 0.7, ease: LAND, stagger: 0.12 }, at + (kick ? 0.15 : 0));
         }
@@ -3588,6 +3750,21 @@
           tl.to(so, { opacity: 0, duration: 0.22, ease: "power2.in" }, gone2 - 0.5);
           tl.set(mk, { overflow: "hidden" }, gone2 - 0.27);
         });
+        // text.wave: once the line has landed and been read for a moment, one ripple passes through its letters left to
+        // right (each lifts a little and settles; the stressed word's letters lift more). Once only, then the line is still.
+        if (wave) {
+          const lts = Array.from(c.querySelectorAll(".head:not(.fillin) .wv"));
+          const L = t0 + 0.15 + (kick ? 0.15 : 0) + 0.85 + nWords * 0.075 + 0.45;
+          const gone3 = pinned ? endAt : Math.min(t1, leaveAt(i) + 0.3);
+          const stg = Math.min(0.035, 0.85 / Math.max(1, lts.length));
+          const len = 0.44 + stg * lts.length;
+          if (lts.length && L + len + 1.0 < gone3) {
+            const mks = Array.from(c.querySelectorAll(".head:not(.fillin) .mask"));
+            tl.set(mks, { overflow: "visible" }, L - 0.02);
+            tl.to(lts, { yPercent: (k, t) => (t.closest("em") ? -30 : -18), duration: 0.22, ease: "sine.out", yoyo: true, repeat: 1, stagger: stg }, L);
+            tl.set(mks, { overflow: "hidden" }, L + len + 0.05);
+          }
+        }
         // text.highlight: the marker band wipes across once the words have landed.
         const hlAt = i === 0 ? 0.5 : t0 + 0.3 + (kick ? 0.15 : 0) + 0.6 + words.length * 0.075;
         c.querySelectorAll(".hl").forEach((u) => tl.fromTo(u, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power2.out" }, hlAt));
@@ -4060,7 +4237,7 @@
         if (!b.steam || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut"].includes(r)) return;
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -4111,6 +4288,53 @@
         el("fx").appendChild(svg);
         tl.set(svg, { opacity: 1 }, at);
         tl.to(svg, { opacity: 0, duration: 0.3, ease: OUT }, out - 0.3);
+      });
+
+      // overlay.bokeh: b.bokeh = true. Seven soft out-of-focus lights (warm white, two in the accent) float slowly at the
+      // sides of the picture and breathe in and out on fixed offsets; screen blend, slightly blurred, inside 28-70% height and
+      // away from the centre, so the product, headline and captions stay clear. Only on steady photo shots.
+      B.forEach((b, i) => {
+        if (!b.bokeh || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
+        const r = recipeOf(b, i);
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0 : b.start + 0.3;
+        const out = Math.max(at + 1.8, Math.min(t1, leaveAt(i) + 0.3) - 0.35);
+        const rnd = (n) => {
+          const x = Math.sin(n * 57.31 + (i + 1) * 3.77) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        const wrap = document.createElement("div");
+        wrap.className = "bokeh";
+        wrap.style.filter = "blur(" + (0.9 * u).toFixed(2) + "px)";
+        const warm = "255, 236, 205";
+        const acc = rgba(S.brand.accent, 1).replace("rgba(", "").replace(/, 1\)$/, "");
+        const lights = [];
+        for (let k = 0; k < 7; k++) {
+          const left = k % 2 === 0;
+          const rad = (4 + rnd(k * 3 + 1) * 6.5) * u;
+          const x = (left ? 0.03 + rnd(k * 5 + 2) * 0.19 : 0.78 + rnd(k * 5 + 2) * 0.19) * W;
+          const y = (0.28 + (k / 6) * 0.38 + (rnd(k * 7 + 3) - 0.5) * 0.06) * H;
+          const col = k === 2 || k === 5 ? acc : warm;
+          const d = document.createElement("i");
+          Object.assign(d.style, { width: 2 * rad + "px", height: 2 * rad + "px", left: x - rad + "px", top: y - rad + "px", background: "radial-gradient(circle, rgba(" + col + ", 0.26) 0%, rgba(" + col + ", 0.36) 60%, rgba(" + col + ", 0.62) 80%, rgba(" + col + ", 0) 100%)" });
+          wrap.appendChild(d);
+          lights.push({ d, per: 2.2 + rnd(k * 11 + 4) * 1.6, off: rnd(k * 13 + 5) * 1.2, rise: (2 + rnd(k * 17 + 6) * 3) * u, sway: (rnd(k * 19 + 7) - 0.5) * 3 * u });
+        }
+        el("fx").appendChild(wrap);
+        tl.fromTo(wrap, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "sine.out", immediateRender: false }, at);
+        tl.to(wrap, { opacity: 0, duration: 0.35, ease: OUT }, out - 0.35);
+        lights.forEach((l) => {
+          tl.fromTo(l.d, { y: 0, x: 0 }, { y: -l.rise, x: l.sway, duration: Math.max(0.5, out - at), ease: "none", immediateRender: false }, at);
+          gsap.set(l.d, { opacity: 0.5 });
+          for (let c0 = at + l.off; c0 + 0.4 < out; c0 += l.per) {
+            const h = Math.min(l.per, out - c0) / 2;
+            tl.fromTo(l.d, { opacity: 0.45 }, { opacity: 1, duration: h, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, c0);
+          }
+        });
       });
 
       // overlay.marquee: b.marquee = "<short line>". A slow tilted accent band runs across the lower middle of the frame
@@ -4276,6 +4500,27 @@
         tl.set(ws, { opacity: 0.28 }, 0);
         tl.set(wa, { opacity: 1 }, 0);
         tl.to([ws, wa], { opacity: 0, duration: 0.5, ease: OUT }, Math.max(1.5, endAt - 0.5));
+      }
+
+      // style.retro: a warm faded grade (warm soft-light wash, lifted blacks) and a rounded dark vignette over the pictures,
+      // under the words, from frame 0 until the end card.
+      if (SP.retro) {
+        const g1 = document.createElement("div");
+        g1.className = "retrograde";
+        g1.style.background = "rgb(255, 160, 80)";
+        g1.style.mixBlendMode = "soft-light";
+        const g2 = document.createElement("div");
+        g2.className = "retrograde";
+        g2.style.background = "rgb(52, 32, 20)";
+        g2.style.mixBlendMode = "lighten";
+        const g3 = document.createElement("div");
+        g3.className = "retrograde";
+        g3.style.background = "radial-gradient(ellipse 78% 70% at 50% 50%, rgba(30, 15, 5, 0) 60%, rgba(30, 15, 5, 0.5) 100%)";
+        [g1, g2, g3].forEach((g) => el("fx").appendChild(g));
+        tl.set(g1, { opacity: 0.34 }, 0);
+        tl.set(g2, { opacity: 0.6 }, 0);
+        tl.set(g3, { opacity: 1 }, 0);
+        tl.to([g1, g2, g3], { opacity: 0, duration: 0.5, ease: OUT }, Math.max(1.5, endAt - 0.5));
       }
 
       // style.luxe: the fine double hairline frame draws in once and stays until the end card.

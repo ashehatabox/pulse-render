@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 99,
+ "count": 104,
  "items": [
   {
    "id": "shot.macro",
@@ -2785,6 +2785,161 @@
     "polish": 8,
     "readability": 9,
     "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.encore",
+   "name": "Encore (same shot, again, tighter)",
+   "kind": "template",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "text"
+    ]
+   },
+   "use": {
+    "pattern": "encore",
+    "beats": "2–4 beats in a row with the same media and the same line, a different *word* stressed each time"
+   },
+   "safe": "data.pattern = \"encore\". Beats that repeat the previous beat's photo are encores: hard cuts; each repeat starts a step tighter on the focus point (scale +0.18 per repeat, up to 3 repeats) and is punched in with a small overshoot (0.38 s back.out, a little stronger each time), then holds on a slow push; just before a repeat the shot flicks back sideways with a short blur (0.2 s, a rewind jolt). The stressed *word* is in the accent and a step bigger on each repeat (+18%, max 1.45×). A beat with a new photo plays normally (no rewind into it). Lines stay short (≤ 6 words) so the bigger word fits; ≥ 2.2 s per repeat. No brand wipes on these cuts.",
+   "source": "Trend: \"Paid Me No Mind\" Reels — one take repeated two or three times, stressing a different word with a bigger reaction on each repeat (newengen.com/insights/instagram-trends, Nov 27 2026) — idea only: the escalating replay. Our own punch-ins, rewind flick and code; no audio, no footage.",
+   "differsFrom": "template.pingpong — pingpong alternates two different framings (process vs finished product) on every cut; encore replays the same shot several times, each replay tighter after a rewind flick, while the stressed word moves and grows (and unlike shot.snap the punch-in happens across repeated beats, not inside one shot).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.wave",
+   "name": "Letter wave",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "wave"
+   },
+   "safe": "b.textFx = \"wave\" on any line except the first card (frame 0 must be still). Once the line has landed and been read for ~0.45 s, one ripple passes through its letters left to right (each lifts 18% of its height and settles, 0.44 s, letters ≤ 0.035 s apart; the stressed word's letters lift 30%). Once only, then the line is still. Skipped when the card is too short (needs ~1 s after the ripple) and on stacked cards.",
+   "source": "Queue (text: 'wave — a ripple through the landed line's letters, once'); the wavy-letter text presets of Edits/CapCut and Splitting.js char demos (MIT) — idea only. Code is our own (per-letter spans, one staggered yoyo).",
+   "differsFrom": "text.letter-drop — letter-drop drops the end card's name in letter by letter as its entrance; wave is an accent after any line has landed: one ripple runs through the letters and they settle back (and unlike text.beat no word is replaced or flashed).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.peel",
+   "name": "Print peel",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "peel"
+   },
+   "safe": "b.transition = \"peel\" on a photo beat (not the first); at most twice a video. Over the ~0.7 s before the beat (power2.inOut) the old picture is peeled off from a corner like a photo print — top-right on even beats, bottom-right on odd — flat, no 3D: the fold line sweeps diagonally across the frame, the new picture shows where the print has lifted, and the print's paper back (warm white, shaded towards the fold, a thin accent fold edge, a soft shadow) lies folded over the old picture. Finishes on the beat. No brand wipe on that cut.",
+   "source": "Queue (transitions: 'page turn (no gratuitous 3D flip)'); the page-curl/peel transitions of CapCut and Edits templates — idea only. Code is our own (one fold line driving a clip-path and its mirrored paper flap).",
+   "differsFrom": "transition.ink — ink spreads the new picture from a blot in soft organic edges; peel lifts the old picture off along a straight diagonal fold with its paper back showing (and unlike transition.skew-wipe no brand panels cross the frame: the old photo itself is the moving sheet).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.bokeh",
+   "name": "Soft bokeh lights",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "bokeh": true
+   },
+   "safe": "b.bokeh = true on a steady photo shot (drift, macro, snap, catalog/stages/encore cuts…), best on mid-tone or dark photos (evening, warm interiors, dark trays) — on white backgrounds the screen blend makes them nearly vanish. Seven soft out-of-focus discs (warm white, two in the accent, brighter rims, 0.9-unit blur) sit at the sides of the frame (3–22% and 78–97% across, 28–70% down), drift up a few units over the shot and breathe on fixed offsets; they fade in over 0.6 s and out before the shot leaves. Product, headline and captions stay clear.",
+   "source": "Queue (overlays: 'bokeh'); the bokeh-light overlays of holiday product Reels and free light-overlay packs — idea only, no file used. Code is our own (radial-gradient discs, seeded positions).",
+   "differsFrom": "overlay.sparkle — sparkle pops three accent stars beside the detail that twinkle and spin away; bokeh is soft round out-of-focus lights that float and breathe at the frame's sides for the whole shot (and unlike style.festive's snow they don't fall across the frame; unlike overlay.steam they don't rise from the product).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.retro",
+   "name": "Retro 70s",
+   "kind": "style",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "style": "retro"
+   },
+   "safe": "data.style = \"retro\". A warm faded grade over the pictures (warm soft-light wash, lifted blacks) and a rounded dark vignette from frame 0 until the end card; light grain; photos dissolve, no brand wipes. Every photo line has two flat offset shadows (accent, then deep accent) under the ink, the stressed word in ink over a deep-accent shadow; three racing stripes (accent, deep accent, light accent) draw in over the line (0.6 s, 0.08 s apart) and the words groove in from the left with a skew that straightens (0.7 s back.out). Brand-ground cards and the end card stay as usual. Best for cafés, diners, vintage shops, records, sweets.",
+   "source": "Queue (style packs: 'retro 70s'); the warm 70s throwback look of Canva and Edits retro templates — idea only, no template copied. CSS and code are our own.",
+   "differsFrom": "style.festive — festive is a warm slow look with falling snow and words settling out of a glow; retro is a faded 70s grade with a vignette, flat double offset shadows on the words, racing stripes and a skewed groove-in (and unlike text.wordart the shadows are on the whole line, flat, from the start — no word pops off the page).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
     "originality": 8
    },
    "added": "2026-11-28"
