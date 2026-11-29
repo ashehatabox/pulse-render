@@ -24,6 +24,7 @@ import { normalizeSpec, timingOf } from "./spec.js";
 import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 import { ensureFonts } from "./lang.js";
+import { applyClipEdits, expandStoryFilm } from "./story-film.js";
 
 const { values: args } = parseArgs({
   options: {
@@ -78,6 +79,8 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     const outer = fetchImpl;
     fetchImpl = async (url, init) => (url === local ? new Response(await readFile(made), { headers: { "content-type": "video/mp4" } }) : outer(url, init));
   }
+  // Footage beats that ask for a reframe or to play backwards (story film) get their own edited clip first.
+  ({ spec, mediaUrls, fetchImpl } = await applyClipEdits(spec, mediaUrls, fetchImpl, work));
   // Templates that have no sound of their own (the smoke test) skip the audio layer.
   const sound = spec.template !== "smoke-test" && process.env.PULSE_NO_AUDIO !== "1";
   const full = await buildProject(spec, work, mediaUrls, fetchImpl, sound ? { prepare: (f, dir) => prepareAudio(f, dir) } : {});
@@ -156,7 +159,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
 }
 
 async function local() {
-  const { spec, urls, fetchImpl } = await localMedia(normalizeSpec(JSON.parse(await readFile(args.spec, "utf8"))));
+  const { spec, urls, fetchImpl } = await localMedia(expandStoryFilm(normalizeSpec(JSON.parse(await readFile(args.spec, "utf8")))));
   const out = resolve(args.out ?? "out");
   if (spec.template === "prepare-footage") {
     const clips = await prepareFootage(spec, urls, fetchImpl);
@@ -178,7 +181,7 @@ async function fromPulse() {
   const started = Date.now();
   try {
     const manifest = await fetchManifest(args.manifest, args.render, secret);
-    const spec = normalizeSpec({ ...manifest.spec, renderId: args.render });
+    const spec = expandStoryFilm(normalizeSpec({ ...manifest.spec, renderId: args.render }));
     if (spec.template === "prepare-footage") {
       const clips = await prepareFootage(spec, manifest.media ?? {});
       for (const c of clips) {

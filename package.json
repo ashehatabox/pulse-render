@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "smoke": "node src/cli.js --spec test/fixtures/smoke-spec.json --out out/smoke",
-    "render": "node src/cli.js"
+    "render": "node src/cli.js",
+    "catalog": "node scripts/write-catalog.js"
   }
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { MOTION, KINDS, activeMotion, pickable, countsByKind } from "../src/motion-catalog.js";
+import { MOTION, KINDS, activeMotion, pickable, countsByKind, catalogJson } from "../src/motion-catalog.js";
 
 const director = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
 
@@ -69,8 +69,15 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /data\.pattern === "quote"/);
   assert.match(director, /b\.transition === "ink"/);
   assert.match(director, /b\.sparkle/);
+  assert.match(director, /data\.pattern === "story-film"/);
 });
 
 test("director template stays deterministic", () => {
   assert.doesNotMatch(director, /Math\.random|setTimeout|setInterval|transition:\s/);
+});
+
+test("motion-catalog.json (what Pulse's Director shops from) is up to date: run `npm run catalog`", () => {
+  const file = readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8");
+  assert.equal(file, catalogJson(), "src/motion-catalog.json is out of date; run `npm run catalog`");
+  assert.equal(JSON.parse(file).items.length, MOTION.length);
 });

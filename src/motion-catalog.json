@@ -1,0 +1,1842 @@
+{
+ "version": 1,
+ "count": 69,
+ "items": [
+  {
+   "id": "shot.macro",
+   "name": "Macro pull-back",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "macro",
+    "zoom": "1.3–1.8"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.hero",
+   "name": "Hero cut-out",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "hero"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.drift",
+   "name": "Drift (push / pan / pull / rise)",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "place",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "drift"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.iris",
+   "name": "Iris open",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "iris"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.parallax",
+   "name": "2.5D parallax lift",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "parallax"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.split",
+   "name": "Split screen",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "recipe": "split",
+    "media2": "<id>",
+    "labels": [
+     "a",
+     "b"
+    ]
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.statement",
+   "name": "Brand statement card",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal",
+     "bold"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "statement"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.stack",
+   "name": "Stacked big words",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "style": "stack"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.footage",
+   "name": "Owner footage",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "recipe": "footage"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.custom",
+   "name": "Custom per-video shot",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "custom",
+    "code": "<checked code>"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.end",
+   "name": "End card",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "end"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.dissolve",
+   "name": "Blur dissolve",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "place",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "transition": "dissolve"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.skew-wipe",
+   "name": "Skewed two-panel brand wipe",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "wipe",
+    "style": "editorial"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.bars",
+   "name": "Three slamming bars",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "transition": "wipe",
+    "style": "bold"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.circle",
+   "name": "Circle wipe",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "wipe",
+    "style": "playful"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.letterbox",
+   "name": "Letterbox",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic"
+    ],
+    "bestFor": [
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "style": "cinematic"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.rise",
+   "name": "Word rise from a mask with tilt",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "style": "editorial"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.punch",
+   "name": "Punch-in (scale 1.6 → 1)",
+   "kind": "text",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "style": "bold"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.pop",
+   "name": "Pop (bouncy, rotated)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "style": "playful"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.blur-fade",
+   "name": "Blur fade",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "style": "cinematic"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.stack",
+   "name": "Stacked words",
+   "kind": "text",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "style": "stack"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.underline",
+   "name": "Underline draw under the emphasis word",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "onScreen": "*word*"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.kicker-fade",
+   "name": "Kicker fade",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "kicker": "<text>"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.letter-drop",
+   "name": "Letter drop (end name)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "end"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.hairline",
+   "name": "Hairline draw",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "statement"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.corners",
+   "name": "Viewfinder corners",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product"
+    ]
+   },
+   "use": {
+    "style": "editorial"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.grain",
+   "name": "Film grain (stepped)",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "style": "cinematic"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.glow",
+   "name": "Accent glow",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {},
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.sweep",
+   "name": "Light sweep masked to the product",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "hero"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.brand-frame",
+   "name": "Brand frame (Canva kit PNG)",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "brandFrame": "<id>"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.logo",
+   "name": "Logo",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "logo": "<id>"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.captions",
+   "name": "Captions with the spoken word lit",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "captions": true
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.shade",
+   "name": "Top / bottom shade",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "people"
+    ]
+   },
+   "use": {},
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.editorial",
+   "name": "Editorial",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "style": "editorial"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.bold",
+   "name": "Bold",
+   "kind": "style",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "style": "bold"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.playful",
+   "name": "Playful",
+   "kind": "style",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "style": "playful"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.cinematic",
+   "name": "Cinematic",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic"
+    ],
+    "bestFor": [
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "style": "cinematic"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.minimal",
+   "name": "Minimal",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "style": "minimal"
+   },
+   "safe": "",
+   "source": "pulse-render #19–#26 (original)",
+   "differsFrom": null,
+   "scores": null,
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.pov-montage",
+   "name": "POV pinned-hook montage",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "pov-montage"
+   },
+   "safe": "Hook line ≤ 7 words, it stays pinned in the top 30% for the whole video; photo beats 1.4–3 s each (beats ≥ 2.4 s get a punch-in cut to the focus point halfway); hard cuts only; the end card unchanged.",
+   "source": "Trend: instagram.com/reel/Df0RR1qzfSE (bakery 'POV: you open your dream bakery', 11.7x median, Nov 2026) — idea only: one pinned hook line over hard-cut b-roll that speeds up toward the payoff. Our type, colours and the client's own photos.",
+   "differsFrom": "shot.drift — drift dissolves photo to photo with a new card each beat; this keeps one line pinned, cuts hard (no dissolves or wipes) and adds a same-photo punch-in cut so few photos still feel fast.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.time-roll",
+   "name": "Timestamp roll (day-in-the-life log)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "people",
+     "place",
+     "product"
+    ]
+   },
+   "use": {
+    "time": "8:10am",
+    "kicker": "<task>"
+   },
+   "safe": "Times come only from the plan (the owner's real schedule); ≤ 8 characters; the label ≤ 4 words; chip sits top-left in the headline zone; same time on the next beat → no roll; with the cinematic style the chip and card sit below the letterbox bars (audit run 4 fix: the bars hid the chip).",
+   "source": "Trend: instagram.com/reel/Df4yV9wKcEN (small-business 'morning as a full-time owner' log, 11.6x median, Nov 2026) — idea only: [time] + [task] markers that change per task block. Rebuilt as a brand chip whose digits roll like a flip clock.",
+   "differsFrom": "text.kicker-fade — the kicker fades in per beat; here one persistent chip stays on screen and only the characters that change roll up (odometer), with the task label wiping in beside the time.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.highlight",
+   "name": "Highlighter stroke behind the emphasis word",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "highlight",
+    "onScreen": "*word*"
+   },
+   "safe": "One emphasis word per line; the band is the accent with the CTA text colour on it (contrast checked in the template); drawn left→right in 0.55 s after the words land.",
+   "source": "Queue (text animations) — marker-highlight idea seen across Canva text animations and CodePen GSAP picks; code is our own.",
+   "differsFrom": "text.underline — a thin line draws under the word; here a full-height marker band wipes across the word and the word flips to ink-on-accent inside it (a clipped twin of the word, so no colour tween).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.zoom-through",
+   "name": "Zoom-through",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "zoom"
+   },
+   "safe": "Photo or clip on both sides; 0.28 s in (ease-in) + 0.5 s out (expo.out); 14 px blur at the peak; at most every other cut.",
+   "source": "Queue (transitions: zoom blur); the in-camera zoom transition is a staple of Instagram Edits' transition set (socialmediatoday.com/news/instagram-edits-video-editing-app-adds-transitions-granular-editing/749718/). Code is our own.",
+   "differsFrom": "transition.dissolve — the dissolve fades through blur in place; here the old photo rushes toward the camera (3D depth, not scale, so it stacks on any drift) and the new one lands out of the same rush.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.polaroid",
+   "name": "Print drop",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "polaroid"
+   },
+   "safe": "One photo; the print sits between 32% and 72% height (clear of the headline and captions); lands with a 1.15 overshoot, settles a few degrees off, exits upward at half length.",
+   "source": "Queue (shot recipes, video-shotcraft 'polaroid drop', Apache-2.0 idea); scrapbook print drops are common in bakery and cafe Reels. Code is our own.",
+   "differsFrom": "shot.hero — the hero floats a cut-out with a glow; here the whole photo becomes a white-bordered print that drops in tilted, lands, and settles on the brand ground.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.process-reveal",
+   "name": "Process → reveal",
+   "kind": "template",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "process-reveal"
+   },
+   "safe": "First photo beat carries the hook card (≤ 6 words) and it cuts out on the first cut; process beats 1.4–2.6 s, each cut into same-photo framings on a grid that tightens from ~0.95 s to ~0.5 s; the last photo beat is the reveal (≥ 3 s: close → eased pull-back, slow tilt, one glint, its card after 1 s). Hard cuts only, no wipes.",
+   "source": "Trend: instagram.com/reel/Df2xODXOc-y (nail tech 'come work with me', 47x median, Nov 2026; vidIQ watch: 14 hard cuts of 1–3 s, then a 7 s held reveal with a slow tilt and the light catching the gloss) — idea only, rebuilt with the client's photos, our type and colours. Code is our own.",
+   "differsFrom": "template.pov-montage — pov keeps one hook pinned for the whole video and adds a single punch-in per long beat; here the hook leaves at the first cut, every process beat is chopped into several framings on a beat grid that speeds up, and the video ends on a held reveal with a glint instead of cutting straight to the end card.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.loop",
+   "name": "Payoff-first loop",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "loop"
+   },
+   "safe": "Beat 0 is the payoff photo with its card; hard cuts with a small camera move each; the end card needs ≥ 2.6 s, because its last 0.55 s fades back to beat 0 exactly as frame 0 (photo, framing, shade, card), so a replay is seamless. Captions off on beat 0.",
+   "source": "Trend: instagram.com/reel/DgLB0ppTeM2 (7-ingredient bars, 7.2x median, Nov 25 2026; vidIQ watch: opens on the finished bar, 1 s hard cuts through the steps, ends on the same finished shot and cuts back to 0:00 so it loops) — idea only. Code is our own.",
+   "differsFrom": "template.pov-montage — pov pins one hook and ends on the end card; here each beat keeps its own card, there are no punch-ins, and the end card hands back to a pixel-matched copy of frame 0 (a frozen clone of the first card over the first photo) so Instagram's replay continues without a jump.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.break-open",
+   "name": "Break-open reveal",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "break",
+    "media": "<outside photo>",
+    "media2": "<inside photo>"
+   },
+   "safe": "Two photos of the same product, outside then inside (whole loaf → crumb, whole cookie → broken, closed box → open); the seam opens 0.75 s in, the halves part in 0.9 s (power3.inOut, ≤ 4° turn) and the inside photo settles from 1.22×. Beat ≥ 2.4 s. Falls back to drift without the second photo.",
+   "source": "Trend: instagram.com/reel/DgDOBJxKMab (tamale announcement, 7.4x median, Nov 22 2026: the hook is a close-up of the product broken open) — idea only, rebuilt as a split of the client's own photo. Code is our own.",
+   "differsFrom": "shot.split — split slides two photos in from opposite sides into a fixed side-by-side frame; here one photo holds whole, an accent seam draws down its middle, its own two halves part like a door and the second photo is underneath (one picture opening into another, not two pictures compared).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.callout",
+   "name": "Feature callout",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "callout": "<label ≤ 24 chars>",
+    "calloutXY": "{ label, x, y } on the photo, default the focus point"
+   },
+   "safe": "Label from the plan only (a real feature, ≤ 24 characters); only on steady photo shots (drift, macro, loop, reveal) of ≥ 1.8 s; skipped unless the point sits between 30% and 70% height, so headline and captions stay clear; the pill sits 17 units above or below the point inside the frame.",
+   "source": "Trend: instagram.com/reel/DgGONwKCsK_ (rapid-fire feature clips, each with a label snapped in beside the feature, Nov 23 2026) — idea only. Code is our own (SVG stroke draw + clip-path wipe).",
+   "differsFrom": "shot.split — split's labels are plain tags that fade in at fixed corners; here a dot pops on the exact detail with one ring ping, a leader line draws from it, and an accent pill wipes in from the line, all placed from the photo's focus point.",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.blackout",
+   "name": "Blackout cut",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "blackout"
+   },
+   "safe": "Three frames (0.1 s) of the brand ground over the cut, then a hard cut in with the new photo 32% over-exposed settling in 0.5 s (expo.out); sits above cards; at most every other cut; not used by pov-montage.",
+   "source": "Trend: Instagram Edits' 'blackout' video effect (socialmediatoday.com/news/edits-gets-ig-links-weekly-ideas-and-new-video-effects-features/809644/) — idea only, in the brand's ground colour instead of black. Code is our own.",
+   "differsFrom": "transition.dissolve — the dissolve cross-fades through blur; here there is no cross-fade at all: a beat of solid brand colour, then the new picture snaps in bright and finds its exposure.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.catalog",
+   "name": "Catalog rhythm",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "pattern": "catalog",
+    "chip": "<product name per beat>"
+   },
+   "safe": "One product per photo beat, an even rhythm of 1.8–2.4 s; hard cuts; every product gets the same slow push and its name chip (b.chip or the kicker, ≤ 28 characters, names only from the plan) at 59% height with a row of dots that fills one by one (no numbers drawn); only the first beat (hook) and the last product beat (the offer line) show a headline card. Whip or blackout cuts allowed between products.",
+   "source": "Trend: instagram.com/reel/Df-lKZJTE9v (glass ornament collection drop, Nov 20 2026; vidIQ watch: 8 products on hard cuts every ~2 s, the launch line on the first shot only, the last shot carries the closing line) and instagram.com/reel/DgFmlJ5uBYF (product-by-product rhythm, 19x) — idea only. Code is our own.",
+   "differsFrom": "template.pov-montage — pov pins one hook over cuts that speed up and punch in; here the rhythm stays even, the frame and push are identical for every product, and each product is named by a chip in a fixed spot while progress dots fill, so it reads as a lineup rather than a story.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.ask",
+   "name": "Question bubble + answer stamp",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "ask": "<a question customers really ask>",
+    "answer": "<short answer on a later beat>"
+   },
+   "safe": "b.ask ≤ 48 characters and only a question the owner says customers ask (never invented); the bubble sits at 55% height, left, clear of the headline and captions, and pops from its tail (LAND) with the words following; b.answer ≤ 14 characters, stamped in the accent at 47% height with a 4° tilt, held ≥ 1.2 s. Either can be used alone.",
+   "source": "Trend: instagram.com/reel/DgPwHDeRg-K (spoon-ring cart, 21x median, Nov 27 2026; vidIQ watch: opens on a viewer-style question 'You sell spoons in the park?', the answer 'Yea…' lands mid-video on the beat) — idea only, rebuilt as our own bubble (accent bar, brand font), not Instagram's comment sticker. Code is our own.",
+   "differsFrom": "text.kicker-fade — a kicker is a small label above the headline; here a question appears as a white speech bubble with a tail and an accent bar, and its answer comes back later as a big tilted accent stamp, so the video plays as a question and its reply.",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.whip",
+   "name": "Whip pan",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "whip"
+   },
+   "safe": "Photo or clip on both sides; 0.22 s fling (power3.in, 14% stretch, 16 px blur) with the new picture riding the same strip a frame-width behind, then a 0.5 s brake (expo.out); direction alternates; works on dissolve shots and on hard-cut patterns (catalog, process, loop); at most every other cut.",
+   "source": "Trend: the fast shelf pan in instagram.com/reel/Df9zow0hzuc (local shop showcase, 18x median, Nov 20 2026) and the whip transition in Instagram Edits' transition set (socialmediatoday.com/news/instagram-edits-video-editing-app-adds-transitions-granular-editing/749718/) — idea only. Code is our own.",
+   "differsFrom": "transition.skew-wipe — the brand wipe hides the cut behind two coloured panels; here no panel is used: the pictures themselves swing sideways on one strip with a motion stretch and blur, like a camera whipping from one product to the next (and unlike zoom-through, the move is lateral, not in depth).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.outline",
+   "name": "Outline → fill",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "outline"
+   },
+   "safe": "The line lands as a 0.03 em outline (photo ink, the emphasis word in the accent), then a filled twin wipes across it 0.75 s later in 0.7 s, so the outline is only a short beat and the line reads filled for the rest of its hold; over photos the shade stays on.",
+   "source": "Trend: Instagram Edits' text controls with a secondary colour around the text outline (gizbot.com, Edits templates update) and the queue's outline-to-fill idea — rebuilt as an animated wipe. Code is our own.",
+   "differsFrom": "text.highlight — highlight wipes a marker band behind one emphasis word; here the whole line arrives hollow (outline only) and a filled copy of the line wipes over it left to right, no band.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.snap",
+   "name": "Snap zoom on the detail",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "snap",
+    "zoom": "1.6–2.2"
+   },
+   "safe": "One photo with a real detail at the focus point; holds wide on a slow push for 40% of the beat (0.8–1.4 s), snaps in to 1.85× in 0.32 s (back.out 1.3, a 5 px blur peak), then holds close; beat ≥ 2.6 s; falls back to the footage or a card without a photo.",
+   "source": "Queue (shot recipes: video-shotcraft 'snap zoom', Apache-2.0 idea); the snap-in to a detail is a staple of the fast product Reels scouted this week (e.g. instagram.com/reel/DgBqvNDpJGn). Code is our own.",
+   "differsFrom": "shot.macro — macro opens close and slowly pulls back; here the photo starts wide and the camera snaps in fast to the detail with a blur peak and a small overshoot (and unlike the pov-montage punch-in, it is a visible camera move, not a cut).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.pingpong",
+   "name": "Ping-pong cut",
+   "kind": "template",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "pingpong"
+   },
+   "safe": "The last photo beat is the finished product (the payoff); every earlier photo beat alternates its own framing (0.7 s, wide then close on the focus) with a 0.45 s flash of the payoff photo, hard cuts only; the first beat carries the hook card, process beats show no card, the payoff holds ≥ 3 s with an eased settle and its card. Whip, blackout or bounce cuts allowed between beats.",
+   "source": "Trend: instagram.com/reel/DgPqGnTosJu (crochet keychain packing, 14x median, Nov 27 2026: fast cuts alternating a process close-up and the finished product under one line) and instagram.com/reel/DgSQ-EehapG (handmade quilted clothing, 9.7x, Nov 28: quick cuts between stages of production and finished pieces) — idea only. Code is our own.",
+   "differsFrom": "template.process-reveal — process-reveal chops each process photo into tighter and tighter framings and shows the finished product only once at the end; here the finished product flashes in on every other cut from the first second (a promise repeated), on a steady 0.7 / 0.45 s ping-pong, and the end holds it without the glint.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.wordmask",
+   "name": "Word window dive",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "wordmask",
+    "word": "<one word ≤ 10 letters>"
+   },
+   "safe": "One word (b.word, else the *emphasis* word, else the first word of the line; ≤ 10 letters, upper case, from the plan) fills ~82% of the width at 47% height on the brand ground with the photo seen through its letters and a thin accent rim; it lands (1.16 → 1, 0.8 s), holds ≥ 1.3 s to be read, then the word rushes past the camera toward its thickest letter stroke (scale 9, 0.6 s power3.in) while the ground melts away (0.42 s) into the full photo. Beat ≥ 2.4 s; the beat shows no card (the word is the text). Works as frame 0 (a strong thumbnail).",
+   "source": "Trend: instagram.com/reel/DgDeHumpHdv (skincare 'Hand-made' one-word hook, 63x median, Nov 19 2026: a single huge word over a close-up) + the queue's 'mask wipe through text' (video-shotcraft idea, Apache-2.0). Code is our own (SVG mask + canvas search for the dive point).",
+   "differsFrom": "shot.stack — stack punches huge words in as solid type over a card; here one word is a window cut out of the brand ground, the photo is only visible through its letters, and the shot ends by flying through a letter into the photo (the text becomes the transition).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.countdown",
+   "name": "Countdown to the reveal",
+   "kind": "text",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "countdown": 3
+   },
+   "safe": "Only when the plan sets b.countdown (2–5) on the beat before a reveal; the numbers tick in the last part of the beat (0.34–0.5 s each) so the cut lands on 'go'; each numeral punches in (1.55 → 1, power4.out) inside a dark disc while an accent ring redraws; centred at 50% height (clear of the headline and captions), gone 0.1 s before the cut. Not a claim: it counts beats, nothing else.",
+   "source": "Trend: instagram.com/reel/Df48X9WKyTC (knitwear 'yarn → sweater' transition edit, 66.7x median, Nov 18 2026; vidIQ watch: the maker counts '1, 2, 3' on the beat and the one cut lands on the reveal) — idea only, rebuilt as an on-screen count in our type and colours. Code is our own.",
+   "differsFrom": "text.time-roll — time-roll keeps a chip of the owner's real clock times that rolls like an odometer per task block; here a short count ticks down on the beat in a ring at the centre and vanishes on the cut, building anticipation for the next shot.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.bounce",
+   "name": "Bounce land",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "bounce"
+   },
+   "safe": "Photo or clip on both sides; hard cut, the new picture drops 3% while stretched to 109% tall, squashes to 106% wide in 0.14 s (power2.in) and settles with back.out(2.2) in 0.5 s; it runs on a wrapper so the shot's own move continues, and both stretch and squash stay ≥ 100% so no ground shows. At most every other cut.",
+   "source": "Trend: Instagram Edits' 'bounce' video effect (socialmediatoday.com/news/edits-gets-ig-links-weekly-ideas-and-new-video-effects-features/809644/) — idea only. Code is our own.",
+   "differsFrom": "transition.blackout — blackout dips to brand colour and snaps in over-exposed; here there is no dip or flash: the new picture itself lands with a small physical squash-and-settle, like it was dropped into the frame (and unlike text.pop, it moves the whole picture, not the words).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.typewriter",
+   "name": "Typewriter with caret",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "textFx": "type"
+   },
+   "safe": "The beat's line types on at ~0.035 s a letter (+0.06 s between words) behind a thin accent caret that rides the newest letter, then blinks twice and goes; keep lines ≤ 6 words so typing ends inside 1.2 s; not on beat 0 (frame 0 stays a finished frame).",
+   "source": "Queue (text animations: typewriter); the typing reveal is common in Canva text animations and CodePen GSAP picks. Code is our own.",
+   "differsFrom": "text.rise — rise lifts whole words out of a mask with a tilt; here nothing moves: letters appear one at a time in place with a caret leading them, like the line is being written live.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.recap",
+   "name": "Moments recap → grid",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "recap",
+    "chip": "<the owner's month, day or step per beat>"
+   },
+   "safe": "Beat 0 carries the hook card (e.g. the plan's own 'I thought this year was quiet…'); then one photo per beat at ~1 s (0.8–1.4 s), hard cuts, a small push that alternates in/out; each moment's label (b.chip ≤ 14 characters, only real months/days from the owner) rises big in the brand italic at 60% height with an accent tick and a soft dark scrim, and cuts away with its picture; the last photo beat (≥ 3.5 s) becomes a grid of every moment as white-bordered prints (3 columns, 33–69% height) landing one after another (0.09 s apart, LAND), then breathing under the closing card. Needs ≥ 4 moments.",
+   "source": "Trend: 'I feel like I haven't done much this year' year-recap Reels (e.g. instagram.com/reel/DfnKK0av0w-, 480K views, spotted Nov 20 2026 in chatfuel.com/blog/instagram-reels-trends: opening line over the first clip, then one ~1 s clip per month labelled with the month, cut on the beat) — idea only, no song; the grid payoff is the queue's 'grid mosaic assemble' (video-shotcraft idea, Apache-2.0). Code is our own.",
+   "differsFrom": "template.catalog — catalog runs an even ~2 s product lineup with a name chip in a pill and progress dots; here the cuts are twice as fast, each moment is labelled by a big italic date word rising out of a mask (no pill, no dots), and the video pays off by putting every moment back on screen at once as a grid of prints.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.peek",
+   "name": "Peek teaser → open",
+   "kind": "template",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "peek"
+   },
+   "safe": "Beat 0 carries the tease card (≤ 5 words, no product name); every photo beat but the last is seen only through a band 16–20% tall (centred 43–51% height, a different one each cut) with the photo at 1.5× panning behind it and two accent lines on the band's edges; hard cuts, 1.2–1.8 s each, no cards. The last photo beat holds the band 0.4 s, then the band opens to the full frame in 0.9 s (power3.inOut) while the photo settles 1.5 → 1.06, and its card (the offer, from the plan) lands at +1.3 s. Leak or blackout cuts allowed (a leak stays inside the bands).",
+   "source": "Trend: 'The Black Friday story reveal' (e.g. tiktok.com/@indigo.ca/video/7710295695953251602, 425K views, week of Nov 23 2026, per chatfuel.com/blog/instagram-reels-trends: a short story that hides the brand and product until the last beat, then the offer) — idea only, rebuilt as glimpses of the client's own photos. Code is our own.",
+   "differsFrom": "shot.iris — iris opens one shot through a growing circle; here the whole video withholds the picture behind a narrow moving band (glimpses, not an opening), and only the final shot opens the band to full frame with the offer.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.toggle",
+   "name": "Switch flips on",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "place",
+     "product"
+    ]
+   },
+   "use": {
+    "toggle": "<short label, e.g. 'Holiday hours'>"
+   },
+   "safe": "b.toggle ≤ 26 characters, the plan's own words for something that is really on (hours, pre-orders, a new service); a white settings row at 44% height (10 units from each side, clear of the headline and captions) pops in (0.45 s), 0.6 s later the knob slides with a small stretch (back.out 1.6) and the track fills with the accent, the row nods once; it leaves at the card's exit (0.25 s ease-in). On beat 0 the row is already there (frame 0) and flips at 0.6 s.",
+   "source": "Trend: 'Toggle on' news-alert hook (e.g. instagram.com/reel/De1zHpsRXMa, 68K views, listed in chatfuel.com/blog/instagram-reels-trends, Nov 2026: an animated ON switch announces holiday hours / a new service) — idea only, rebuilt as our own row (brand font, accent track), not any app's UI. Code is our own.",
+   "differsFrom": "text.ask — ask pops a speech bubble with a question and stamps an answer later; here a settings-style row with a real switch flips from off to on (a state change, no question or reply), which reads as 'now available'.",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.leak",
+   "name": "Light leak flash",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "leak"
+   },
+   "safe": "Photo or clip on both sides; a soft warm-white + accent light (two radial glows, screen blend, no rainbow) drifts in over 0.5 s (power1.in) while the old picture flares to 145%, the cut lands at the peak, the new picture starts 138% bright and settles in 0.7 s (expo.out) as the light drifts off; in template.peek the light stays inside the bands. Not in pov-montage; at most every other cut.",
+   "source": "Queue (transitions: light-leak flash); light-leak transitions are a staple of Instagram Edits' and Canva's transition sets — idea only. Code is our own (CSS radial gradients, no footage overlay).",
+   "differsFrom": "transition.blackout — blackout dips to solid brand colour for three frames and snaps in over-exposed; here there is no dip: a moving warm light washes over the old picture, hides the cut at its brightest point and drifts off the new one.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.circle",
+   "name": "Hand-drawn circle around the word",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "circle",
+    "onScreen": "*word*"
+   },
+   "safe": "One emphasis word; an accent loop (stroke ≈ 0.75 units, round caps) is drawn around it in 0.65 s (power2.inOut) after the words land, overshooting its own start like a pen; the word's mask opens only while the loop shows and the word gets 0.14 em air each side. Editorial, cinematic and minimal only (playful and bold already box the word; there it falls back to their own emphasis).",
+   "source": "Queue (text animations: circle-around the key word); the marker-circle note is common in Canva text animations and CodePen SVG stroke demos — idea only. Code is our own (SVG path, pathLength 1, stroke-dashoffset).",
+   "differsFrom": "text.underline — underline draws a straight line under the word; here a loose hand-drawn loop encircles the whole word (and unlike text.highlight, nothing fills behind it).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.behind",
+   "name": "Word behind the subject",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "behind",
+    "word": "<one word ≤ 10 letters>",
+    "word2": "<optional second word>"
+   },
+   "safe": "One photo whose subject has a clear top edge between 24% and 72% of the frame (checked at render, else a drift); the subject is cut out of its own photo (rembg, whole frame) and sits exactly on it. One word (b.word, else the *emphasis* word, ≤ 10 letters, upper case, from the plan) in the brand's bold body font, ~86% wide, dark (brand ground) over a bright room or light over a dark one (measured above the subject); it rises out of the subject's top edge (0.9 s, expo.out) so the subject covers its lower ~40%, holds ≥ 1.5 s, can swap once for b.word2 (old word sinks 0.42 s, new rises), then sinks back behind the subject (0.45 s power3.in). The beat shows no card (the word is the text). Works as frame 0.",
+   "source": "Trend: the 'Goodbye 2026 / Welcome 2027' and 'Goodbye November, Welcome December' text-behind-subject edits (e.g. instagram.com/reel/DgP7OXlIxgP, CapCut/Edits tutorial, Nov 2026: bold year text behind the subject that fades into the new year) — idea only, no template, song or text copied. Code is our own (SVG text between the photo and its rembg cut-out).",
+   "differsFrom": "shot.wordmask — wordmask cuts the word out of the brand ground so the photo is seen only through its letters, then dives through a letter; here the photo stays whole and the word stands inside the scene, between the room and the subject, rising out of and sinking back behind the subject (and unlike shot.parallax, the cut-out is used for depth with type, not a 2.5D move).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.quote",
+   "name": "Quote builds across cuts",
+   "kind": "template",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "quote",
+    "onScreen": "<the next line of the quote per photo beat>",
+    "quoteBy": "<who said it>"
+   },
+   "safe": "Only the owner's own words (or a real customer's with their OK); each photo beat's b.onScreen is the next line (≤ 6 words, ≤ 5 lines in all); hard cuts 1.8–2.6 s with a small move each; the block sits in the headline zone (top 10%–30%) under an accent opening mark, its size shrinks with the line count and the longest line so each line fits on one row; a new line rises from its mask (0.6 s power4.out) while the earlier ones step back to 62%; on the last line (≥ 3 s) the whole quote lights up again and data.quoteBy (≤ 32 characters) lands under it; the lines leave upward (ease-in) before the end card. Ink, leak, whip or blackout cuts allowed.",
+   "source": "Trend: the inspirational-line-over-product-cuts Reels scouted run 4 (e.g. instagram.com/reel/Df2JFK1MXJ1, ceramic cups, 5.7x median, Nov 18 2026: a long line held over rapid product cuts) — idea only, rebuilt so the line is revealed line by line, one per cut. Code is our own.",
+   "differsFrom": "template.pov-montage — pov keeps one short hook pinned and unchanged over cuts that speed up; here the text grows: every cut adds the next line of one longer quote, earlier lines stay (dimmed while the new one is read), and the full quote is lit and signed at the end.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.spotlight",
+   "name": "Spotlight onto the detail",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "spotlight"
+   },
+   "safe": "One photo with a real detail at the focus point (kept between 30% and 70% height); the room dims to ~66% black around a soft circle of light (radius 17 units, 13 on wide frames) that starts on the far side, glides onto the detail in 1.3 s (power2.inOut), opens 12% as it lands and keeps breathing wider; the dim lifts (0.35 s ease-in) before the shot leaves. The card above reads better on the dimmed room. Beat ≥ 2.8 s.",
+   "source": "Queue (shot recipes: video-shotcraft 'spotlight', Apache-2.0 idea). Code is our own (one radial-gradient layer moved with transforms).",
+   "differsFrom": "shot.iris — iris opens a circle onto a hidden photo while it settles; here the whole photo is visible from the start and a moving pool of light travels across a dimmed room to the detail (attention is guided, nothing is revealed), and unlike overlay.callout no marker or label is drawn.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.ink",
+   "name": "Ink edge wipe",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "ink"
+   },
+   "safe": "Photo or clip on both sides; the new picture is painted in behind a slanted, wobbly edge (fixed sine wobble, no randomness) led by a 6%-wide band of the accent, sweeping across in ~0.6 s (power2.inOut) and finishing on the beat while the old picture is still underneath; direction alternates with whip; works on dissolve shots and hard-cut patterns. At most every other cut.",
+   "source": "Queue (transitions: ink/brush mask wipe); brush and torn-edge reveals are common in Canva's and Instagram Edits' transition sets — idea only. Code is our own (clip-path polygon driven by a tween).",
+   "differsFrom": "transition.skew-wipe — the brand wipe covers the whole frame with two straight skewed panels and hides the cut; here nothing covers the frame: the new picture itself is revealed behind a ragged painted edge with only a thin accent stroke at the front (and unlike transition.circle, the edge is organic and travels sideways).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.sparkle",
+   "name": "Sparkle on the detail",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "sparkle": true
+   },
+   "safe": "Only when the plan sets b.sparkle on a steady photo shot (drift, macro, snap, reveal, catalog, loop, ping-pong payoff, spotlight, peek opening, quote) of ≥ 1.8 s with the focus point between 32% and 68% height; three accent four-point stars (7, 3.8 and 4.8 units, thin white rim, soft glow) pop in one after another around the detail (back.out, 0.14 s apart), twinkle once, and spin away before the shot leaves. Placed, not scattered: never more than three, never over the headline or captions.",
+   "source": "Queue (overlays: Lottie layer — sparkle); the twinkle accent is common in LottieFiles' free library (Lottie Simple License) and Canva stickers — idea only, our own SVG and timing, no Lottie file used.",
+   "differsFrom": "overlay.callout — the callout marks a detail with a dot, a ring ping, a leader line and a label; here there is no text or line: three small stars twinkle beside the detail to say 'look how good this is' (and unlike the process-reveal glint, nothing sweeps across the photo).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.story-film",
+   "name": "Story film: three scenes, one arc",
+   "kind": "template",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "pattern": "story-film",
+    "story": "{ intro, scenes: [{ media, name, line, voiceover, move, from, reverse, crop }], callback }"
+   },
+   "safe": "25–35 s. Intro (≈4 s) on a macro of the hero material with a 2–3 word mood line; 1–4 scenes (5–7 s each), each one clip whose only motion is a camera move over a real-looking photo (the person stays frozen, hands still or out of frame, the product is the subject), kicker = the item's name, headline = its selling line with one emphasis word, voice says both; a callback card naming the items; the end card. One distinct camera move per scene (the render refuses two scenes with the same b.move); scene light follows the arc (bright first, dark or sunset last); cuts go zoom → whip → blackout, no brand wipes. A scene may reframe its clip (crop: x, y 0–1, scale 1–3, e.g. to raise the camera) and play it backwards (reverse, only when nothing in it shows time's direction); a scene whose media is a photo becomes a Director photo shot (drift, parallax, snap, macro in turn) at no extra cost. Words only from the plan.",
+   "source": "Our own: the Terrera FW26 demo film (2026-11-28), approved by Abdallah after three rounds of remarks; rules in the project doc claude/story-film-style-spec.md. Code is our own.",
+   "differsFrom": "template.catalog — catalog is an even ~2 s lineup of photos with a name chip and progress dots; here there are only a few long scenes, each an AI camera move over one photo, tied together as one small story (intro mood line, name + selling line per scene, a callback card), with its own cut order and clip reframing.",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  }
+ ]
+}
