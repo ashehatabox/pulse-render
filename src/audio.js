@@ -287,12 +287,23 @@ export function whisperModel(language) {
   return l === "en" ? { model: process.env.WHISPER_MODEL ?? "base.en", language: "" } : { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }
 
-export async function whisperWords(file, language = "en") {
+/** The words in a file and the language they were read in (the one given, or the one whisper heard for "auto"). */
+export async function whisperHeard(file, language = "en") {
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
   const w = whisperModel(language);
   const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true, full: true });
   const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
-  return JSON.parse(line).words;
+  const r = JSON.parse(line);
+  return { words: r.words, language: heardLanguage(r.language, language) };
+}
+
+/** The language a clip was read in: what whisper reports, else what was asked, else English. */
+export function heardLanguage(reported, asked) {
+  return lang(reported) || lang(asked) || "en";
+}
+
+export async function whisperWords(file, language = "en") {
+  return (await whisperHeard(file, language)).words;
 }
 
 async function download(url, file, fetchImpl) {

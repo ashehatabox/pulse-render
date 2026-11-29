@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { prepareAudio, muxAudio, levelTrim, whisperWords } from "./audio.js";
+import { prepareAudio, muxAudio, levelTrim, whisperHeard, heardLanguage } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
@@ -143,14 +143,15 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
     await footageSheet(file, sheet, info.durationSeconds);
-    const words = info.hasAudio ? realWords(
-          await whisperWords(file, spec.data?.sourceLanguage).catch((e) => {
-            // No words means no captions or word cuts for this clip: say so in the run's log.
-            console.error(`Couldn't read the words in ${m.id}: ${e instanceof Error ? e.message : e}`);
-            return [];
-          }),
-        ) : [];
-    out.push({ id: m.id, file, sheet, seconds: info.durationSeconds, width: info.width, height: info.height, hasAudio: info.hasAudio, words, scenes: await sceneTimes(file, work, m.id) });
+    const heard = info.hasAudio
+      ? await whisperHeard(file, spec.data?.sourceLanguage).catch((e) => {
+          // No words means no captions or word cuts for this clip: say so in the run's log.
+          console.error(`Couldn't read the words in ${m.id}: ${e instanceof Error ? e.message : e}`);
+          return { words: [], language: heardLanguage("", spec.data?.sourceLanguage) };
+        })
+      : { words: [], language: heardLanguage("", spec.data?.sourceLanguage) };
+    // The language the clip was read in goes back to Pulse, so the edit render gets the right captions (data.language).
+    out.push({ id: m.id, file, sheet, seconds: info.durationSeconds, width: info.width, height: info.height, hasAudio: info.hasAudio, words: realWords(heard.words), language: heard.language, scenes: await sceneTimes(file, work, m.id) });
   }
   return out;
 }

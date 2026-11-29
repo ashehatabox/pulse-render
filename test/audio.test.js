@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -435,4 +435,12 @@ test("talking fixture: type 3, footage beats with their own sound and jump-cut p
   assert.equal(spec.data.footageAudio, true);
   assert.ok(spec.data.beats.filter((b) => b.visual === "footage").length >= 3);
   assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
+});
+
+test("heardLanguage: what whisper heard, else what was asked, else English", () => {
+  assert.equal(heardLanguage("ar", "auto"), "ar");
+  assert.equal(heardLanguage("", "hi"), "hi");
+  assert.equal(heardLanguage("", "auto"), "en");
+  assert.equal(heardLanguage(undefined, undefined), "en");
+  assert.equal(heardLanguage("zh", "zh-TW"), "zh");
 });
