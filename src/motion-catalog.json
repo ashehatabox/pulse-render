@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 104,
+ "count": 106,
  "items": [
   {
    "id": "shot.macro",
@@ -1131,6 +1131,75 @@
     "brand": 8,
     "originality": 9,
     "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.sweep",
+   "name": "Before/after sweep",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "sweep",
+    "media": "<before photo>",
+    "media2": "<after photo>",
+    "labels": [
+     "Before",
+     "After"
+    ]
+   },
+   "safe": "Two real photos of the same thing, before and after (best framed alike). The before holds ~0.9 s, then a white divider with a round handle slides left to right in 0.8–1.4 s (power2.inOut) and the after photo is uncovered behind it; a dark \"Before\" pill (right) gives way to an accent \"After\" pill (left). Beat ≥ 3 s. Falls back to drift without the second photo.",
+   "source": "The classic before/after slider (pulse-render templates/before-after); rebuilt in the Director for Abdallah's request of 2026-11-29: keep both reveal options and let the Director choose. Code is our own.",
+   "differsFrom": "transition.ink — ink paints the next picture in on a cut with a wobbly accent edge; here both photos share one beat, a straight white divider with a handle uncovers the after photo, and Before/After pills name each side (and unlike shot.split, nothing is shown side by side).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.tag",
+   "name": "Before/After tag",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "bold",
+     "minimal",
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "tag": "<Before | After | Now… ≤ 14 chars>"
+   },
+   "safe": "A small pill low on the picture for the whole beat: words with after/now/today sit left in the accent, others right in dark. Only on photo beats; the sweep shot draws its own pair.",
+   "source": "Before/after reels keep a persistent label on each side (pulse-render templates/before-after). Code is our own.",
+   "differsFrom": "template.catalog — the catalog's name chip names a product mid-left in the accent on every product beat with progress dots; this pill is a fixed before/after label at the bottom, dark or accent by meaning, with no dots.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-11-28"
   },
