@@ -11,7 +11,8 @@
 //   4. Mix: lines placed on their beats, music ducked about 9 dB under the
 //      voice (keyed to the line times), fades, two-pass loudnorm to -14 LUFS
 //      and -1.5 dB true peak.
-//   5. Words: faster-whisper word times, laid onto the script's own words, so
+//   5. Sound effects (optional, `data.sfx`): earshot sounds on the cuts, see src/sfx.js.
+//   6. Words: faster-whisper word times, laid onto the script's own words, so
 //      captions show what was written and light up when it is spoken.
 
 import { spawn } from "node:child_process";
@@ -23,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, realWords } from "./footage.js";
 import { endsClause, endsSentence, lang, noSpaces, splitWords } from "./lang.js";
+import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const MUSIC = JSON.parse(readFileSync(join(HERE, "music.json"), "utf8"));
@@ -208,7 +210,7 @@ export function duckExpression(spans = [], duckDb = 9) {
  * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
  * files in order, then the music (if any). Output label [mix].
  */
-export function mixGraph({ voices = [], music = null, duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2 }) {
+export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6 }) {
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
@@ -231,15 +233,28 @@ export function mixGraph({ voices = [], music = null, duration, duckDb = 9, fade
     );
     m = "[mus]";
   }
-  if (vo && m) f.push(`${vo}${m}amix=inputs=2:normalize=0:dropout_transition=0,atrim=end=${D}[mix]`);
-  else if (vo) f.push(`${vo}anull[mix]`);
-  else if (m) f.push(`${m}anull[mix]`);
-  else return null;
+  // Sound effects (src/sfx.js): each on its moment, under the voice and music, a little lower while a line is spoken.
+  let fx = null;
+  if (sfx.length) {
+    const k = voices.length + (music ? 1 : 0);
+    const spans = voices.map((v) => [v.at, v.at + v.seconds]);
+    sfx.forEach((s, i) => {
+      const ms = Math.max(0, Math.round(s.at * 1000));
+      f.push(`[${k + i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[s${i}]`);
+    });
+    const ins = sfx.map((_, i) => `[s${i}]`).join("");
+    f.push(`${ins}amix=inputs=${sfx.length}:normalize=0:dropout_transition=0,apad=whole_dur=${D},atrim=end=${D},volume=${fix(round(sfxVolume, 0.01))},volume='${duckExpression(spans, sfxDuckDb)}':eval=frame[fx]`);
+    fx = "[fx]";
+  }
+  const parts = [vo, m, fx].filter(Boolean);
+  if (parts.length === 0) return null;
+  if (parts.length === 1) f.push(`${parts[0]}anull[mix]`);
+  else f.push(`${parts.join("")}amix=inputs=${parts.length}:normalize=0:dropout_transition=0,atrim=end=${D}[mix]`);
   return f.join(";");
 }
 
-function inputsFor(voices, music) {
-  return [...voices.flatMap((v) => ["-i", v.file]), ...(music ? ["-i", music.file] : [])];
+function inputsFor(voices, music, sfx = []) {
+  return [...voices.flatMap((v) => ["-i", v.file]), ...(music ? ["-i", music.file] : []), ...sfx.flatMap((s) => ["-i", s.file])];
 }
 
 /**
@@ -254,7 +269,7 @@ export function ceiling(truePeak = -1.5) {
 export async function renderMix(plan, outFile, { lufs = -14, truePeak = -1.5 } = {}, runImpl = run) {
   const graph = mixGraph(plan);
   if (!graph) return null;
-  const ins = inputsFor(plan.voices, plan.music);
+  const ins = inputsFor(plan.voices, plan.music, plan.sfx);
   const target = `I=${lufs}:TP=${truePeak}:LRA=11`;
   const pass1 = await runImpl("ffmpeg", ["-hide_banner", "-nostats", ...ins, "-filter_complex", `${graph};[mix]loudnorm=${target}:print_format=json[o]`, "-map", "[o]", "-f", "null", "-"], { quiet: true });
   const json = pass1.slice(pass1.lastIndexOf("{"), pass1.lastIndexOf("}") + 1);
@@ -412,11 +427,17 @@ export async function prepareAudio(full, workDir, deps = {}) {
   // The waveform reads these; a template can't analyse sound itself.
   if (own) spec.audio.levels = await (deps.levels ?? audioLevels)(voices[0].file, 30, voices[0].seconds);
 
-  if (voices.length === 0 && !music) return { spec, mix: null };
+  // Sound effects on the beats' cuts (earshot, free, on the runner). Off unless the spec asks.
+  const cues = planSfx(timed.beats, data.sfx, duration);
+  const { sfx, warning } = await renderSfx(cues, dir, deps.sfx ?? {});
+  if (warning) console.warn(warning);
+  if (cues.length) spec.audio.sfx = { kit: sfxOptions(data.sfx)?.kit ?? null, cues: sfx.map((s) => ({ sound: s.sound, role: s.role, cut: s.cut })), warning };
+
+  if (voices.length === 0 && !music && sfx.length === 0) return { spec, mix: null };
   const mixFile = join(dir, "mix.wav");
   spec.audio.mix = "assets/mix.wav";
   const loud = data.loudness ?? {};
-  await renderMix({ voices, music, duration, duckDb: Number(data.music?.duckDb ?? 9) }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9) }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
   return { spec, mix: mixFile };
 }
 
