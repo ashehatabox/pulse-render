@@ -3557,14 +3557,27 @@
         const s0 = B[loadBeats[0]].start;
         if (s0 <= 0.01) tl.set(chip, { opacity: 1 }, 0);
         else tl.fromTo(chip, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.5, ease: IN, immediateRender: false }, s0 + 0.1);
+        // Step values per picture (1% … 100%). Inside each picture the bar keeps creeping a little (linear) towards the next
+        // step, so it never looks stuck on a long shot; on the cut it jumps the rest of the way.
+        const T = loadBeats.map((_, k) => (k === N - 1 ? 100 : Math.round(1 + (99 * k) / (N - 1))));
         let prevP = 1;
         loadBeats.forEach((bi, k) => {
-          if (k === 0) return;
-          const target = k === N - 1 ? 100 : Math.round(1 + (99 * k) / (N - 1));
           const at = B[bi].start + 0.08;
-          tl.fromTo(val, { p: prevP }, { p: target, duration: 0.55, ease: "power3.out", immediateRender: false, onUpdate: show }, at);
-          prevP = target;
-          if (k === N - 1) tl.fromTo(bat, { scale: 1 }, { scale: 1.1, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, at + 0.55);
+          if (k > 0) {
+            tl.fromTo(val, { p: prevP }, { p: T[k], duration: 0.55, ease: "power3.out", immediateRender: false, onUpdate: show }, at);
+            prevP = T[k];
+          }
+          if (k === N - 1) {
+            tl.fromTo(bat, { scale: 1 }, { scale: 1.1, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, at + 0.55);
+            return;
+          }
+          const from = k > 0 ? at + 0.55 : Math.max(0, at);
+          const until = B[loadBeats[k + 1]].start + 0.08;
+          if (until - from > 0.3) {
+            const creep = Math.round(T[k] + 0.55 * (T[k + 1] - T[k]));
+            tl.fromTo(val, { p: T[k] }, { p: creep, duration: until - from, ease: "none", immediateRender: false, onUpdate: show }, from);
+            prevP = creep;
+          }
         });
         tl.to(chip, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(s0 + 0.8, endAt - 0.3));
       }
