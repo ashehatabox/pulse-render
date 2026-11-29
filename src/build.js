@@ -83,13 +83,16 @@ export function beatImages(spec, lead = 0.6) {
   return beats
     .map((b, i) => {
       if (!isImage(b)) return "";
-      const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
+      // shot.unwrap hard-cuts to its wrapping paper on the beat, so its photo must not start early (it would show before the paper).
+      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : lead));
       const until = i === lastImage && holdToEnd ? D : Number(b.start) + Number(b.seconds);
       const len = Math.max(0.1, until - start);
       const one = `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
       // A split screen's second photo (the Director's "split" recipe).
       const two = b.media2 && files[b.media2] && kinds[b.media2] === "image" ? `\n      <img id="bi${i}b" class="pic pic2 clip" src="${files[b.media2]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${61 + i}" />` : "";
-      return one + two;
+      // shot.triptych's third photo.
+      const three = b.media3 && files[b.media3] && kinds[b.media3] === "image" ? `\n      <img id="bi${i}c" class="pic pic3 clip" src="${files[b.media3]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${101 + i}" />` : "";
+      return one + two + three;
     })
     .filter(Boolean)
     .join("\n      ");

@@ -80,6 +80,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.transition === "clock"/);
   assert.match(director, /b\.recipe === "rack"/);
   assert.match(director, /festive: \{/);
+  assert.match(director, /b\.recipe === "unwrap"/);
+  assert.match(director, /data\.loading === "string"/);
+  assert.match(director, /b\.recipe === "triptych"/);
+  assert.match(director, /b\.textFx === "beat"/);
+  assert.match(director, /b\.loupe/);
 });
 
 test("director template stays deterministic", () => {

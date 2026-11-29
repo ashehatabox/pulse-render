@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 79,
+ "count": 84,
  "items": [
   {
    "id": "shot.macro",
@@ -2120,6 +2120,169 @@
     "brand": 8,
     "originality": 8,
     "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.unwrap",
+   "name": "Wrapping-paper tear reveal",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "unwrap"
+   },
+   "safe": "Not on the first beat (paper is a weak thumbnail) and not with a b.transition. On the beat the frame hard-cuts to wrapping paper in the brand accent (soft white diagonal stripes, gentle shading); at 0.32 s a jagged tear across the middle gives a little (1.2%), at 0.5 s the halves are pulled apart (0.55 s power2.in: top up and tilting −7°, bottom down +5°) with a cream torn-fibre edge and a soft shadow, and the photo underneath settles out of a slight brightness lift. The headline waits until the paper is gone (t0 + 1.0 s). The photo starts on its beat (no early dissolve under the paper). Beat ≥ 2.6 s; once a video. Best for gifts, new arrivals, December drops.",
+   "source": "Trend: the late-Nov 2026 'Christmas wrapping-paper reveal' Reels (hand or camera tears through paper to reveal the item, 6–12 s; listed in newengen.com/insights/instagram-trends, updated Nov 27 2026) — idea only: a tear through paper as the reveal. Our accent paper, our code (clip-path polygons with a seeded jagged edge); the client's own photo.",
+   "differsFrom": "shot.break-open — break-open splits the product photo itself along a seam and its halves part onto a second inside photo; here nothing of the photo breaks: a separate sheet of brand paper covers the frame and is torn open to reveal one photo (and unlike transition.ink, the edge is a torn paper sheet pulled apart in two halves, not a brush edge painting the next picture in).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.loading",
+   "name": "Loading bar across the cuts (1% → 100%)",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "loading": "<plan label>"
+   },
+   "safe": "data.loading = a short label from the plan (≤ 18 characters, e.g. 'Christmas mode', 'Holiday menu'). Needs ≥ 3 picture beats; not with time-roll chips or the story film. A white battery-style bar (accent fill) + a percentage + the label sits top-left for the whole video (below the cinematic bars); on each picture cut the fill and number climb (0.55 s power3.out) from 1% on the first picture to 100% on the last, which pops once (110%). The number is progress through the video, never a stat. Cards move down under it like with the time chip.",
+   "source": "Trend: Instagram 'Recharged, 1% to 100%' and 'Daily GRWM loading' Reels (later.com/blog/instagram-reels-trends, Oct 30 and Oct 2 2026, e.g. instagram.com/p/DfF598PSvPe and instagram.com/p/Dd6juBzOBIz) — idea only: a percentage that climbs with each cut until 100%. Our own bar and type; code is our own.",
+   "differsFrom": "template.catalog — its progress dots fill one dot per product (a count of items) under a name chip; here one battery bar and a number climb continuously across every cut of any pattern toward a 100% payoff (and unlike text.countdown, it counts up across the whole video instead of 3-2-1 inside one beat).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.triptych",
+   "name": "Three-panel collage",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "recipe": "triptych",
+    "media": "<id>",
+    "media2": "<id>",
+    "media3": "<id>",
+    "labels": [
+     "a",
+     "b",
+     "c"
+    ]
+   },
+   "safe": "Three photos of one story (e.g. made / packed / served). Portrait and square: three rows; wide: three columns; ~0.8-unit gutters on the brand ground. Hard cut to the ground, then the panels are dealt in middle → first → last (0.6 s back.out(1.15), 0.16 s apart, from 84%) and each photo pushes 100→109%. Labels (b.labels, ≤ 12 characters, the plan's words) pop on each panel's edge, clear of the headline zone and the captions. Missing photos fall back to split (2) or drift (1). Beat ≥ 2.8 s.",
+   "source": "Trend: the Instagram 'What I did' three-panel collage (three stills in one frame, each labelled; later.com/blog/instagram-reels-trends, e.g. instagram.com/reel/DaAnOYMsX-j) — idea only. Our gutters, labels and motion; code is our own.",
+   "differsFrom": "shot.split — split shows two photos sliding in from opposite ends with a drawn divider; here three photos are dealt in as separate panels that land one by one on the brand ground (and unlike template.recap's grid, it is one beat of three, not the closing pile of every moment as tilted prints).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.beat",
+   "name": "Word-by-word flash on the beat",
+   "kind": "text",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "textFx": "beat",
+    "onScreen": "… *word* …"
+   },
+   "safe": "2–7 words on a photo beat (not the first card, not a statement card); beat ≥ 0.34 s × words + 2.6 s, else the normal entrance. The words flash in one at a time at the same spot in the headline zone, big (up to 17 units, smaller for long words so every word fits), each replacing the last every 0.34 s with a short 118→100% snap (0.22 s power3.out); the emphasis word is italic with an accent underline; the last word holds a little longer, then the full line lands as usual and holds to be read.",
+   "source": "Trend: 'word-by-word text on the beat' Reels (quick cuts with text appearing one word at a time, synced to the beat; later.com/blog/instagram-reels-trends, Oct 9 2026) — idea only; code is our own.",
+   "differsFrom": "shot.stack / text.stack — stack punches big words in and keeps them stacked; here only one word is ever on screen, each replacing the last at the same spot on a steady rhythm, before the normal line lands (and unlike text.typewriter it swaps whole words, not letters).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.loupe",
+   "name": "Magnifier loupe on the detail",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal",
+     "playful"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "loupe": true
+   },
+   "safe": "b.loupe = true on a steady photo beat (drift, macro, reveal and the hard-cut pattern shots) ≥ 2.4 s with a real detail at the focus point (crumb, stitching, a stone). A lens of 30 units (white rim, thin accent ring, accent handle) glides in from the side onto the focus point (0.85 s expo.out, 55→100%) while its view grows to ~1.75× (more shows the photo's pixels), floats very slightly, then shrinks away (0.3 s ease-in) before the shot leaves. The lens stays between 30% and 70% height; one per video.",
+   "source": "Queue (shot recipes: 'magnifier loupe over the detail'); a common product-detail move in Canva / CapCut templates — idea only. Code is our own (a background-image lens tracking the focus point).",
+   "differsFrom": "shot.snap / shot.macro — those zoom the whole frame onto the detail; here the frame stays wide and only a lens shows the detail magnified, so the viewer sees both (and unlike shot.spotlight it magnifies rather than lights the spot, and unlike overlay.callout it shows the detail itself, not a label).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9
    },
    "added": "2026-11-28"
   },

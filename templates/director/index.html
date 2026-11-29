@@ -550,6 +550,150 @@
       .style-cinematic.has-time .card:not(.center):not(.solo) {
         top: calc(9% + var(--unit) * 14);
       }
+      /* overlay.loading: a battery-style loading bar at the top whose fill and percentage climb on every cut. */
+      .loadchip {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        top: calc(var(--unit) * 7);
+        display: flex;
+        align-items: center;
+        gap: calc(var(--unit) * 2.4);
+        z-index: 9;
+        opacity: 0;
+        font-family: var(--body);
+        font-weight: 700;
+        color: var(--photo-ink, #fff);
+        text-shadow: 0 1px calc(var(--unit) * 1.2) rgba(0, 0, 0, 0.75);
+        white-space: nowrap;
+      }
+      .loadchip .bat {
+        position: relative;
+        box-sizing: border-box;
+        width: calc(var(--unit) * 21);
+        height: calc(var(--unit) * 6.4);
+        padding: calc(var(--unit) * 0.7);
+        border: calc(var(--unit) * 0.6) solid #ffffff;
+        border-radius: calc(var(--unit) * 1.7);
+        background: rgba(0, 0, 0, 0.3);
+        box-shadow: 0 0 calc(var(--unit) * 2) rgba(0, 0, 0, 0.35);
+      }
+      .loadchip .bat::after {
+        content: "";
+        position: absolute;
+        right: calc(var(--unit) * -1.7);
+        top: 50%;
+        width: calc(var(--unit) * 1);
+        height: calc(var(--unit) * 2.4);
+        margin-top: calc(var(--unit) * -1.2);
+        background: #ffffff;
+        border-radius: 0 calc(var(--unit) * 0.5) calc(var(--unit) * 0.5) 0;
+      }
+      .loadchip .fill {
+        width: 100%;
+        height: 100%;
+        background: var(--accent);
+        border-radius: calc(var(--unit) * 0.8);
+        transform-origin: 0 50%;
+      }
+      .loadchip .pct {
+        font-size: calc(var(--unit) * 5.6);
+        font-variant-numeric: tabular-nums;
+        min-width: 2.7em;
+      }
+      .loadchip .lbl {
+        font-size: calc(var(--unit) * 4.2);
+        letter-spacing: 0.04em;
+      }
+      .style-cinematic .loadchip {
+        top: calc(9% + var(--unit) * 3);
+      }
+      /* text.beat: one big word at a time on the beat, each replacing the last, before the line lands. */
+      .flash {
+        position: absolute;
+        left: calc(var(--unit) * 6);
+        right: calc(var(--unit) * 6);
+        top: calc(var(--unit) * 13);
+        height: calc(var(--unit) * 30);
+        z-index: 8;
+      }
+      .flash span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        margin-top: -0.55em;
+        text-align: center;
+        font-family: var(--head);
+        line-height: 1.1;
+        color: var(--photo-ink, #fff);
+        text-shadow: 0 calc(var(--unit) * 0.4) calc(var(--unit) * 3) rgba(0, 0, 0, 0.62);
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .flash span.acc {
+        font-style: italic;
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-decoration-thickness: 0.09em;
+        text-underline-offset: 0.12em;
+      }
+      /* overlay.loupe: a magnifying lens glides onto the detail and shows it close up. */
+      .loupewrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        opacity: 0;
+        z-index: 4;
+      }
+      .loupe {
+        position: absolute;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: calc(var(--unit) * 0.9) solid #ffffff;
+        background-repeat: no-repeat;
+        background-origin: border-box;
+        box-shadow: 0 0 0 calc(var(--unit) * 0.4) var(--accent), 0 calc(var(--unit) * 1.6) calc(var(--unit) * 4) rgba(0, 0, 0, 0.45), inset 0 0 calc(var(--unit) * 3) rgba(0, 0, 0, 0.25);
+      }
+      .loupe-h {
+        position: absolute;
+        width: calc(var(--unit) * 2.4);
+        margin-left: calc(var(--unit) * -1.2);
+        height: calc(var(--unit) * 11);
+        background: var(--accent);
+        border-radius: calc(var(--unit) * 1.2);
+        transform-origin: 50% 0;
+        transform: rotate(-45deg);
+        box-shadow: 0 calc(var(--unit) * 0.8) calc(var(--unit) * 2) rgba(0, 0, 0, 0.4);
+      }
+      /* shot.triptych: three photos as panels (rows on portrait, columns on wide), thin gutters on the brand ground. */
+      .tri {
+        position: absolute;
+        overflow: hidden;
+      }
+      .tri .pic,
+      .tri .pic.pic2,
+      .tri .pic.pic3 {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+      }
+      /* shot.unwrap: wrapping paper in the accent that tears open across the middle. */
+      .paperhalf {
+        position: absolute;
+        inset: 0;
+        filter: drop-shadow(0 calc(var(--unit) * 0.6) calc(var(--unit) * 1.4) rgba(0, 0, 0, 0.35));
+      }
+      .paperhalf .prim,
+      .paperhalf .ppr {
+        position: absolute;
+        inset: 0;
+      }
+      .paperhalf .prim {
+        background: #fbf7ef;
+      }
       /* template.pov-montage: the pinned hook reads over every cut. */
       .card.pinned .head {
         text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 3) rgba(0, 0, 0, 0.7);
@@ -1415,6 +1559,8 @@
         if (i === endIdx) return "end";
         if (b.recipe === "break") return el("bi" + i) && el("bi" + i + "b") ? "break" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
+        if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "unwrap") return el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "wordmask") return el("bi" + i) ? "wordmask" : "statement";
         if (b.recipe === "behind") return el("bi" + i) && el("co" + i) && Number.isFinite(b.behindTop) ? "behind" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "spotlight") return el("bi" + i) ? "spotlight" : el("bv" + i) ? "footage" : "statement";
@@ -1854,6 +2000,62 @@
             }
             el("fx").appendChild(tg);
             tl.fromTo(tg, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, t0 + 0.7 + k * 0.12);
+            tl.to(tg, { opacity: 0, duration: 0.25, ease: OUT }, leaveAt(i));
+          });
+        } else if (r === "triptych" && pic) {
+          // shot.triptych: three photos in one frame as panels (rows on portrait, columns on wide) with thin gutters on
+          // the brand ground. A hard cut to the ground, then the panels are dealt in one after another (scale-in with a
+          // small landing), each photo pushes in slowly, and each panel gets its label (b.labels, up to 3).
+          shadeOn.push([t0, t1]);
+          const pics = [pic, el("bi" + i + "b"), el("bi" + i + "c")];
+          const wideT = S.width > S.height; // portrait and square: rows
+          const U = Math.min(S.width, S.height) / 100;
+          const G = U * 0.8;
+          const host = pic.parentNode;
+          const gnd = document.createElement("div");
+          gnd.className = "layer";
+          gnd.style.background = S.brand.ground;
+          gnd.style.opacity = "0";
+          host.insertBefore(gnd, pic);
+          const ORDER = [1, 0, 2];
+          const panels = pics.map((p, k) => {
+            const w = document.createElement("div");
+            w.className = "tri";
+            const a = (k * 100) / 3;
+            if (wideT) Object.assign(w.style, { left: "calc(" + a + "% + " + G + "px)", width: "calc(33.333% - " + 2 * G + "px)", top: G + "px", bottom: G + "px" });
+            else Object.assign(w.style, { top: "calc(" + a + "% + " + G + "px)", height: "calc(33.333% - " + 2 * G + "px)", left: G + "px", right: G + "px" });
+            host.insertBefore(w, pic);
+            return w;
+          });
+          pics.forEach((p, k) => {
+            panels[k].appendChild(p);
+            p.style.objectPosition = k === 0 ? origin : "50% 55%";
+          });
+          tl.set(gnd, { opacity: 1 }, first ? 0 : t0);
+          tl.set(pics, { opacity: 1, filter: "blur(0px)" }, first ? 0 : t0);
+          ORDER.forEach((k, n) => {
+            const at = first ? 0 : t0 + 0.04 + n * 0.16;
+            if (first) tl.set(panels[k], { scale: 1, opacity: 1 }, 0);
+            else tl.fromTo(panels[k], { scale: 0.84, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: LAND, immediateRender: false }, at);
+            tl.fromTo(pics[k], { scale: 1.0 }, { scale: 1.09, duration: Math.max(0.6, b.seconds + 0.6), ease: "none", immediateRender: false }, first ? 0 : at);
+          });
+          (b.labels || []).slice(0, 3).forEach((label, k) => {
+            if (!label) return;
+            const tg = document.createElement("div");
+            tg.className = "tag";
+            tg.textContent = String(label).slice(0, 12);
+            if (wideT) {
+              tg.style.left = "calc(" + (k * 100) / 3 + "% + var(--unit) * 4)";
+              tg.style.bottom = "calc(var(--unit) * 8)";
+            } else {
+              // Right edge; the top row's label sits on its lower edge and the bottom row's on its upper edge, so the
+              // headline zone (top 30%) and the captions (70-85%) stay clear.
+              tg.style.right = "calc(var(--unit) * 4)";
+              tg.style.top = k === 0 ? "calc(33.333% - var(--unit) * 8.4)" : k === 1 ? "calc(50% - var(--unit) * 2.8)" : "calc(66.667% + var(--unit) * 2)";
+            }
+            el("fx").appendChild(tg);
+            const la = first ? 0.2 : t0 + 0.55 + ORDER.indexOf(k) * 0.16;
+            tl.fromTo(tg, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: IN, immediateRender: false }, la);
             tl.to(tg, { opacity: 0, duration: 0.25, ease: OUT }, leaveAt(i));
           });
         } else if (r === "polaroid" && pic) {
@@ -2524,7 +2726,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || n.transition === "double" || n.transition === "clock" || n.recipe === "arch" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || n.transition === "double" || n.transition === "clock" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -2821,7 +3023,41 @@
           tl.set(c, { opacity: 1 }, 0);
           tl.fromTo(c, { scale: 1.05 }, { scale: 1, duration: 1.4, ease: IN }, 0);
         } else {
-          const at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : 0.15);
+          let at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : r === "triptych" ? 0.5 : 0.15);
+          // shot.unwrap: the line waits for the paper to tear open.
+          if (b.recipe === "unwrap" && el("bi" + i)) at = t0 + 1.0;
+          // text.beat: the words flash in one at a time, big, each replacing the last, on a steady beat; then the line lands.
+          const fw = String(b.onScreen).split(/\s+/).filter(Boolean);
+          if (b.textFx === "beat" && !solo && !typed && !pinned && fw.length >= 2 && fw.length <= 7 && t1 - at >= fw.length * 0.34 + 1.6 + reading(b.onScreen)) {
+            const fl = document.createElement("div");
+            fl.className = "flash";
+            const clean = fw.map((w) => {
+              const m = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
+              return m ? { t: m[1] + m[2], acc: true } : { t: w, acc: false };
+            });
+            const longest = Math.max(...clean.map((w) => w.t.length));
+            const U = Math.min(S.width, S.height) / 100;
+            const size = Math.min(17, 86 / (longest * 0.56)) * U;
+            const STEP = 0.34;
+            const f0 = at;
+            const ws = clean.map((w, n) => {
+              const sp = document.createElement("span");
+              sp.textContent = w.t;
+              if (w.acc) sp.className = "acc";
+              sp.style.fontSize = size + "px";
+              fl.appendChild(sp);
+              return sp;
+            });
+            cards.appendChild(fl);
+            ws.forEach((sp, n) => {
+              const on = f0 + n * STEP;
+              tl.set(sp, { opacity: 1 }, on);
+              tl.fromTo(sp, { scale: 1.18 }, { scale: 1, duration: 0.22, ease: "power3.out", immediateRender: false }, on);
+              const off = n === ws.length - 1 ? on + STEP * 1.6 : on + STEP;
+              tl.set(sp, { opacity: 0 }, off);
+            });
+            at = f0 + (ws.length - 1) * STEP + STEP * 1.6 + 0.02;
+          }
           tl.set(c, { opacity: 1 }, at);
           if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
           const w0 = at + (kick ? 0.15 : 0);
@@ -3003,6 +3239,51 @@
           tl.to(s, { opacity: 0, duration: 0.2, ease: OUT }, Math.max(inAt + 0.5, nextAt - 0.05));
         });
         tl.to(chip, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(t0 + 0.8, endAt - 0.3));
+      }
+
+      // overlay.loading: data.loading = a short label from the plan ("Christmas mode"). A battery-style bar sits at the top
+      // for the whole video; on every picture cut its fill and percentage climb (1% on the first picture, 100% on the last)
+      // and the full bar gives one small pop. It shows progress through the video, never a claim. Not with the time chip.
+      const loadLabel = typeof data.loading === "string" ? data.loading.trim().slice(0, 18) : "";
+      const loadBeats = B.map((b, i) => i).filter((i) => i !== endIdx && B[i].start < endAt && (el("bi" + i) || el("bv" + i)));
+      if (loadLabel && !hasTimes && !STORY && loadBeats.length >= 3) {
+        box.classList.add("has-time");
+        const chip = document.createElement("div");
+        chip.className = "loadchip";
+        const bat = document.createElement("div");
+        bat.className = "bat";
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        bat.appendChild(fill);
+        const pct = document.createElement("span");
+        pct.className = "pct";
+        const lbl = document.createElement("span");
+        lbl.className = "lbl";
+        lbl.textContent = loadLabel;
+        chip.appendChild(bat);
+        chip.appendChild(pct);
+        chip.appendChild(lbl);
+        el("cards").appendChild(chip);
+        const val = { p: 1 };
+        const show = () => {
+          fill.style.transform = "scaleX(" + Math.max(0.035, val.p / 100).toFixed(4) + ")";
+          pct.textContent = Math.round(val.p) + "%";
+        };
+        show();
+        const N = loadBeats.length;
+        const s0 = B[loadBeats[0]].start;
+        if (s0 <= 0.01) tl.set(chip, { opacity: 1 }, 0);
+        else tl.fromTo(chip, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.5, ease: IN, immediateRender: false }, s0 + 0.1);
+        let prevP = 1;
+        loadBeats.forEach((bi, k) => {
+          if (k === 0) return;
+          const target = k === N - 1 ? 100 : Math.round(1 + (99 * k) / (N - 1));
+          const at = B[bi].start + 0.08;
+          tl.fromTo(val, { p: prevP }, { p: target, duration: 0.55, ease: "power3.out", immediateRender: false, onUpdate: show }, at);
+          prevP = target;
+          if (k === N - 1) tl.fromTo(bat, { scale: 1 }, { scale: 1.1, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, at + 0.55);
+        });
+        tl.to(chip, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(s0 + 0.8, endAt - 0.3));
       }
 
       // template.catalog: each product beat gets its name chip (b.chip or the kicker) in the same place,
@@ -3236,6 +3517,124 @@
         const out = Math.max(at + 1.6, Math.min(t1, leaveAt(i) + 0.3) - 0.32);
         tl.to(stars, { scale: 0, rotation: 45, duration: 0.24, ease: "power2.in", stagger: 0.04 }, out - 0.08);
         tl.set(svg, { opacity: 0 }, out + 0.25);
+      });
+
+      // overlay.loupe: b.loupe = true. A magnifying lens (white rim, thin accent ring, accent handle) glides in from the side
+      // onto the detail at the focus point, scaling up as it lands, and shows that detail about 1.75x (more would show the photo's pixels); it holds still to be
+      // looked at, then shrinks away before the shot leaves. Only on steady photo shots; the lens stays inside 30-70% height.
+      B.forEach((b, i) => {
+        if (!b.loupe || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
+        const r = recipeOf(b, i);
+        const pic = el("bi" + i);
+        if (!pic || !["drift", "macro", "reveal", "catcut", "loopcut", "pingpay", "peekopen", "quotecut", "spotlight"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        const iw = pic.naturalWidth || W;
+        const ih = pic.naturalHeight || H;
+        const k = Math.max(W / iw, H / ih);
+        const DW = iw * k;
+        const DH = ih * k;
+        const X = fx * DW - (DW - W) / 2;
+        const Y = fy * DH - (DH - H) / 2;
+        const R = 15 * u;
+        const cx = Math.min(W - R - 6 * u, Math.max(R + 6 * u, X));
+        const cy = Math.min(0.7 * H - R, Math.max(0.3 * H + R, Y));
+        const wrap = document.createElement("div");
+        wrap.className = "loupewrap";
+        const hd = document.createElement("div");
+        hd.className = "loupe-h";
+        hd.style.left = R * 0.707 + "px";
+        hd.style.top = R * 0.707 + "px";
+        const lens = document.createElement("div");
+        lens.className = "loupe";
+        Object.assign(lens.style, { left: -R + "px", top: -R + "px", width: 2 * R + "px", height: 2 * R + "px", backgroundImage: 'url("' + pic.getAttribute("src") + '")' });
+        wrap.appendChild(hd);
+        wrap.appendChild(lens);
+        el("fx").appendChild(wrap);
+        const flip = X > W / 2 ? -1 : 1;
+        const st = { t: 0 };
+        // The lens shows the detail under the focus point, magnified Z times (Z grows as it lands).
+        const paint = () => {
+          const z = 1.15 + 0.6 * st.t;
+          lens.style.backgroundSize = DW * z + "px " + DH * z + "px";
+          const px = (X + (DW - W) / 2) * z;
+          const py = (Y + (DH - H) / 2) * z;
+          lens.style.backgroundPosition = R - px + "px " + (R - py) + "px";
+        };
+        paint();
+        gsap.set(wrap, { x: cx + flip * 18 * u, y: cy + 10 * u, scale: 0.55 });
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0.35 : b.start + (r === "reveal" ? 1.4 : r === "peekopen" ? 1.6 : 0.55);
+        const out = Math.max(at + 1.8, Math.min(t1, leaveAt(i) + 0.3) - 0.34);
+        tl.set(wrap, { opacity: 1 }, at);
+        tl.fromTo(wrap, { x: cx + flip * 18 * u, y: cy + 10 * u, scale: 0.55 }, { x: cx, y: cy, scale: 1, duration: 0.85, ease: "expo.out", immediateRender: false }, at);
+        tl.fromTo(st, { t: 0 }, { t: 1, duration: 0.85, ease: "expo.out", immediateRender: false, onUpdate: paint }, at);
+        tl.to(wrap, { y: cy - 1.2 * u, duration: Math.max(0.3, out - at - 0.85), ease: "sine.inOut" }, at + 0.85);
+        tl.to(wrap, { scale: 0.6, opacity: 0, duration: 0.3, ease: "power2.in" }, out);
+      });
+
+      // shot.unwrap: b.recipe = "unwrap". On the beat the frame hard-cuts to wrapping paper in the accent (soft diagonal
+      // stripes); a jagged tear runs across the middle, the paper gives a little, then the two halves are pulled apart
+      // (top up and tilting, bottom down) with a white torn edge and reveal the photo, which settles from a small push.
+      // Not on the first beat (paper is a weak thumbnail); the photo starts on its beat (no dissolve under the paper).
+      B.forEach((b, i) => {
+        if (b.recipe !== "unwrap" || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 2.6) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const seed = 0.7 + i * 1.9;
+        const N = 44;
+        // An irregular torn edge: small uneven teeth riding a slow wave (seeded, so every frame draws the same tear).
+        const tear = (off) => {
+          const pts = [];
+          for (let k = 0; k <= N; k++) {
+            const x = (k / N) * 100 + (k % 3 === 1 ? 0.6 : 0);
+            const y = 50 + (k % 2 ? 0.55 : -0.45) * (1 + 0.6 * Math.sin(k * 2.3 + seed)) + 1.4 * Math.sin(k * 0.31 + seed) + 0.5 * Math.sin(k * 1.37 + seed * 2.1) + off;
+            pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
+          }
+          return pts;
+        };
+        const paper = "repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0 " + 5 * u + "px, rgba(255, 255, 255, 0) " + 5 * u + "px " + 15 * u + "px), radial-gradient(ellipse 80% 60% at 40% 35%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.18)), " + S.brand.accent;
+        const half = (top) => {
+          const g = document.createElement("div");
+          g.className = "paperhalf";
+          const rim = document.createElement("div");
+          rim.className = "prim";
+          const sh = document.createElement("div");
+          sh.className = "ppr";
+          sh.style.background = paper;
+          const edge = tear(top ? 0 : 0);
+          const rimEdge = tear(top ? 0.55 : -0.55);
+          if (top) {
+            sh.style.clipPath = "polygon(0% -5%, 100% -5%, " + edge.slice().reverse().join(", ") + ")";
+            rim.style.clipPath = "polygon(0% -5%, 100% -5%, " + rimEdge.slice().reverse().join(", ") + ")";
+          } else {
+            sh.style.clipPath = "polygon(" + edge.join(", ") + ", 100% 105%, 0% 105%)";
+            rim.style.clipPath = "polygon(" + rimEdge.join(", ") + ", 100% 105%, 0% 105%)";
+          }
+          g.appendChild(rim);
+          g.appendChild(sh);
+          // Under the cards (the loading bar and the line stay on top), over the pictures.
+          el("fx").appendChild(g);
+          gsap.set(g, { opacity: 0 });
+          return g;
+        };
+        const topH = half(true);
+        const botH = half(false);
+        const t0 = b.start;
+        // 4% overscan so the small tilts never show a sliver of the photo at the frame's edges.
+        tl.set([topH, botH], { opacity: 1, y: 0, rotation: 0, scale: 1.04 }, t0);
+        tl.fromTo(topH, { y: 0 }, { y: -0.012 * H, rotation: -0.6, duration: 0.14, ease: "power2.out", immediateRender: false }, t0 + 0.32);
+        tl.fromTo(botH, { y: 0 }, { y: 0.012 * H, rotation: 0.5, duration: 0.14, ease: "power2.out", immediateRender: false }, t0 + 0.32);
+        tl.to(topH, { y: -0.72 * H, rotation: -7, transformOrigin: "20% 0%", duration: 0.55, ease: "power2.in" }, t0 + 0.5);
+        tl.to(botH, { y: 0.72 * H, rotation: 5, transformOrigin: "80% 100%", duration: 0.55, ease: "power2.in" }, t0 + 0.5);
+        tl.set([topH, botH], { opacity: 0 }, t0 + 1.08);
+        tl.fromTo(pic, { filter: "brightness(1.12)" }, { filter: "brightness(1)", duration: 0.7, ease: "expo.out", immediateRender: false }, t0 + 0.62);
       });
 
       // text.ask: b.ask = a question (the plan's own words, e.g. one customers really ask) in a speech bubble
