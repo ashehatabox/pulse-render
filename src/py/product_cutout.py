@@ -56,8 +56,18 @@ def main():
     rgba = img.copy()
     rgba.putalpha(mask)
     (rgba if full else rgba.crop(box)).save(out, optimize=True)
+    # The subject's top edge (0..1 of the photo height) and how bright the background is just above it
+    # (0..1), so the Director can set a word behind the subject in a colour that reads (shot.behind).
+    rgb = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+    lum = rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
+    a0 = max(0, y0 - int(0.2 * H))
+    band = lum[a0:max(a0 + 1, y0), int(W * 0.2):int(W * 0.8)]
+    keep = arr[a0:max(a0 + 1, y0), int(W * 0.2):int(W * 0.8)] < 40
+    bg = float(band[keep].mean()) if keep.any() else float(lum.mean())
     print(json.dumps({
         "ok": True,
+        "top": round(float(y0 / H), 3),
+        "lum": round(bg, 3),
         "width": int(W if full else box[2] - box[0]),
         "height": int(H if full else box[3] - box[1]),
         "cover": round(cover, 3),
