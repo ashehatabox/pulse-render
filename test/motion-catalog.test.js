@@ -78,8 +78,23 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.textFx === "wordart"/);
   assert.match(director, /Array\.isArray\(b\.chat\)/);
   assert.match(director, /b\.transition === "clock"/);
+  assert.match(director, /data\.pattern === "stages"/);
+  assert.match(director, /b\.textFx === "blank"/);
+  assert.match(director, /b\.transition === "blinds"/);
+  assert.match(director, /typeof b\.marquee === "string"/);
+  assert.match(director, /luxe: \{/);
+  assert.match(director, /data\.pattern === "comeback"/);
+  assert.match(director, /b\.transition === "glitch"/);
+  assert.match(director, /b\.textFx === "scramble"/);
+  assert.match(director, /data\.series/);
+  assert.match(director, /scrapbook: \{/);
   assert.match(director, /b\.recipe === "rack"/);
   assert.match(director, /festive: \{/);
+  assert.match(director, /b\.recipe === "unwrap"/);
+  assert.match(director, /data\.loading === "string"/);
+  assert.match(director, /b\.recipe === "triptych"/);
+  assert.match(director, /b\.textFx === "beat"/);
+  assert.match(director, /b\.loupe/);
 });
 
 test("director template stays deterministic", () => {
