@@ -44,6 +44,34 @@ export async function directorCutouts(full, workDir, deps = {}) {
       }
       continue;
     }
+    // shot.behind: the subject cut out of its own photo (whole frame), so a word can sit between the room and the
+    // subject. Also where the subject's top edge lands in the video frame and how bright the room is above it.
+    if (b && b.recipe === "behind" && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
+      const cid = `lift_${b.media}`.slice(0, 80);
+      const rel = `assets/media/${cid}.png`;
+      try {
+        const out = await runImpl(py, [SCRIPT, join(workDir, files[b.media]), join(workDir, rel), "1600", "full"], { quiet: true, full: true });
+        const res = JSON.parse(String(out).trim().split("\n").pop() || "{}");
+        if (!res.ok || res.cover > 0.6 || res.cover < 0.03) throw new Error(res.error || "no clear subject");
+        if (!files[cid]) {
+          files[cid] = rel;
+          media.push({ id: cid, kind: "image", name: "lift" });
+        }
+        // object-fit: cover, centred: map the photo's top edge into the frame.
+        const FW = Number(full.width) || 1080;
+        const FH = Number(full.height) || 1920;
+        const W = Number(res.width) || 1;
+        const H = Number(res.height) || 1;
+        const k = Math.max(FW / W, FH / H);
+        const top = ((FH - H * k) / 2 + Number(res.top) * H * k) / FH;
+        if (!(top > 0.24 && top < 0.72)) throw new Error("the subject's top edge is too high or too low for a word behind it");
+        beats.push({ ...b, cutout: cid, lift: true, behindTop: Math.round(top * 1000) / 1000, behindLum: Number(res.lum) || 0.5 });
+      } catch (e) {
+        log(`No word-behind shot for ${b.media} (${String(e.message || e).slice(0, 120)}); a drift instead.`);
+        beats.push({ ...b, recipe: "drift" });
+      }
+      continue;
+    }
     if (!b || b.recipe !== "hero" || b.cutout || !b.media || kinds[b.media] !== "image" || !files[b.media]) {
       beats.push(b);
       continue;
