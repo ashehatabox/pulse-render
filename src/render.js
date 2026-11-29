@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
-import { readFile, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 export const HYPERFRAMES = process.env.HYPERFRAMES_VERSION ?? "hyperframes@0.9.86";
 
@@ -51,13 +53,34 @@ export async function probe(file) {
   return { durationSeconds: Number(Number(j.format?.duration ?? 0).toFixed(2)), width: video.width ?? 0, height: video.height ?? 0, hasAudio, bytes: (await stat(file)).size };
 }
 
-/** A poster frame (JPEG) and a contact sheet of about 12 frames for review. */
-export async function stills(videoFile, posterFile, sheetFile, durationSeconds) {
+/**
+ * When to take the contact sheet's 12 frames. With the beats as rendered: one frame per beat once its words
+ * have settled (about three quarters in), so the review sees what a viewer reads, not a word halfway through
+ * its entrance; spare frames go evenly over the video. Without beats: evenly spaced.
+ */
+export function sheetTimes(durationSeconds, beats = [], frames = 12) {
+  const d = Math.max(0.5, durationSeconds);
+  const clamp = (t) => Math.min(Math.max(0, d - 0.2), Math.max(0, t));
+  const even = (n) => Array.from({ length: n }, (_, k) => clamp(((k + 0.5) * d) / n));
+  const usable = (beats ?? []).filter((b) => Number.isFinite(b?.start) && Number(b?.seconds) > 0 && b.start < d);
+  if (!usable.length) return even(frames);
+  let picks = usable.map((b) => clamp(b.start + Math.min(Math.max(b.seconds * 0.75, Math.min(1.1, b.seconds - 0.1)), b.seconds - 0.1)));
+  if (picks.length > frames) picks = Array.from({ length: frames }, (_, k) => picks[Math.floor((k * picks.length) / frames)]);
+  const all = [...picks, ...even(frames - picks.length)].map((t) => Number(t.toFixed(2)));
+  return all.sort((a, b) => a - b);
+}
+
+/** A poster frame (JPEG) and a contact sheet of 12 frames for review (see sheetTimes). */
+export async function stills(videoFile, posterFile, sheetFile, durationSeconds, beats = []) {
   const at = Math.min(1.5, durationSeconds / 2).toFixed(2);
   await run("ffmpeg", ["-y", "-v", "error", "-ss", at, "-i", videoFile, "-frames:v", "1", "-q:v", "3", posterFile], { quiet: true });
-  const frames = 12;
-  const fps = (frames / Math.max(1, durationSeconds)).toFixed(4);
-  await run("ffmpeg", ["-y", "-v", "error", "-i", videoFile, "-vf", `fps=${fps},scale=240:-1,tile=6x2:padding=4:color=white`, "-frames:v", "1", "-q:v", "4", sheetFile], { quiet: true });
+  const times = sheetTimes(durationSeconds, beats);
+  const dir = await mkdtemp(join(tmpdir(), "pulse-sheet-"));
+  for (const [k, t] of times.entries()) {
+    await run("ffmpeg", ["-y", "-v", "error", "-ss", String(t), "-i", videoFile, "-frames:v", "1", "-vf", "scale=240:-1", "-q:v", "4", join(dir, `s${String(k).padStart(2, "0")}.jpg`)], { quiet: true });
+  }
+  await run("ffmpeg", ["-y", "-v", "error", "-framerate", "1", "-i", join(dir, "s%02d.jpg"), "-vf", "tile=6x2:padding=4:color=white", "-frames:v", "1", "-q:v", "4", sheetFile], { quiet: true });
+  await rm(dir, { recursive: true, force: true });
 }
 
 /** Integrated loudness (LUFS) and true peak, or null when there's no sound. */
