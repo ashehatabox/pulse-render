@@ -287,6 +287,12 @@ const ADDED = [
     differsFrom: "text.time-roll — the time chip rolls numbers in a separate chip beside a task; here the headline's own emphasis word rolls through the plan's alternative words and lands on the real one (and unlike text.typewriter, whole words swap vertically instead of letters appearing).",
     scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
   }),
+  base("template.story-film", "Story film: three scenes, one arc", "template", "calm", ["cinematic", "editorial"], ["product", "people", "place"], { pattern: "story-film", story: "{ intro, scenes: [{ media, name, line, voiceover, move, from, reverse, crop }], callback }" }, {
+    safe: "25–35 s. Intro (≈4 s) on a macro of the hero material with a 2–3 word mood line; 1–4 scenes (5–7 s each), each one clip whose only motion is a camera move over a real-looking photo (the person stays frozen, hands still or out of frame, the product is the subject), kicker = the item's name, headline = its selling line with one emphasis word, voice says both; a callback card naming the items; the end card. One distinct camera move per scene (the render refuses two scenes with the same b.move); scene light follows the arc (bright first, dark or sunset last); cuts go zoom → whip → blackout, no brand wipes. A scene may reframe its clip (crop: x, y 0–1, scale 1–3, e.g. to raise the camera) and play it backwards (reverse, only when nothing in it shows time's direction); a scene whose media is a photo becomes a Director photo shot (drift, parallax, snap, macro in turn) at no extra cost. Words only from the plan.",
+    source: "Our own: the Terrera FW26 demo film (2026-11-28), approved by Abdallah after three rounds of remarks; rules in the project doc claude/story-film-style-spec.md. Code is our own.",
+    differsFrom: "template.catalog — catalog is an even ~2 s lineup of photos with a name chip and progress dots; here there are only a few long scenes, each an AI camera move over one photo, tied together as one small story (intro mood line, name + selling line per scene, a callback card), with its own cut order and clip reframing.",
+    scores: { polish: 9, readability: 9, brand: 9, originality: 8 },
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];
@@ -304,4 +310,9 @@ export function pickable(kind, { energy, mood } = {}) {
 /** Counts by kind (for the status doc). */
 export function countsByKind(list = activeMotion()) {
   return Object.fromEntries(KINDS.map((k) => [k, list.filter((m) => m.kind === k).length]));
+}
+
+/** The directory as the JSON file Pulse reads (src/motion-catalog.json): every item, retired ones marked. */
+export function catalogJson(list = MOTION) {
+  return JSON.stringify({ version: 1, count: list.length, items: list }, null, 1) + "\n";
 }
