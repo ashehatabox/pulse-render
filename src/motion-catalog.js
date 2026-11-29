@@ -250,3 +250,8 @@ export function pickable(kind, { energy, mood } = {}) {
 export function countsByKind(list = activeMotion()) {
   return Object.fromEntries(KINDS.map((k) => [k, list.filter((m) => m.kind === k).length]));
 }
+
+/** The directory as the JSON file Pulse reads (src/motion-catalog.json): every item, retired ones marked. */
+export function catalogJson(list = MOTION) {
+  return JSON.stringify({ version: 1, count: list.length, items: list }, null, 1) + "\n";
+}
