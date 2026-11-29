@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, realWords } from "./footage.js";
-import { endsClause, endsSentence, lang, noSpaces, splitWords } from "./lang.js";
+import { endsClause, endsSentence, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const MUSIC = JSON.parse(readFileSync(join(HERE, "music.json"), "utf8"));
@@ -167,14 +167,23 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
     if (cur.length) groups.push(cur);
     cur = [];
   };
-  for (const w of words) {
+  words.forEach((w, i) => {
     if (byChars && cur.length && size([...cur, w]) > limit) close();
     // A long line breaks after a comma rather than leaving a short tail ("パンはどれも、" / "前の晩から始まります。").
-    else if (byChars && cur.length && endsClause(cur.at(-1).w) && size(cur) >= limit / 2) close();
+    else if (cur.length && endsClause(cur.at(-1).w) && size(cur) >= limit / 2) close();
     cur.push(w);
-    if (endsSentence(w.w) || (!byChars && cur.length >= max)) close();
-  }
+    // A full line still takes the next word when that word ends the clause, so a verb's last
+    // word doesn't open the next caption alone (Hindi "बनाते | हैं," → "… बनाते हैं,").
+    const next = words[i + 1]?.w;
+    const tail = !byChars && cur.length === max && !endsSentence(w.w) && !endsClause(w.w) && (endsSentence(next) || endsClause(next) || tailWord(next, language));
+    if (endsSentence(w.w) || (!byChars && cur.length >= max && !tail)) close();
+  });
   close();
+  // A helping verb that still opens a caption goes back to the line it finishes.
+  for (let i = 1; i < groups.length; i++) {
+    const prev = groups[i - 1];
+    if (groups[i].length > 1 && tailWord(groups[i][0].w, language) && !endsSentence(prev.at(-1).w)) prev.push(groups[i].shift());
+  }
   for (let i = groups.length - 1; i > 0; i--) {
     const prev = groups[i - 1];
     const small = byChars ? size(groups[i]) <= 2 && size([...prev, ...groups[i]]) <= limit + 2 : groups[i].length === 1 && prev.length < max + 2;

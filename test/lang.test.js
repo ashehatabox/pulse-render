@@ -106,3 +106,19 @@ test("ensureFonts: installs the package on CI when missing, never throws", async
   assert.equal(local.installed, false);
   assert.equal((await ensureFonts("es", { runImpl: fail, env: { CI: "true" } })).pkg, null);
 });
+
+test("captionGroups: a Hindi verb's last word stays with its line, and long lines break after a comma", () => {
+  const said = "हम हर सुबह ताज़ी रोटी बनाते हैं, आज शाम दुकान पर आये और गरम रोटी का स्वाद लिजे.".split(" ");
+  const words = said.map((w, i) => ({ w, start: i * 0.4, end: i * 0.4 + 0.35 }));
+  const g = captionGroups(words, 6, { language: "hi" }).map((x) => x.words.map((w) => w.w).join(" "));
+  assert.equal(g[0], "हम हर सुबह ताज़ी रोटी बनाते हैं,");
+  assert.ok(g.every((line) => !/^(हैं|है|था|थे)[,.।]?(\s|$)/.test(line)), g.join(" / "));
+  // Whisper often drops the comma: the helping verb still stays with its line.
+  const bare = "हम हर सुबह ताजी रोटी बनाते है अज़ शाम दुकान पर आए और गरम रोटी का स्वाद लिजे".split(" ").map((w, i) => ({ w, start: i * 0.4, end: i * 0.4 + 0.35 }));
+  const g2 = captionGroups(bare, 6, { language: "hi" }).map((x) => x.words.map((w) => w.w).join(" "));
+  assert.equal(g2[0], "हम हर सुबह ताजी रोटी बनाते है");
+  assert.ok(!g2.some((line) => line.startsWith("है ")), g2.join(" / "));
+  // English: a comma after three or more words ends the caption there.
+  const en = "Every loaf rests overnight, then we bake it at dawn for you.".split(" ").map((w, i) => ({ w, start: i * 0.3, end: i * 0.3 + 0.25 }));
+  assert.equal(captionGroups(en)[0].words.map((w) => w.w).join(" "), "Every loaf rests overnight,");
+});
