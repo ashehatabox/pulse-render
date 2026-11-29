@@ -821,6 +821,45 @@
         opacity: 0;
         z-index: 6;
       }
+      /* Text-only videos: every other card turns the frame to the accent colour (a panel that slides up). */
+      .panel {
+        position: absolute;
+        inset: 0;
+        background: var(--accent);
+      }
+      .card.solo.inv .head,
+      .card.solo.inv .kicker {
+        color: var(--ground);
+      }
+      .card.solo.inv .head em {
+        color: var(--ink);
+      }
+      .card.solo.inv .hair {
+        background: var(--ground);
+      }
+      .card.solo.inv .head.outline,
+      .card.solo.inv .head.outline em {
+        color: transparent;
+        -webkit-text-stroke-color: var(--ground);
+      }
+      .card.inv .head em .hl {
+        background: var(--ground);
+        color: var(--accent);
+        box-shadow: 0 0.05em 0 var(--ground);
+      }
+      /* On a text card the countdown sits under the words, as accent numerals in a ring (no dark disc over the text). */
+      .cdown.under {
+        top: 76%;
+      }
+      .cdown.under .disc {
+        background: none;
+      }
+      .cdown.under .num {
+        color: var(--accent-ground, var(--accent));
+      }
+      .cdown.under.inv .num {
+        color: var(--ground);
+      }
       /* text.countdown: a numeral ticks down inside a ring that redraws each beat. */
       .cdown {
         position: absolute;
@@ -1258,6 +1297,17 @@
       const STORY = data.pattern === "story-film";
       // template.quote: one quote builds line by line across hard cuts, the earlier lines stay on screen (trend item).
       const QUOTE = data.pattern === "quote";
+      // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
+      const TEXTONLY = !B.some((b) => b.media);
+      const INV = new Set();
+      if (TEXTONLY) {
+        let n = 0;
+        B.forEach((b, i) => {
+          if (i === endIdx || !b.onScreen) return;
+          if (n % 2 === 1) INV.add(i);
+          n += 1;
+        });
+      }
       const PHOTO = ["drift", "macro", "iris"];
       let revealIdx = -2;
       const revealOf = () => {
@@ -2194,7 +2244,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -2307,7 +2357,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "");
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
           k.className = "kicker";
@@ -2828,6 +2878,20 @@
         }
       });
 
+      // Text-only videos: an accent panel slides up under every other card and slides away before the next one,
+      // so the colour change itself is the transition (brand wipes are off on these videos).
+      INV.forEach((i) => {
+        const b = B[i];
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const p = document.createElement("div");
+        p.className = "panel";
+        el("fx").appendChild(p);
+        tl.set(p, { yPercent: 100 }, 0);
+        tl.to(p, { yPercent: 0, duration: 0.5, ease: "power3.inOut" }, Math.max(0, t0 - 0.3));
+        tl.to(p, { yPercent: -100, duration: 0.45, ease: "power3.inOut" }, Math.max(t0 + 0.3, t1 - 0.25));
+      });
+
       // text.countdown: b.countdown = 3 (2–5). The numbers tick down at the end of the beat, one per step, each in a ring
       // that redraws, so the cut to the next beat lands on "go". Only when the plan asks for it.
       B.forEach((b, i) => {
@@ -2838,7 +2902,7 @@
         const a0 = t1 - step * n;
         if (a0 < b.start + 0.3) return;
         const cd = document.createElement("div");
-        cd.className = "cdown";
+        cd.className = "cdown" + (TEXTONLY || recipeOf(b, i) === "statement" ? " under" : "") + (INV.has(i) ? " inv" : "");
         const disc = document.createElement("div");
         disc.className = "disc";
         cd.appendChild(disc);
