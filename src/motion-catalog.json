@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 121,
+ "count": 126,
  "items": [
   {
    "id": "shot.macro",
@@ -3465,6 +3465,164 @@
    "safe": "b.transition = \"spin\" on a photo beat whose previous beat is a plain photo or clip shot (drift, macro, snap, iris, spotlight, footage, catalog cut); otherwise it's ignored. At most twice a video, never twice in a row. Over 0.3 s before the beat the old picture turns 24°, scales up (enough that no ground shows in the corners) and blurs with the speed (power2.in); on the beat the new picture comes out of the same spin from the other side and brakes (0.55 s power3.out). Direction alternates. Turns and scales on wrappers, so the shots' own moves keep working.",
    "source": "CapCut / Edits 'spin' transitions, a classic Reels cut on the beat — idea only. Code is our own (GSAP on wrappers).",
    "differsFrom": "transition.whip — whip flings the pictures sideways along one strip; spin turns them around the centre (unlike transition.zoom-through, which rushes in depth with no turn).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.digicam",
+   "name": "Digicam (point-and-shoot flash)",
+   "kind": "style",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "style": "digicam",
+    "stamp": "<optional real date, e.g. '26 11 30>"
+   },
+   "safe": "data.style = \"digicam\". Over the pictures (under the words) until the end card: a cool flash cast (soft-light), a hot centre and dark corners; a short white flash pop (0.05 s up to 62%, 0.32 s out) as each new photo arrives (never on frame 0, never on the end card); an orange camera stamp on the right at 64% height (square/wide: bottom right) — data.stamp (≤ 14 characters, only a real date from the plan, e.g. the post date) or, without one, a running counter 00:00:00 driven by the timeline. Words flash on out of over-exposure (brightness 2.6 + 5 px blur → clear, 0.36 s, stagger 0.07). No wipes; dissolves and the plan's own cuts.",
+   "source": "Trend: the 2025–26 digicam / point-and-shoot look on Instagram (flash-lit photo dumps with the orange date stamp, CapCut and Edits 'digicam' filters) — idea only. Our own grade, stamp and code; no filter, sticker or template copied.",
+   "differsFrom": "style.retro — retro is a warm faded 70s grade with flat offset shadows and racing stripes; digicam is a cool flash-lit grade with a camera flash on every new photo and an orange date stamp or counter, and words that flash on (unlike style.festive or overlay.leak, the light is a white camera flash on the cut, not warm light).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.swing",
+   "name": "Swing off the hinge",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "swing"
+   },
+   "safe": "b.transition = \"swing\" on a photo beat whose previous beat is a plain photo or clip shot (drift, macro, snap, iris, spotlight, footage, catalog cut); otherwise it's ignored. At most twice a video. 0.6 s before the beat the old picture drops 6° on one top corner (a small jolt, back.out), hangs a moment, then swings 90° down off the frame around that corner (power2.in) with a soft shadow, finishing on the beat; the new picture already sits still under it, shaded (brightness 0.55) and brightens as it's uncovered. The hinge corner alternates. Rotation runs on a wrapper, so the shots' own moves keep working.",
+   "source": "CapCut / Edits 'swing' style transitions (a picture falling off one hinge) — idea only. Code is our own (GSAP rotation on a wrapper, z-order + drop shadow).",
+   "differsFrom": "transition.spin — spin turns both pictures around the centre with motion blur; swing hangs the old picture on one top corner and lets it fall away by gravity while the new one sits still under it (unlike transition.peel, the picture stays flat and rigid — no curl or paper back).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.droste",
+   "name": "Endless zoom (picture in picture in picture)",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "droste",
+    "focusX": "<focus>",
+    "focusY": "<focus>"
+   },
+   "safe": "b.recipe = \"droste\" on a photo beat ≥ 2.4 s (else a drift). The photo holds four smaller copies of itself nested around the focus point (each 0.36× the last, a thin brand-ink frame and a soft shadow outside it); the camera zooms into them at a steady rate (one copy per 2.6–3.6 s) and, each time the next copy fills the frame, folds back — the same picture — so the zoom never ends. Frames sit outside each copy, so the loop is seamless. Busy: keep the line short (≤ 5 words); at most once a video.",
+   "source": "Trend: the 'infinite zoom' / Droste effect in Instagram Edits and CapCut (a picture that zooms into itself forever) — idea only. Code is our own (background clones + a folded exponential scale).",
+   "differsFrom": "transition.zoom-through — zoom-through rushes into the camera to cut to the next picture; droste stays on one picture and keeps zooming into nested copies of itself (unlike shot.pip, the copies are the same photo and never swap; unlike shot.macro, it never stops).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.shine",
+   "name": "Glint through the letters",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "shine",
+    "onScreen": "<line with *word*>"
+   },
+   "safe": "b.textFx = \"shine\" on any line except the first card, not on stacked or typed cards; the beat must leave ≥ 1.1 s after the glint (else it's skipped). Once the line has landed and been read (~0.4 s), one glint runs through its letters left to right (each letter flares: brightness 1.7 + a warm accent glow, 0.12 s up, 0.22 s down, ≤ 0.8 s across the line), then a second quicker glint on the stressed word only; then the line is still (filters cleared). Shows best on dark-ink panels (pastel, scrapbook) and dark photos.",
+   "source": "Shine / shimmer text presets of Canva, CapCut and Edits (light catching foil lettering) — idea only. Code is our own (per-letter filter stagger).",
+   "differsFrom": "text.neon — neon flickers one word on like a tube and keeps it glowing; shine is a single smooth glint that travels through every letter and leaves the line as it was (unlike text.highlight, nothing is drawn behind the words; unlike text.wave, letters don't move).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.miniature",
+   "name": "Tilt-shift miniature",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "miniature",
+    "focusY": "<the band's height, 0.3–0.78>"
+   },
+   "safe": "b.recipe = \"miniature\" on a photo beat ≥ 2.6 s (else a drift); best on photos with depth (a counter, a shop, a tray seen at an angle). The photo opens sharp; 0.45 s after the cut everything above and below a band through b.focusY melts into soft blur (2.2 units) and the colours lift (saturate 1.45, contrast 1.08) over 0.9 s, so the scene reads as a tiny model; the camera drifts slowly sideways (scale 1.06 → 1.12). The sharp band is a masked copy of the photo; the blurred edges stay off frame.",
+   "source": "Tilt-shift / 'miniature' effects of CapCut and Edits and miniature-world Reels — idea only. Code is our own (masked background clone over a filter-blurred photo).",
+   "differsFrom": "shot.rack — rack pulls focus between the cut-out product and the background over time; miniature keeps one sharp band across the whole photo with blur above and below and lifted colour, so the scene looks like a toy model (unlike shot.spotlight, nothing is darkened).",
    "scores": {
     "polish": 8,
     "readability": 9,

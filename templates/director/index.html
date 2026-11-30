@@ -1403,6 +1403,15 @@
       .retrostripes i { display: block; height: calc(var(--unit) * 0.9); border-radius: 999px; transform-origin: 0% 50%; }
       .card.center .retrostripes, .card.center-top .retrostripes { margin-left: auto; margin-right: auto; }
       .retrograde { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      /* style.digicam: a point-and-shoot look (cool flash grade, hot centre, dark corners), a flash pop on each new photo, an orange date stamp. */
+      .camgrade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      .camflash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #fffdf8; z-index: 6; }
+      .camstamp { position: absolute; right: 14%; top: 64%; pointer-events: none; opacity: 0; font-family: "DejaVu Sans Mono", "Courier New", ui-monospace, monospace; font-weight: 700; font-size: calc(var(--unit) * 4.1); letter-spacing: 0.14em; color: #ff9a3c; text-shadow: 0 0 0.22em rgba(255, 110, 20, 0.85), 0 0 0.06em rgba(255, 190, 120, 0.9); white-space: nowrap; }
+      .camstamp.low { top: auto; bottom: 7%; right: 6%; }
+      /* shot.droste: the photo holds a smaller copy of itself, which holds a smaller copy... the camera keeps zooming into it. */
+      .drost { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+      /* shot.miniature: a sharp band through the photo, everything above and below it in soft blur (tilt-shift). */
+      .minisharp { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; pointer-events: none; opacity: 0; }
       /* template.encore: the stressed word grows a step on every repeat. */
       .encore .card:not(.solo) .head em { font-size: calc(1em * var(--enc, 1)); color: var(--accent); }
       /* text.wave: letters of the landed line, so a ripple can pass through them once. */
@@ -1752,6 +1761,9 @@
         retro: { wipes: "none", every: 0, corners: false, grain: 0.06, letterbox: false, wordIn: "groove", ease: "back.out(1.4)", retro: true },
         // style.zine: street zine / photocopy; photos in mono with an accent tint and a halftone screen, every word on its own black label stamped down at a tilt, the stressed word on an accent label, hard cuts feel.
         zine: { wipes: "none", every: 0, corners: false, grain: 0.09, letterbox: false, wordIn: "label", ease: "power4.out", zine: true },
+        // style.digicam: a point-and-shoot camera; a cool flash grade with a hot centre and dark corners, a flash pop on each
+        // new photo, an orange date stamp (data.stamp, else a running counter), words flash on out of over-exposure.
+        digicam: { wipes: "none", every: 0, corners: false, grain: 0.06, letterbox: false, wordIn: "flash", ease: "power2.out", digicam: true },
       };
       const STYLE = STYLES[data.style] ? data.style : "editorial";
       const SP = STYLES[STYLE];
@@ -1849,6 +1861,8 @@
         if (b.recipe === "break") return el("bi" + i) && el("bi" + i + "b") ? "break" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "sweep") return el("bi" + i) && el("bi" + i + "b") ? "sweep" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
+        if (b.recipe === "droste") return el("bi" + i) && b.seconds >= 2.4 ? "droste" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "miniature") return el("bi" + i) && b.seconds >= 2.6 ? "miniature" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "pip") return el("bi" + i) && el("bi" + i + "b") && b.seconds >= 3.2 ? "pip" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "filmstrip") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") && S.width <= S.height ? "filmstrip" : el("bi" + i) ? "drift" : "statement";
@@ -2495,6 +2509,26 @@
           tl.fromTo(newW, { rotation: dir * A, scale: big, filter: "blur(14px)" }, { rotation: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power3.out", immediateRender: false }, t0);
           tl.set(newW, { filter: "none" }, t0 + 0.57);
         };
+        // transition.swing: the old picture loses a nail. ~0.55 s before the beat it drops a few degrees on one top corner
+        // (a small jolt), hangs for a moment, then swings down off the frame around that corner (gravity: power2.in),
+        // uncovering the new picture, which sits still under it in its shadow and brightens as it is uncovered.
+        // Only after a plain photo or clip shot; the hinge corner alternates.
+        const swingIn = b.transition === "swing" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const swing = (node) => {
+          const dir = whips % 2 ? -1 : 1;
+          whips += 1;
+          const w = document.createElement("div");
+          w.className = "layer";
+          prevMedia.parentNode.insertBefore(w, prevMedia);
+          w.appendChild(prevMedia);
+          const a = Math.max(mStart + 0.01, t0 - 0.6);
+          tl.set(w, { zIndex: 3, transformOrigin: dir > 0 ? "0% 0%" : "100% 0%", filter: "drop-shadow(0px 24px 36px rgba(0, 0, 0, 0.55))" }, a);
+          tl.fromTo(w, { rotation: 0 }, { rotation: dir * 6, duration: 0.14, ease: "back.out(2)", immediateRender: false }, a);
+          tl.to(w, { rotation: dir * 90, duration: Math.max(0.3, t0 - a - 0.2), ease: "power2.in" }, a + 0.2);
+          tl.set(w, { zIndex: "auto", filter: "none" }, t0 + 0.01);
+          tl.set(node, { opacity: 1, filter: "brightness(0.55)" }, a);
+          tl.to(node, { filter: "brightness(1)", duration: Math.max(0.4, t0 + 0.25 - (a + 0.2)), ease: "power1.inOut" }, a + 0.2);
+        };
         const leak = (node) => {
           const lk = document.createElement("div");
           lk.className = "leak";
@@ -2542,6 +2576,7 @@
         const hardIn = (node) => {
           if (rippleIn) return ripple(node);
           if (spinIn) return spin(node);
+          if (swingIn) return swing(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -2561,6 +2596,7 @@
         const fadeIn = (node, blur) => {
           if (rippleIn) return ripple(node);
           if (spinIn) return spin(node);
+          if (swingIn) return swing(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -3256,6 +3292,73 @@
           tl.to(pic, { scale: close, duration: 0.32, ease: "back.out(1.3)" }, at);
           tl.fromTo(pic, { filter: "blur(0px)" }, { filter: "blur(5px)", duration: 0.12, ease: "power2.in", yoyo: true, repeat: 1, immediateRender: false }, at);
           tl.to(pic, { scale: close * 1.04, duration: Math.max(0.3, t1 - at - 0.32), ease: "none" }, at + 0.32);
+        } else if (r === "droste" && pic) {
+          // shot.droste: an endless zoom. Smaller copies of the same photo sit nested inside it (each a step smaller, with a
+          // thin ink frame and a soft shadow), centred on the focus point; the camera keeps zooming into them at a steady
+          // rate, and each time the next copy fills the frame it is the same picture again, so the zoom never ends.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const R = 0.36;
+          const u = Math.min(S.width, S.height) / 100;
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          pic.parentNode.insertBefore(wrap, pic);
+          wrap.appendChild(pic);
+          const src = pic.getAttribute("src");
+          const pos = pic.style.objectPosition || "50% 50%";
+          const copies = [];
+          for (let k = 1; k <= 4; k++) {
+            const d = document.createElement("div");
+            d.className = "drost";
+            d.style.backgroundImage = 'url("' + src + '")';
+            d.style.backgroundPosition = pos;
+            const s = Math.pow(R, k);
+            d.style.transformOrigin = origin;
+            d.style.transform = "scale(" + s + ")";
+            // Frame and shadow sit outside the copy, so when a copy fills the frame they are off screen (a seamless loop).
+            d.style.outline = (0.75 * u) / s + "px solid " + S.brand.ink;
+            d.style.boxShadow = "0 0 " + (5 * u) / s + "px " + (1.2 * u) / s + "px rgba(0, 0, 0, 0.42)";
+            d.style.opacity = "0";
+            wrap.appendChild(d);
+            copies.push(d);
+          }
+          tl.set(wrap, { transformOrigin: origin }, 0);
+          const at = first ? 0 : mStart;
+          if (first) tl.set(copies, { opacity: 1 }, 0);
+          else tl.fromTo(copies, { opacity: 0 }, { opacity: 1, duration: Math.max(0.35, Math.min(0.7, t0 - mStart + 0.15)), ease: "power2.out", immediateRender: false }, mStart);
+          // One full loop takes LOOP seconds; scale = (1/R)^(t/LOOP), folded back by one step whenever it reaches 1/R.
+          const LOOP = Math.max(2.6, Math.min(3.6, b.seconds * 0.85));
+          const z = { t: 0 };
+          const len = Math.max(0.5, t1 - at);
+          tl.fromTo(z, { t: first ? 0.25 : 0 }, { t: len, duration: len, ease: "none", immediateRender: false, onUpdate: () => {
+            const f = (z.t / LOOP) % 1;
+            wrap.style.transform = "scale(" + Math.pow(1 / R, f).toFixed(5) + ")";
+          } }, at);
+        } else if (r === "miniature" && pic) {
+          // shot.miniature: tilt-shift. The photo opens sharp; ~0.5 s after the cut everything above and below a band
+          // through the focus point melts into soft blur and the colours lift a little, so the scene reads as a tiny
+          // model; the camera drifts slowly over it. The sharp band is a masked copy of the photo above the blurred one.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          pic.parentNode.insertBefore(wrap, pic);
+          wrap.appendChild(pic);
+          const sh = document.createElement("div");
+          sh.className = "minisharp";
+          sh.style.backgroundImage = 'url("' + pic.getAttribute("src") + '")';
+          sh.style.backgroundPosition = pic.style.objectPosition || "50% 50%";
+          const c = Math.min(0.78, Math.max(0.3, fy)) * 100;
+          const band = "linear-gradient(180deg, rgba(0,0,0,0) " + (c - 16).toFixed(1) + "%, #000 " + (c - 7).toFixed(1) + "%, #000 " + (c + 6).toFixed(1) + "%, rgba(0,0,0,0) " + (c + 15).toFixed(1) + "%)";
+          sh.style.webkitMaskImage = band;
+          sh.style.maskImage = band;
+          wrap.appendChild(sh);
+          const at = first ? 0.35 : t0 + 0.45;
+          tl.set(wrap, { transformOrigin: origin }, 0);
+          tl.fromTo(wrap, { scale: 1.06, xPercent: -1.2 }, { scale: 1.12, xPercent: 1.2, duration: Math.max(0.5, t1 - (first ? 0 : mStart)), ease: "none" }, first ? 0 : mStart);
+          tl.set(sh, { opacity: 1, filter: "saturate(1) contrast(1)" }, at);
+          tl.fromTo(pic, { filter: "blur(0px) saturate(1) contrast(1)" }, { filter: "blur(" + (Math.min(S.width, S.height) / 100) * 2.2 + "px) saturate(1.45) contrast(1.08)", duration: 0.9, ease: "power2.inOut", immediateRender: false }, at);
+          tl.fromTo(sh, { filter: "saturate(1) contrast(1)" }, { filter: "saturate(1.45) contrast(1.08)", duration: 0.9, ease: "power2.inOut", immediateRender: false }, at);
         } else if ((r === "catcut" || r === "stagecut") && pic) {
           // template.catalog: a hard cut to the next product, the same frame and the same slow push every time.
           shadeOn.push([t0, t1]);
@@ -3835,7 +3938,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -4119,7 +4222,9 @@
         }
         // text.wave: every letter becomes its own span, so a ripple can pass through the landed line once.
         const wave = b.textFx === "wave" && i !== 0 && !typed && !stack;
-        if (wave) {
+        // text.shine uses the same letter spans: a glint of light runs through the letters once.
+        const shine = b.textFx === "shine" && i !== 0 && !typed && !stack;
+        if (wave || shine) {
           h.querySelectorAll(".wd, .wd em").forEach((wd) => {
             Array.from(wd.childNodes).forEach((n) => {
               if (n.nodeType !== 3) return;
@@ -4264,6 +4369,7 @@
           else if (SP.wordIn === "float") tl.fromTo(words, { yPercent: 38, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, ease: "sine.out", stagger: 0.09 }, w0);
           else if (SP.wordIn === "label" && !solo) tl.fromTo(words, { opacity: 0, scale: 1.35, rotation: (k) => (k % 2 ? 9 : -9) }, { opacity: 1, scale: 1, rotation: (k) => [-2.5, 1.8, -1.2, 2.6, -1.9, 1.1, -2.2, 2][k % 8], duration: 0.2, ease: "power4.out", stagger: 0.11 }, w0);
           else if (SP.wordIn === "label") tl.fromTo(words, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.out", stagger: 0.1 }, w0);
+          else if (SP.wordIn === "flash") tl.fromTo(words, { opacity: 0, filter: "brightness(2.6) blur(5px)" }, { opacity: 1, filter: "brightness(1) blur(0px)", duration: 0.36, ease: "power2.out", stagger: 0.07 }, w0);
           else if (SP.wordIn === "groove") tl.fromTo(words, { xPercent: -26, skewX: -14, opacity: 0 }, { xPercent: 0, skewX: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)", stagger: 0.07 }, w0);
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
           else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
@@ -4362,6 +4468,33 @@
             [[0, 1, 1], [0.067, 0.3, 0], [0.167, 1, 0.8], [0.234, 0.45, 0], [0.367, 1, 1], [0.434, 0.6, 0.2], [0.5, 1, 1]].forEach((q) => tl.set(neonEm, { opacity: q[1], filter: glow(q[2]) }, L + q[0]));
             for (let c0 = L + 0.9; c0 + 1.6 < gone4 - 0.45; c0 += 1.6) tl.fromTo(neonEm, { filter: glow(1) }, { filter: glow(0.75), duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, c0);
           } else tl.set(neonEm, { opacity: 1, filter: glow(1) }, L);
+        }
+        // text.shine: once the line has landed and been read for a moment, one glint of light runs through its letters left
+        // to right (each letter flares brighter with a tight white glow and a wider accent glow, then settles), like light
+        // catching foil lettering; a second, quicker glint follows on the stressed word only. Once, then the line is still.
+        if (shine) {
+          const lts = Array.from(c.querySelectorAll(".head:not(.fillin) .wv"));
+          const L = t0 + 0.15 + (kick ? 0.15 : 0) + 0.85 + nWords * 0.075 + 0.4;
+          const gone5 = pinned ? endAt : Math.min(t1, leaveAt(i) + 0.3);
+          const A0 = S.brand.accent;
+          const lit = (k) => "brightness(" + (1 + 0.7 * k).toFixed(3) + ") drop-shadow(0px 0px " + (0.04 + 0.12 * k).toFixed(3) + "em " + rgba(A0, k) + ") drop-shadow(0px 0px " + (0.1 + 0.3 * k).toFixed(3) + "em " + rgba(A0, 0.75 * k) + ")";
+          const stg = Math.min(0.034, 0.8 / Math.max(1, lts.length));
+          const len = 0.34 + stg * lts.length;
+          if (lts.length && L + len + 1.1 < gone5) {
+            const mks = Array.from(c.querySelectorAll(".head:not(.fillin) .mask"));
+            tl.set(mks, { overflow: "visible" }, L - 0.02);
+            tl.fromTo(lts, { filter: lit(0) }, { filter: lit(1), duration: 0.12, ease: "power2.out", stagger: stg, immediateRender: false }, L);
+            tl.to(lts, { filter: lit(0), duration: 0.22, ease: "power2.in", stagger: stg }, L + 0.12);
+            const emL = Array.from(c.querySelectorAll(".head:not(.fillin) em .wv"));
+            const L2 = L + len + 0.15;
+            if (emL.length && L2 + 0.6 + 0.8 < gone5) {
+              const s2 = Math.min(0.035, 0.4 / emL.length);
+              tl.to(emL, { filter: lit(0.85), duration: 0.12, ease: "power2.out", stagger: s2 }, L2);
+              tl.to(emL, { filter: lit(0), duration: 0.24, ease: "power2.in", stagger: s2 }, L2 + 0.12);
+            }
+            tl.set(lts, { filter: "none" }, Math.min(gone5 - 0.5, L2 + 0.9));
+            tl.set(mks, { overflow: "hidden" }, Math.min(gone5 - 0.45, L2 + 0.95));
+          }
         }
         // text.wave: once the line has landed and been read for a moment, one ripple passes through its letters left to
         // right (each lifts a little and settles; the stressed word's letters lift more). Once only, then the line is still.
@@ -5589,6 +5722,48 @@
         tl.set(z2, { opacity: 0.3 }, 0);
         tl.set(z3, { opacity: 0.22 }, 0);
         tl.to([z1, z2, z3], { opacity: 0, duration: 0.5, ease: OUT }, Math.max(1.5, endAt - 0.5));
+      }
+      // style.digicam: a point-and-shoot look over the pictures (a cool flash cast, a hot centre, dark corners), under the
+      // words, until the end card; a short flash pop as each new photo arrives (not on frame 0) and an orange date stamp
+      // (data.stamp, the plan's real date, else a running counter from 00:00:00).
+      if (SP.digicam && endAt > 1.5) {
+        const d1 = document.createElement("div");
+        d1.className = "camgrade";
+        d1.style.background = "rgb(70, 112, 160)";
+        d1.style.mixBlendMode = "soft-light";
+        const d2 = document.createElement("div");
+        d2.className = "camgrade";
+        d2.style.background = "radial-gradient(ellipse 46% 34% at 50% 48%, rgba(255, 252, 244, 0.5) 0%, rgba(255, 252, 244, 0) 100%)";
+        d2.style.mixBlendMode = "soft-light";
+        const d3 = document.createElement("div");
+        d3.className = "camgrade";
+        d3.style.background = "radial-gradient(ellipse 72% 62% at 50% 48%, rgba(8, 10, 16, 0) 52%, rgba(8, 10, 16, 0.62) 100%)";
+        [d1, d2, d3].forEach((g) => el("fx").appendChild(g));
+        tl.set(d1, { opacity: 0.32 }, 0);
+        tl.set(d2, { opacity: 1 }, 0);
+        tl.set(d3, { opacity: 1 }, 0);
+        tl.to([d1, d2, d3], { opacity: 0, duration: 0.5, ease: OUT }, Math.max(1.5, endAt - 0.5));
+        const fl = document.createElement("div");
+        fl.className = "camflash";
+        el("root").appendChild(fl);
+        B.forEach((b, i) => {
+          if (i === 0 || i === endIdx || !el("bi" + i) || b.start >= endAt - 0.4) return;
+          tl.fromTo(fl, { opacity: 0 }, { opacity: 0.62, duration: 0.05, ease: "power1.out", immediateRender: false }, b.start - 0.05);
+          tl.to(fl, { opacity: 0, duration: 0.32, ease: "power2.out" }, b.start);
+        });
+        const st = document.createElement("div");
+        st.className = "camstamp" + (S.height < S.width * 1.3 ? " low" : "");
+        const given = typeof data.stamp === "string" && data.stamp.trim() ? data.stamp.trim().slice(0, 14) : "";
+        const two = (n) => (n < 10 ? "0" : "") + n;
+        const clock = (t) => "00:" + two(Math.floor(t / 60)) + ":" + two(Math.floor(t % 60));
+        st.textContent = given || clock(0);
+        el("fx").appendChild(st);
+        tl.set(st, { opacity: 1 }, 0);
+        if (!given) {
+          const ck = { t: 0 };
+          tl.fromTo(ck, { t: 0 }, { t: endAt, duration: endAt, ease: "none", immediateRender: false, onUpdate: () => (st.textContent = clock(ck.t)) }, 0);
+        }
+        tl.to(st, { opacity: 0, duration: 0.4, ease: OUT }, Math.max(1.5, endAt - 0.45));
       }
       if (SP.retro) {
         const g1 = document.createElement("div");
