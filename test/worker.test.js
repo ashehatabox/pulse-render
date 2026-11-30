@@ -179,3 +179,51 @@ test("screen demo: the worker passes each clip's width and height to the templat
   assert.deepEqual(sizes, { f0: [1920, 1080] });
   assert.equal(seen.length, 2);
 });
+
+test("green-screen: a person far from the camera gets a window around where they stand (type 12)", async () => {
+  const { personWindow, cutoutResult, compositeFilter } = await import("../src/greenscreen.js");
+  // Close to the camera (fills the height): the usual middle window.
+  assert.equal(personWindow([0.3, 0.05, 0.7, 1], 16 / 9), null);
+  assert.equal(personWindow(null, 16 / 9), null);
+  // Far away in a landscape clip, standing right of centre: a 3:4 window around them, at most ~2.2x closer.
+  const far = personWindow([0.6, 0.4, 0.68, 0.8], 16 / 9);
+  assert.ok(Math.abs(far.fy - 0.34) < 1e-9 && Math.abs(far.fh - 0.5) < 1e-9);
+  assert.ok(Math.abs(far.fw - 0.5 * 0.75 / (16 / 9)) < 1e-4);
+  assert.ok(far.fx < 0.64 && far.fx + far.fw > 0.64);
+  // Very small: the window doesn't get closer than 45% of the height.
+  const tiny = personWindow([0.45, 0.6, 0.5, 0.75], 16 / 9);
+  assert.ok(Math.abs(tiny.fh - 0.45) < 1e-9 && tiny.fy + tiny.fh <= 1 + 1e-9);
+  // Near the edge: the window stays inside the clip.
+  const edge = personWindow([0.95, 0.3, 1, 0.7], 16 / 9);
+  assert.ok(edge.fx + edge.fw <= 1 + 1e-9);
+  // The cut-out's JSON line is read from its output, whatever came before it.
+  assert.deepEqual(cutoutResult('warning\n{"frames": 3, "person": 1, "box": [0.1, 0.2, 0.3, 0.9], "aspect": 1.7778}\n').box, [0.1, 0.2, 0.3, 0.9]);
+  assert.equal(cutoutResult("crash"), null);
+  // The filter crops the clip to the window; the mask was made inside it, so it's only scaled to the same size.
+  const f = compositeFilter(1080, 1920, "centre", "#2b1d14", 12, far);
+  assert.match(f, /\[0:v\]crop=iw\*0\.2109:ih\*0\.5:iw\*0\.5345:ih\*0\.34,scale=548:730,format=rgba/);
+  assert.match(f, /\[2:v\]scale=548:730,erosion/);
+});
+
+test("green-screen: a far-away person is cut out a second time inside their window", async () => {
+  const { makeGreenScreen } = await import("../src/greenscreen.js");
+  const calls = [];
+  const run = async (cmd, args) => {
+    calls.push([cmd, args]);
+    return cmd === "ffmpeg" ? "" : '{"frames": 30, "person": 1, "box": [0.6, 0.4, 0.68, 0.8], "aspect": 1.7778}';
+  };
+  const spec = { width: 1080, height: 1920, durationSeconds: 10, brand: { ground: "#2b1d14" } };
+  await makeGreenScreen({ person: "f0", background: "bg", side: "centre" }, { f0: "f0.mp4", bg: "bg.jpg" }, spec, "/w", { run, model: "m.tflite" });
+  const cuts = calls.filter(([cmd]) => cmd !== "ffmpeg");
+  assert.equal(cuts.length, 2);
+  assert.equal(cuts[1][1].at(-1), "0.5345,0.34,0.2109,0.5");
+  assert.match(calls.at(-1)[1].join(" "), /\[2:v\]scale=548:730/);
+  // Close to the camera: one pass, the usual window.
+  calls.length = 0;
+  await makeGreenScreen({ person: "f0", background: "bg", side: "centre" }, { f0: "f0.mp4", bg: "bg.jpg" }, spec, "/w", {
+    run: async (cmd, args) => (calls.push([cmd, args]), cmd === "ffmpeg" ? "" : '{"frames": 30, "person": 1, "box": [0.3, 0.05, 0.7, 1], "aspect": 1.7778}'),
+    model: "m.tflite",
+  });
+  assert.equal(calls.filter(([cmd]) => cmd !== "ffmpeg").length, 1);
+  assert.match(calls.at(-1)[1].join(" "), /crop='min\(iw,ih\*3\/4\)':ih,scale=-2:730,erosion/);
+});

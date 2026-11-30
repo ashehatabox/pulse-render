@@ -2,10 +2,14 @@
 """Person cut-out masks for a clip (type 12, green-screen), with MediaPipe's
 selfie segmenter (Apache 2.0, runs on the CPU, no key).
 
-Usage: cutout.py <clip.mp4> <mask.mp4> <model.tflite> [width]
+Usage: cutout.py <clip.mp4> <mask.mp4> <model.tflite> [width] [fx,fy,fw,fh]
 Writes a greyscale mask video (white = person) the same length and frame
 rate as the clip, at <width> px wide (default 512; ffmpeg scales it back up).
-Prints JSON: {"frames": n, "person": share of frames with a person in them}.
+With a window (fractions of the clip), only that part of the clip is read and
+the mask covers just the window: a far-away person is segmented up close.
+Prints JSON: {"frames": n, "person": share of frames with a person in them,
+"box": [x0, y0, x1, y1] where the person is over the clip (0-1, most frames) or
+null, "aspect": the clip's width / height}.
 """
 import json
 import subprocess
@@ -32,10 +36,16 @@ def main():
     src, dst, model = sys.argv[1], sys.argv[2], sys.argv[3]
     width = int(sys.argv[4]) if len(sys.argv) > 4 else 512
     w0, h0, fps = probe(src)
+    aspect = w0 / h0
+    crop = ""
+    if len(sys.argv) > 5:
+        fx, fy, fw, fh = (float(v) for v in sys.argv[5].split(","))
+        crop = f"crop=iw*{fw}:ih*{fh}:iw*{fx}:ih*{fy},"
+        w0, h0 = w0 * fw, h0 * fh
     w = width - width % 2
     h = int(round(h0 * w / w0 / 2)) * 2
     reader = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-i", src, "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        ["ffmpeg", "-v", "error", "-i", src, "-vf", f"{crop}scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
         stdout=subprocess.PIPE,
     )
     writer = subprocess.Popen(
@@ -55,6 +65,7 @@ def main():
     frames = 0
     person = 0
     prev = None
+    boxes = []
     with ImageSegmenter.create_from_options(options) as seg:
         while True:
             buf = reader.stdout.read(size)
@@ -82,6 +93,9 @@ def main():
             alpha[fade_from:] *= fade
             if alpha.mean() > 0.02:
                 person += 1
+                ys, xs = np.nonzero(alpha > 0.5)
+                if len(xs):
+                    boxes.append((xs.min() / w, ys.min() / h, (xs.max() + 1) / w, (ys.max() + 1) / h))
             writer.stdin.write((alpha * 255).astype(np.uint8).tobytes())
             frames += 1
     writer.stdin.close()
@@ -89,7 +103,13 @@ def main():
     reader.wait()
     if writer.returncode != 0:
         raise SystemExit("ffmpeg couldn't write the mask.")
-    print(json.dumps({"frames": frames, "person": round(person / frames, 3) if frames else 0}))
+    # Where the person stands over the whole clip, ignoring the odd frame (a raised arm, a glitch).
+    box = None
+    if boxes:
+        b = np.array(boxes)
+        box = [round(float(np.percentile(b[:, 0], 5)), 4), round(float(np.percentile(b[:, 1], 5)), 4),
+               round(float(np.percentile(b[:, 2], 95)), 4), round(float(np.percentile(b[:, 3], 95)), 4)]
+    print(json.dumps({"frames": frames, "person": round(person / frames, 3) if frames else 0, "box": box, "aspect": round(aspect, 4)}))
 
 
 if __name__ == "__main__":
