@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 116,
+ "count": 121,
  "items": [
   {
    "id": "shot.macro",
@@ -3318,6 +3318,153 @@
    "safe": "b.recipe = \"pip\" with media (the main photo) + media2 (a second photo of the same story: another product, the detail, the shop), beat ≥ 3.2 s (else a drift); b.focus2X/Y aim the window's 4:5 crop of the second photo (default 0.5/0.6). The main photo fills the frame with a slow push; 0.55 s in, the second photo slides in from the right as a small window (cream border, rounded corners, soft shadow) at 34.5% height on the right; around mid-beat the window grows to fill the frame (0.75 s power3.inOut; border and corners melt away). On beats with room (≈ 5 s+ before a cut, or before the end card) the main photo pops back in as the window (0.5 s back.out) and slides out before the cut. The window is gone before the next transition starts; best followed by a dissolve, hard cut, burn or ink (transitions that move the old picture are skipped). Headline (top 30%) and captions (70–85%) stay clear.",
    "source": "Picture-in-picture overlays and 'overlay templates' of the Instagram Edits app (Edits update notes, fonearena.com/blog/?p=486573) and PiP-swap reels — idea only, no template copied. Code is our own (transform + clip-path inset on wrappers, background clone).",
    "differsFrom": "shot.triptych — triptych deals three photos into fixed panels; pip shows one photo full frame with a second as a floating window that then grows to take over (and unlike overlay.loupe the window is a different photo, not a magnified part of the same one; unlike shot.split there is never a divided frame).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.ranking",
+   "name": "Blind ranking board",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "pattern": "ranking",
+    "beats": "a hook beat, then 3–5 photo beats with b.rank (1..N, each once) and the item's name as onScreen"
+   },
+   "safe": "data.pattern = \"ranking\". The first beat is the hook (e.g. \"Ranking this week's *bakes*\"); then 3–5 photo beats, each with b.rank (1..N, every number once, in any order — the owner's own ranking, revealed blind) and the item's name as the headline; ranked beats ≥ 2.2 s, the last one ≥ 3.6 s. Hard cuts with the catalog push. With the first ranked beat a board of N numbered empty slots (dark number discs, dashed wells) slides in on the left at 33–69% height; ~1 s before each cut a bordered card of that beat's photo pops up mid-frame (0.25 s back.out) and flies into its slot (0.5 s power3.inOut) while the slot's number flashes the accent. After the last drop the photo dims and the full board slides to the middle one size up and holds ≥ 1.2 s, then leaves before the end card. The numbers are slot positions only (never scores or votes). Headline (top 30%) and captions (70–85%) stay clear. Built and checked on 9:16; on square the slots are small.",
+   "source": "Instagram 'Games' trend — blind ranking (manychat.com/blog/instagram-trends-for-creators-2026/, numbered slots filled one by one without knowing what comes next) — idea only, no template copied. Code is our own (flex board, background-image cards, GSAP).",
+   "differsFrom": "template.catalog — catalog gives each product an even beat with a name chip and nothing carries over; ranking builds a persistent numbered board that fills in the owner's order and ends on the full ranking (unlike template.stages' single split-flap counter, the board shows every item at once; unlike template.recap's grid, slots are ranked and filled out of order).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.ripple",
+   "name": "Liquid ripple",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "ripple"
+   },
+   "safe": "b.transition = \"ripple\" on a photo beat whose previous beat is a plain photo or clip shot (drift, macro, snap, iris, spotlight, footage, catalog cut); otherwise it's ignored. At most twice a video. Over ~0.45 s before the beat the old picture starts to wave like heat haze (SVG turbulence displacement up to 9 units, waves travelling upward, scaled 5% so no edge shows); the new picture fades in through the same waves 0.22 s before the beat and they calm to a still frame by ~0.6 s after it (power2.out). Deterministic (seeded noise). Best between calm shots of warm or liquid things (bread, coffee, soup).",
+   "source": "CapCut / Instagram Edits 'liquid' and 'wave' transitions (a common Reels transition) — idea only. Code is our own (SVG feTurbulence + feDisplacementMap on wrappers).",
+   "differsFrom": "transition.dissolve — a blur dissolve softens both pictures; ripple bends them with travelling waves (unlike transition.glitch's stepped slices or transition.double's held double exposure).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.redact",
+   "name": "Redacted line reveal",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "redact": "The secret is *time*"
+   },
+   "safe": "b.redact = a line in the owner's own words (≤ 5 words, ≤ 30 characters; one *word* may be stressed — the reveal) on a photo beat ≥ 4.2 s (not split, triptych, filmstrip, tree, pip, recap grid or brand-card beats), else it's skipped. A cream sheet (37% height, 41% on square/wide) rises in 0.45 s with every word under a black redaction bar; the bars lift one at a time left to right (each wipes off to the right in 0.3 s, 0.2 s apart), the stressed word's bar (thin accent edge) lifts last after a 0.3 s pause and the word shows in italic in a deep accent (darkened until it reads ≥ 4.5:1 on the sheet), nodding once. The whole line is read ≥ 0.9 s before the sheet leaves. Good for 'the secret is…', 'what's inside', 'today's special is…' — only true words, never a fake 'classified' claim.",
+   "source": "'Redacted / secret recipe' text reveals in Reels and Canva animated text (blacked-out words revealed one by one) — idea only. Code is our own (spans + scaleX bars).",
+   "differsFrom": "text.blank — blank shows an empty accent line that the stressed word drops onto; redact hides every word under a black bar and lifts the bars one by one (unlike text.strike, nothing is crossed out; unlike text.highlight, the bar covers the word instead of marking it).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.like",
+   "name": "Double-tap heart",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "like": true
+   },
+   "safe": "b.like = true on a steady photo shot (drift, macro, snap, spotlight, reveal, catalog/loop/stages/encore/quote cuts), ≥ 2.2 s, not the first beat, whose focus point sits between 38% and 66% height and 18–82% across. ~0.9 s in a white tap ring pulses on the detail and a big accent heart with a cream outline pops there (0.22 s back.out with a small tilt, settles), holds ~1 s, then floats up and fades (0.4 s ease-in) while three small hearts drift up behind it. At most twice a video; it reads as 'we love this one', never as a like count (no numbers).",
+   "source": "Instagram's own double-tap-to-like gesture, as used in Reels edits ('tap if you'd eat this') — idea only. Drawn heart, our own SVG and motion (no emoji, no sticker copied).",
+   "differsFrom": "overlay.sparkle — sparkle twinkles small stars on the detail; like is one big tap-and-heart gesture with rising small hearts (unlike overlay.burst's radiating lines).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.spin",
+   "name": "Spin cut",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "spin"
+   },
+   "safe": "b.transition = \"spin\" on a photo beat whose previous beat is a plain photo or clip shot (drift, macro, snap, iris, spotlight, footage, catalog cut); otherwise it's ignored. At most twice a video, never twice in a row. Over 0.3 s before the beat the old picture turns 24°, scales up (enough that no ground shows in the corners) and blurs with the speed (power2.in); on the beat the new picture comes out of the same spin from the other side and brakes (0.55 s power3.out). Direction alternates. Turns and scales on wrappers, so the shots' own moves keep working.",
+   "source": "CapCut / Edits 'spin' transitions, a classic Reels cut on the beat — idea only. Code is our own (GSAP on wrappers).",
+   "differsFrom": "transition.whip — whip flings the pictures sideways along one strip; spin turns them around the centre (unlike transition.zoom-through, which rushes in depth with no turn).",
    "scores": {
     "polish": 8,
     "readability": 9,

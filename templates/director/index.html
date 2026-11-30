@@ -1355,6 +1355,22 @@
       .poll .opt .lb { position: relative; font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * 5.6); line-height: 1; color: #1d1712; white-space: nowrap; }
       .poll .opt .lb.on { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--poll-ink, #1d1712); opacity: 0; }
       .poll .tap { position: absolute; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); margin: calc(var(--unit) * -4.5) 0 0 calc(var(--unit) * -4.5); border-radius: 50%; border: calc(var(--unit) * 0.7) solid var(--accent); opacity: 0; pointer-events: none; }
+      /* text.redact: a line on a cream sheet whose words sit under black redaction bars that lift one by one. */
+      .redact { position: absolute; left: calc(var(--unit) * 8); right: calc(var(--unit) * 8); top: 37%; padding: calc(var(--unit) * 4) calc(var(--unit) * 5) calc(var(--unit) * 4.4); border-radius: calc(var(--unit) * 1.2); background: rgba(251, 247, 239, 0.97); box-shadow: 0 calc(var(--unit) * 1.4) calc(var(--unit) * 4.5) rgba(0, 0, 0, 0.34); z-index: 6; opacity: 0; text-align: center; }
+      .redact .ln { font-family: var(--head); font-size: calc(var(--unit) * 8.4); line-height: 1.34; color: #1d1712; }
+      .redact .rw { position: relative; display: inline-block; margin: 0 0.12em; }
+      .redact .rw.em { color: var(--redact-em, #1d1712); font-style: italic; }
+      .redact .bar { position: absolute; left: -0.1em; right: -0.1em; top: 0.12em; bottom: 0.08em; background: #161211; border-radius: 0.06em; transform-origin: 100% 50%; }
+      .redact .rw.em .bar { background: #161211; box-shadow: inset 0 -0.07em 0 var(--accent); }
+      /* overlay.like: the double-tap heart. */
+      .likefx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 5; }
+      /* template.ranking: the numbered board that fills up with the ranked items. */
+      .rankboard { position: absolute; display: flex; flex-direction: column; z-index: 6; opacity: 0; }
+      .rankslot { position: relative; display: flex; align-items: center; }
+      .rankslot .no { flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(20, 14, 10, 0.78); color: #fbf6ec; font-family: var(--body); font-weight: 800; line-height: 1; box-shadow: 0 calc(var(--unit) * 0.4) calc(var(--unit) * 1.4) rgba(0, 0, 0, 0.3); }
+      .rankslot .well { flex: none; border-radius: calc(var(--unit) * 1.8); background: rgba(20, 14, 10, 0.22); border: calc(var(--unit) * 0.45) dashed rgba(255, 250, 242, 0.85); box-sizing: border-box; }
+      .rankthumb { position: absolute; left: 0; top: 0; background-size: cover; border: calc(var(--unit) * 0.6) solid #fffaf2; border-radius: calc(var(--unit) * 1.8); box-shadow: 0 calc(var(--unit) * 1) calc(var(--unit) * 3) rgba(0, 0, 0, 0.4); box-sizing: border-box; opacity: 0; z-index: 6; }
+      .rankdim { position: absolute; inset: 0; background: rgba(15, 10, 8, 0.55); opacity: 0; z-index: 5; pointer-events: none; }
       /* transition.switch: the dark screen behind an old TV switching off and on. */
       .tvdark { position: absolute; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; }
       /* style.zine: photocopied photos (mono, accent tint, halftone), every word on its own black label, the stressed word on an accent label. */
@@ -1772,6 +1788,9 @@
       const COMEBACK = data.pattern === "comeback";
       // template.encore: the same shot is played again 2-4 times on hard cuts, each repeat punched in tighter after a short rewind flick, the stressed word moving and growing (trend item).
       const ENCORE = data.pattern === "encore";
+      // template.ranking: a blind ranking — hard cuts, one item per beat, and each item drops into its own numbered slot
+      // (b.rank, the owner's own order) on a board that fills up until the full ranking holds at the end (trend item).
+      const RANK = data.pattern === "ranking";
       if (ENCORE) box.classList.add("encore");
       // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
       const TEXTONLY = !B.some((b) => b.media);
@@ -1801,6 +1820,7 @@
         if (PROC && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "reveal" : "proccut";
         if (LOOP && PHOTO.includes(r) && el("bi" + i)) return "loopcut";
         if (CAT && PHOTO.includes(r) && el("bi" + i)) return "catcut";
+        if (RANK && PHOTO.includes(r) && el("bi" + i)) return "catcut";
         if (PING && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "pingpay" : "pingcut";
         if (RECAP && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() && i > 1 ? "recapgrid" : "recapcut";
         if (PEEK && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "peekopen" : "peekcut";
@@ -1855,7 +1875,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE) return n.start;
+        if (POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -2394,6 +2414,87 @@
           } }, a);
           tl.set(edge, { opacity: 0 }, a + dur + 0.01);
         };
+        // transition.ripple: a liquid heat-haze ripple. Over ~0.45 s before the beat the old picture starts to wave (an SVG
+        // turbulence displacement that grows while its waves travel upward); the new picture fades in through the same waves,
+        // which calm down to a still frame ~0.6 s after the beat. Only after a plain photo or clip shot (its picture is shown as is).
+        const rippleIn = b.transition === "ripple" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const ripple = (node) => {
+          const W = S.width;
+          const u = Math.min(W, S.height) / 100;
+          const NS = "http://www.w3.org/2000/svg";
+          const defs = document.createElementNS(NS, "svg");
+          defs.setAttribute("width", "0");
+          defs.setAttribute("height", "0");
+          defs.style.position = "absolute";
+          const mkF = (id, seed) => {
+            const f = document.createElementNS(NS, "filter");
+            f.setAttribute("id", id);
+            [["x", "-5%"], ["y", "-5%"], ["width", "110%"], ["height", "110%"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+            const tb = document.createElementNS(NS, "feTurbulence");
+            [["type", "fractalNoise"], ["baseFrequency", "0.0035 0.016"], ["numOctaves", "2"], ["seed", String(seed)], ["result", "n"]].forEach((q) => tb.setAttribute(q[0], q[1]));
+            const of = document.createElementNS(NS, "feOffset");
+            [["in", "n"], ["dx", "0"], ["dy", "0"], ["result", "m"]].forEach((q) => of.setAttribute(q[0], q[1]));
+            const dm = document.createElementNS(NS, "feDisplacementMap");
+            [["in", "SourceGraphic"], ["in2", "m"], ["scale", "0"], ["xChannelSelector", "R"], ["yChannelSelector", "G"]].forEach((q) => dm.setAttribute(q[0], q[1]));
+            f.appendChild(tb);
+            f.appendChild(of);
+            f.appendChild(dm);
+            defs.appendChild(f);
+            return { of, dm };
+          };
+          const fa = mkF("ripa" + i, 3 + i);
+          const fb = mkF("ripb" + i, 3 + i);
+          el("root").appendChild(defs);
+          const wrapOf = (n, id) => {
+            const w = document.createElement("div");
+            w.className = "layer";
+            n.parentNode.insertBefore(w, n);
+            w.appendChild(n);
+            w.style.filter = "url(#" + id + ")";
+            return w;
+          };
+          const oldW = wrapOf(prevMedia, "ripa" + i);
+          const newW = wrapOf(node, "ripb" + i);
+          const PEAK = 9 * u;
+          const a = Math.max(mStart + 0.01, t0 - 0.45);
+          const inA = t0 - 0.22;
+          // Edges: the waved picture is scaled a little so no ground shows at the frame edge.
+          tl.fromTo(oldW, { scale: 1 }, { scale: 1.05, duration: t0 - a, ease: "power2.in", immediateRender: false }, a);
+          tl.fromTo(fa.dm, { attr: { scale: 0 } }, { attr: { scale: PEAK }, duration: t0 - a, ease: "power2.in", immediateRender: false }, a);
+          tl.fromTo(fa.of, { attr: { dy: 0 } }, { attr: { dy: -40 * u }, duration: t0 - a, ease: "none", immediateRender: false }, a);
+          tl.set(node, { filter: "blur(0px)" }, inA);
+          tl.fromTo(node, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power1.inOut", immediateRender: false }, inA);
+          tl.fromTo(newW, { scale: 1.05 }, { scale: 1, duration: 0.8, ease: "power2.out", immediateRender: false }, inA);
+          tl.fromTo(fb.dm, { attr: { scale: PEAK } }, { attr: { scale: 0 }, duration: 0.8, ease: "power2.out", immediateRender: false }, inA);
+          tl.fromTo(fb.of, { attr: { dy: -18 * u } }, { attr: { dy: -50 * u }, duration: 0.8, ease: "power1.out", immediateRender: false }, inA);
+          // Back to no filter once still (cheaper to draw, and identical).
+          tl.set(newW, { filter: "none" }, inA + 0.82);
+        };
+        // transition.spin: a spin cut. Over ~0.3 s before the beat the old picture turns 24 degrees, scales up and blurs with
+        // the speed; on the beat the new picture comes out of the same spin (from the other side) and brakes (0.55 s
+        // power3.out). Turns and scales on wrappers, so the shots' own moves keep working; scaled enough that no ground shows.
+        // Only after a plain photo or clip shot; direction alternates.
+        const spinIn = b.transition === "spin" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const spin = (node) => {
+          const wrapOf = (n) => {
+            const w = document.createElement("div");
+            w.className = "layer";
+            n.parentNode.insertBefore(w, n);
+            w.appendChild(n);
+            return w;
+          };
+          const dir = whips % 2 ? -1 : 1;
+          whips += 1;
+          const tall = Math.max(S.width, S.height) / Math.min(S.width, S.height);
+          const A = 24;
+          const big = (Math.cos((A * Math.PI) / 180) + tall * Math.sin((A * Math.PI) / 180)) * 1.04;
+          const oldW = wrapOf(prevMedia);
+          const newW = wrapOf(node);
+          tl.fromTo(oldW, { rotation: 0, scale: 1, filter: "blur(0px)" }, { rotation: -dir * A, scale: big, filter: "blur(12px)", duration: 0.3, ease: "power2.in", immediateRender: false }, t0 - 0.3);
+          tl.set(node, { opacity: 1 }, t0);
+          tl.fromTo(newW, { rotation: dir * A, scale: big, filter: "blur(14px)" }, { rotation: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power3.out", immediateRender: false }, t0);
+          tl.set(newW, { filter: "none" }, t0 + 0.57);
+        };
         const leak = (node) => {
           const lk = document.createElement("div");
           lk.className = "leak";
@@ -2439,6 +2540,8 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (rippleIn) return ripple(node);
+          if (spinIn) return spin(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -2456,6 +2559,8 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (rippleIn) return ripple(node);
+          if (spinIn) return spin(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -3730,7 +3835,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -4834,6 +4939,233 @@
         if (at + 1.0 + 0.7 < end) shoot(mkBurst(19 * u, 4.6 * u, 12, -Math.PI / 2 + Math.PI / 12), at + 1.0, 0.2);
         tl.set(svg, { opacity: 0 }, Math.max(at + 0.8, end));
       });
+
+      // overlay.like: b.like = true. The double-tap heart: on a steady photo shot whose detail (focus point) sits between 38%
+      // and 66% height and 18-82% across, ~0.9 s in, a tap ring pulses on the detail and a big accent heart (cream outline)
+      // pops there (squash on landing, one small tilt), holds, then floats up and fades while three small hearts drift up
+      // behind it. Once per beat; never on the first beat (frame 0 stays clean).
+      B.forEach((b, i) => {
+        if (!b.like || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
+        const r = recipeOf(b, i);
+        const pic = el("bi" + i);
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        const iw = pic.naturalWidth || W;
+        const ih = pic.naturalHeight || H;
+        const kk = Math.max(W / iw, H / ih);
+        const X = fx * iw * kk - (iw * kk - W) / 2;
+        const Y = fy * ih * kk - (ih * kk - H) / 2;
+        if (Y < 0.38 * H || Y > 0.66 * H || X < 0.18 * W || X > 0.82 * W) return;
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "likefx");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.style.opacity = "0";
+        // A heart drawn on a 100-unit box centred on (0, 0).
+        const HEART = "M 0 34 C -18 20 -48 2 -48 -20 C -48 -38 -34 -48 -21 -48 C -10 -48 -3 -41 0 -32 C 3 -41 10 -48 21 -48 C 34 -48 48 -38 48 -20 C 48 2 18 20 0 34 Z";
+        const mkHeart = (size, fill, stroke) => {
+          const g = document.createElementNS(NS, "g");
+          const gg = document.createElementNS(NS, "g");
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", HEART);
+          p.setAttribute("fill", fill);
+          p.setAttribute("stroke", stroke);
+          p.setAttribute("stroke-width", "5");
+          p.setAttribute("stroke-linejoin", "round");
+          gg.setAttribute("transform", "scale(" + (size / 100).toFixed(4) + ")");
+          gg.appendChild(p);
+          g.appendChild(gg);
+          svg.appendChild(g);
+          return g;
+        };
+        const ring = document.createElementNS(NS, "circle");
+        [["cx", X.toFixed(1)], ["cy", Y.toFixed(1)], ["r", (10 * u).toFixed(1)], ["fill", "none"], ["stroke", "#fffaf2"], ["stroke-width", (0.8 * u).toFixed(1)]].forEach((q) => ring.setAttribute(q[0], q[1]));
+        svg.appendChild(ring);
+        const smalls = [
+          [-9, 0.55, 0.12],
+          [10, 0.45, 0.24],
+          [-2, 0.38, 0.34],
+        ].map(([dx, k, d]) => ({ g: mkHeart(30 * u * k * 1.6, S.brand.accent, "#fffaf2"), dx, d }));
+        const big = mkHeart(30 * u, S.brand.accent, "#fffaf2");
+        big.style.filter = "drop-shadow(0 " + (0.8 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35))";
+        el("fx").appendChild(svg);
+        const hard = ["loopcut", "reveal", "catcut", "stagecut", "encorecut", "quotecut"].includes(r);
+        const end = hard ? Math.min(b.start + b.seconds, endAt) - 0.3 : leaveAt(i);
+        const at = Math.min(b.start + 0.9, end - 1.4);
+        if (at < b.start + 0.4) return;
+        gsap.set([big, ...smalls.map((q) => q.g)], { x: X, y: Y, svgOrigin: "0 0", scale: 0 });
+        tl.set(svg, { opacity: 1 }, at);
+        tl.fromTo(ring, { attr: { r: 6 * u }, opacity: 0.9 }, { attr: { r: 19 * u }, opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, at);
+        tl.fromTo(big, { scale: 0, rotation: -10 }, { scale: 1.18, rotation: 4, duration: 0.22, ease: "back.out(2)", immediateRender: false }, at + 0.04);
+        tl.to(big, { scale: 1, rotation: 0, duration: 0.18, ease: "power2.out" }, at + 0.26);
+        const off = Math.min(at + 1.2, end - 0.45);
+        tl.to(big, { y: Y - 7 * u, scale: 0.86, opacity: 0, duration: 0.4, ease: "power2.in" }, off);
+        smalls.forEach((q) => {
+          tl.fromTo(q.g, { x: X, y: Y, scale: 0, opacity: 1 }, { scale: 1, duration: 0.25, ease: "back.out(1.6)", immediateRender: false }, at + 0.2 + q.d);
+          tl.to(q.g, { x: X + q.dx * u, y: Y - 26 * u, opacity: 0, duration: 0.9, ease: "power1.in" }, at + 0.45 + q.d);
+        });
+        tl.set(svg, { opacity: 0 }, Math.max(off + 0.42, at + 1.6));
+      });
+
+      // text.redact: b.redact = "<line>" (the owner's own words, ≤ 5 words, ≤ 30 characters; one *word* may be stressed).
+      // A cream sheet at 37% height holds the line with every word under a black redaction bar; ~0.1 s after the sheet lands
+      // the bars lift off one at a time, left to right (each wipes away to the right in 0.3 s, 0.2 s apart); the stressed
+      // word's bar lifts last after a short pause and the word shows in a deep accent, nodding once. Needs a beat of ~4 s+.
+      B.forEach((b, i) => {
+        const raw = typeof b.redact === "string" ? b.redact.trim() : "";
+        if (!raw || i === endIdx || b.start >= endAt) return;
+        const words = raw.split(/\s+/).slice(0, 5);
+        if (words.join(" ").replace(/\*/g, "").length > 30) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "split", "pip", "statement"].includes(r)) return;
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const lastOut = Math.min(t1, leaveAt(i) + 0.3) - 0.3;
+        const at = i === 0 ? 0 : t0 + 0.45;
+        const lift0 = (at === 0 ? 0.3 : at + 0.3) + 0.25;
+        const emK = words.findIndex((w) => /^\*.+\*[.,!?;:]*$/.test(w));
+        const order = words.map((_, k) => k).filter((k) => k !== emK);
+        if (emK >= 0) order.push(emK);
+        const doneAt = lift0 + (order.length - 1) * 0.2 + (emK >= 0 ? 0.3 : 0) + 0.3;
+        // The whole line is read (≥ 0.9 s) before the sheet leaves with the picture.
+        if (doneAt + 0.9 > lastOut) return;
+        const u = Math.min(S.width, S.height) / 100;
+        // The stressed word in a deep accent that still reads on the cream sheet (≥ 4.5:1).
+        const hexOf = (rgb) => "#" + rgb.match(/\d+/g).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
+        let deep = S.brand.accent;
+        for (let k = 0; k < 9 && contrast(deep, "#fbf7ef") < 4.5; k++) deep = hexOf(darker(S.brand.accent, 0.08 * (k + 1)));
+        const sheet = document.createElement("div");
+        sheet.className = "redact";
+        sheet.style.setProperty("--redact-em", deep);
+        if (S.width >= S.height * 0.9) sheet.style.top = "41%";
+        const ln = document.createElement("div");
+        ln.className = "ln";
+        const parts = words.map((w, k) => {
+          const m = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
+          const sp = document.createElement("span");
+          sp.className = "rw" + (m ? " em" : "");
+          sp.textContent = m ? m[1] + (m[2] || "") : w.replace(/\*/g, "");
+          const bar = document.createElement("span");
+          bar.className = "bar";
+          sp.appendChild(bar);
+          ln.appendChild(sp);
+          if (k < words.length - 1) ln.appendChild(document.createTextNode(" "));
+          return { sp, bar };
+        });
+        sheet.appendChild(ln);
+        el("cards").appendChild(sheet);
+        if (at === 0) tl.set(sheet, { opacity: 1 }, 0);
+        else tl.fromTo(sheet, { opacity: 0, y: 3 * u, rotation: -1.2 }, { opacity: 1, y: 0, rotation: 0, duration: 0.45, ease: IN, immediateRender: false }, at);
+        order.forEach((k, n) => {
+          const isEm = k === emK;
+          const s1 = lift0 + n * 0.2 + (isEm ? 0.3 : 0);
+          tl.fromTo(parts[k].bar, { scaleX: 1 }, { scaleX: 0, duration: 0.3, ease: "power3.inOut", immediateRender: false }, s1);
+          tl.to(parts[k].bar, { opacity: 0, duration: 0.08, ease: "none" }, s1 + 0.22);
+          if (isEm) tl.fromTo(parts[k].sp, { scale: 1 }, { scale: 1.12, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, s1 + 0.26);
+        });
+        tl.to(sheet, { opacity: 0, y: -2 * u, duration: 0.28, ease: OUT }, Math.max(doneAt + 0.9, lastOut));
+      });
+
+      // template.ranking: each ranked photo beat carries b.rank (1..N, the owner's own order; N = 3-5 ranked beats, each
+      // number once). A board of N numbered empty slots slides in on the left (33-69% height) with the first ranked beat;
+      // ~1 s before each cut a card of that beat's photo pops up mid-frame and flies into its slot (0.5 s power3.inOut), which
+      // flashes once. After the last drop the photo dims and the full board slides to the middle, a size up, and holds.
+      if (RANK) {
+        const rb = B.map((b, i) => i).filter((i) => recipeOf(B[i], i) === "catcut" && Number.isInteger(B[i].rank) && B[i].start < endAt && B[i].seconds >= 2.2);
+        const N = rb.length;
+        const ranks = rb.map((i) => B[i].rank);
+        const ok = N >= 3 && N <= 5 && ranks.every((k) => k >= 1 && k <= N) && new Set(ranks).size === N && rb[0] > 0;
+        if (ok) {
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const gap = 1.6 * u;
+          const SL = Math.min(14 * u, (0.36 * H - gap * (N - 1)) / N);
+          const NO = Math.min(9 * u, SL * 0.68);
+          const bx = 6 * u;
+          const by = 0.33 * H;
+          const board = document.createElement("div");
+          board.className = "rankboard";
+          Object.assign(board.style, { left: bx + "px", top: by + "px", gap: gap + "px" });
+          const slots = [];
+          for (let k = 1; k <= N; k++) {
+            const row = document.createElement("div");
+            row.className = "rankslot";
+            row.style.height = SL + "px";
+            row.style.gap = 2 * u + "px";
+            const no = document.createElement("div");
+            no.className = "no";
+            Object.assign(no.style, { width: NO + "px", height: NO + "px", fontSize: NO * 0.56 + "px" });
+            no.textContent = String(k);
+            const well = document.createElement("div");
+            well.className = "well";
+            Object.assign(well.style, { width: SL + "px", height: SL + "px" });
+            row.appendChild(no);
+            row.appendChild(well);
+            board.appendChild(row);
+            slots.push({ no, well, x: bx + NO + 2 * u, y: by + (k - 1) * (SL + gap) });
+          }
+          const boardW = NO + 2 * u + SL;
+          const boardH = N * SL + (N - 1) * gap;
+          const layer = el("cards");
+          const dim = document.createElement("div");
+          dim.className = "rankdim";
+          layer.appendChild(dim);
+          layer.appendChild(board);
+          const first = B[rb[0]];
+          tl.fromTo(board, { opacity: 0, x: -8 * u }, { opacity: 1, x: 0, duration: 0.5, ease: IN, immediateRender: false }, first.start + 0.35);
+          const lastI = rb[N - 1];
+          const lastEnd = Math.min(B[lastI].start + B[lastI].seconds, endAt);
+          const CARD = 40 * u;
+          const thumbs = [];
+          rb.forEach((i) => {
+            const b = B[i];
+            const pic = el("bi" + i);
+            const s = slots[b.rank - 1];
+            const th = document.createElement("div");
+            th.className = "rankthumb";
+            const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+            const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+            Object.assign(th.style, { width: CARD + "px", height: CARD + "px", backgroundImage: 'url("' + pic.getAttribute("src") + '")', backgroundPosition: fx * 100 + "% " + fy * 100 + "%" });
+            layer.appendChild(th);
+            thumbs.push(th);
+            const t1 = Math.min(b.start + b.seconds, endAt);
+            const pop = i === lastI ? Math.min(t1 - 2.2, b.start + 1.1) : t1 - 1.05;
+            const cx = W / 2 - CARD / 2;
+            const cy = 0.5 * H - CARD / 2;
+            const k = SL / CARD;
+            gsap.set(th, { x: cx, y: cy, transformOrigin: "0% 0%" });
+            tl.fromTo(th, { opacity: 0, scale: 0.86, rotation: -3 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.25, ease: LAND, immediateRender: false }, pop);
+            tl.to(th, { x: s.x, y: s.y, scale: k, duration: 0.5, ease: "power3.inOut" }, pop + 0.35);
+            tl.fromTo(s.no, { scale: 1, backgroundColor: "rgba(20, 14, 10, 0.78)" }, { scale: 1.22, backgroundColor: S.brand.accent, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, pop + 0.82);
+          });
+          // The full ranking: the board (and its cards) slide to the middle, one size up, over a dimmed photo.
+          const hold = Math.min(B[lastI].start + 1.1, lastEnd - 2.2) + 0.95;
+          const zoom = Math.min(1.5, (W * 0.7) / boardW, (H * 0.5) / boardH);
+          const dx = W / 2 - (bx + boardW / 2);
+          const dy = H / 2 - (by + boardH / 2);
+          const grp = [board, ...thumbs];
+          if (lastEnd - hold >= 1.2) {
+            tl.fromTo(dim, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out", immediateRender: false }, hold);
+            // Each card keeps its own slot transform; the board moves as one with a shared origin (its own centre).
+            const ox = bx + boardW / 2;
+            const oy = by + boardH / 2;
+            tl.to(board, { x: dx, y: dy, scale: zoom, transformOrigin: "50% 50%", duration: 0.6, ease: "power3.inOut" }, hold);
+            rb.forEach((i, n) => {
+              const s = slots[B[i].rank - 1];
+              const nx = ox + (s.x - ox) * zoom + dx;
+              const ny = oy + (s.y - oy) * zoom + dy;
+              tl.to(thumbs[n], { x: nx, y: ny, scale: (SL / CARD) * zoom, duration: 0.6, ease: "power3.inOut" }, hold);
+            });
+          }
+          const out = lastEnd - 0.3;
+          tl.to([...grp, dim], { opacity: 0, duration: 0.28, ease: OUT }, out);
+        }
+      }
 
       // template.quote: each photo beat's line (b.onScreen, ≤ 6 words) is the next line of one quote (the owner's own
       // words). Lines rise in on their cut and stay; earlier lines step back a little while the new one is read;
