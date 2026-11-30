@@ -1362,6 +1362,25 @@
       .redact .rw.em { color: var(--redact-em, #1d1712); font-style: italic; }
       .redact .bar { position: absolute; left: -0.1em; right: -0.1em; top: 0.12em; bottom: 0.08em; background: #161211; border-radius: 0.06em; transform-origin: 100% 50%; }
       .redact .rw.em .bar { background: #161211; box-shadow: inset 0 -0.07em 0 var(--accent); }
+      /* overlay.confetti: brand-coloured paper pieces fired once from the sides. */
+      .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; opacity: 0; z-index: 5; }
+      .confetti i { position: absolute; left: 0; top: 0; border-radius: 1px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); }
+      /* overlay.focus: a soft backdrop blur over the photos and an autofocus box that hunts and locks. */
+      .focusblur { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      .focusfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; opacity: 0; z-index: 5; }
+      /* shot.mirror: the flipped copy of the photo on the mirror's side, and the mirror line. */
+      .mirrorhalf { position: absolute; inset: 0; overflow: hidden; opacity: 0; transform-origin: 50% 50%; }
+      .mirrorpic { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
+      .mirrorline { position: absolute; left: calc(var(--unit) * -0.25); top: 0; bottom: 0; width: calc(var(--unit) * 0.5); background: rgba(255, 250, 242, 0.9); box-shadow: 0 0 calc(var(--unit) * 2) rgba(255, 250, 242, 0.6); opacity: 0; }
+      /* text.receipt: a small receipt that prints out of a slot line by line. */
+      .receipt { position: absolute; left: 50%; top: 33%; width: calc(var(--unit) * 70); margin-left: calc(var(--unit) * -35); z-index: 6; opacity: 0; filter: drop-shadow(0 calc(var(--unit) * 1) calc(var(--unit) * 2.4) rgba(0, 0, 0, 0.35)); }
+      .receipt .slot { position: relative; margin: calc(var(--unit) * -1.3) calc(var(--unit) * -1.5) 0; height: calc(var(--unit) * 2.6); border-radius: calc(var(--unit) * 1.3); background: #161211; box-shadow: inset 0 calc(var(--unit) * -0.5) 0 rgba(255, 255, 255, 0.08); }
+      .receipt .feed { position: relative; margin: 0 calc(var(--unit) * 1.5); overflow: hidden; }
+      .receipt .paper { background: #fbf7ef; color: #1d1712; padding: calc(var(--unit) * 4.4) calc(var(--unit) * 4.2) calc(var(--unit) * 3.4); font-family: var(--body); --zz: calc(var(--unit) * 2.4); -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%; mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%; }
+      .receipt .rh { font-family: var(--head); font-size: calc(var(--unit) * 4.3); text-align: center; letter-spacing: 0.06em; line-height: 1.25; }
+      .receipt .rule { height: 0; border-top: calc(var(--unit) * 0.35) dashed rgba(29, 23, 18, 0.55); margin: calc(var(--unit) * 1.8) 0; }
+      .receipt .rl { font-size: calc(var(--unit) * 3.9); line-height: 1.5; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.07em; }
+      .receipt .rf { white-space: nowrap; font-size: calc(var(--unit) * 3.5); text-align: center; text-transform: uppercase; letter-spacing: 0.18em; color: var(--receipt-em, #1d1712); }
       /* overlay.like: the double-tap heart. */
       .likefx { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 5; }
       /* template.ranking: the numbered board that fills up with the ranked items. */
@@ -1862,6 +1881,7 @@
         if (b.recipe === "sweep") return el("bi" + i) && el("bi" + i + "b") ? "sweep" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
         if (b.recipe === "droste") return el("bi" + i) && b.seconds >= 2.4 ? "droste" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "mirror") return el("bi" + i) && b.seconds >= 2.6 ? "mirror" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "miniature") return el("bi" + i) && b.seconds >= 2.6 ? "miniature" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "pip") return el("bi" + i) && el("bi" + i + "b") && b.seconds >= 3.2 ? "pip" : el("bi" + i) ? "drift" : "statement";
@@ -2529,6 +2549,74 @@
           tl.set(node, { opacity: 1, filter: "brightness(0.55)" }, a);
           tl.to(node, { filter: "brightness(1)", duration: Math.max(0.4, t0 + 0.25 - (a + 0.2)), ease: "power1.inOut" }, a + 0.2);
         };
+        // transition.pixel: a mosaic cut. Over ~0.42 s before the beat the old picture breaks into ever bigger square blocks
+        // (stepped: 6, 12, 22, 38, 60 px on a 1080 frame), the new picture takes over inside the coarsest blocks just before
+        // the beat, then resolves step by step back to a sharp frame (~0.55 s). An SVG pixelate filter (a 1 px sample per block,
+        // tiled, then dilated to fill the block) on a wrapper of each picture; its block size steps on every seek, and the
+        // filter is switched off at 1 px. Only after a plain photo or clip shot (its picture is shown as is).
+        const pixelIn = b.transition === "pixel" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut", "mirror"].includes(recipeOf(B[i - 1], i - 1));
+        const pixel = (node) => {
+          const NS = "http://www.w3.org/2000/svg";
+          const defs = document.createElementNS(NS, "svg");
+          defs.setAttribute("width", "0");
+          defs.setAttribute("height", "0");
+          defs.style.position = "absolute";
+          const mkF = (id) => {
+            const f = document.createElementNS(NS, "filter");
+            f.setAttribute("id", id);
+            [["x", "0"], ["y", "0"], ["width", "100%"], ["height", "100%"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+            const fl = document.createElementNS(NS, "feFlood");
+            const cp = document.createElementNS(NS, "feComposite");
+            const tile = document.createElementNS(NS, "feTile");
+            tile.setAttribute("result", "pxa");
+            // A soft blur first, so each block takes the average colour of its area (not one stray pixel).
+            const bl = document.createElementNS(NS, "feGaussianBlur");
+            [["in", "SourceGraphic"], ["stdDeviation", "0"], ["result", "pxs"]].forEach((q) => bl.setAttribute(q[0], q[1]));
+            const cp2 = document.createElementNS(NS, "feComposite");
+            [["in", "pxs"], ["in2", "pxa"], ["operator", "in"]].forEach((q) => cp2.setAttribute(q[0], q[1]));
+            const mo = document.createElementNS(NS, "feMorphology");
+            mo.setAttribute("operator", "dilate");
+            [fl, cp, tile, bl, cp2, mo].forEach((n) => f.appendChild(n));
+            defs.appendChild(f);
+            return { fl, cp, bl, mo };
+          };
+          const fa = mkF("pxa" + i);
+          const fb = mkF("pxb" + i);
+          el("root").appendChild(defs);
+          const wrapOf = (n) => {
+            const w = document.createElement("div");
+            w.className = "layer";
+            n.parentNode.insertBefore(w, n);
+            w.appendChild(n);
+            return w;
+          };
+          const oldW = wrapOf(prevMedia);
+          const newW = wrapOf(node);
+          const k = S.width / 1080;
+          const LV = [1, 6, 12, 22, 38, 60];
+          const setPx = (f, w, id, p) => {
+            const sz = Math.max(1, Math.round(LV[Math.round(Math.min(1, Math.max(0, p)) * (LV.length - 1))] * k));
+            if (sz <= 2) {
+              w.style.filter = "none";
+              return;
+            }
+            const h = Math.floor(sz / 2);
+            [["x", h], ["y", h], ["width", 1], ["height", 1]].forEach((q) => f.fl.setAttribute(q[0], String(q[1])));
+            [["width", sz], ["height", sz]].forEach((q) => f.cp.setAttribute(q[0], String(q[1])));
+            f.mo.setAttribute("radius", String(h));
+            f.bl.setAttribute("stdDeviation", (sz / 3).toFixed(1));
+            w.style.filter = "url(#" + id + ")";
+          };
+          const a = Math.max(mStart + 0.01, t0 - 0.42);
+          const sw = t0 - 0.07;
+          const pa = { p: 0 };
+          const pb = { p: 1 };
+          tl.fromTo(pa, { p: 0 }, { p: 1, duration: sw - a, ease: "power1.in", immediateRender: false, onUpdate: () => setPx(fa, oldW, "pxa" + i, pa.p) }, a);
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, sw);
+          tl.fromTo(pb, { p: 1 }, { p: 0, duration: 0.6, ease: "power1.inOut", immediateRender: false, onUpdate: () => setPx(fb, newW, "pxb" + i, pb.p) }, sw);
+          tl.set(oldW, { filter: "none" }, t0 + 0.02);
+          tl.set(newW, { filter: "none" }, sw + 0.62);
+        };
         const leak = (node) => {
           const lk = document.createElement("div");
           lk.className = "leak";
@@ -2577,6 +2665,7 @@
           if (rippleIn) return ripple(node);
           if (spinIn) return spin(node);
           if (swingIn) return swing(node);
+          if (pixelIn) return pixel(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -2597,6 +2686,7 @@
           if (rippleIn) return ripple(node);
           if (spinIn) return spin(node);
           if (swingIn) return swing(node);
+          if (pixelIn) return pixel(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -3334,6 +3424,42 @@
             const f = (z.t / LOOP) % 1;
             wrap.style.transform = "scale(" + Math.pow(1 / R, f).toFixed(5) + ")";
           } }, at);
+        } else if (r === "mirror" && pic) {
+          // shot.mirror: a mirror slide. On a hard cut the photo opens as a perfect mirror image: its left half and that
+          // half's reflection meet on a thin cream line at the centre; ~0.9 s later the mirror line slides off to the right
+          // edge (0.95 s, power3.inOut), the reflection shrinking with it, and the real photo is uncovered; then it drifts.
+          // The reflection is a flipped copy of the photo clipped to the mirror's side (both get the same slow push).
+          shadeOn.push([t0, t1]);
+          const W = S.width;
+          const at = first ? 0 : t0;
+          const mir = document.createElement("div");
+          mir.className = "mirrorhalf";
+          const mp = document.createElement("div");
+          mp.className = "mirrorpic";
+          mp.style.backgroundImage = 'url("' + pic.getAttribute("src") + '")';
+          mp.style.backgroundPosition = pic.style.objectPosition || "50% 50%";
+          mir.appendChild(mp);
+          const ln = document.createElement("div");
+          ln.className = "mirrorline";
+          pic.parentNode.insertBefore(mir, pic.nextSibling);
+          mir.parentNode.insertBefore(ln, mir.nextSibling);
+          const setAxis = (ax) => {
+            mir.style.transform = "translateX(" + (2 * ax - W).toFixed(1) + "px) scaleX(-1)";
+            mir.style.clipPath = "inset(0 " + Math.max(0, W - ax).toFixed(1) + "px 0 0)";
+            ln.style.transform = "translateX(" + ax.toFixed(1) + "px)";
+          };
+          setAxis(W / 2);
+          const go = at + (first ? 1.0 : 0.9);
+          const slide = 0.95;
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, at);
+          tl.set(mp, { transformOrigin: origin }, 0);
+          tl.set([mir, ln], { opacity: 1 }, at);
+          tl.fromTo([pic, mp], { scale: 1.04 }, { scale: 1.065, duration: go + slide - at, ease: "none" }, at);
+          const ax = { a: W / 2 };
+          tl.fromTo(ax, { a: W / 2 }, { a: W * 1.03, duration: slide, ease: "power3.inOut", immediateRender: false, onUpdate: () => setAxis(ax.a) }, go);
+          tl.fromTo(ln, { opacity: 1 }, { opacity: 0.6, duration: slide, ease: "power1.in", immediateRender: false }, go);
+          tl.set([mir, ln], { opacity: 0 }, go + slide + 0.01);
+          tl.to(pic, { scale: 1.1, duration: Math.max(0.3, t1 - (go + slide)), ease: "none" }, go + slide);
         } else if (r === "miniature" && pic) {
           // shot.miniature: tilt-shift. The photo opens sharp; ~0.5 s after the cut everything above and below a band
           // through the focus point melts into soft blur and the colours lift a little, so the scene reads as a tiny
@@ -3938,7 +4064,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -5142,6 +5268,222 @@
           tl.to(q.g, { x: X + q.dx * u, y: Y - 26 * u, opacity: 0, duration: 0.9, ease: "power1.in" }, at + 0.45 + q.d);
         });
         tl.set(svg, { opacity: 0 }, Math.max(off + 0.42, at + 1.6));
+      });
+
+      // overlay.confetti: b.confetti = true, once a video, on the payoff. Two paper cannons fire from the sides at 64% height:
+      // ~40 brand-coloured paper pieces and thin streamers fly up and inward (apex 36-48% height, so the headline stays
+      // clear), slow with air drag, then flutter down tumbling (each piece flips as it turns) and fade before they reach the
+      // captions. Seeded, so every render is the same. The middle of the frame (the product) stays mostly clear.
+      {
+        const ci = B.findIndex((b, i) => b.confetti && i > 0 && i !== endIdx && b.start < endAt && b.seconds >= 2.6);
+        if (ci > 0) {
+          const b = B[ci];
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const rnd = (n) => {
+            const x = Math.sin(n * 12.9898 + (ci + 1) * 78.233) * 43758.5453;
+            return x - Math.floor(x);
+          };
+          const box = document.createElement("div");
+          box.className = "confetti";
+          const cols = [S.brand.accent, "#fbf6ec", darker(S.brand.accent, 0.38), rgba(S.brand.accent, 0.7)];
+          const N = 40;
+          const ps = [];
+          for (let n = 0; n < N; n++) {
+            const side = n % 2 ? 1 : -1;
+            const d = document.createElement("i");
+            const streamer = n % 6 === 5;
+            const w = streamer ? 0.8 * u : (2.8 + 1.4 * rnd(n * 3)) * u;
+            const h = streamer ? (5.4 + 1.8 * rnd(n * 5)) * u : (1.45 + 0.7 * rnd(n * 7)) * u;
+            d.style.width = w.toFixed(1) + "px";
+            d.style.height = h.toFixed(1) + "px";
+            d.style.marginLeft = (-w / 2).toFixed(1) + "px";
+            d.style.marginTop = (-h / 2).toFixed(1) + "px";
+            d.style.background = cols[n % cols.length];
+            box.appendChild(d);
+            // Launch: from just off the side edge, up and inward. vx, vy in frame heights per second.
+            const ang = (52 + 26 * rnd(n * 11)) * (Math.PI / 180);
+            const sp = 0.95 + 0.55 * rnd(n * 13);
+            ps.push({
+              d,
+              x0: side < 0 ? -0.02 * W : 1.02 * W,
+              y0: 0.64 * H,
+              vx: -side * Math.cos(ang) * sp * W * (1.3 + 0.9 * rnd(n * 43)),
+              vy: Math.sin(ang) * sp * H,
+              vt: (0.075 + 0.04 * rnd(n * 17)) * H,
+              r0: 360 * rnd(n * 19),
+              spin: (side < 0 ? 1 : -1) * (160 + 260 * rnd(n * 23)),
+              flip: 5 + 6 * rnd(n * 29),
+              sway: (1 + 2 * rnd(n * 31)) * u,
+              ph: 6.28 * rnd(n * 37),
+              dl: 0.06 * rnd(n * 41),
+            });
+          }
+          el("fx").appendChild(box);
+          const K = 3.4;
+          const T = 2.15;
+          const place = (t) => {
+            ps.forEach((q) => {
+              const tt = Math.max(0, t - q.dl);
+              const tau = (1 - Math.exp(-K * tt)) / K;
+              const x = q.x0 + q.vx * tau + q.sway * Math.sin(5 * tt + q.ph) * (1 - Math.exp(-K * tt));
+              const y = q.y0 + q.vt * tt - (q.vy + q.vt) * tau;
+              const op = tt <= 0 ? 0 : tt > T - 0.55 ? Math.max(0, (T - tt) / 0.55) : 1;
+              q.d.style.transform = "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) rotate(" + (q.r0 + q.spin * tt).toFixed(1) + "deg) scaleY(" + Math.cos(q.flip * tt + q.ph).toFixed(3) + ")";
+              q.d.style.opacity = op.toFixed(3);
+            });
+          };
+          place(0);
+          const at = b.start + 0.35;
+          const pr = { t: 0 };
+          tl.set(box, { opacity: 1 }, at);
+          tl.fromTo(pr, { t: 0 }, { t: T, duration: T, ease: "none", immediateRender: false, onUpdate: () => place(pr.t) }, at);
+          tl.set(box, { opacity: 0 }, at + T + 0.02);
+        }
+      }
+
+      // overlay.focus: b.focus = true. A camera finding focus: on a steady photo shot the picture opens soft (a backdrop blur
+      // over the photos only, under the words) while an autofocus box hunts — it lands wide in the middle, jumps once to
+      // the side, nearly finds the detail (the blur eases), then snaps onto the detail at the focus point (back.out), turns
+      // accent and blinks twice as the picture goes sharp; it holds a moment and leaves. Detail must sit at 30-70% height,
+      // 15-85% across; never on the first beat.
+      B.forEach((b, i) => {
+        if (!b.focus || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
+        const r = recipeOf(b, i);
+        const pic = el("bi" + i);
+        if (!pic || !["drift", "macro", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        const iw = pic.naturalWidth || W;
+        const ih = pic.naturalHeight || H;
+        const kk = Math.max(W / iw, H / ih);
+        const X = fx * iw * kk - (iw * kk - W) / 2;
+        const Y = fy * ih * kk - (ih * kk - H) / 2;
+        if (Y < 0.3 * H || Y > 0.7 * H || X < 0.15 * W || X > 0.85 * W) return;
+        const blur = document.createElement("div");
+        blur.className = "focusblur";
+        const bpx = (1.5 * u).toFixed(1) + "px";
+        blur.style.backdropFilter = "blur(" + bpx + ")";
+        blur.style.webkitBackdropFilter = "blur(" + bpx + ")";
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "focusfx");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        const g = document.createElementNS(NS, "g");
+        const cn = "M -50 -30 L -50 -50 L -30 -50 M 30 -50 L 50 -50 L 50 -30 M 50 30 L 50 50 L 30 50 M -30 50 L -50 50 L -50 30";
+        const mkP = (d, col, wdt) => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", col);
+          p.setAttribute("stroke-width", String(wdt));
+          p.setAttribute("stroke-linecap", "round");
+          p.setAttribute("vector-effect", "non-scaling-stroke");
+          g.appendChild(p);
+          return p;
+        };
+        mkP(cn, "rgba(0, 0, 0, 0.35)", 1.3 * u);
+        const main = mkP(cn, "#fffaf2", 0.7 * u);
+        mkP("M -6 0 L 6 0 M 0 -6 L 0 6", "#fffaf2", 0.45 * u);
+        svg.appendChild(g);
+        el("fx").appendChild(blur);
+        el("fx").appendChild(svg);
+        const t0 = b.start;
+        const end = leaveAt(i);
+        const lock = t0 + 1.15;
+        if (lock + 1.1 > end) return;
+        const s0 = (34 * u) / 100;
+        // The hunt: wide in the middle, a jump away from the detail, a near miss, then the lock.
+        const side = X < W / 2 ? 1 : -1;
+        const jx = Math.min(0.8 * W, Math.max(0.2 * W, X + side * 22 * u));
+        const jy = Math.min(0.66 * H, Math.max(0.34 * H, Y - 8 * u));
+        gsap.set(g, { x: W / 2, y: H / 2, scale: s0, svgOrigin: "0 0" });
+        tl.set(blur, { opacity: 1 }, t0);
+        tl.fromTo(svg, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out", immediateRender: false }, t0 + 0.12);
+        tl.fromTo(g, { x: W / 2, y: H / 2, scale: s0 }, { x: jx, y: jy, scale: (26 * u) / 100, duration: 0.2, ease: "power3.out", immediateRender: false }, t0 + 0.42);
+        tl.to(g, { x: X + side * 3 * u, y: Y + 2.5 * u, scale: (21 * u) / 100, duration: 0.2, ease: "power3.out" }, t0 + 0.78);
+        tl.to(blur, { opacity: 0.55, duration: 0.2, ease: "power2.out" }, t0 + 0.78);
+        tl.to(blur, { opacity: 0.85, duration: 0.15, ease: "power1.in" }, t0 + 1.0);
+        tl.to(g, { x: X, y: Y, scale: (17 * u) / 100, duration: 0.22, ease: "back.out(1.6)" }, lock);
+        tl.to(blur, { opacity: 0, duration: 0.25, ease: "power2.out" }, lock);
+        tl.set(main, { attr: { stroke: S.brand.accent } }, lock + 0.12);
+        tl.set(svg, { opacity: 0.25 }, lock + 0.3);
+        tl.set(svg, { opacity: 1 }, lock + 0.38);
+        tl.set(svg, { opacity: 0.25 }, lock + 0.46);
+        tl.set(svg, { opacity: 1 }, lock + 0.54);
+        const off = Math.min(lock + 1.5, end - 0.35);
+        tl.to(svg, { opacity: 0, duration: 0.3, ease: "power2.in" }, off);
+        tl.set(blur, { opacity: 0 }, off + 0.31);
+      });
+
+      // text.receipt: b.receipt = ["line", ...] (2-5 of the owner's own short lines, ≤ 20 characters each; optional
+      // b.receiptFoot). A small receipt prints: a dark printer slot slides in below the headline zone (the receipt's top at 33%
+      // height, 39% on square/wide) and a cream paper strip with a torn zigzag top edge rises out of it line by line, header
+      // first, like a till (stepped feeds, 0.12 s each,
+      // 0.2 s apart): the brand name in spaced caps, a dashed rule, the lines, the foot. It holds to be read, then is torn
+      // off and lifts away. Square/wide frames drop the header and show 3 lines at most. The template adds no words of its own.
+      B.forEach((b, i) => {
+        if (!Array.isArray(b.receipt) || i === 0 || i === endIdx || b.start >= endAt) return;
+        const wide = S.width >= S.height * 0.9;
+        const lines = b.receipt.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()).filter((x) => x.length <= 20).slice(0, wide ? 3 : 5);
+        if (lines.length < 2) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "split", "pip", "statement"].includes(r)) return;
+        const foot = typeof b.receiptFoot === "string" && b.receiptFoot.trim().length <= 20 ? b.receiptFoot.trim() : "";
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const lastOut = Math.min(t1, leaveAt(i) + 0.3) - 0.3;
+        const at = t0 + 0.4;
+        const u = Math.min(S.width, S.height) / 100;
+        const rc = document.createElement("div");
+        rc.className = "receipt";
+        if (wide) rc.style.top = "39%";
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        const feed = document.createElement("div");
+        feed.className = "feed";
+        const paper = document.createElement("div");
+        paper.className = "paper";
+        const rows = [];
+        const row = (cls, txt) => {
+          const d = document.createElement("div");
+          d.className = cls;
+          if (txt) d.textContent = txt;
+          paper.appendChild(d);
+          rows.push(d);
+        };
+        if (!wide && S.brand.name) row("rh", String(S.brand.name).slice(0, 28));
+        row("rule");
+        lines.forEach((x) => row("rl", x));
+        if (foot) {
+          row("rule");
+          row("rf", foot);
+        }
+        feed.appendChild(paper);
+        rc.appendChild(feed);
+        rc.appendChild(slot);
+        el("cards").appendChild(rc);
+        const steps = rows.length;
+        const feedEnd = at + 0.35 + steps * 0.2;
+        // Read from the first printed line; and a hold of ≥ 1.4 s once it is all out.
+        const firstLine = at + 0.35 + (rows.length - lines.length - (foot ? 2 : 0)) * 0.2;
+        const need = Math.max(feedEnd + 1.4, firstLine + reading(lines.join(" ") + " " + foot));
+        if (need > lastOut) {
+          rc.remove();
+          return;
+        }
+        tl.fromTo(rc, { opacity: 0, y: -2 * u }, { opacity: 1, y: 0, duration: 0.35, ease: IN, immediateRender: false }, at);
+        tl.set(paper, { yPercent: 101 }, 0);
+        for (let k = 1; k <= steps; k++) {
+          tl.to(paper, { yPercent: 101 - (101 * k) / steps, duration: 0.12, ease: "power2.out" }, at + 0.35 + (k - 1) * 0.2);
+        }
+        const out = Math.max(need, lastOut - 0.45);
+        tl.to(feed, { y: -5 * u, rotation: -4, opacity: 0, duration: 0.4, ease: "power2.in" }, out);
+        tl.to(slot, { opacity: 0, duration: 0.25, ease: OUT }, out + 0.2);
       });
 
       // text.redact: b.redact = "<line>" (the owner's own words, ≤ 5 words, ≤ 30 characters; one *word* may be stressed).

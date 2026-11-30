@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 126,
+ "count": 131,
  "items": [
   {
    "id": "shot.macro",
@@ -3628,6 +3628,163 @@
     "readability": 9,
     "brand": 8,
     "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.mirror",
+   "name": "Mirror slide",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "mirror"
+   },
+   "safe": "b.recipe = \"mirror\" on a photo beat ≥ 2.6 s (else a drift); best on a photo with a clear subject near the middle (the mirror makes a symmetric pattern from its left half). Comes in on a hard cut. For ~0.9 s the frame is a perfect mirror image — the photo's left half and its reflection meeting on a thin cream line at the centre — then the line slides to the right edge (0.95 s, power3.inOut), the reflection shrinking with it, and the real photo is uncovered; it then drifts (1.04 → 1.1). The reflection is a flipped background copy of the photo clipped to the mirror's side; both get the same slow push. Text stays above it. transition.pixel may follow it.",
+   "source": "Edits / CapCut 'mirror' effect (symmetric mirrored frames in photo Reels) — idea only. Code is our own (flipped background clone, clip-path driven by one tween).",
+   "differsFrom": "shot.break-open — break-open splits the photo down a seam and parts the halves to show a second photo underneath; the mirror slide shows one photo as a symmetric reflection of itself and uncovers it by sliding the mirror line off the edge (unlike shot.split, there is no second photo or divider panel).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.pixel",
+   "name": "Mosaic cut",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "pixel"
+   },
+   "safe": "b.transition = \"pixel\" on the beat after a plain photo or clip shot (drift, footage, macro, snap, iris, spotlight, catalog cut, mirror); else the usual cut. Over ~0.42 s before the beat the old picture breaks into ever bigger square blocks (6, 12, 22, 38, 60 px on a 1080 frame, stepped), the new picture takes over inside the coarsest blocks 0.07 s before the beat and resolves step by step back to a sharp frame in 0.6 s. Each block takes its area's average colour (blur, sample, dilate); the filter is off at 1 px. ≤ 2 a video.",
+   "source": "CapCut / Edits 'mosaic' and 'pixelate' transitions — idea only. Code is our own (SVG feFlood/feTile/feMorphology pixelate filter whose block size steps with the tween).",
+   "differsFrom": "transition.glitch — glitch tears the frame into shifted, colour-split slices for a few frames; the mosaic cut coarsens the whole picture into even square blocks and resolves the new one from them (unlike transition.tiles, nothing flips or moves — the picture's own detail steps down and back up).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.focus",
+   "name": "Autofocus hunt",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "detail",
+     "product"
+    ]
+   },
+   "use": {
+    "focus": true,
+    "focusX": "<detail x>",
+    "focusY": "<detail y>"
+   },
+   "safe": "b.focus = true on a steady photo beat ≥ 2.4 s (drift, macro, catalog-style cuts, spotlight), never the first beat; the detail (focusX/Y) must land at 30–70% height and 15–85% across. The photo opens soft (a 1.5-unit backdrop blur over the photos only, never the words) while a cream autofocus box hunts: wide in the middle, a jump to the side (0.2 s power3.out), a near miss (the blur eases), then it snaps onto the detail (back.out(1.6)) ~1.15 s in, turns accent and blinks twice as the picture goes sharp; it holds ~1 s and fades. Skips itself when the beat is too short to finish.",
+   "source": "Camera autofocus UI used in digicam / 'POV: my camera' Reels and CapCut focus effects — idea only. Code is our own (SVG brackets, backdrop-filter blur).",
+   "differsFrom": "overlay.corners — corners are four fixed viewfinder marks at the frame edges for the whole shot; the autofocus box is a small moving bracket that hunts and locks onto the detail while the picture goes from soft to sharp (unlike shot.rack, which shifts focus between the cut-out and the background without any camera UI).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.confetti",
+   "name": "Confetti pop",
+   "kind": "overlay",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "confetti": true
+   },
+   "safe": "b.confetti = true on the payoff beat (≥ 2.6 s, not the first beat); only the first such beat in a video fires. 0.35 s in, two paper cannons fire from just off the sides at 64% height: 40 seeded brand-coloured pieces (accent, cream, deep accent, light accent; every 6th a thin streamer) fly up and inward (apex 36–48% height, ~35% of the width in from each side), slow with air drag, then flutter down tumbling and fade within 2.15 s, before the captions. Drawn under the words; the middle of the frame stays mostly clear. Best on mid or dark photos (the cream pieces carry it on light ones).",
+   "source": "LottieFiles free confetti animations and Edits/CapCut celebration effects — idea only (no Lottie file used). Code is our own (seeded drag-and-gravity paths, flip by scaleY).",
+   "differsFrom": "overlay.burst — burst draws comic emphasis lines that shoot out of the detail and vanish; confetti is a one-time shower of paper pieces fired from the frame sides that falls with gravity (unlike overlay.sparkle, which twinkles a few stars in place).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.receipt",
+   "name": "Till receipt",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "receipt": [
+     "<line>",
+     "<line>"
+    ],
+    "receiptFoot": "<optional line>"
+   },
+   "safe": "b.receipt = 2–5 of the owner's own short lines (≤ 20 characters each; square/wide frames show 3 at most and no header), optional b.receiptFoot (≤ 20). Not on the first beat or on grid/split shots. A dark printer slot slides in below the headline zone (receipt top at 33% height, 39% on square/wide) and a cream paper strip with a torn zigzag top edge rises out of it line by line, header first (stepped feeds 0.12 s, 0.2 s apart): the brand name, a dashed rule, the lines in spaced caps, a rule and the foot. It holds ≥ 1.4 s and until every line has been read, then is torn off and lifts away. Needs ~4.4 s (2 lines) to ~5.4 s (3 lines + foot); otherwise it skips itself. No prices or numbers unless the owner typed them.",
+   "source": "'Receipt' format posts (the receipt-of-my-week / order-receipt aesthetic in Reels and carousels) — idea only. Code is our own (CSS conic-gradient zigzag mask, stepped yPercent feed).",
+   "differsFrom": "text.checklist — the checklist ticks off items on a list that is already on screen; the receipt prints its lines out of a slot one feed at a time, header first, on a torn paper strip that is torn off at the end (unlike text.redact, nothing hides the words).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
    },
    "added": "2026-11-28"
   }
