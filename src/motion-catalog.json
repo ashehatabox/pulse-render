@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 131,
+ "count": 136,
  "items": [
   {
    "id": "shot.macro",
@@ -3784,6 +3784,163 @@
     "readability": 9,
     "brand": 8,
     "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "template.advent",
+   "name": "Advent doors",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "advent",
+    "day": "<optional number per beat>",
+    "adventFrom": "<optional first number>"
+   },
+   "safe": "data.pattern = \"advent\": every photo beat becomes a calendar door — on a hard cut a door in the brand ground (a fine accent inset, a big accent number, a small knob) covers the frame, ~0.4 s later it swings open on its left hinge away from the camera (0.8 s, power2.in, darkening as it turns) and the photo behind it eases back from a close crop (1.16 → 1.06, then a slow pull). Numbers count up from data.adventFrom (default 1); b.day (≤ 3 characters, the owner's real date) overrides one door. Photo beats ≥ 2.6 s (the door takes ~1.2 s). On square/wide frames the number sits lower (62%) and smaller, clear of a two-line headline. Hard cuts only: no brand wipes; other transitions are skipped on its beats.",
+   "source": "Advent-calendar posts and '12 days of…' December countdown Reels by small shops (a door a day revealing the product) — idea only. Code is our own (CSS 3D rotationY with transformPerspective on a door layer).",
+   "differsFrom": "shot.unwrap — unwrap tears wrapping paper off one photo; the advent doors are a whole-video pattern where every photo sits behind a numbered calendar door that swings open on its hinge, counting up through the video (unlike template.catalog, each cut is a door, not a plain hard cut).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.gallery",
+   "name": "Museum push-in",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "gallery",
+    "label": "<optional title ≤ 28 chars>"
+   },
+   "safe": "b.recipe = \"gallery\" on a photo beat ≥ 3 s (else a drift). On the cut the photo hangs on a lit gallery wall in the brand ground, in a thin gilded frame (the accent) with a deep mat, and a small museum label under the frame's right corner (the brand name, plus b.label — the owner's title for the piece, ≤ 28 characters). The camera holds ~0.95 s (a slow 3.5% creep), then pushes in through the frame (1.3 s, power3.inOut) until the photo fills the screen; the real photo takes over at exactly that size and drifts on (1 → 1.07). The headline sits above the frame; the label is decoration (gone after the push). Best on a photo with the product near the middle.",
+   "source": "'If my bakes were in a museum' / museum-label Reels and gallery-wall photo templates (Canva, Edits) — idea only. Code is our own (a background clone in a frame-shaped box, one scale + translate on the wall layer).",
+   "differsFrom": "shot.polaroid — the polaroid drops the photo in as a tilted white print on the brand ground and lifts it away; the museum push-in hangs it straight in a gilded frame with a mat and label and then flies the camera through the frame into the photo (unlike shot.droste, there is no recursive copy — one frame, one push).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.luma",
+   "name": "Luma fade",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "luma"
+   },
+   "safe": "b.transition = \"luma\" on any beat after the first with a photo or clip. Over ~0.68 s before the beat the new picture appears through its own brightness: its brightest parts (a crust's highlight, a window, a white plate) burn through the old picture first and the shadows fill in last, with a soft edge; it finishes on the beat. Best when the new picture has clear highlights; on a very flat, dark photo it reads as a plain dissolve. An SVG luminance-to-alpha filter on a wrapper of the new picture, switched off once it is whole.",
+   "source": "CapCut / Edits 'luma fade' and light-fade transitions (a classic editing luma key) — idea only. Code is our own (SVG feColorMatrix luminance → alpha + feFuncA threshold moved by the tween).",
+   "differsFrom": "transition.dissolve — the blur dissolve fades the whole new picture in evenly out of a blur; the luma fade lets the new picture in by brightness, highlights first and shadows last (unlike transition.leak, no light is added over the cut and nothing flares).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.track",
+   "name": "Tracking-in title",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "textFx": "track"
+   },
+   "safe": "b.textFx = \"track\" on a headline beat (not the first beat, typewriter or stacked cards). The line arrives like a film title: each line starts spread wide (every letter 35% further from its own line's centre), soft (0.09 em blur) and faint, and closes into normal spacing in 1.5 s (expo.out) — readable after ~0.7 s, the last pixels settling slowly; then it is still. Lines are measured on the first update (fonts loaded), so two-line headlines track per line. Best on short lines (≤ 5 words) in calm or cinematic videos.",
+   "source": "Cinematic 'tracking' / expanding-letter title presets in Edits and CapCut title templates (and classic film title sequences) — idea only. Code is our own (per-letter spans, one progress tween driving translateX).",
+   "differsFrom": "text.blur-fade — blur-fade fades whole words in out of a blur in place; the tracking-in title closes the letter spacing of each line from wide to normal while it sharpens (unlike text.wave, which ripples letters up and down once after the line has landed).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "style.halation",
+   "name": "Film halation",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "style": "halation"
+   },
+   "safe": "data.style = \"halation\": over the pictures, under the words, until the end card — a warm orange halation round every highlight (the photos' brights thresholded, blurred 2.4 units, tinted and screened back at 42–54%, breathing slowly), a light diffusion mist (0.7-unit blur at 10%) and warm dark corners. No wipes (slow dissolves), light grain, words fade in out of a blur. Best on warm, backlit or window-lit photos; on very bright white photos keep it to calm videos. Renders slower (backdrop filters: ~1.7× a plain 9:16 render).",
+   "source": "Film halation / dreamy 'film look' filters trending in CapCut and Edits and on photo Reels (CineStill-style red-orange glow) — idea only. Code is our own (CSS backdrop-filter threshold + blur + tint, screen blend).",
+   "differsFrom": "style.cinematic — cinematic adds letterbox bars and heavier grain over a plain picture; halation leaves the frame open and makes the photos' highlights glow warm with a soft mist (unlike style.retro, there is no faded 70s grade, offset-shadow type or stripes).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
     "trend": 8
    },
    "added": "2026-11-28"

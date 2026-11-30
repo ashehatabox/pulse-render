@@ -1372,6 +1372,22 @@
       .mirrorhalf { position: absolute; inset: 0; overflow: hidden; opacity: 0; transform-origin: 50% 50%; }
       .mirrorpic { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
       .mirrorline { position: absolute; left: calc(var(--unit) * -0.25); top: 0; bottom: 0; width: calc(var(--unit) * 0.5); background: rgba(255, 250, 242, 0.9); box-shadow: 0 0 calc(var(--unit) * 2) rgba(255, 250, 242, 0.6); opacity: 0; }
+      /* shot.gallery: the photo hangs on a lit gallery wall in a thin gilded frame with a deep mat and a small museum label. */
+      .galwall { position: absolute; inset: 0; opacity: 0; overflow: hidden; transform-origin: 50% 50%; }
+      .galframe { position: absolute; box-sizing: border-box; }
+      .galphoto { position: absolute; background-size: cover; background-repeat: no-repeat; }
+      .gallabel { position: absolute; box-sizing: border-box; background: #f4eee2; color: #2a211b; box-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 1.2) rgba(0, 0, 0, 0.35); }
+      .gallabel b { display: block; font-weight: 600; line-height: 1.15; }
+      .gallabel span { display: block; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; margin-bottom: 0.4em; }
+      /* template.advent: a numbered calendar door over each photo that swings open on its left hinge. */
+      .advdoor { position: absolute; inset: 0; opacity: 0; transform-origin: 0% 50%; overflow: hidden; }
+      .advdoor .advin { position: absolute; box-sizing: border-box; }
+      .advdoor .advnum { position: absolute; left: 0; right: 0; text-align: center; line-height: 1; }
+      .advdoor .advknob { position: absolute; border-radius: 50%; }
+      .advdoor .advshade { position: absolute; inset: 0; background: #000; opacity: 0; }
+      /* style.halation: a warm film halation: a thresholded, blurred, red-orange copy of the highlights screened over the photos. */
+      .halo { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; z-index: 4; }
+      .halotint { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4; }
       /* text.receipt: a small receipt that prints out of a slot line by line. */
       .receipt { position: absolute; left: 50%; top: 33%; width: calc(var(--unit) * 70); margin-left: calc(var(--unit) * -35); z-index: 6; opacity: 0; filter: drop-shadow(0 calc(var(--unit) * 1) calc(var(--unit) * 2.4) rgba(0, 0, 0, 0.35)); }
       .receipt .slot { position: relative; margin: calc(var(--unit) * -1.3) calc(var(--unit) * -1.5) 0; height: calc(var(--unit) * 2.6); border-radius: calc(var(--unit) * 1.3); background: #161211; box-shadow: inset 0 calc(var(--unit) * -0.5) 0 rgba(255, 255, 255, 0.08); }
@@ -1783,6 +1799,9 @@
         // style.digicam: a point-and-shoot camera; a cool flash grade with a hot centre and dark corners, a flash pop on each
         // new photo, an orange date stamp (data.stamp, else a running counter), words flash on out of over-exposure.
         digicam: { wipes: "none", every: 0, corners: false, grain: 0.06, letterbox: false, wordIn: "flash", ease: "power2.out", digicam: true },
+        // style.halation: a dreamy film look; warm red-orange halation glows round the highlights of every photo, a soft
+        // diffusion mist and warm corners, slow dissolves, words fade in out of a blur.
+        halation: { wipes: "none", every: 0, corners: false, grain: 0.05, letterbox: false, wordIn: "fade", ease: "power2.out", halation: true },
       };
       const STYLE = STYLES[data.style] ? data.style : "editorial";
       const SP = STYLES[STYLE];
@@ -1822,6 +1841,9 @@
       // template.ranking: a blind ranking — hard cuts, one item per beat, and each item drops into its own numbered slot
       // (b.rank, the owner's own order) on a board that fills up until the full ranking holds at the end (trend item).
       const RANK = data.pattern === "ranking";
+      // template.advent: an advent calendar; every photo hides behind a numbered door on the brand ground that swings open
+      // on its left hinge (December trend item). The numbers count up (b.day overrides).
+      const ADVENT = data.pattern === "advent";
       if (ENCORE) box.classList.add("encore");
       // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
       const TEXTONLY = !B.some((b) => b.media);
@@ -1852,6 +1874,7 @@
         if (LOOP && PHOTO.includes(r) && el("bi" + i)) return "loopcut";
         if (CAT && PHOTO.includes(r) && el("bi" + i)) return "catcut";
         if (RANK && PHOTO.includes(r) && el("bi" + i)) return "catcut";
+        if (ADVENT && PHOTO.includes(r) && el("bi" + i)) return "advcut";
         if (PING && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "pingpay" : "pingcut";
         if (RECAP && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() && i > 1 ? "recapgrid" : "recapcut";
         if (PEEK && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "peekopen" : "peekcut";
@@ -1882,6 +1905,7 @@
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
         if (b.recipe === "droste") return el("bi" + i) && b.seconds >= 2.4 ? "droste" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "mirror") return el("bi" + i) && b.seconds >= 2.6 ? "mirror" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "gallery") return el("bi" + i) && b.seconds >= 3 ? "gallery" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "miniature") return el("bi" + i) && b.seconds >= 2.6 ? "miniature" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "pip") return el("bi" + i) && el("bi" + i + "b") && b.seconds >= 3.2 ? "pip" : el("bi" + i) ? "drift" : "statement";
@@ -1909,7 +1933,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE) return n.start;
+        if (POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -2617,6 +2641,53 @@
           tl.set(oldW, { filter: "none" }, t0 + 0.02);
           tl.set(newW, { filter: "none" }, sw + 0.62);
         };
+        // transition.luma: a luma fade. The new picture appears through its own brightness: its brightest parts (a crust's
+        // highlight, a window, a white plate) burn through the old picture first and the shadows fill in last, over ~0.68 s,
+        // finishing on the beat. An SVG filter on a wrapper turns the new picture's luminance into its alpha and moves a soft
+        // threshold down with the tween; it is switched off once the picture is whole. Works after any shot.
+        const lumaIn = b.transition === "luma" && !first && prevMedia && media;
+        const luma = (node) => {
+          const NS = "http://www.w3.org/2000/svg";
+          const defs = document.createElementNS(NS, "svg");
+          defs.setAttribute("width", "0");
+          defs.setAttribute("height", "0");
+          defs.style.position = "absolute";
+          const f = document.createElementNS(NS, "filter");
+          f.setAttribute("id", "lu" + i);
+          [["x", "0"], ["y", "0"], ["width", "100%"], ["height", "100%"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+          const cm = document.createElementNS(NS, "feColorMatrix");
+          cm.setAttribute("type", "matrix");
+          cm.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0.2126 0.7152 0.0722 0 0");
+          const ct = document.createElementNS(NS, "feComponentTransfer");
+          const fa = document.createElementNS(NS, "feFuncA");
+          fa.setAttribute("type", "linear");
+          ct.appendChild(fa);
+          f.appendChild(cm);
+          f.appendChild(ct);
+          defs.appendChild(f);
+          el("root").appendChild(defs);
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          // A soft edge: alpha = slope * luminance + intercept; the intercept climbs from -slope (nothing) to 1 (all).
+          const SL = 4.5;
+          const setL = (p) => {
+            if (p >= 1) {
+              w.style.filter = "none";
+              return;
+            }
+            fa.setAttribute("slope", String(SL));
+            fa.setAttribute("intercept", (-SL + p * (SL + 1)).toFixed(3));
+            w.style.filter = "url(#lu" + i + ")";
+          };
+          const a = Math.max(mStart + 0.01, t0 - 0.7);
+          const e = t0 - 0.02;
+          const pr = { p: 0 };
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, a);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: e - a, ease: "power1.inOut", immediateRender: false, onUpdate: () => setL(pr.p) }, a);
+          tl.set(w, { filter: "none" }, e + 0.01);
+        };
         const leak = (node) => {
           const lk = document.createElement("div");
           lk.className = "leak";
@@ -2666,6 +2737,7 @@
           if (spinIn) return spin(node);
           if (swingIn) return swing(node);
           if (pixelIn) return pixel(node);
+          if (lumaIn) return luma(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -2687,6 +2759,7 @@
           if (spinIn) return spin(node);
           if (swingIn) return swing(node);
           if (pixelIn) return pixel(node);
+          if (lumaIn) return luma(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -3460,6 +3533,134 @@
           tl.fromTo(ln, { opacity: 1 }, { opacity: 0.6, duration: slide, ease: "power1.in", immediateRender: false }, go);
           tl.set([mir, ln], { opacity: 0 }, go + slide + 0.01);
           tl.to(pic, { scale: 1.1, duration: Math.max(0.3, t1 - (go + slide)), ease: "none" }, go + slide);
+        } else if (r === "gallery" && pic) {
+          // shot.gallery: a museum push-in. On the cut the photo hangs on a lit gallery wall in the brand colour, in a thin
+          // gilded frame (the accent) with a deep mat and a small museum label (the brand name and b.label); the camera holds,
+          // then pushes in through the frame until the photo fills the screen (1.3 s, power3.inOut) and the real photo takes
+          // over at the same size and drifts on. The framed photo is a background copy with the frame's own shape, so the
+          // hand-over matches exactly.
+          shadeOn.push([t0, t1]);
+          const W = S.width;
+          const H = S.height;
+          const U = Math.min(W, H) / 100;
+          const port = W < H;
+          const bw = W * (port ? 0.52 : 0.44);
+          const bh = (bw * H) / W;
+          const cx = W / 2;
+          const cy = H * (port ? 0.52 : 0.55);
+          const m = bw * 0.085;
+          const fr = Math.max(3, bw * 0.016);
+          const at = first ? 0 : t0;
+          const wall = document.createElement("div");
+          wall.className = "galwall";
+          wall.style.background = "radial-gradient(ellipse 58% 42% at 50% " + ((cy / H) * 100 - 22).toFixed(1) + "%, rgba(255, 238, 214, 0.16) 0%, rgba(255, 238, 214, 0) 100%), linear-gradient(180deg, " + S.brand.ground + " 0%, " + darker(S.brand.ground, 0.35) + " 100%)";
+          const frame = document.createElement("div");
+          frame.className = "galframe";
+          frame.style.left = (cx - bw / 2 - m - fr).toFixed(1) + "px";
+          frame.style.top = (cy - bh / 2 - m - fr).toFixed(1) + "px";
+          frame.style.width = (bw + 2 * (m + fr)).toFixed(1) + "px";
+          frame.style.height = (bh + 2 * (m + fr)).toFixed(1) + "px";
+          frame.style.border = fr.toFixed(1) + "px solid " + S.brand.accent;
+          frame.style.background = "linear-gradient(160deg, " + rgba(S.brand.ink, 0.13) + " 0%, " + rgba(S.brand.ink, 0.07) + " 100%), " + darker(S.brand.ground, 0.15);
+          frame.style.boxShadow = "0 " + (2.2 * U).toFixed(1) + "px " + (5 * U).toFixed(1) + "px rgba(0, 0, 0, 0.5), inset 0 0 0 " + Math.max(1, U * 0.18).toFixed(1) + "px " + darker(S.brand.accent, 0.45);
+          const ph = document.createElement("div");
+          ph.className = "galphoto";
+          ph.style.left = (cx - bw / 2).toFixed(1) + "px";
+          ph.style.top = (cy - bh / 2).toFixed(1) + "px";
+          ph.style.width = bw.toFixed(1) + "px";
+          ph.style.height = bh.toFixed(1) + "px";
+          ph.style.backgroundImage = 'url("' + pic.getAttribute("src") + '")';
+          ph.style.backgroundPosition = pic.style.objectPosition || "50% 50%";
+          ph.style.boxShadow = "inset 0 0 0 " + Math.max(1, U * 0.3).toFixed(1) + "px rgba(0, 0, 0, 0.32)";
+          wall.appendChild(frame);
+          wall.appendChild(ph);
+          // The museum label: under the frame's right corner, small, like the real thing (gone once the camera pushes in).
+          const lab = document.createElement("div");
+          lab.className = "gallabel";
+          const title = typeof b.label === "string" && b.label.trim() ? b.label.trim().slice(0, 28) : "";
+          const lw = Math.min(W * 0.4, 30 * U);
+          lab.style.width = lw.toFixed(1) + "px";
+          lab.style.left = (cx + bw / 2 + m + fr - lw).toFixed(1) + "px";
+          lab.style.top = (cy + bh / 2 + m + fr + 2.4 * U).toFixed(1) + "px";
+          lab.style.padding = (1.3 * U).toFixed(1) + "px " + (1.6 * U).toFixed(1) + "px";
+          const lb = document.createElement("span");
+          lb.style.fontFamily = "var(--body)";
+          lb.style.fontSize = (1.55 * U).toFixed(1) + "px";
+          lb.textContent = S.brand.name || "";
+          lab.appendChild(lb);
+          if (title) {
+            const lt = document.createElement("b");
+            lt.style.fontFamily = "var(--head)";
+            lt.style.fontSize = (2.5 * U).toFixed(1) + "px";
+            lt.textContent = title;
+            lab.appendChild(lt);
+          }
+          wall.appendChild(lab);
+          pic.parentNode.insertBefore(wall, pic.nextSibling);
+          const go = at + (first ? 1.1 : 0.95);
+          const push = 1.3;
+          tl.set(wall, { opacity: 1, transformOrigin: cx.toFixed(1) + "px " + cy.toFixed(1) + "px" }, at);
+          tl.fromTo(wall, { scale: 1, x: 0, y: 0 }, { scale: 1.035, duration: go - at, ease: "none", immediateRender: false }, at);
+          if (!first) tl.fromTo(lab, { opacity: 0, y: 0.8 * U }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", immediateRender: false }, at + 0.2);
+          tl.to(wall, { scale: W / bw, x: W / 2 - cx, y: H / 2 - cy, duration: push, ease: "power3.inOut" }, go);
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", scale: 1, transformOrigin: origin }, go + push);
+          tl.set(wall, { opacity: 0 }, go + push + 0.01);
+          tl.to(pic, { scale: 1.07, duration: Math.max(0.3, t1 - (go + push)), ease: "none" }, go + push);
+        } else if (r === "advcut" && pic) {
+          // template.advent: a calendar door. On a hard cut a door in the brand ground (a fine accent inset, a big number in
+          // the accent, a small knob) covers the frame; ~0.4 s later it swings open on its left hinge toward the camera
+          // (swinging away from the camera, so it narrows to the hinge; 0.8 s, power2.in, darkening as it turns) and the photo behind it eases back from a close crop.
+          shadeOn.push([t0, t1]);
+          const W = S.width;
+          const H = S.height;
+          const U = Math.min(W, H) / 100;
+          const at = first ? 0 : t0;
+          let day = 0;
+          for (let j = 0; j <= i; j++) if (recipeOf(B[j], j) === "advcut") day += 1;
+          const from = Number.isFinite(Number(data.adventFrom)) ? Math.max(1, Math.round(Number(data.adventFrom))) : 1;
+          const label = b.day !== undefined && String(b.day).trim() ? String(b.day).trim().slice(0, 3) : String(from + day - 1);
+          const door = document.createElement("div");
+          door.className = "advdoor";
+          door.style.background = "radial-gradient(ellipse 70% 50% at 50% 42%, " + rgba(S.brand.ink, 0.08) + " 0%, rgba(0, 0, 0, 0) 100%), " + S.brand.ground;
+          const inn = document.createElement("div");
+          inn.className = "advin";
+          const pad = 4.2 * U;
+          inn.style.left = inn.style.top = pad.toFixed(1) + "px";
+          inn.style.right = inn.style.bottom = pad.toFixed(1) + "px";
+          inn.style.border = Math.max(2, 0.38 * U).toFixed(1) + "px solid " + S.brand.accent;
+          inn.style.borderRadius = (1.2 * U).toFixed(1) + "px";
+          const num = document.createElement("div");
+          num.className = "advnum";
+          // On square/wide frames a two-line headline reaches ~36% height: the number sits lower and smaller there.
+          const port = W < H;
+          const fs = (label.length > 2 ? 0.74 : 1) * (port ? 36 : 28) * U;
+          const ny = port ? 0.5 : 0.62;
+          num.style.fontFamily = "var(--head)";
+          num.style.fontSize = fs.toFixed(1) + "px";
+          num.style.color = S.brand.accent;
+          num.style.top = (H * ny - fs * 0.52).toFixed(1) + "px";
+          num.textContent = label;
+          const kn = document.createElement("div");
+          kn.className = "advknob";
+          const ks = 2.6 * U;
+          kn.style.width = kn.style.height = ks.toFixed(1) + "px";
+          kn.style.right = (pad + 3.2 * U).toFixed(1) + "px";
+          kn.style.top = (H * ny - ks / 2).toFixed(1) + "px";
+          kn.style.background = "radial-gradient(circle at 35% 32%, " + rgba("#ffffff", 0.5) + " 0%, " + S.brand.accent + " 45%, " + darker(S.brand.accent, 0.5) + " 100%)";
+          const sh = document.createElement("div");
+          sh.className = "advshade";
+          [inn, num, kn, sh].forEach((n) => door.appendChild(n));
+          pic.parentNode.insertBefore(door, pic.nextSibling);
+          const op = at + (first ? 0.55 : 0.4);
+          const sw = 0.8;
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, at);
+          tl.set(door, { opacity: 1, rotationY: 0, transformPerspective: W * 1.6 }, at);
+          if (!first) tl.fromTo(num, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.6)", immediateRender: false }, at);
+          tl.to(door, { rotationY: 86, duration: sw, ease: "power2.in" }, op);
+          tl.to(sh, { opacity: 0.6, duration: sw, ease: "power2.in" }, op);
+          tl.set(door, { opacity: 0 }, op + sw + 0.01);
+          tl.fromTo(pic, { scale: 1.16 }, { scale: 1.06, duration: 1.2, ease: "power3.out", immediateRender: false }, op);
+          tl.to(pic, { scale: 1.03, duration: Math.max(0.3, t1 - (op + 1.2)), ease: "none" }, op + 1.2);
         } else if (r === "miniature" && pic) {
           // shot.miniature: tilt-shift. The photo opens sharp; ~0.5 s after the cut everything above and below a band
           // through the focus point melts into soft blur and the colours lift a little, so the scene reads as a tiny
@@ -4064,7 +4265,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -4350,7 +4551,9 @@
         const wave = b.textFx === "wave" && i !== 0 && !typed && !stack;
         // text.shine uses the same letter spans: a glint of light runs through the letters once.
         const shine = b.textFx === "shine" && i !== 0 && !typed && !stack;
-        if (wave || shine) {
+        // text.track: the same letter spans; the line tracks in like a film title (letters close in from wide spacing).
+        const track = b.textFx === "track" && i !== 0 && !typed && !stack;
+        if (wave || shine || track) {
           h.querySelectorAll(".wd, .wd em").forEach((wd) => {
             Array.from(wd.childNodes).forEach((n) => {
               if (n.nodeType !== 3) return;
@@ -4466,6 +4669,45 @@
           if (split) {
             tl.fromTo(c.querySelectorAll(".sh-top"), { xPercent: -72, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.8, ease: "expo.out", stagger: 0.07 }, w0);
             tl.fromTo(c.querySelectorAll(".sh-bot"), { xPercent: 72, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.8, ease: "expo.out", stagger: 0.07 }, w0 + 0.05);
+          } else if (track) {
+            // text.track: a film-title tracking-in. Each line starts spread wide (every letter 35% further from its line's
+            // centre), soft and faint, and closes up into normal spacing (1.5 s, expo.out), so it reads after ~0.7 s and the
+            // last few pixels settle slowly. Lines are found by measuring the letters on the first update (fonts loaded).
+            const lts = Array.from(c.querySelectorAll(".head:not(.fillin) .wv"));
+            const mks = Array.from(c.querySelectorAll(".head:not(.fillin) .mask"));
+            let dx = null;
+            const measure = () => {
+              const sc = c.getBoundingClientRect().width / Math.max(1, c.offsetWidth) || 1;
+              const rs = lts.map((l) => l.getBoundingClientRect());
+              const rows = [];
+              rs.forEach((q, k) => {
+                const mid = q.top + q.height / 2;
+                let row = rows.find((w) => Math.abs(w.mid - mid) < q.height * 0.5);
+                if (!row) {
+                  row = { mid, l: q.left, r: q.right, ks: [] };
+                  rows.push(row);
+                }
+                row.l = Math.min(row.l, q.left);
+                row.r = Math.max(row.r, q.right);
+                row.ks.push(k);
+              });
+              dx = lts.map(() => 0);
+              rows.forEach((w) => w.ks.forEach((k) => (dx[k] = ((rs[k].left + rs[k].width / 2 - (w.l + w.r) / 2) * 0.35) / sc)));
+            };
+            const place = (p) => {
+              if (!dx) measure();
+              lts.forEach((l, k) => {
+                l.style.transform = "translateX(" + (dx[k] * (1 - p)).toFixed(2) + "px)";
+                l.style.opacity = Math.min(1, p * 1.7).toFixed(3);
+                l.style.filter = p < 0.995 ? "blur(" + (0.09 * (1 - p)).toFixed(3) + "em)" : "none";
+              });
+            };
+            gsap.set(lts, { opacity: 0 });
+            tl.set(words, { opacity: 1, yPercent: 0 }, w0);
+            tl.set(mks, { overflow: "visible" }, w0 - 0.01);
+            const pr = { p: 0 };
+            tl.fromTo(pr, { p: 0 }, { p: 1, duration: 1.5, ease: "expo.out", immediateRender: false, onUpdate: () => place(pr.p) }, w0);
+            tl.set(mks, { overflow: "hidden" }, w0 + 1.52);
           } else if (typed) {
             // ~0.035 s a letter (0.06 s between words); the caret rides the newest letter, then blinks twice and goes.
             const chs = Array.from(c.querySelectorAll(".ch"));
@@ -6024,6 +6266,34 @@
 
       // style.pastel: a light pastel wash over the pictures (a pale tint of the accent in screen blend, and a little less
       // saturation) from frame 0 until the end card; it sits under the words.
+      // style.halation: over the pictures, under the words, until the end card: a red-orange halation (the photos' highlights
+      // thresholded, blurred and tinted, screened back over them), a soft diffusion mist and warm corners. The halation
+      // breathes slowly so the frame is never frozen.
+      if (SP.halation && endAt > 1.5) {
+        const U = Math.min(S.width, S.height) / 100;
+        const h1 = document.createElement("div");
+        h1.className = "halo";
+        const hf = "brightness(0.7) contrast(4.2) grayscale(1) sepia(1) saturate(5) hue-rotate(-14deg) blur(" + (2.4 * U).toFixed(1) + "px)";
+        h1.style.backdropFilter = hf;
+        h1.style.webkitBackdropFilter = hf;
+        const h2 = document.createElement("div");
+        h2.className = "halo";
+        h2.style.mixBlendMode = "normal";
+        const mf = "blur(" + (0.7 * U).toFixed(1) + "px) brightness(1.06)";
+        h2.style.backdropFilter = mf;
+        h2.style.webkitBackdropFilter = mf;
+        const h3 = document.createElement("div");
+        h3.className = "halotint";
+        h3.style.background = "radial-gradient(ellipse 78% 66% at 50% 46%, rgba(255, 214, 172, 0.06) 0%, rgba(255, 214, 172, 0) 55%, rgba(46, 18, 8, 0.42) 100%)";
+        [h2, h1, h3].forEach((g) => el("fx").appendChild(g));
+        tl.set(h1, { opacity: 0.42 }, 0);
+        tl.set(h2, { opacity: 0.1 }, 0);
+        tl.set(h3, { opacity: 1 }, 0);
+        const off = Math.max(1.5, endAt - 0.5);
+        const per = 2.4;
+        for (let c0 = 0.2; c0 + 2 * per <= off - 0.05; c0 += 2 * per) tl.fromTo(h1, { opacity: 0.42 }, { opacity: 0.54, duration: per, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, c0);
+        tl.to([h1, h2, h3], { opacity: 0, duration: 0.5, ease: OUT }, off);
+      }
       if (SP.pastel) {
         const ws = document.createElement("div");
         ws.className = "pastelwash";
