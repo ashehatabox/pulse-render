@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { checkCustomBeats } from "./custom-motion.js";
+import { probe } from "./render.js";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -83,13 +84,16 @@ export function beatImages(spec, lead = 0.6) {
   return beats
     .map((b, i) => {
       if (!isImage(b)) return "";
-      const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
+      // shot.unwrap hard-cuts to its wrapping paper on the beat, so its photo must not start early (it would show before the paper).
+      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : lead));
       const until = i === lastImage && holdToEnd ? D : Number(b.start) + Number(b.seconds);
       const len = Math.max(0.1, until - start);
       const one = `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
       // A split screen's second photo (the Director's "split" recipe).
       const two = b.media2 && files[b.media2] && kinds[b.media2] === "image" ? `\n      <img id="bi${i}b" class="pic pic2 clip" src="${files[b.media2]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${61 + i}" />` : "";
-      return one + two;
+      // shot.triptych's third photo.
+      const three = b.media3 && files[b.media3] && kinds[b.media3] === "image" ? `\n      <img id="bi${i}c" class="pic pic3 clip" src="${files[b.media3]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${101 + i}" />` : "";
+      return one + two + three;
     })
     .filter(Boolean)
     .join("\n      ");
@@ -167,6 +171,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   if (spec.brand?.headFont && spec.brand.headFont !== spec.brand.font) fontFaces += await brandFont(spec.brand.headFont, workDir, fetchImpl, console.log, "head");
 
   let full = { ...spec, files };
+  // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
+  if (spec.template === "screen-demo") full.sizes = await videoSizes(spec, workDir, files, opts.probe ?? probe);
   if (spec.template === "director") full = checkCustomBeats(await (opts.cutouts ?? directorCutouts)(full, workDir));
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
@@ -174,6 +180,21 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   const filled = fillTemplate(html, full);
   await writeFile(join(workDir, "index.html"), fontFaces ? filled.replace("</head>", `    <style>\n${fontFaces}    </style>\n  </head>`) : filled);
   return full;
+}
+
+/** Width and height of each video file, by media id; a clip that can't be read is left out. */
+export async function videoSizes(spec, workDir, files, probeImpl = probe) {
+  const out = {};
+  for (const m of spec.media ?? []) {
+    if (m.kind !== "video" || !files[m.id]) continue;
+    try {
+      const info = await probeImpl(join(workDir, files[m.id]));
+      if (info.width > 0 && info.height > 0) out[m.id] = [info.width, info.height];
+    } catch {
+      // Unknown shape: the template treats the picture as filling its box.
+    }
+  }
+  return out;
 }
 
 /** The fontsource package name for a Google font family ("Playfair Display" → "playfair-display"). */

@@ -24,6 +24,7 @@ import { normalizeSpec, timingOf } from "./spec.js";
 import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 import { ensureFonts } from "./lang.js";
+import { applyClipEdits, expandStoryFilm } from "./story-film.js";
 
 const { values: args } = parseArgs({
   options: {
@@ -78,6 +79,8 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     const outer = fetchImpl;
     fetchImpl = async (url, init) => (url === local ? new Response(await readFile(made), { headers: { "content-type": "video/mp4" } }) : outer(url, init));
   }
+  // Footage beats that ask for a reframe or to play backwards (story film) get their own edited clip first.
+  ({ spec, mediaUrls, fetchImpl } = await applyClipEdits(spec, mediaUrls, fetchImpl, work));
   // Templates that have no sound of their own (the smoke test) skip the audio layer.
   const sound = spec.template !== "smoke-test" && process.env.PULSE_NO_AUDIO !== "1";
   const full = await buildProject(spec, work, mediaUrls, fetchImpl, sound ? { prepare: (f, dir) => prepareAudio(f, dir) } : {});
@@ -119,7 +122,7 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     loud = await loudness(video);
     console.log(`Loudness after the gain: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
   }
-  await stills(video, poster, sheet, info.durationSeconds);
+  await stills(video, poster, sheet, info.durationSeconds, full.data?.beats);
   return { video, poster, sheet, info, sound: loud, spec: full };
 }
 
@@ -142,7 +145,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
     await run("ffmpeg", normalizeArgs(raw, file, keepSeconds(spec.data)), { quiet: true });
     const info = await probe(file);
     const sheet = join(work, `${m.id}-sheet.jpg`);
-    await footageSheet(file, sheet, info.durationSeconds);
+    await footageSheet(file, sheet, info.durationSeconds, undefined, spec.type);
     const heard = info.hasAudio
       ? await whisperHeard(file, spec.data?.sourceLanguage).catch((e) => {
           // No words means no captions or word cuts for this clip: say so in the run's log.
@@ -157,7 +160,7 @@ async function prepareFootage(spec, mediaUrls, fetchImpl = fetch) {
 }
 
 async function local() {
-  const { spec, urls, fetchImpl } = await localMedia(normalizeSpec(JSON.parse(await readFile(args.spec, "utf8"))));
+  const { spec, urls, fetchImpl } = await localMedia(expandStoryFilm(normalizeSpec(JSON.parse(await readFile(args.spec, "utf8")))));
   const out = resolve(args.out ?? "out");
   if (spec.template === "prepare-footage") {
     const clips = await prepareFootage(spec, urls, fetchImpl);
@@ -179,7 +182,7 @@ async function fromPulse() {
   const started = Date.now();
   try {
     const manifest = await fetchManifest(args.manifest, args.render, secret);
-    const spec = normalizeSpec({ ...manifest.spec, renderId: args.render });
+    const spec = expandStoryFilm(normalizeSpec({ ...manifest.spec, renderId: args.render }));
     if (spec.template === "prepare-footage") {
       const clips = await prepareFootage(spec, manifest.media ?? {});
       for (const c of clips) {

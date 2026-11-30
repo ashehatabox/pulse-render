@@ -102,8 +102,8 @@
         right: 0;
         top: 7%;
         text-align: center;
-        font-size: calc(var(--unit) * 4.2);
-        font-weight: 500;
+        font-size: calc(var(--unit) * 5);
+        font-weight: 700;
         letter-spacing: 0.02em;
         opacity: 0;
       }
@@ -142,8 +142,13 @@
         font-weight: 700;
         line-height: 1.04;
         letter-spacing: -0.02em;
-        font-size: calc(var(--unit) * 8.4);
+        font-size: calc(var(--unit) * 9.2);
         text-wrap: balance;
+      }
+      /* The one emphasis word of a line (*word* in the plan): the accent, in italic. */
+      .beat .line em {
+        font-style: italic;
+        color: var(--accent);
       }
       .wide .beat {
         left: calc(var(--unit) * 10);
@@ -247,7 +252,7 @@
         color: #ffffff;
         display: inline;
         padding: calc(var(--unit) * 0.5) calc(var(--unit) * 1.6);
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(17, 17, 17, 0.86);
         border-radius: calc(var(--unit) * 1.4);
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
@@ -255,8 +260,10 @@
         line-height: 1.5;
         font-weight: 700;
       }
+      /* Words still to come are dimmed; each word lights up to full white as it is said (the pale accent on grey was hard to read). */
       .cap .w {
         color: #ffffff;
+        opacity: 0.55;
       }
       .wide .cap {
         top: auto;
@@ -417,12 +424,19 @@
         el.className = "beat";
         const line = document.createElement("div");
         line.className = "line";
+        if (S.brand && (S.brand.headFont || S.brand.font)) line.style.fontFamily = '"' + (S.brand.headFont || S.brand.font) + '", "Pulse Sans", serif';
         b.onScreen.split(/\s+/).forEach((w) => {
           const m = document.createElement("span");
           m.className = "mask";
           const s = document.createElement("span");
           s.className = "wd";
-          s.textContent = w;
+          const em = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
+          if (em) {
+            const e = document.createElement("em");
+            e.textContent = em[1];
+            s.appendChild(e);
+            if (em[2]) s.appendChild(document.createTextNode(em[2]));
+          } else s.textContent = w.replace(/\*/g, "");
           m.appendChild(s);
           line.appendChild(m);
         });
@@ -452,7 +466,7 @@
           inner.appendChild(s);
           // Chinese, Japanese, Thai… put no spaces between words.
           if (wi < g.words.length - 1 && !/^(zh|ja|th|lo|my|km)\b/i.test((S.data && S.data.language) || "")) inner.appendChild(document.createTextNode(" "));
-          tl.to(s, { color: S.brand.captionAccent || S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+          tl.to(s, { opacity: 1, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
         });
         d.appendChild(inner);
         caps.appendChild(d);

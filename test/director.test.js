@@ -54,6 +54,21 @@ test("directorCutouts: a photo that can't be cut out plays as a drifting photo",
   assert.equal(out.data.endCutout, undefined);
 });
 
+test("directorCutouts: a word-behind shot gets a whole-frame cut-out and the subject's top edge in the frame", async () => {
+  // A 1264x843 photo in a 1080x1920 frame (cover): the photo's height fills the frame, so top 0.33 stays 0.33.
+  const run = async () => '{"ok": true, "cover": 0.3, "width": 1264, "height": 843, "top": 0.33, "lum": 0.87}';
+  const spec = { ...base([{ start: 0, seconds: 3, recipe: "behind", media: "p0", word: "BAKED" }]), width: 1080, height: 1920 };
+  const out = await directorCutouts(spec, "/w", { run, log: () => {} });
+  const b = out.data.beats[0];
+  assert.equal(b.cutout, "lift_p0");
+  assert.equal(b.lift, true);
+  assert.equal(b.behindTop, 0.33);
+  assert.equal(b.behindLum, 0.87);
+  // A subject whose top edge is too close to the top of the frame plays as a drift.
+  const high = await directorCutouts(spec, "/w", { run: async () => '{"ok": true, "cover": 0.3, "width": 1264, "height": 843, "top": 0.1, "lum": 0.5}', log: () => {} });
+  assert.equal(high.data.beats[0].recipe, "drift");
+});
+
 test("directorCutouts leaves other templates alone", async () => {
   const spec = { ...base([{ start: 0, seconds: 3, recipe: "hero", media: "p0" }]), template: "slideshow" };
   assert.equal(await directorCutouts(spec, "/w", { run: async () => { throw new Error("no"); } }), spec);

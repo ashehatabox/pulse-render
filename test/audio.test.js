@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 
 import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
-import { footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords } from "../src/footage.js";
+import { footageSheet, footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords, sheetLayout } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
 
 const hasFfmpeg = (() => {
@@ -443,4 +443,14 @@ test("heardLanguage: what whisper heard, else what was asked, else English", () 
   assert.equal(heardLanguage("", "auto"), "en");
   assert.equal(heardLanguage(undefined, undefined), "en");
   assert.equal(heardLanguage("zh", "zh-TW"), "zh");
+});
+
+test("footage sheet: screen recordings get frames big enough to read, short clips one row", async () => {
+  assert.deepEqual(sheetLayout(20, 7), { frames: 5, rows: 1, width: 240, fps: "0.2500" });
+  assert.equal(sheetLayout(20, 10).width, 560);
+  assert.equal(sheetLayout(60, 10).rows, 2);
+  assert.equal(sheetLayout(60, 10).frames, 12);
+  const calls = [];
+  await footageSheet("in.mp4", "out.jpg", 48, async (cmd, args) => calls.push(args), 10);
+  assert.match(calls[0].join(" "), /scale=560:-2,tile=6x2/);
 });

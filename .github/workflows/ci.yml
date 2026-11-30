@@ -25,10 +25,12 @@ jobs:
           node-version: "22"
       - name: Install FFmpeg
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
-      - name: Install the audio tools (Kokoro voices, faster-whisper)
+      - name: Install the audio tools (Kokoro voices, faster-whisper, earshot sound effects)
         run: |
           python3 -m venv "$RUNNER_TEMP/py"
           "$RUNNER_TEMP/py/bin/pip" install -q kokoro-onnx soundfile faster-whisper numpy mediapipe "rembg[cpu]" pillow
+          # Sound effects (earshot v1.0.0, MIT): made in code on the CPU, no model or key. A failed install only means videos without effects.
+          "$RUNNER_TEMP/py/bin/pip" install -q "earshot @ git+https://github.com/Leonxlnx/earshot@v1.0.0" && echo "EARSHOT_BIN=$RUNNER_TEMP/py/bin/earshot" >> "$GITHUB_ENV" || echo "earshot not installed; videos render without sound effects"
           # MediaPipe (green-screen cut-out, type 12) needs the EGL/GLES libraries and a Mesa EGL driver even on the CPU (without the driver it crashed on the runner).
           (dpkg -s libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null 2>&1 || timeout 240 sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null 2>&1 || (timeout 180 sudo apt-get update -qq && timeout 240 sudo apt-get install -y -qq --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri >/dev/null)) || echo "EGL libraries not installed; green-screen renders will fail"
           echo "HYPERFRAMES_PYTHON=$RUNNER_TEMP/py/bin/python" >> "$GITHUB_ENV"
@@ -56,6 +58,13 @@ jobs:
           cat out/kinetic-offer/result.json
           node -e "const r=require('./out/kinetic-offer/result.json'); if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
           ffmpeg -v error -i out/kinetic-offer/video.mp4 -vf "fps=1,scale=216:-1,tile=8x2" -frames:v 1 out/kinetic-offer/contact.png
+      - name: Sample render, moving text with sound effects (earshot kits soft and crisp on the cuts)
+        run: |
+          for kit in soft crisp; do
+            node -e "const s=require('./test/fixtures/kinetic-offer.json');s.renderId='local-sfx-$kit';s.data.sfx={kit:'$kit'};require('fs').writeFileSync('/tmp/sfx-$kit.json',JSON.stringify(s))"
+            node src/cli.js --spec "/tmp/sfx-$kit.json" --out "out/sfx-$kit"
+            node -e "const r=require('./out/sfx-$kit/result.json'), s=require('./out/sfx-$kit/spec.json'), fx=s.audio&&s.audio.sfx; console.log(JSON.stringify(fx)); if(!fx||fx.warning||!fx.cues.length) {console.error('No sound effects', fx); process.exit(1)} if(!r.hasAudio||Math.abs(r.loudness.lufs+14)>1||r.loudness.truePeak>-1) {console.error('Loudness off', r.loudness); process.exit(1)}"
+          done
       - name: Sample render, slideshow (type 5, five stand-in photos, music only)
         run: |
           mkdir -p /tmp/photos
