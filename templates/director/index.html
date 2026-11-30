@@ -1332,6 +1332,29 @@
       .card .head em.neon .ul { display: none; }
       /* overlay.arrow: a hand-drawn arrow with a loop pointing at the detail. */
       .doodle { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+      /* transition.burn: the glowing ember edge and the charred ring of a hole burning through the old picture. */
+      .burnring { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      .burnring > div { position: absolute; inset: 0; }
+      /* shot.pip: picture-in-picture windows (white border, rounded, soft shadow). */
+      .pipc { position: absolute; inset: 0; background: #fffaf2; overflow: hidden; }
+      .pipc .pic.pic2 { left: 0; top: 0; width: 100%; height: 100%; }
+      .pipwin { position: absolute; background: #fffaf2; overflow: hidden; opacity: 0; pointer-events: none; }
+      .pipwin > div { position: absolute; background-size: cover; }
+      /* text.checklist: a list whose items write in and get ticked one by one. */
+      .checklist { position: absolute; left: calc(var(--unit) * 8); right: calc(var(--unit) * 8); top: 35%; padding: calc(var(--unit) * 3.6) calc(var(--unit) * 4.6); border-radius: calc(var(--unit) * 3.2); background: rgba(20, 14, 10, 0.66); box-shadow: 0 calc(var(--unit) * 1.4) calc(var(--unit) * 4.5) rgba(0, 0, 0, 0.32); z-index: 6; opacity: 0; }
+      .checklist .row { display: flex; align-items: center; gap: calc(var(--unit) * 3.4); }
+      .checklist .row + .row { margin-top: calc(var(--unit) * 2.8); }
+      .checklist .box { flex: none; width: calc(var(--unit) * 7.4); height: calc(var(--unit) * 7.4); overflow: visible; }
+      .checklist .txt { font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * 6.2); line-height: 1.12; color: #fbf6ec; }
+      /* text.poll: a "this or that" sticker whose picked option fills with the accent. */
+      .poll { position: absolute; left: calc(var(--unit) * 9); right: calc(var(--unit) * 9); top: 37%; padding: calc(var(--unit) * 3.8) calc(var(--unit) * 4) calc(var(--unit) * 4); border-radius: calc(var(--unit) * 4.5); background: rgba(255, 252, 246, 0.97); box-shadow: 0 calc(var(--unit) * 1.6) calc(var(--unit) * 5) rgba(0, 0, 0, 0.36); z-index: 6; opacity: 0; text-align: center; }
+      .poll .q { font-family: var(--head); font-size: calc(var(--unit) * 6.4); line-height: 1.12; color: #1d1712; margin-bottom: calc(var(--unit) * 3.2); }
+      .poll .opts { display: flex; gap: calc(var(--unit) * 2.6); }
+      .poll .opt { position: relative; flex: 1 1 0; overflow: hidden; border-radius: 999px; background: #ece6dc; padding: calc(var(--unit) * 2.9) calc(var(--unit) * 2); }
+      .poll .opt .fill { position: absolute; inset: 0; background: var(--accent); transform-origin: 0% 50%; transform: scaleX(0); }
+      .poll .opt .lb { position: relative; font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * 5.6); line-height: 1; color: #1d1712; white-space: nowrap; }
+      .poll .opt .lb.on { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--poll-ink, #1d1712); opacity: 0; }
+      .poll .tap { position: absolute; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); margin: calc(var(--unit) * -4.5) 0 0 calc(var(--unit) * -4.5); border-radius: 50%; border: calc(var(--unit) * 0.7) solid var(--accent); opacity: 0; pointer-events: none; }
       /* transition.switch: the dark screen behind an old TV switching off and on. */
       .tvdark { position: absolute; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; }
       /* style.zine: photocopied photos (mono, accent tint, halftone), every word on its own black label, the stressed word on an accent label. */
@@ -1676,6 +1699,7 @@
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       set("--retro-deep", darker(S.brand.accent, 0.55));
       set("--zine-em-ink", contrast(S.brand.accent, "#121010") >= 4.5 ? "#121010" : "#ffffff");
+      set("--poll-ink", contrast(S.brand.accent, "#1d1712") >= 4.5 ? "#1d1712" : "#ffffff");
 
       // A small cut-out isn't blown up past 2.4x its own pixels (it would go soft).
       const capSize = (node, w, h, boxW, boxH) => {
@@ -1806,6 +1830,7 @@
         if (b.recipe === "sweep") return el("bi" + i) && el("bi" + i + "b") ? "sweep" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "polaroid") return el("bi" + i) ? "polaroid" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "pip") return el("bi" + i) && el("bi" + i + "b") && b.seconds >= 3.2 ? "pip" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "filmstrip") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") && S.width <= S.height ? "filmstrip" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "unwrap") return el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "tree") return el("bi" + i) && treeSrcs(i).length >= 3 ? "tree" : el("bi" + i) ? "drift" : "statement";
@@ -1992,6 +2017,65 @@
         // horizontal line and the line shrinks to a dot on a dark screen; on the beat the new picture opens out of a line,
         // over-bright, and settles. Each picture squashes on its own wrapper, so the shots' scale moves keep working.
         const switchIn = b.transition === "switch" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight"].includes(recipeOf(B[i - 1], i - 1)) && !blackIn && !whipIn && !zoomIn && !bounceIn && !leakIn && !inkIn && !dblIn && !clockIn && !blindsIn && !glitchIn && !tilesIn && !peelIn;
+        // transition.burn: a paper burn. A hole burns through the old picture from a fixed off-centre point (seeded by the
+        // beat): its edge is irregular and flickers, an ember rim (accent + warm white, soft) glows just outside the hole and
+        // a charred brown ring outside that; the new picture shows through the hole, which grows faster as it spreads and
+        // covers the frame on the beat. The old picture warms a little while it burns.
+        const burnIn = b.transition === "burn" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !bounceIn && !leakIn && !inkIn && !dblIn && !clockIn && !blindsIn && !glitchIn && !tilesIn && !peelIn && !switchIn;
+        const burn = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const wrap = document.createElement("div");
+          wrap.className = "layer";
+          node.parentNode.insertBefore(wrap, node);
+          wrap.appendChild(node);
+          const ring = (bg, blur) => {
+            const r = document.createElement("div");
+            r.className = "burnring";
+            r.style.filter = "blur(" + (blur * u).toFixed(1) + "px)";
+            const d = document.createElement("div");
+            d.style.background = bg;
+            r.appendChild(d);
+            wrap.parentNode.insertBefore(r, wrap);
+            return [r, d];
+          };
+          const [charR, charD] = ring("rgba(28, 16, 9, 0.9)", 1.8);
+          const [embR, embD] = ring(S.brand.accent, 1.0);
+          const [hotR, hotD] = ring("#fff1cf", 0.5);
+          const seed = 0.7 + i * 1.37;
+          const cx = W * (0.5 + 0.16 * Math.sin(seed * 2.3));
+          const cy = H * (0.47 + 0.08 * Math.cos(seed * 1.7));
+          const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy)) * 1.22;
+          const blob = (R, p) => {
+            if (R <= 0.5) return "polygon(" + cx.toFixed(1) + "px " + cy.toFixed(1) + "px, " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px, " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px)";
+            const pts = [];
+            const N = 120;
+            for (let k = 0; k < N; k++) {
+              const a = (k / N) * Math.PI * 2;
+              const f = 1 + 0.13 * Math.sin(3 * a + seed) + 0.07 * Math.sin(7 * a + seed * 2.1) + 0.035 * Math.sin(13 * a + seed * 0.7 + p * 9) + 0.02 * Math.sin(29 * a + seed * 1.9 - p * 7) + 0.012 * Math.sin(53 * a + seed * 3.3);
+              pts.push((cx + Math.cos(a) * R * f).toFixed(1) + "px " + (cy + Math.sin(a) * R * f).toFixed(1) + "px");
+            }
+            return "polygon(" + pts.join(", ") + ")";
+          };
+          const a = Math.max(mStart + 0.01, t0 - 0.78);
+          const dur = Math.max(0.45, t0 - 0.02 - a);
+          const pr = { p: 0 };
+          const draw = () => {
+            const R = far * pr.p;
+            wrap.style.clipPath = blob(R, pr.p);
+            hotD.style.clipPath = blob(R + 0.8 * u + R * 0.02, pr.p);
+            embD.style.clipPath = blob(R + 2.2 * u + R * 0.05, pr.p);
+            charD.style.clipPath = blob(R + 5 * u + R * 0.11, pr.p);
+          };
+          draw();
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, a);
+          tl.set([hotR, embR, charR], { opacity: 1 }, a);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: dur, ease: "power2.in", immediateRender: false, onUpdate: draw }, a);
+          tl.fromTo(prevMedia, { filter: "brightness(1) saturate(1) sepia(0)" }, { filter: "brightness(1.1) saturate(1.15) sepia(0.25)", duration: dur, ease: "power1.in", immediateRender: false }, a);
+          tl.set([hotR, embR, charR], { opacity: 0 }, a + dur + 0.02);
+          tl.set(wrap, { clipPath: "none" }, a + dur + 0.02);
+        };
         const tiles = (node) => {
           const wrap = document.createElement("div");
           wrap.className = "layer";
@@ -2355,6 +2439,7 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
           if (tilesIn) return tiles(node);
@@ -2371,6 +2456,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
           if (blackIn) {
@@ -2609,6 +2695,86 @@
             tl.fromTo(tg, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: IN, immediateRender: false }, la);
             tl.to(tg, { opacity: 0, duration: 0.25, ease: OUT }, leaveAt(i));
           });
+        } else if (r === "pip" && pic) {
+          // shot.pip: picture-in-picture swap. The main photo fills the frame (slow push); its second photo (media2) slides
+          // in as a small window (white border, rounded, soft shadow) at the right, below the headline; halfway through the
+          // beat the window grows to fill the frame and the main photo pops back in as the window; the window slides out
+          // before the cut. The headline (top 30%) and captions (70-85%) stay clear.
+          shadeOn.push([t0, t1]);
+          const two = el("bi" + i + "b");
+          const W = S.width;
+          const H = S.height;
+          const U = Math.min(W, H) / 100;
+          const wh = Math.min(1.25 * 0.42 * W, 0.34 * H);
+          const ww = wh / 1.25;
+          const wx = W - 6 * U - ww / 2;
+          const wy = 0.345 * H + wh / 2;
+          const cw = 1.25 * W <= H ? W : H / 1.25;
+          const ch = cw * 1.25;
+          const k = ww / cw;
+          const bw = 0.9 * U;
+          const rad = 2.6 * U;
+          // The window shows a 4:5 crop of the second photo around its focus point (b.focus2X / b.focus2Y, default 0.5 / 0.6).
+          const f2x = Number.isFinite(b.focus2X) ? b.focus2X : 0.5;
+          const f2y = Number.isFinite(b.focus2Y) ? b.focus2Y : 0.6;
+          const ccx = Math.max(cw / 2, Math.min(W - cw / 2, f2x * W));
+          const ccy = Math.max(ch / 2, Math.min(H - ch / 2, f2y * H));
+          const it = ccy - ch / 2;
+          const ib = H - ccy - ch / 2;
+          const il = ccx - cw / 2;
+          const ir = W - ccx - cw / 2;
+          const WINC = "inset(" + it.toFixed(1) + "px " + ir.toFixed(1) + "px " + ib.toFixed(1) + "px " + il.toFixed(1) + "px round " + (rad / k).toFixed(1) + "px)";
+          const FULLC = "inset(0px 0px 0px 0px round 0px)";
+          const sp = (cw - (2 * bw) / k) / cw;
+          const shadow = "drop-shadow(0px " + (1.2 * U).toFixed(1) + "px " + (2.4 * U).toFixed(1) + "px rgba(0, 0, 0, 0.42))";
+          const o2 = document.createElement("div");
+          o2.className = "layer";
+          const c2 = document.createElement("div");
+          c2.className = "pipc";
+          const p2 = document.createElement("div");
+          p2.className = "layer";
+          two.parentNode.insertBefore(o2, two);
+          o2.appendChild(c2);
+          c2.appendChild(p2);
+          p2.appendChild(two);
+          two.style.objectPosition = f2x * 100 + "% " + f2y * 100 + "%";
+          o2.style.filter = shadow;
+          o2.style.opacity = "0";
+          fadeIn(pic, 14);
+          tl.set(pic, { transformOrigin: origin }, 0);
+          tl.fromTo(pic, { scale: 1.03 }, { scale: 1.1, duration: Math.max(0.6, b.seconds + 0.6), ease: "none", immediateRender: false }, mStart);
+          const A = first ? 0.6 : t0 + 0.55;
+          // The window must be gone before the next transition starts (a burn or ink starts ~0.8 s before the next beat).
+          const winOut = Math.min(t1 - 0.32, leaveAt(i) - 0.2);
+          const T = Math.max(A + 1.3, Math.min(t0 + b.seconds * 0.5, winOut - 1.85));
+          const WIN = { x: wx - W / 2 - (ccx - W / 2) * k, y: wy - H / 2 - (ccy - H / 2) * k, scale: k };
+          gsap.set(o2, { transformOrigin: "50% 50%", x: WIN.x, y: WIN.y, scale: k });
+          gsap.set(c2, { clipPath: WINC });
+          gsap.set(p2, { scale: sp, transformOrigin: ccx.toFixed(1) + "px " + ccy.toFixed(1) + "px" });
+          tl.set(two, { opacity: 1, filter: "blur(0px)" }, A);
+          tl.fromTo(o2, { opacity: 1, x: WIN.x + (W - wx + ww) }, { x: WIN.x, duration: 0.6, ease: IN, immediateRender: false }, A);
+          tl.fromTo(two, { scale: 1.0 }, { scale: 1.07, duration: Math.max(0.6, t1 - A + 0.4), ease: "none", immediateRender: false }, A);
+          // The swap: the window grows to fill the frame (border and corners melt away).
+          const G = 0.75;
+          tl.to(o2, { x: 0, y: 0, scale: 1, duration: G, ease: "power3.inOut" }, T);
+          tl.fromTo(c2, { clipPath: WINC }, { clipPath: FULLC, duration: G, ease: "power3.inOut", immediateRender: false }, T);
+          tl.fromTo(p2, { scale: sp }, { scale: 1, duration: G * 0.8, ease: "power3.inOut", immediateRender: false }, T + G * 0.2);
+          tl.set(o2, { filter: "none" }, T + G);
+          // The main photo comes back as the window (a background clone on top of the grown picture).
+          const win = document.createElement("div");
+          win.className = "pipwin";
+          Object.assign(win.style, { left: (wx - ww / 2).toFixed(1) + "px", top: (wy - wh / 2).toFixed(1) + "px", width: ww.toFixed(1) + "px", height: wh.toFixed(1) + "px", borderRadius: rad.toFixed(1) + "px", filter: shadow });
+          const im = document.createElement("div");
+          Object.assign(im.style, { left: bw + "px", top: bw + "px", right: bw + "px", bottom: bw + "px", borderRadius: (rad - bw).toFixed(1) + "px", backgroundImage: "url(" + JSON.stringify(pic.getAttribute("src")) + ")", backgroundPosition: origin });
+          win.appendChild(im);
+          o2.parentNode.insertBefore(win, o2.nextSibling);
+          const P = T + G + 0.05;
+          // Short beats: the window only grows; the main photo doesn't come back.
+          if (P + 1.0 > winOut) win.style.display = "none";
+          tl.fromTo(win, { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.5, ease: LAND, immediateRender: false }, P);
+          const out = Math.max(P + 1.0, winOut);
+          tl.to(win, { x: W - wx + ww, duration: 0.3, ease: OUT }, out);
+          tl.set(win, { opacity: 0 }, out + 0.31);
         } else if (r === "filmstrip" && pic) {
           // shot.filmstrip: a hard cut to a dark film strip with sprocket holes. The strip runs up fast through the beat's
           // other photos (media2, media3) and brakes on the main photo's frame (expo.out, a little motion blur while it's
@@ -3564,7 +3730,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "peel" || n.transition === "switch" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -4465,6 +4631,208 @@
         tl.fromTo(row, { scale: 1 }, { scale: 1.035, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, flip + 0.32);
         const out = Math.max(flip + 1.4, Math.min(t1, leaveAt(i) + 0.3) - 0.3);
         tl.to(row, { opacity: 0, y: -2 * u, duration: 0.25, ease: OUT }, out);
+      });
+
+      // text.checklist: b.checklist = 2-4 short items (the plan's own words, ≤ 24 characters each). A dark rounded panel
+      // at 35% height (clear of the headline and captions) holds a list; one item at a time writes in from the left and its
+      // box gets a hand-drawn accent tick (the box nods). Needs 0.75 s per item + 1.6 s; extra items are dropped.
+      B.forEach((b, i) => {
+        const items = (Array.isArray(b.checklist) ? b.checklist : []).map((x) => String(x || "").trim().slice(0, 24)).filter(Boolean);
+        if (items.length < 2 || i === endIdx || b.start >= endAt) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "split", "pip", "statement"].includes(r)) return;
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const STEP = 0.75;
+        // Every item is ticked and read (≥ 0.9 s) before the panel leaves with the picture.
+        const lastOut = Math.min(t1, leaveAt(i) + 0.3) - 0.3;
+        const room = lastOut - (i === 0 ? 0.5 : t0 + 0.75) - 0.6 - 0.9;
+        const list = items.slice(0, Math.max(0, Math.min(4, Math.floor(room / STEP) + 1)));
+        if (list.length < 2) return;
+        const u = Math.min(S.width, S.height) / 100;
+        const NS = "http://www.w3.org/2000/svg";
+        const panel = document.createElement("div");
+        panel.className = "checklist";
+        // Square and wide frames: lower, under a two-line headline.
+        if (S.width >= S.height * 0.9) panel.style.top = "41%";
+        const rows = list.map((t, n) => {
+          const row = document.createElement("div");
+          row.className = "row";
+          const svg = document.createElementNS(NS, "svg");
+          svg.setAttribute("class", "box");
+          svg.setAttribute("viewBox", "0 0 100 100");
+          const sq = document.createElementNS(NS, "rect");
+          [["x", 8], ["y", 8], ["width", 84], ["height", 84], ["rx", 18], ["fill", "none"], ["stroke", "#fbf6ec"], ["stroke-width", 8]].forEach((q) => sq.setAttribute(q[0], String(q[1])));
+          const tick = document.createElementNS(NS, "path");
+          // A slightly uneven hand-drawn tick that overshoots the box on the right.
+          tick.setAttribute("d", "M 22 " + (52 + (n % 2)) + " L 43 74 L " + (96 + (n % 3)) + " 14");
+          [["fill", "none"], ["stroke", S.brand.accent], ["stroke-width", 13], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["stroke-dasharray", 120], ["stroke-dashoffset", 120]].forEach((q) => tick.setAttribute(q[0], String(q[1])));
+          svg.appendChild(sq);
+          svg.appendChild(tick);
+          const tx = document.createElement("div");
+          tx.className = "txt";
+          tx.textContent = t;
+          row.appendChild(svg);
+          row.appendChild(tx);
+          panel.appendChild(row);
+          return { row, svg, tick, tx };
+        });
+        el("cards").appendChild(panel);
+        const at = i === 0 ? 0 : t0 + 0.5;
+        if (at === 0) tl.set(panel, { opacity: 1 }, 0);
+        else tl.fromTo(panel, { opacity: 0, y: 3 * u }, { opacity: 1, y: 0, duration: 0.45, ease: IN, immediateRender: false }, at);
+        rows.forEach((q, n) => {
+          const on = (at === 0 ? 0.5 : at + 0.25) + n * STEP;
+          tl.fromTo(q.tx, { clipPath: "inset(-10% 100% -10% 0%)", x: -1.5 * u }, { clipPath: "inset(-10% -2% -10% 0%)", x: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, on);
+          tl.fromTo(q.svg, { opacity: 0.55 }, { opacity: 1, duration: 0.2, ease: "power1.out", immediateRender: false }, on);
+          tl.to(q.tick, { attr: { "stroke-dashoffset": 0 }, duration: 0.26, ease: "power2.out" }, on + 0.34);
+          tl.fromTo(q.svg, { scale: 1 }, { scale: 1.16, duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, on + 0.5);
+        });
+        const out = Math.max((at === 0 ? 0.5 : at + 0.25) + (list.length - 1) * STEP + 1.5, lastOut);
+        tl.to(panel, { opacity: 0, y: -2 * u, duration: 0.28, ease: OUT }, out);
+      });
+
+      // text.poll: b.poll = { q, a, b, pick } — a "this or that" sticker in the owner's words (q ≤ 34 characters, may be
+      // empty; options ≤ 12 characters each; pick "a" or "b" is the owner's own choice, never a vote count: no numbers are
+      // drawn). The sticker pops in at 37% height; 0.9 s later a tap ring lands on the picked option, which fills with the
+      // accent from the left, the other option fades back, and the sticker nods once.
+      B.forEach((b, i) => {
+        const po = b.poll && typeof b.poll === "object" ? b.poll : null;
+        if (!po || i === endIdx || b.start >= endAt) return;
+        const oa = String(po.a || "").trim().slice(0, 12);
+        const ob = String(po.b || "").trim().slice(0, 12);
+        if (!oa || !ob) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "pip", "statement"].includes(r)) return;
+        const t0 = b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        if (t1 - t0 < 2.6) return;
+        const u = Math.min(S.width, S.height) / 100;
+        const box = document.createElement("div");
+        box.className = "poll";
+        if (S.width >= S.height * 0.9) box.style.top = "41%";
+        const qt = String(po.q || "").trim().slice(0, 34);
+        if (qt) {
+          const q = document.createElement("div");
+          q.className = "q";
+          q.textContent = qt;
+          box.appendChild(q);
+        }
+        const opts = document.createElement("div");
+        opts.className = "opts";
+        const mk = (t) => {
+          const o = document.createElement("div");
+          o.className = "opt";
+          const f = document.createElement("div");
+          f.className = "fill";
+          const l = document.createElement("div");
+          l.className = "lb";
+          l.textContent = t;
+          const l2 = document.createElement("div");
+          l2.className = "lb on";
+          l2.textContent = t;
+          o.appendChild(f);
+          o.appendChild(l);
+          o.appendChild(l2);
+          opts.appendChild(o);
+          return { o, f, l, l2 };
+        };
+        const A = mk(oa);
+        const Bo = mk(ob);
+        box.appendChild(opts);
+        const tap = document.createElement("div");
+        tap.className = "tap";
+        box.appendChild(tap);
+        el("cards").appendChild(box);
+        const picked = po.pick === "b" ? Bo : A;
+        const other = picked === A ? Bo : A;
+        // The tap lands on the picked pill's centre (measured at build: the sticker's layout uses fixed units).
+        tap.style.left = picked === A ? "28%" : "72%";
+        tap.style.top = "calc(100% - var(--unit) * 9.1)";
+        const at = i === 0 ? 0 : t0 + 0.4;
+        if (at === 0) tl.set(box, { opacity: 1 }, 0);
+        else tl.fromTo(box, { opacity: 0, scale: 0.86, rotation: -2 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: LAND, immediateRender: false }, at);
+        const hit = (at === 0 ? 0.6 : at) + 0.9;
+        tl.fromTo(tap, { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 1.5, duration: 0.45, ease: "power2.out", immediateRender: false }, hit);
+        tl.fromTo(picked.o, { scale: 1 }, { scale: 0.94, duration: 0.09, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, hit);
+        tl.fromTo(picked.f, { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out", immediateRender: false }, hit + 0.08);
+        tl.fromTo(picked.l2, { opacity: 0, clipPath: "inset(0% 100% 0% 0%)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.42, ease: "power3.out", immediateRender: false }, hit + 0.08);
+        tl.fromTo(other.o, { opacity: 1 }, { opacity: 0.42, duration: 0.35, ease: "power1.out", immediateRender: false }, hit + 0.15);
+        tl.fromTo(box, { scale: 1 }, { scale: 1.03, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, hit + 0.5);
+        const out = Math.max(hit + 1.3, Math.min(t1, leaveAt(i) + 0.3) - 0.3);
+        tl.to(box, { opacity: 0, y: -2 * u, duration: 0.28, ease: OUT }, out);
+      });
+
+      // overlay.burst: b.burst = true. Comic emphasis lines: a ring of short accent strokes (white under-stroke for
+      // contrast) shoots out around the detail (the focus point) — each stroke draws from its inner end outwards, then
+      // flies off its outer end — once, and a smaller second burst follows on longer shots. Only on steady photo shots whose
+      // detail sits between 38% and 66% height and 18-82% across, so the headline and captions stay clear.
+      B.forEach((b, i) => {
+        if (!b.burst || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
+        const r = recipeOf(b, i);
+        const pic = el("bi" + i);
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        const iw = pic.naturalWidth || W;
+        const ih = pic.naturalHeight || H;
+        const kk = Math.max(W / iw, H / ih);
+        const X = fx * iw * kk - (iw * kk - W) / 2;
+        const Y = fy * ih * kk - (ih * kk - H) / 2;
+        if (Y < 0.38 * H || Y > 0.66 * H || X < 0.18 * W || X > 0.82 * W) return;
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "doodle");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.style.opacity = "0";
+        const mkBurst = (r0, len, n, rot) => {
+          const g = document.createElementNS(NS, "g");
+          svg.appendChild(g);
+          const lines = [];
+          for (let k = 0; k < n; k++) {
+            const a = rot + (k / n) * Math.PI * 2 + 0.09 * Math.sin(k * 2.7 + i);
+            const L = len * (k % 2 ? 0.68 : 1) * (1 + 0.08 * Math.sin(k * 1.3 + i));
+            const ri = r0 * (1 + 0.05 * Math.cos(k * 3.1 + i));
+            const x1 = X + Math.cos(a) * ri;
+            const y1 = Y + Math.sin(a) * ri;
+            const x2 = X + Math.cos(a) * (ri + L);
+            const y2 = Y + Math.sin(a) * (ri + L);
+            const d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " L " + x2.toFixed(1) + " " + y2.toFixed(1);
+            [["#fffaf2", 1.9 * u], [S.brand.accent, 1.1 * u]].forEach((st) => {
+              const p = document.createElementNS(NS, "path");
+              p.setAttribute("d", d);
+              p.setAttribute("fill", "none");
+              p.setAttribute("stroke", st[0]);
+              p.setAttribute("stroke-width", String(st[1]));
+              p.setAttribute("stroke-linecap", "round");
+              p.setAttribute("stroke-dasharray", L.toFixed(1) + " " + (L * 2).toFixed(1));
+              p.setAttribute("stroke-dashoffset", L.toFixed(1));
+              g.appendChild(p);
+              lines.push([p, L]);
+            });
+          }
+          return lines;
+        };
+        el("fx").appendChild(svg);
+        const r0 = r === "reveal" ? 1.6 : 0.85;
+        const at = (i === 0 ? 0.6 : b.start) + r0;
+        const hard = ["loopcut", "reveal", "catcut", "stagecut", "encorecut", "quotecut"].includes(r);
+        const end = hard ? Math.min(b.start + b.seconds, endAt) - 0.3 : leaveAt(i);
+        const shoot = (lines, t, d1) => {
+          // In: the dash grows from the inner end; out: the dash slides off the outer end (the line flies away).
+          lines.forEach(([p, L], n) => {
+            const s0 = t + Math.floor(n / 2) * 0.012;
+            tl.fromTo(p, { attr: { "stroke-dashoffset": L } }, { attr: { "stroke-dashoffset": 0 }, duration: d1, ease: "power3.out", immediateRender: false }, s0);
+            tl.to(p, { attr: { "stroke-dashoffset": -L * 1.02 }, duration: d1 * 0.9, ease: "power2.in" }, s0 + d1 + 0.12);
+          });
+        };
+        tl.set(svg, { opacity: 1 }, at);
+        shoot(mkBurst(15 * u, 7.5 * u, 12, -Math.PI / 2), at, 0.24);
+        if (at + 1.0 + 0.7 < end) shoot(mkBurst(19 * u, 4.6 * u, 12, -Math.PI / 2 + Math.PI / 12), at + 1.0, 0.2);
+        tl.set(svg, { opacity: 0 }, Math.max(at + 0.8, end));
       });
 
       // template.quote: each photo beat's line (b.onScreen, ≤ 6 words) is the next line of one quote (the owner's own

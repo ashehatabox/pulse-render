@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 111,
+ "count": 116,
  "items": [
   {
    "id": "shot.macro",
@@ -3154,6 +3154,170 @@
    "safe": "data.style = \"zine\". A photocopy look over the pictures from frame 0 until the end card: mono, a light accent tint and a fine halftone screen; heavier grain; no brand wipes. On photo lines every word sits on its own black label (warm white text) and is stamped down one by one at a small fixed tilt (0.2 s power4.out, 0.11 s apart); the stressed word is on an accent label (dark or white ink by contrast); the kicker is a white label; labels are pulled off last word first. Brand-ground cards and the end card stay as usual. Best for streetwear, coffee, records, food trucks, events, bold sales.",
    "source": "Queue (style packs: 'street/zine'); ransom-note / label-maker text and photocopy looks of Canva and Edits zine templates — idea only, no template copied. CSS and code are our own.",
    "differsFrom": "style.scrapbook — scrapbook keeps colour photos and puts each line on a cream paper strip with washi tape; zine turns the photos mono with a halftone and puts every single word on its own black label stamped down one at a time (and unlike text.highlight the label is under every word, not a marker sweep on one).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.checklist",
+   "name": "Tick-off list",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "checklist": [
+     "item",
+     "item",
+     "item"
+    ]
+   },
+   "safe": "b.checklist = 2–4 short items in the owner's own words (≤ 24 characters each: what's in the box, what's baked today, what a service includes) on a photo beat (not split, triptych, filmstrip, tree, pip, recap grid or brand-card beats). A dark rounded panel (66% black, warm-white text, body font bold) sits at 35% height (41% on square and wide, under a two-line headline) and fades up 0.5 s in; one item at a time writes in from the left (0.4 s power3.out clip wipe) and 0.34 s later a hand-drawn accent tick draws into its box (0.26 s) and the box nods (116%); items are 0.75 s apart. Items that can't be ticked and read ≥ 0.9 s before the picture leaves are dropped (so ~0.75 s per item + 2.1 s); the panel lifts away with the picture. On beat 0 the panel is there at frame 0. Headline (top 30%) and captions (70–85%) stay clear.",
+   "source": "Trend: \"Guys, I'm looking for a job\" (SocialBee weekly roundup, Nov 19 2026, https://socialbee.com/blog/latest-instagram-trends/) — a list of lines over a clip; plus ManyChat's 2026 'repeatable formats' (https://manychat.com/blog/instagram-trends-for-creators-2026/). Rebuilt as a product checklist — the list rhythm only, no text, sticker or layout copied. Code is our own (SVG stroke ticks, clip wipes).",
+   "differsFrom": "text.stack — stack piles the headline's own words as big type; checklist is a separate panel of short list items that write in and get ticked one by one (and unlike text.toggle it is a list with drawn ticks, not one settings switch; unlike template.stages nothing is numbered and the picture doesn't change).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "text.poll",
+   "name": "This-or-that pick",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "poll": {
+     "q": "<question>",
+     "a": "<option>",
+     "b": "<option>",
+     "pick": "a"
+    }
+   },
+   "safe": "b.poll = { q, a, b, pick } on a photo beat ≥ 2.6 s (not tree, triptych, filmstrip, pip, recap grid or brand-card beats): q ≤ 34 characters (may be empty), options ≤ 12 characters each, pick \"a\" or \"b\" — the owner's own choice or recommendation, never a vote count; no numbers or percentages are drawn. A cream sticker (question in the heading font, two grey pills) pops in at 37% height (41% on square/wide) 0.4 s into the beat (0.5 s back.out); 0.9 s later a tap ring lands on the picked pill, which squeezes, fills with the accent from the left (0.42 s power3.out; label ink picked by contrast) while the other pill fades to 42%, and the sticker nods once; it lifts away with the picture. Headline and captions stay clear.",
+   "source": "Trend: 'Games' — this-or-that and side-by-side picks in ManyChat's 2026 creator trends (https://manychat.com/blog/instagram-trends-for-creators-2026/), and Instagram's own poll-sticker look in Reels/Stories — idea only, no sticker artwork copied. Code is our own.",
+   "differsFrom": "text.toggle — toggle is one settings row whose switch flips on; poll is a two-option sticker where a tap picks one and it fills with the accent while the other fades (and unlike text.ask there's no speech bubble or stamped answer; unlike shot.split the two choices are words on a sticker, not two photos).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.burst",
+   "name": "Comic burst lines",
+   "kind": "overlay",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "burst": true
+   },
+   "safe": "b.burst = true on a steady photo shot (drift, macro, snap, spotlight, reveal, catalog/loop/stages/encore/quote cuts), ≥ 2.2 s, whose focus point sits between 38% and 66% height and 18–82% across. About 0.85 s in, a ring of 12 short accent strokes (white under-stroke for contrast, alternating long/short, fixed jitter) shoots out around the detail: each draws from its inner end outwards (0.24 s power3.out, 0.012 s apart) and then flies off its outer end (power2.in); a smaller, wider ring follows 1 s later on longer shots. Nothing stays on screen; the headline and captions stay clear. Once or twice a video at most (it's an exclamation).",
+   "source": "Queue (overlays: 'Lottie-style elements — star burst'); comic emphasis/impact lines of Edits and CapCut sticker packs and LottieFiles free 'burst' animations — idea only, no file used. Code is our own (SVG stroke dashes).",
+   "differsFrom": "overlay.sparkle — sparkle pops three four-point stars that twinkle and spin away; burst shoots a full ring of straight impact lines out from the detail and lets them fly off (and unlike overlay.arrow nothing points from the headline; unlike text.circle it rings the picture, not a word).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "transition.burn",
+   "name": "Paper burn",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "cinematic",
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "burn"
+   },
+   "safe": "b.transition = \"burn\" on a photo or clip beat with a picture before it. Over the last ~0.78 s before the beat a hole burns through the old picture from a fixed off-centre point (seeded by the beat): an irregular, slightly flickering edge, a warm-white hot rim, an accent ember glow and a charred dark ring just outside it; the new picture shows through the hole, which spreads faster as it grows (power2.in) and covers the frame on the beat. The old picture warms a little (sepia/saturation) while it burns. No brand wipe on that cut. At most twice a video.",
+   "source": "Queue (transitions: 'film burn'); the burn / paper-burn transitions of CapCut and Edits template packs — idea only. Code is our own (clip-path polygons with seeded harmonics, blurred rings).",
+   "differsFrom": "transition.ink — ink sweeps a wobbly accent-edged band across the frame in one direction; burn opens a ragged hole from a point with a glowing ember rim and charred ring (and unlike transition.circle the edge is irregular and burning, not a clean accent circle; unlike transition.leak the old picture is eaten away, not washed with light).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-11-28"
+  },
+  {
+   "id": "shot.pip",
+   "name": "Picture-in-picture swap",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "recipe": "pip",
+    "media": "<main photo>",
+    "media2": "<second photo>",
+    "focus2X": 0.5,
+    "focus2Y": 0.6
+   },
+   "safe": "b.recipe = \"pip\" with media (the main photo) + media2 (a second photo of the same story: another product, the detail, the shop), beat ≥ 3.2 s (else a drift); b.focus2X/Y aim the window's 4:5 crop of the second photo (default 0.5/0.6). The main photo fills the frame with a slow push; 0.55 s in, the second photo slides in from the right as a small window (cream border, rounded corners, soft shadow) at 34.5% height on the right; around mid-beat the window grows to fill the frame (0.75 s power3.inOut; border and corners melt away). On beats with room (≈ 5 s+ before a cut, or before the end card) the main photo pops back in as the window (0.5 s back.out) and slides out before the cut. The window is gone before the next transition starts; best followed by a dissolve, hard cut, burn or ink (transitions that move the old picture are skipped). Headline (top 30%) and captions (70–85%) stay clear.",
+   "source": "Picture-in-picture overlays and 'overlay templates' of the Instagram Edits app (Edits update notes, fonearena.com/blog/?p=486573) and PiP-swap reels — idea only, no template copied. Code is our own (transform + clip-path inset on wrappers, background clone).",
+   "differsFrom": "shot.triptych — triptych deals three photos into fixed panels; pip shows one photo full frame with a second as a floating window that then grows to take over (and unlike overlay.loupe the window is a different photo, not a magnified part of the same one; unlike shot.split there is never a divided frame).",
    "scores": {
     "polish": 8,
     "readability": 9,
