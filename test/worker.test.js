@@ -256,3 +256,28 @@ test("green-screen: the multiclass model goes to every cut-out pass when it's th
   assert.equal(cuts[0].at(-1), "512");
   assert.equal(cuts[1].at(-1), "0.5345,0.34,0.2109,0.5");
 });
+
+test("screen demo: a step without a focus fills the panel when the recording's shape doesn't match", async () => {
+  const html = await readFile(new URL("../templates/screen-demo/index.html", import.meta.url), "utf8");
+  const src = html.slice(html.indexOf("// <pan>"), html.indexOf("// </pan>"));
+  const panPlan = new Function(src + "\nreturn panPlan;")();
+  // 9:16 box (94% × 39% of 1080×1920) with a 1920×1080 desktop recording: a thin band.
+  const bw = 1015.2, bh = 748.8;
+  const pw = bw, ph = bw * 1080 / 1920, px = 0, py = (bh - ph) / 2;
+  const plan = panPlan(bw, bh, pw, ph, 0);
+  assert.ok(plan.scale > 1.3 && plan.scale <= 1.8);
+  const s = plan.scale;
+  // It glides across the wide side, from the left edge to the right edge, and covers the box.
+  assert.ok(Math.abs(plan.x(s, 0, px) - 0) < 1e-6);
+  assert.ok(Math.abs(plan.x(s, 1, px) - (bw - pw * s)) < 1e-6);
+  const ty = plan.y(s, 0.5, py);
+  assert.ok(ty + py * s <= 1e-6 && ty + (py + ph) * s >= bh - 1e-6);
+  // The next step goes the other way.
+  assert.ok(Math.abs(panPlan(bw, bh, pw, ph, 1).x(s, 0, px) - (bw - pw * s)) < 1e-6);
+  // A phone recording in 16:9 stops at 1.8× and glides down the screen.
+  const phone = panPlan(1305.6, 615.6, 615.6 * 9 / 16, 615.6, 2);
+  assert.equal(phone.scale, 1.8);
+  assert.ok(phone.y(1.8, 1, 0) < phone.y(1.8, 0, 0));
+  // Same shape: nothing to fill.
+  assert.equal(panPlan(1000, 560, 1000, 540, 0), null);
+});
