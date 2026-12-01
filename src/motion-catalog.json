@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 171,
+ "count": 176,
  "items": [
   {
    "id": "shot.macro",
@@ -5028,6 +5028,167 @@
     "readability": 9,
     "brand": 8,
     "originality": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "template.velocity",
+   "name": "Velocity edit (speed ramps)",
+   "kind": "template",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "velocity"
+   },
+   "safe": "data.pattern = \"velocity\" (whole video; 4–8 photo beats of 1.6–2.6 s, hard cuts). Every photo after the first slams in fast — scale 1.42, 16 px blur, a little over-exposed and tilted 2° (alternating) — and brakes hard (0.42 s expo.out) into a slow push; 0.24 s before the next cut it speeds up again (scale up, blur 12 px, power2.in) so each cut lands at full speed: slow–fast–slow on every beat. The first beat opens settled; no ramp into the end card; a beat with its own b.transition keeps that transition instead of the slam. Headlines work as usual (keep them short).",
+   "source": "CapCut / Edits 'velocity' speed-ramp edits (fast-slow-fast clips cut on the beat), one of the most-used Reels edit styles, rebuilt for photos (run 27) — idea only, no footage or audio. Code is our own (GSAP scale/filter on the photo).",
+   "differsFrom": "transition.zoom-through — zoom-through is one lens-rush cut between two pictures; velocity is a whole-video rhythm where every shot ramps in and out of speed on hard cuts (unlike template.stories' small tap settle, template.catalog's even slow push or template.dump's flicked prints).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.twirl",
+   "name": "Twirl (vortex) cut",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "twirl"
+   },
+   "safe": "b.transition = \"twirl\" on a photo beat whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, catalog/story cut); otherwise ignored. At most twice a video, never twice in a row. Over 0.36 s before the beat the old picture twists into a swirl around the frame's centre — 24 rings of the photo turn by an angle that is biggest at the centre (up to 230°) and fades to nothing at the corners, blurring with the speed (power2.in); on the beat the new picture comes out of the same swirl, still turning the same way, and settles sharp (0.6 s power3.out). Direction alternates. Faint ring steps can show at the outer edge for a frame or two under the blur.",
+   "source": "CapCut / Edits 'swirl' / 'twirl' transitions in the transition packs (run 27) — idea only. Code is our own (masked ring copies of the photo, one progress tween each side).",
+   "differsFrom": "transition.spin — spin turns the whole picture rigidly about the centre; twirl distorts it into a vortex that turns fast in the middle and not at all at the edges (unlike transition.ripple's liquid waves or transition.clock's sweeping hand).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.credits",
+   "name": "Opening-credit pairs",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "people",
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "credits": [
+     {
+      "role": "<role>",
+      "name": "<name>"
+     },
+     {
+      "role": "<role>",
+      "name": "<name>"
+     }
+    ]
+   },
+   "safe": "b.credits = [{ role: \"Baked by\", name: \"Maya\" }, ...] — 2–3 pairs of the owner's real people, places or suppliers (never invented); role ≤ 18 characters, name ≤ 22. On a beat of ≈ 5 s for two pairs (≈ 7 s for three); pairs that don't fit are dropped, and with fewer than two nothing shows. Not with a badge, pin, poll, checklist, receipt, definition, chips or measure on the same beat. Film opening-credit style, centred a little below the middle (55% portrait, 60% square/wide) on a soft dark scrim: the small spaced accent role line fades up (0.5 s power3.out), the big name rises out of its mask and sharpens (0.7 s expo.out); each pair holds to be read and leaves (0.3 s ease-in) as the next starts.",
+   "source": "The 'movie opening credits' Reels format (\"directed by / starring\" over everyday shots), common in CapCut / Edits title templates (run 27) — idea only. Code is our own.",
+   "differsFrom": "text.kicker-fade — a kicker is one small label above each headline; credits run a sequence of role + name pairs in one spot, each replacing the last like film titles (unlike shot.stack / text.stack's piled big words or text.receipt's itemised list).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.measure",
+   "name": "Dimension line",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "measure": "<real size>"
+   },
+   "safe": "b.measure = \"24 cm\" (≤ 12 characters, the owner's real size — never guessed) on a photo beat ≥ 3.4 s; optional b.measureAt = { x1, x2, y } (0–1 of the frame) to place it exactly, otherwise the focus ± 22% of the width, just under the subject (36–66% height). Like a maker's drawing: the two end ticks grow (0.3 s back.out(1.6)), the line draws out from the middle to both ticks (0.55 s expo.out), small arrowheads pop at the ends and the size rises in an accent label over the middle (0.45 s power3.out). Holds to be read, fades out (0.3 s ease-in) before the shot leaves. Under the words; not on grids, splits or statement cards.",
+   "source": "Size-reference / 'actual size' product posts and dimension-annotation templates in Canva and CapCut (run 27) — idea only. Code is our own (SVG stroke draw).",
+   "differsFrom": "overlay.callout — a callout is a label on a leader line pointing at one point; measure spans two points with end ticks and arrowheads and shows a size (unlike overlay.arrow's doodle arrow or text.chips' tag row).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.seal",
+   "name": "Wax seal press",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "seal": "<1–3 letters> | true"
+   },
+   "safe": "b.seal = \"EL\" (1–3 letters) or true (the brand's initials, skipping \"The\") on a beat ≥ 2.8 s; once a video. Not with a badge, pin or like on the same beat; not on grids. A wax seal pressed onto the frame on the right, just under the headline (36% height portrait, 60% square/wide; 24 units across): it drops in from above, tilted and larger, presses down (0.32 s power3.in), squashes a touch as the wax spreads (a 0.07 s squash, then 0.45 s back.out(1.15)) and a soft glint crosses it once. Accent wax with a seeded wobbly rim, an embossed inner ring and the letters in the heading font. Holds; leaves with a small shrink (0.3 s ease-in).",
+   "source": "Wax-seal packaging and 'sealed with love' gift Reels (December unboxing aesthetic) (run 27) — idea only. Code is our own (one SVG, GSAP press and squash).",
+   "differsFrom": "text.badge — badge is a flat round sticker whose text spins around its rim; seal is a pressed wax object that lands with a physical squash, an embossed monogram and a glint (unlike text.ask's tilted answer stamp or overlay.like's double-tap heart).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
    },
    "added": "2026-12-01"
   }
