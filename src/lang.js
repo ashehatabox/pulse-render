@@ -51,6 +51,20 @@ export function endsSentence(word) {
   return /[.!?…。！？।॥]["')\]」』）]?$/.test(word ?? "");
 }
 
+/**
+ * Words that finish the phrase before them and shouldn't open a caption on
+ * their own: Hindi (and Marathi/Nepali) put the helping verb last ("बनाते हैं").
+ */
+const TAIL_WORDS = {
+  hi: /^(है|हैं|था|थे|थी|थीं|हूँ|हूं|हो|गा|गी|गे)["')\]]?[,.!?।॥]?$/,
+  mr: /^(आहे|आहेत|होता|होते|होती)["')\]]?[,.!?।॥]?$/,
+  ne: /^(छ|छन्|छु|थियो|थिए)["')\]]?[,.!?।॥]?$/,
+};
+export function tailWord(word, language) {
+  const re = TAIL_WORDS[lang(language)];
+  return !!re && re.test(word ?? "");
+}
+
 /** A clause ends on this word (commas, including the CJK ones): a good place to break a long caption. */
 export function endsClause(word) {
   return /[,、，;；:：]["')\]」』）]?$/.test(word ?? "");
