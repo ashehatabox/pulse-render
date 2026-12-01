@@ -873,6 +873,16 @@
       /* shot.puzzle: jigsaw pieces of the photo. */
       .pzo { position: absolute; inset: 0; opacity: 0; }
       .pzi { position: absolute; inset: 0; background-size: cover; }
+      /* shot.fogwipe: a fogged window over the photo; a wiped swath shows the sharp photo. */
+      .foghaze { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(232, 236, 239, 0.2) 0%, rgba(222, 228, 232, 0.36) 100%); }
+      .fogdrops { position: absolute; inset: 0; opacity: 0; }
+      .fogdrops i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.22) 40%, rgba(30, 30, 30, 0.16) 72%, rgba(255, 255, 255, 0) 100%); }
+      .fogsoft { position: absolute; inset: 0; opacity: 0; filter: blur(calc(var(--unit) * 0.8)); }
+      .fogclear { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
+      /* shot.equation: "this + this = that" tiles on the brand ground. */
+      .eqbox { position: absolute; inset: 0; opacity: 0; }
+      .eqtile { position: absolute; background-size: cover; background-repeat: no-repeat; border-radius: calc(var(--unit) * 1.6); box-shadow: 0 calc(var(--unit) * 0.8) calc(var(--unit) * 2.6) rgba(0, 0, 0, 0.38); opacity: 0; }
+      .eqsym { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; line-height: 1; opacity: 0; }
       .lenspass { position: absolute; left: 0; opacity: 0; pointer-events: none; }
       .frostsvg { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
       .scanline { position: absolute; left: 0; right: 0; top: 0; opacity: 0; pointer-events: none; }
@@ -1972,6 +1982,8 @@
         if (b.recipe === "gallery") return el("bi" + i) && b.seconds >= 3 ? "gallery" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "dolly") return el("bi" + i) && el("co" + i) && b.seconds >= 2.4 ? "dolly" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "puzzle") return el("bi" + i) && i !== 0 && b.seconds >= 3.4 ? "puzzle" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "fogwipe") return el("bi" + i) && b.seconds >= 2.8 ? "fogwipe" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "equation") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") && i !== 0 && b.seconds >= 4.2 ? "equation" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "fisheye") return el("bi" + i) && b.seconds >= 2.2 ? "fisheye" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "miniature") return el("bi" + i) && b.seconds >= 2.6 ? "miniature" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
@@ -2755,6 +2767,90 @@
           tl.fromTo(pr, { p: 0 }, { p: 1, duration: e - a, ease: "power1.inOut", immediateRender: false, onUpdate: () => setL(pr.p) }, a);
           tl.set(w, { filter: "none" }, e + 0.01);
         };
+        // transition.halftone: a halftone print-in. The new picture arrives through a screen of printer's dots on a 45°
+        // lattice: tiny dots appear all over the frame, grow (0.75 s, power1.inOut) and merge into the whole photo on the
+        // beat, over the old picture. A dot tile (drawn once on a small canvas) is tiled by an SVG filter and its brightness
+        // becomes the new picture's alpha through a moving threshold; the filter is switched off once the picture is whole.
+        const halfIn = b.transition === "halftone" && !first && prevMedia && media;
+        const halftone = (node) => {
+          const NS = "http://www.w3.org/2000/svg";
+          const U = Math.min(S.width, S.height) / 100;
+          const cell = Math.max(16, Math.round(5.2 * U));
+          const cv = document.createElement("canvas");
+          cv.width = cell;
+          cv.height = cell;
+          const cx = cv.getContext("2d");
+          const img = cx.createImageData(cell, cell);
+          const R = cell / 2;
+          const ctrs = [[R, R], [0, 0], [cell, 0], [0, cell], [cell, cell]];
+          for (let y = 0; y < cell; y++) {
+            for (let x = 0; x < cell; x++) {
+              let v = 0;
+              ctrs.forEach((q) => {
+                v = Math.max(v, 1 - Math.hypot(x + 0.5 - q[0], y + 0.5 - q[1]) / R);
+              });
+              const o = (y * cell + x) * 4;
+              const g = Math.round(Math.max(0, Math.min(1, v)) * 255);
+              img.data[o] = g;
+              img.data[o + 1] = g;
+              img.data[o + 2] = g;
+              img.data[o + 3] = 255;
+            }
+          }
+          cx.putImageData(img, 0, 0);
+          const defs = document.createElementNS(NS, "svg");
+          defs.setAttribute("width", "0");
+          defs.setAttribute("height", "0");
+          defs.style.position = "absolute";
+          const f = document.createElementNS(NS, "filter");
+          f.setAttribute("id", "ht" + i);
+          [["x", "0"], ["y", "0"], ["width", "100%"], ["height", "100%"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+          const fi = document.createElementNS(NS, "feImage");
+          fi.setAttribute("href", cv.toDataURL("image/png"));
+          [["x", "0"], ["y", "0"], ["width", String(cell)], ["height", String(cell)], ["preserveAspectRatio", "none"], ["result", "dot"]].forEach((q) => fi.setAttribute(q[0], q[1]));
+          const ft = document.createElementNS(NS, "feTile");
+          ft.setAttribute("in", "dot");
+          ft.setAttribute("result", "tile");
+          const cm = document.createElementNS(NS, "feColorMatrix");
+          cm.setAttribute("in", "tile");
+          cm.setAttribute("type", "matrix");
+          cm.setAttribute("values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0");
+          cm.setAttribute("result", "lum");
+          const ct = document.createElementNS(NS, "feComponentTransfer");
+          ct.setAttribute("in", "lum");
+          ct.setAttribute("result", "mask");
+          const fa = document.createElementNS(NS, "feFuncA");
+          fa.setAttribute("type", "linear");
+          ct.appendChild(fa);
+          const co = document.createElementNS(NS, "feComposite");
+          co.setAttribute("in", "SourceGraphic");
+          co.setAttribute("in2", "mask");
+          co.setAttribute("operator", "in");
+          [fi, ft, cm, ct, co].forEach((n) => f.appendChild(n));
+          defs.appendChild(f);
+          el("root").appendChild(defs);
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          // alpha = slope * dot + intercept; the intercept climbs from -slope (no dots) to 1 (all merged).
+          const SL = 7;
+          const setH = (p) => {
+            if (p >= 1) {
+              w.style.filter = "none";
+              return;
+            }
+            fa.setAttribute("slope", String(SL));
+            fa.setAttribute("intercept", (-SL + p * (SL + 1)).toFixed(3));
+            w.style.filter = "url(#ht" + i + ")";
+          };
+          const a = Math.max(mStart + 0.01, t0 - 0.78);
+          const e = t0 - 0.02;
+          const pr = { p: 0 };
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, a);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: e - a, ease: "power1.inOut", immediateRender: false, onUpdate: () => setH(pr.p) }, a);
+          tl.set(w, { filter: "none" }, e + 0.01);
+        };
         // transition.scan: a scanner pass. A bright scan line (a white core in an accent glow, with a soft light band
         // trailing above it) travels down the frame over ~0.72 s, finishing on the beat; above the line the new picture is
         // already there, but "just scanned": mono, contrasty and a little bright. Once the line has passed, the colour
@@ -3006,6 +3102,7 @@
           if (swingIn) return swing(node);
           if (pixelIn) return pixel(node);
           if (lumaIn) return luma(node);
+          if (halfIn) return halftone(node);
           if (scanIn) return scan(node);
           if (passIn) return pass(node);
           if (frostIn) return frost(node);
@@ -3032,6 +3129,7 @@
           if (swingIn) return swing(node);
           if (pixelIn) return pixel(node);
           if (lumaIn) return luma(node);
+          if (halfIn) return halftone(node);
           if (scanIn) return scan(node);
           if (passIn) return pass(node);
           if (frostIn) return frost(node);
@@ -3309,6 +3407,203 @@
           tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin, scale: 1 }, done + 0.32);
           tl.set(pieces.map((q) => q.o), { opacity: 0 }, done + 0.34);
           tl.fromTo(pic, { scale: 1 }, { scale: 1.06, duration: Math.max(0.3, t1 - done - 0.32), ease: "none", immediateRender: false }, done + 0.32);
+        } else if (r === "fogwipe" && pic) {
+          // shot.fogwipe: wipe the fogged window. The photo opens behind a fogged pane of glass (soft, pale, a few seeded
+          // droplets); after a beat a wide swath is wiped clear through the middle of the frame in two passes (across, round
+          // and back, 1.5 s, power1.inOut), like a hand clearing a steamed-up window, and the sharp photo shows through the
+          // wiped band around the product; the rest stays fogged. The clear band is a background copy of the photo clipped
+          // to the growing swath (soft edge from a blur on its parent); photo and copy share one slow push.
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const at = first ? 0 : t0;
+          const src = pic.getAttribute("src") || "";
+          const pos = pic.style.objectPosition || fx * 100 + "% " + fy * 100 + "%";
+          const haze = document.createElement("div");
+          haze.className = "foghaze";
+          const drops = document.createElement("div");
+          drops.className = "fogdrops";
+          let sd = 17 + i * 29;
+          const rnd = () => {
+            sd = (sd * 16807) % 2147483647;
+            return (sd - 1) / 2147483646;
+          };
+          for (let k = 0; k < 34; k += 1) {
+            const d = document.createElement("i");
+            const z = (0.6 + rnd() * rnd() * 2.2) * u;
+            Object.assign(d.style, { left: (rnd() * 100).toFixed(2) + "%", top: (rnd() * 100).toFixed(2) + "%", width: z.toFixed(1) + "px", height: (z * (1 + rnd() * 0.25)).toFixed(1) + "px" });
+            drops.appendChild(d);
+          }
+          const soft = document.createElement("div");
+          soft.className = "fogsoft";
+          const clear = document.createElement("div");
+          clear.className = "fogclear";
+          clear.style.backgroundImage = 'url("' + src + '")';
+          clear.style.backgroundPosition = pos;
+          soft.appendChild(clear);
+          pic.parentNode.insertBefore(haze, pic.nextSibling);
+          haze.parentNode.insertBefore(drops, haze.nextSibling);
+          drops.parentNode.insertBefore(soft, drops.nextSibling);
+          // The swath: two passes through the focus, kept clear of the headline (top 30%) as far as the frame allows.
+          const bw = 0.085 * (W + H);
+          const yc = Math.max(0.42 * H, Math.min(0.62 * H, fy * H));
+          const y1 = yc - bw * 0.46;
+          const y2 = yc + bw * 0.46;
+          const pts = [];
+          for (let k = 0; k <= 30; k += 1) pts.push([-0.08 * W + (k / 30) * 1.02 * W, y1 + Math.sin(k * 0.45) * 0.006 * H + (k / 30) * 0.02 * H]);
+          const tx = pts[pts.length - 1][0];
+          const ty = (pts[pts.length - 1][1] + y2) / 2;
+          const tr = (y2 - pts[pts.length - 1][1]) / 2;
+          for (let k = 1; k < 10; k += 1) {
+            const th = -Math.PI / 2 + (k / 10) * Math.PI;
+            pts.push([tx + Math.cos(th) * tr * 0.7, ty + Math.sin(th) * tr]);
+          }
+          for (let k = 0; k <= 30; k += 1) pts.push([tx - (k / 30) * 1.04 * W, y2 + Math.sin(k * 0.5 + 1) * 0.006 * H - (k / 30) * 0.015 * H]);
+          const cum = [0];
+          for (let k = 1; k < pts.length; k += 1) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+          const total = cum[cum.length - 1];
+          const hw = bw / 2;
+          const setW = (p) => {
+            const L = p * total;
+            if (L <= 1) {
+              clear.style.clipPath = "polygon(0px 0px, 0px 0px, 0px 0px)";
+              return;
+            }
+            const cl = [];
+            let k = 1;
+            for (; k < pts.length && cum[k] <= L; k += 1) cl.push(pts[k - 1]);
+            cl.push(pts[k - 1]);
+            if (k < pts.length) {
+              const f2 = (L - cum[k - 1]) / Math.max(0.001, cum[k] - cum[k - 1]);
+              cl.push([pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f2, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f2]);
+            }
+            const nrm = cl.map((q, n) => {
+              const a0 = cl[Math.max(0, n - 1)];
+              const b0 = cl[Math.min(cl.length - 1, n + 1)];
+              const dx = b0[0] - a0[0];
+              const dy = b0[1] - a0[1];
+              const l = Math.max(0.001, Math.hypot(dx, dy));
+              return [-dy / l, dx / l];
+            });
+            const left = cl.map((q, n) => [q[0] + nrm[n][0] * hw, q[1] + nrm[n][1] * hw]);
+            const right = cl.map((q, n) => [q[0] - nrm[n][0] * hw, q[1] - nrm[n][1] * hw]);
+            const hd = cl[cl.length - 1];
+            const hn = nrm[nrm.length - 1];
+            const ang = Math.atan2(hn[1], hn[0]);
+            const cap = [];
+            for (let m = 1; m < 8; m += 1) {
+              const th = ang - (m / 8) * Math.PI;
+              cap.push([hd[0] + Math.cos(th) * hw, hd[1] + Math.sin(th) * hw]);
+            }
+            const poly = left.concat(cap, right.reverse());
+            clear.style.clipPath = "polygon(" + poly.map((q) => q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px").join(", ") + ")";
+          };
+          setW(0);
+          const fog = "blur(" + (1.5 * u).toFixed(1) + "px) brightness(0.98) saturate(0.75)";
+          shadeOn.push([t0, t1]);
+          tl.set(pic, { opacity: 1, filter: fog, transformOrigin: origin }, at);
+          tl.set(clear, { transformOrigin: origin }, 0);
+          tl.set([haze, drops, soft], { opacity: 1 }, at);
+          tl.fromTo([pic, clear], { scale: 1.04 }, { scale: 1.1, duration: Math.max(0.5, t1 - at), ease: "none" }, at);
+          tl.fromTo(drops, { y: 0 }, { y: 0.8 * u, duration: Math.max(0.5, t1 - at), ease: "none" }, at);
+          const wp = { p: 0 };
+          const go = at + (first ? 0.7 : 0.45);
+          tl.fromTo(wp, { p: 0 }, { p: 1, duration: 1.5, ease: "power1.inOut", immediateRender: false, onUpdate: () => setW(wp.p) }, go);
+          tl.set([haze, drops, soft], { opacity: 0 }, t1);
+        } else if (r === "equation" && pic) {
+          // shot.equation: "this + this = that". A hard cut to the brand ground: the second photo (media2) lands as a
+          // rounded tile, a "+" pops in, the third photo (media3) lands beside it, an "=" pops in, and the result (the beat's
+          // own photo) opens as a tile from a point and then expands from that tile to fill the frame (0.75 s,
+          // power3.inOut) and drifts on. Tall frames: two tiles in a row, "=" and the result below; square/wide: one row.
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const A = el("bi" + i + "b");
+          const Bq = el("bi" + i + "c");
+          gsap.set([A, Bq], { opacity: 0 });
+          const tall = H > W * 1.2;
+          const box = document.createElement("div");
+          box.className = "eqbox";
+          box.style.background = S.brand.ground;
+          pic.parentNode.insertBefore(box, pic);
+          const ts = tall ? 0.4 * W : 0.24 * W;
+          const gap = tall ? 0.12 * W : 0.1 * W;
+          let ra;
+          let rb;
+          let rc;
+          let sp;
+          let se;
+          if (tall) {
+            const y0 = 0.41 * H - ts / 2;
+            const x0 = (W - (2 * ts + gap)) / 2;
+            ra = [x0, y0];
+            rb = [x0 + ts + gap, y0];
+            sp = [x0 + ts, y0, gap, ts];
+            se = [W / 2 - gap / 2, y0 + ts, gap, 0.055 * H];
+            rc = [W / 2 - ts / 2, y0 + ts + 0.055 * H];
+          } else {
+            const y0 = 0.53 * H - ts / 2;
+            const x0 = (W - (3 * ts + 2 * gap)) / 2;
+            ra = [x0, y0];
+            rb = [x0 + ts + gap, y0];
+            sp = [x0 + ts, y0, gap, ts];
+            se = [x0 + 2 * ts + gap, y0, gap, ts];
+            rc = [x0 + 2 * ts + 2 * gap, y0];
+          }
+          const tile = (src, posn, q) => {
+            const d = document.createElement("div");
+            d.className = "eqtile";
+            d.style.backgroundImage = 'url("' + src + '")';
+            d.style.backgroundPosition = posn || "50% 50%";
+            Object.assign(d.style, { left: q[0].toFixed(1) + "px", top: q[1].toFixed(1) + "px", width: ts.toFixed(1) + "px", height: ts.toFixed(1) + "px", border: (0.6 * u).toFixed(1) + "px solid " + (S.brand.ink || "#fbf6ec") });
+            box.appendChild(d);
+            return d;
+          };
+          const sym = (ch, q) => {
+            const d = document.createElement("div");
+            d.className = "eqsym";
+            d.textContent = ch;
+            Object.assign(d.style, { left: q[0].toFixed(1) + "px", top: q[1].toFixed(1) + "px", width: q[2].toFixed(1) + "px", height: q[3].toFixed(1) + "px", color: S.brand.accent, fontSize: (tall ? 0.17 * W : 0.11 * W).toFixed(1) + "px", fontFamily: "var(--head)" });
+            box.appendChild(d);
+            return d;
+          };
+          const ta = tile(A.getAttribute("src") || "", A.style.objectPosition, ra);
+          const tb = tile(Bq.getAttribute("src") || "", Bq.style.objectPosition, rb);
+          const plus = sym("+", sp);
+          const eq = sym("=", se);
+          const a = t0 + 0.05;
+          tl.set(box, { opacity: 1 }, t0);
+          tl.fromTo(ta, { opacity: 0, scale: 0.6, y: 4 * u, rotation: -6 }, { opacity: 1, scale: 1, y: 0, rotation: -2.5, duration: 0.55, ease: "back.out(1.15)", immediateRender: false }, a + 0.1);
+          tl.fromTo(plus, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, a + 0.55);
+          tl.fromTo(tb, { opacity: 0, scale: 0.6, y: 4 * u, rotation: 6 }, { opacity: 1, scale: 1, y: 0, rotation: 2.5, duration: 0.55, ease: "back.out(1.15)", immediateRender: false }, a + 0.8);
+          tl.fromTo(eq, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, a + 1.4);
+          // The result: a clip on the photo itself opens to the tile, holds, then opens to the whole frame.
+          const rad = 1.6 * u;
+          const ins = (q, k) => {
+            const cx2 = q[0] + ts / 2;
+            const cy2 = q[1] + ts / 2;
+            const hs = (ts / 2) * k;
+            return "inset(" + (cy2 - hs).toFixed(1) + "px " + (W - cx2 - hs).toFixed(1) + "px " + (H - cy2 - hs).toFixed(1) + "px " + (cx2 - hs).toFixed(1) + "px round " + (rad * k).toFixed(1) + "px)";
+          };
+          const insTo = (k) => {
+            // k = 0: the tile; k = 1: the whole frame.
+            const t = rc[1] * (1 - k);
+            const l = rc[0] * (1 - k);
+            const rr = (W - rc[0] - ts) * (1 - k);
+            const bb = (H - rc[1] - ts) * (1 - k);
+            return "inset(" + t.toFixed(1) + "px " + rr.toFixed(1) + "px " + bb.toFixed(1) + "px " + l.toFixed(1) + "px round " + (rad * (1 - k)).toFixed(1) + "px)";
+          };
+          const c0 = a + 1.75;
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", scale: 1, transformOrigin: origin, clipPath: ins(rc, 0.02) }, c0);
+          const op = { k: 0.02 };
+          tl.fromTo(op, { k: 0.02 }, { k: 1, duration: 0.45, ease: "back.out(1.3)", immediateRender: false, onUpdate: () => (pic.style.clipPath = ins(rc, op.k)) }, c0);
+          const x0 = c0 + 0.95;
+          const ex = { k: 0 };
+          tl.fromTo(ex, { k: 0 }, { k: 1, duration: 0.75, ease: "power3.inOut", immediateRender: false, onUpdate: () => (pic.style.clipPath = ex.k >= 1 ? "none" : insTo(ex.k)) }, x0);
+          tl.to([ta, tb, plus, eq], { opacity: 0, duration: 0.3, ease: OUT }, x0 + 0.2);
+          tl.set(box, { opacity: 0 }, x0 + 0.76);
+          tl.fromTo(pic, { scale: 1 }, { scale: 1.06, duration: Math.max(0.3, t1 - x0 - 0.76), ease: "none", immediateRender: false }, x0 + 0.76);
+          shadeOn.push([x0 + 0.5, t1]);
         } else if (r === "split" && pic) {
           // Split screen: the two photos slide in from opposite ends, a divider draws between them.
           shadeOn.push([t0, t1]);
@@ -4756,7 +5051,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -5046,6 +5341,8 @@
         const track = b.textFx === "track" && i !== 0 && !typed && !stack;
         // text.block: an accent block wipes across each word and off again, leaving the word behind it.
         const block = b.textFx === "block" && i !== 0 && !typed && !stack;
+        // text.bleed: the words soak in like ink on paper (blurred blobs, hard-edged by a threshold, that sharpen into letters).
+        const bleed = b.textFx === "bleed" && i !== 0 && !typed && !stack;
         if (wave || shine || track) {
           h.querySelectorAll(".wd, .wd em").forEach((wd) => {
             Array.from(wd.childNodes).forEach((n) => {
@@ -5242,6 +5539,52 @@
               tl.set(bk, { transformOrigin: "100% 50%" }, a0 + 0.27);
               tl.to(bk, { scaleX: 0, duration: 0.22, ease: "power2.in" }, a0 + 0.3);
             });
+          } else if (bleed && !split) {
+            // text.bleed: an ink bleed. Word by word (0.1 s apart) the line appears as soft, hard-edged ink blobs that run
+            // into each other, then draw in tight to crisp letters (1.3 s, power2.out), like ink soaking into paper. An SVG
+            // filter on the line blurs it and thresholds the alpha (a gooey edge); the blur shrinks with the tween and the
+            // filter is switched off once the letters are sharp.
+            const hd = c.querySelector(".head:not(.fillin)");
+            const mks = Array.from(c.querySelectorAll(".head:not(.fillin) .mask"));
+            const NS = "http://www.w3.org/2000/svg";
+            const defs = document.createElementNS(NS, "svg");
+            defs.setAttribute("width", "0");
+            defs.setAttribute("height", "0");
+            defs.style.position = "absolute";
+            const f = document.createElementNS(NS, "filter");
+            f.setAttribute("id", "bl" + i);
+            [["x", "-15%"], ["y", "-40%"], ["width", "130%"], ["height", "180%"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+            const gb = document.createElementNS(NS, "feGaussianBlur");
+            gb.setAttribute("in", "SourceGraphic");
+            gb.setAttribute("result", "bb");
+            const ct = document.createElementNS(NS, "feComponentTransfer");
+            ct.setAttribute("in", "bb");
+            const fa = document.createElementNS(NS, "feFuncA");
+            fa.setAttribute("type", "linear");
+            fa.setAttribute("slope", "7");
+            fa.setAttribute("intercept", "-2.2");
+            ct.appendChild(fa);
+            f.appendChild(gb);
+            f.appendChild(ct);
+            defs.appendChild(f);
+            el("root").appendChild(defs);
+            const fs = parseFloat(getComputedStyle(hd).fontSize) || 60;
+            const SD0 = 0.2 * fs;
+            const setB = (p) => {
+              if (p >= 0.985) {
+                hd.style.filter = "none";
+                return;
+              }
+              gb.setAttribute("stdDeviation", (SD0 * Math.pow(1 - p, 1.3) + 0.4).toFixed(2));
+              hd.style.filter = "url(#bl" + i + ")";
+            };
+            gsap.set(words, { opacity: 0, yPercent: 0 });
+            tl.set(mks, { overflow: "visible" }, w0 - 0.01);
+            tl.fromTo(words, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.1, immediateRender: false }, w0);
+            const pr = { p: 0 };
+            tl.fromTo(pr, { p: 0 }, { p: 1, duration: 1.6 + nWords * 0.1, ease: "power2.out", immediateRender: false, onUpdate: () => setB(pr.p) }, w0);
+            tl.set(hd, { filter: "none" }, w0 + 1.62 + nWords * 0.1);
+            tl.set(mks, { overflow: "hidden" }, w0 + 1.64 + nWords * 0.1);
           } else if (typed) {
             // ~0.035 s a letter (0.06 s between words); the caret rides the newest letter, then blinks twice and goes.
             const chs = Array.from(c.querySelectorAll(".ch"));
@@ -6770,6 +7113,107 @@
         if (out - hold > 1) tl.fromTo(svg, { scale: 1 }, { scale: 1.03, duration: (out - hold) / 2, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false, transformOrigin: "50% 40%" }, hold);
         tl.to(box, { opacity: 0, duration: 0.34, ease: OUT }, out);
         gsap.set(box, { opacity: 0 });
+      });
+
+      // overlay.sparkler: b.sparkler = true. A sparkler writes a looping flourish of light across the middle of the frame
+      // (between the headline and the captions zone): a bright head throws seeded sparks (re-drawn every 1/15 s) and
+      // leaves a glowing light-painted trail behind it (SVG stroke, 1.25 s, power1.inOut, like a hand); the head burns out,
+      // the trail glows on and breathes, then fades (ease-in) before the shot leaves. New Year / celebration posts, on
+      // steady photo shots ≥ 2.8 s; once or twice a video.
+      B.forEach((b, i) => {
+        if (!b.sparkler || i === endIdx || b.start >= endAt || b.seconds < 2.8) return;
+        const r = recipeOf(b, i);
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature", "rack", "fogwipe"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const tall = H > W * 1.2;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0.3 : b.start + 0.4;
+        const draw = 1.25;
+        const out = Math.max(at + draw + 0.7, Math.min(t1, leaveAt(i) + 0.3) - 0.4);
+        const yc = (tall ? 0.53 : 0.555) * H;
+        const amp = (tall ? 0.12 : 0.11) * H;
+        const P = (x, y) => (x * W).toFixed(1) + " " + (yc + y * amp).toFixed(1);
+        const d = "M " + P(0.1, 0.6) + " C " + P(0.25, 0.98) + " " + P(0.4, -0.2) + " " + P(0.31, -0.74) + " C " + P(0.24, -1.12) + " " + P(0.11, -0.52) + " " + P(0.3, -0.12) + " C " + P(0.48, 0.32) + " " + P(0.66, 0.86) + " " + P(0.8, 0.1) + " C " + P(0.86, -0.26) + " " + P(0.88, -0.66) + " " + P(0.92, -0.86);
+        const NS = "http://www.w3.org/2000/svg";
+        const mk = (cls) => {
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+          sv.setAttribute("class", "lights");
+          el("fx").appendChild(sv);
+          return sv;
+        };
+        const glowS = mk();
+        glowS.style.filter = "blur(" + (1.3 * u).toFixed(1) + "px)";
+        const coreS = mk();
+        const path = (sv, col, wd, op) => {
+          const pa = document.createElementNS(NS, "path");
+          pa.setAttribute("d", d);
+          pa.setAttribute("fill", "none");
+          pa.setAttribute("stroke", col);
+          pa.setAttribute("stroke-width", (wd * u).toFixed(2));
+          pa.setAttribute("stroke-linecap", "round");
+          pa.setAttribute("stroke-linejoin", "round");
+          pa.setAttribute("opacity", String(op));
+          sv.appendChild(pa);
+          return pa;
+        };
+        const gl = path(glowS, S.brand.accent, 4.4, 0.95);
+        const mid = path(coreS, "#ffd9a0", 1.5, 0.75);
+        const core = path(coreS, "#fffaf0", 0.62, 1);
+        const len = core.getTotalLength();
+        [gl, mid, core].forEach((pa) => {
+          pa.setAttribute("stroke-dasharray", len.toFixed(1) + " " + (len + 10).toFixed(1));
+          pa.setAttribute("stroke-dashoffset", len.toFixed(1));
+        });
+        const head = document.createElementNS(NS, "g");
+        const halo = document.createElementNS(NS, "circle");
+        [["r", 4.2 * u], ["fill", S.brand.accent], ["opacity", "0.35"]].forEach((q) => halo.setAttribute(q[0], String(q[1])));
+        const hot = document.createElementNS(NS, "circle");
+        [["r", 1.15 * u], ["fill", "#ffffff"]].forEach((q) => hot.setAttribute(q[0], String(q[1])));
+        const sparks = document.createElementNS(NS, "g");
+        const rays = [];
+        for (let k = 0; k < 12; k += 1) {
+          const ln = document.createElementNS(NS, "line");
+          [["x1", 1.4 * u], ["y1", 0], ["x2", 6.2 * u], ["y2", 0], ["stroke", k % 3 ? "#fff1cf" : "#ffd28a"], ["stroke-width", (0.34 * u).toFixed(2)], ["stroke-linecap", "round"]].forEach((q) => ln.setAttribute(q[0], String(q[1])));
+          sparks.appendChild(ln);
+          rays.push(ln);
+        }
+        head.appendChild(halo);
+        head.appendChild(sparks);
+        head.appendChild(hot);
+        coreS.appendChild(head);
+        const rnd = (n) => {
+          const x = Math.sin(n * 47.13 + (i + 1) * 9.77) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        const setS = (p) => {
+          const L = p * len;
+          [gl, mid, core].forEach((pa) => pa.setAttribute("stroke-dashoffset", (len - L).toFixed(1)));
+          const pt = core.getPointAtLength(Math.max(0, Math.min(len, L)));
+          head.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
+          const st = Math.floor(p * draw * 15);
+          rays.forEach((ln, k) => {
+            const a = (k / rays.length) * 360 + rnd(st * 13 + k) * 40;
+            const sc = 0.45 + rnd(st * 7 + k * 3) * 1.1;
+            ln.setAttribute("transform", "rotate(" + a.toFixed(1) + ") scale(" + sc.toFixed(2) + ")");
+          });
+        };
+        setS(0);
+        gsap.set([glowS, coreS, head], { opacity: 0 });
+        tl.set([glowS, coreS, head], { opacity: 1 }, at);
+        const pr = { p: 0 };
+        tl.fromTo(pr, { p: 0 }, { p: 1, duration: draw, ease: "power1.inOut", immediateRender: false, onUpdate: () => setS(pr.p) }, at);
+        // After the stroke ends, the sparks keep fizzing for a moment while the head burns out.
+        const fz = { p: 0 };
+        tl.fromTo(fz, { p: 0 }, { p: 1, duration: 0.4, ease: "none", immediateRender: false, onUpdate: () => {
+          const st = 100 + Math.floor(fz.p * 6);
+          rays.forEach((ln, k) => ln.setAttribute("transform", "rotate(" + ((k / rays.length) * 360 + rnd(st * 13 + k) * 40).toFixed(1) + ") scale(" + (0.4 + rnd(st * 7 + k) * 0.8 * (1 - fz.p)).toFixed(2) + ")"));
+        } }, at + draw);
+        tl.to(head, { opacity: 0, duration: 0.4, ease: "power2.in" }, at + draw);
+        if (out - (at + draw) > 1.2) tl.fromTo(glowS, { opacity: 1 }, { opacity: 0.6, duration: (out - at - draw) / 2, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, at + draw);
+        tl.to([glowS, coreS], { opacity: 0, duration: 0.4, ease: OUT }, out);
       });
 
       // overlay.lights: b.lights = true. A string of fairy lights drapes along the very top of the frame in three soft swags

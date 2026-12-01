@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 151,
+ "count": 156,
  "items": [
   {
    "id": "shot.macro",
@@ -4403,6 +4403,164 @@
     "readability": 8,
     "brand": 8,
     "originality": 9
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.halftone",
+   "name": "Halftone print-in",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "halftone"
+   },
+   "safe": "b.transition = \"halftone\" on any picture beat after the first (works after any shot). Over ~0.78 s before the beat the new picture prints in through a screen of round printer's dots on a 45° lattice (dot pitch ~5 units): tiny dots appear all over the old picture, grow (power1.inOut) and merge into the whole photo on the beat; then the photo is shown plain. Bold, graphic and quick; reads on any photo. Once or twice a video.",
+   "source": "Halftone / comic-print dot transitions and 'print' effects in CapCut and Edits effect packs and Canva's halftone animations (idea only). Code is our own (a dot tile drawn once on a canvas, tiled by an SVG filter, its brightness thresholded into the new picture's alpha).",
+   "differsFrom": "transition.pixel — pixel blocks the pictures into a square mosaic and back; the halftone keeps the new photo sharp and lets it through growing round dots over the old one (unlike transition.luma, the order comes from a regular dot screen, not the photo's brightness; unlike style.zine's static halftone screen, it is a one-off cut that ends on a clean photo).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.sparkler",
+   "name": "Sparkler light-writing",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "sparkler": true
+   },
+   "safe": "b.sparkler = true on a steady photo beat ≥ 2.8 s (drift, macro, snap, rack, mirror, miniature, fogwipe and the pattern cuts). A sparkler writes one looping flourish of light across the middle of the frame (about 40–66% height on tall frames, 44–67% square — clear of the headline and the captions zone): a white-hot head throwing seeded sparks (re-drawn every 1/15 s) leaves a glowing warm trail in the brand accent behind it (1.25 s, power1.inOut, like a hand); the head fizzles out (0.4 s), the trail glows on and breathes, then fades (ease-in) before the shot leaves. New Year / celebration / launch posts; once or twice a video.",
+   "source": "New Year's Eve sparkler light-writing Reels and December 'light painting' photo edits (sparkler trails written in the air) and CapCut / Edits glow-trail effects — idea only, no footage. Code is our own (SVG stroke draw with a blurred glow copy, a head moved along the path, seeded spark rays).",
+   "differsFrom": "overlay.sparkle — sparkle twinkles a few star glints on the product's detail; the sparkler draws one continuous light-painted trail across the frame with a moving, spitting head (unlike text.circle, it is light, not ink, and it is not tied to a word; unlike overlay.confetti, nothing falls).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.bleed",
+   "name": "Ink bleed",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "textFx": "bleed"
+   },
+   "safe": "b.textFx = \"bleed\" on a headline (not the first beat, not stacked cards). Word by word (0.1 s apart) the line appears as soft, round-edged ink blobs that run into each other, then draws in tight to crisp letters (~1.6 s + 0.1 s a word, power2.out), like ink soaking into paper; the filter is switched off once the letters are sharp, so the line reads normally from then on. Readable after ~0.6 s. One or two lines a video; best with the serif styles.",
+   "source": "Liquid / gooey ink text reveals in CapCut and Edits text animation packs and 'ink bleed' title templates (idea only). Code is our own (an SVG filter on the line: a Gaussian blur that shrinks with the tween and a hard alpha threshold).",
+   "differsFrom": "text.blur-fade — blur fade fades soft, see-through words into focus; the ink bleed shows solid, hard-edged blobs that merge and tighten into letters (unlike text.outline's fill, nothing wipes across the line; unlike text.neon, there is no glow).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.fogwipe",
+   "name": "Wipe the fogged window",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "recipe": "fogwipe"
+   },
+   "safe": "b.recipe = \"fogwipe\" on a photo beat ≥ 2.8 s (can be the first beat: frame 0 is the fogged photo). The photo opens behind a fogged pane of glass (soft, pale, a few seeded droplets, top shade for the headline); 0.45 s in (0.7 s on frame 0) a wide swath is wiped clear through the middle of the frame in two passes (across, round and back; 1.5 s, power1.inOut), like a hand clearing a steamed-up window, and the sharp photo shows through the wiped band around the product; the rest stays fogged while both push in slowly. Set focusY on the product (the band keeps to ~38–72% height). Winter / cosy posts; once a video.",
+   "source": "Steamed-up window wipe reveals in winter Reels and the 'lens wipe' transition trend (Later, Instagram Reels trends 2026: https://www.later.com/blog/instagram-reels-trends) and CapCut fog/wipe effects — idea only, no footage. Code is our own (a fogged photo + a background copy clipped to a growing swath polygon, soft edge from a blur on its parent).",
+   "differsFrom": "transition.frost — frost covers the old picture from the edges and clears from the middle on the next one; the fog wipe is a shot: one photo stays fogged and a hand-wiped band is cleared across it, the rest stays misty (unlike shot.rack or shot.spotlight, the reveal is a swath shape being wiped, not focus or light; unlike overlay.steam, the fog does not rise).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.equation",
+   "name": "This + this = that",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "equation",
+    "media2": "<id>",
+    "media3": "<id>"
+   },
+   "safe": "b.recipe = \"equation\" with media2 and media3, on a beat ≥ 4.2 s, not the first beat. A hard cut to the brand ground: media2 lands as a rounded, bordered tile (slight tilt, back.out), a \"+\" pops in, media3 lands beside it, an \"=\" pops in, and the beat's own photo (the result) opens as a tile from a point, holds, then expands from that tile to fill the frame (0.75 s, power3.inOut) and drifts on. Tall frames: two tiles in a row at ~30–52% height, \"=\" and the result below; square/wide: one row. The headline sits above on the ground. Pairings the owner really sells (coffee + cookie = Saturday); once a video.",
+   "source": "The 'this + this = that' pairing format in Reels and TikTok food and shop posts (product A + product B = the combo / the occasion) and Canva equation templates — idea only. Code is our own (background-copy tiles, text symbols, a clip-path inset on the result photo).",
+   "differsFrom": "shot.triptych — triptych shows three photos at once as fixed panels; the equation builds them one at a time as a sum and the result photo grows out of its tile into the full frame (unlike text.poll, nothing is chosen; unlike shot.split or template.recap, two inputs lead to one payoff).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
    },
    "added": "2026-12-01"
   }
