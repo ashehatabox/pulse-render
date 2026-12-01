@@ -883,6 +883,41 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
     added: "2026-12-01",
   }),
+  base("transition.shatter", "Glass shatter", "transition", "punchy", ["bold", "playful", "cinematic"], ["product", "place", "detail"], { transition: "shatter" }, {
+    safe: "b.transition = \"shatter\" on a photo beat (not the first) whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, catalog or story cut); otherwise it's ignored. At most once or twice a video, for a big reveal. ~0.5 s before the beat thin white cracks shoot out from an impact point near the previous photo's focus (drawn in 0.16 s with a white pop and a tiny knock); 0.1 s before the beat the picture breaks along them into ~27 shards (9 seeded rays and two rings) that burst outwards and fall with gravity, turning and shrinking, each with a thin bright edge and a soft shadow, gone in ~0.85 s; the new picture is already underneath and comes up out of the shadow (brightness 0.55 → 1, 0.75 s). The shards are background copies of the old photo that follow its drift until the break, so nothing jumps. The headline (cards layer) stays above the shards.",
+    source: "Glass-shatter transitions in the CapCut and Instagram Edits transition packs (run 26) — idea only. Code is our own (seeded ray-and-ring shards as clip-path polygons on background copies, one progress tween).",
+    differsFrom: "shot.puzzle — puzzle assembles a photo from jigsaw pieces that fly in; shatter breaks the OLD picture along drawn cracks into glass shards that fall away under gravity (unlike transition.tiles' tile flip grid, shot.unwrap's paper tear or transition.shake's camera knock).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 9, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("shot.reflect", "Still-water reflection", "shot", "calm", ["cinematic", "editorial", "minimal"], ["product", "detail", "place"], { recipe: "reflect" }, {
+    safe: "b.recipe = \"reflect\" on a photo beat ≥ 2.6 s (else a drift). The photo fills the top 60% of the frame (62% on square/wide) and stands on a dark glassy surface: below a bright horizon line its flipped reflection, darkened into the brand ground towards the bottom, wobbles with slow horizontal ripples (SVG turbulence displacement, offset each frame so the ripples travel). After the dissolve the surface is disturbed (ripples 7 units, reflection fading up from 25%) and settles over 1.4 s (power2.out, 2.2 units) while the horizon line draws out from the middle (0.8 s expo.out); the whole picture pushes in slowly on the horizon (1.02 → 1.08). Headline on the photo, captions on the dark water. Best with a product standing on a surface near the bottom of its photo.",
+    source: "Water / glossy-surface reflection edits in product Reels (CapCut and Edits mirror-reflection templates) and the queue's \"glossy floor\" idea (run 26) — idea only. Code is our own.",
+    differsFrom: "shot.mirror — mirror flips the photo's left half onto its right about a vertical seam that slides away; reflect stands the photo on a horizon with a darkened, rippling water reflection below it (unlike shot.hero's cut-out on the brand ground or shot.fogwipe's steamed window).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 9 },
+    added: "2026-12-01",
+  }),
+  base("text.chips", "Tag chips", "text", "lively", ["playful", "editorial", "bold"], ["product", "text"], { chips: ["<tag>", "<tag>", "<tag>"] }, {
+    safe: "b.chips = [\"Slow-fermented\", \"Hand-scored\", \"Weekend only\"] — 2–4 short tags, ≤ 18 characters each, the owner's own words (never invented claims). On a photo beat ≥ 2.6 s (≈ 3.6 s for three tags) whose headline is ≤ 7 words; not with a badge, pin, poll, checklist, receipt or definition on the same beat, not on hero shots. Rounded chips pop in one after another under the headline, left-aligned with it (27–28% height on portrait, 42–47% on square/wide, lower with a kicker), wrapping to a second row: each grows out of a dot with a soft overshoot (0.45 s back.out(1.7), 0.13 s apart, a small tilt that settles). The first chip is the accent with dark text, the rest cream with an accent dot. They hold still to be read and leave in reverse order (0.28 s ease-in) before the shot leaves; skipped when the beat is too short to read them.",
+    source: "Keyword / tag-pill text templates in Reels and Edits (aesthetic tag rows under a title) and the queue's \"hashtag chips\" idea (run 26) — idea only. Code is our own.",
+    differsFrom: "overlay.tag — tag is one before/after pill low on the picture; chips is a row of 2–4 separate tag chips that pop in one by one under the headline (unlike text.highlight's marker band behind a headline word or text.badge's spinning round badge).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("overlay.flare", "Anamorphic lens flare", "overlay", "calm", ["cinematic", "editorial"], ["product", "place"], { flare: true }, {
+    safe: "b.flare = true on a photo beat ≥ 2.4 s; once or twice a video. As if the light sits just off the left edge at mid-height: a long thin horizontal streak across the whole frame (warm white core, accent glow) at ~55% height, a soft bloom at the source and four ghost discs and rings along the line through the frame's centre. While the shot holds the source slides in from the edge (sine.inOut, to 22% across) and the ghosts swing the other way; the bloom breathes slightly. Screen blend, under the words; fades in 0.7 s and out 0.35 s (ease-in) before the shot leaves. Best on mid or dark photos (it nearly vanishes on white ones); not on grids, splits or statement cards.",
+    source: "Cinematic / anamorphic flare effects in Instagram Edits and CapCut effect packs (run 26) — idea only. Code is our own (plain gradient divs moved by one progress tween).",
+    differsFrom: "transition.leak — leak is a warm colour wash that covers the cut between two pictures; flare is a held anamorphic streak with ghosts that moves across one shot like a lens catching the light (unlike overlay.glow's accent glow, overlay.bokeh's drifting circles or overlay.sweep's light masked to the product).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("style.tech", "Clean tech grid", "style", "lively", ["minimal", "editorial"], ["product", "text"], { style: "tech" }, {
+    safe: "data.style = \"tech\". A fine hairline grid of square cells (6 across on portrait/square, 10 on wide) is drawn once at the start (lines run out from the edges, 0.03 s apart) and stays faint over every picture, under the words, until the end card; on each photo beat ≥ 1.8 s four accent crosshairs pop onto the grid crossings round the subject's cell (0.35 s back.out, a quarter turn, 0.06 s apart) and leave before the cut; a mono shot counter (\"01 / 05\" — the shot number, nothing else) rolls to the next number on each new photo in the top-left corner above the headline; kickers are set in mono between accent brackets. Words rise, dissolves, no grain. Suits makers, tools, tech, clean modern brands; works for food too.",
+    source: "The clean grid / HUD look in Reels and Canva tech templates and the queue's \"tech clean\" style idea (run 26) — idea only. Code is our own.",
+    differsFrom: "overlay.corners — corners puts four viewfinder brackets on the frame edges; tech draws a full hairline grid, crosshairs snapped to the subject's cell and a rolling shot counter, with mono bracketed kickers (unlike style.minimal's plain type or style.bauhaus's flat shapes).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+    added: "2026-12-01",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

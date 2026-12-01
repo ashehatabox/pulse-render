@@ -165,6 +165,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.transition === "shake"/);
   assert.match(director, /b\.recipe === "turntable"/);
   assert.match(director, /b\.dust/);
+  assert.match(director, /b\.transition === "shatter"/);
+  assert.match(director, /b\.recipe === "reflect"/);
+  assert.match(director, /b\.chips/);
+  assert.match(director, /b\.flare/);
+  assert.match(director, /tech: \{/);
 });
 
 test("director template stays deterministic", () => {
