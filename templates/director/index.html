@@ -864,6 +864,29 @@
       /* style.bauhaus: flat geometric shapes on the frame edges; the kicker on a solid accent block; no soft shadows. */
       .style-bauhaus .card:not(.solo) .kicker { background: var(--accent); color: var(--bau-ink); text-shadow: none; padding: 0.42em 0.8em 0.36em; letter-spacing: 0.2em; opacity: 1; }
       .style-bauhaus .card:not(.solo) .head { text-shadow: 0 0 calc(var(--unit) * 1.6) rgba(0, 0, 0, 0.42); }
+      /* style.chalk: a chalkboard menu; a slate panel behind the lines, chalk-grain text, a chalk frame drawn round the panel. */
+      .style-chalk .card:not(.solo) { background: radial-gradient(130% 90% at 28% 18%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 62%), rgba(31, 36, 33, 0.9); border-radius: calc(var(--unit) * 1.2); padding: calc(var(--unit) * 3.6) calc(var(--unit) * 4.8) calc(var(--unit) * 4.2); box-shadow: 0 calc(var(--unit) * 1.2) calc(var(--unit) * 4.5) rgba(0, 0, 0, 0.38); left: calc(var(--unit) * 6); right: auto; max-width: calc(100% - var(--unit) * 12); isolation: isolate; }
+      .style-chalk .card .head { color: #f4f1e8; text-shadow: 0 0 0.05em rgba(255, 255, 255, 0.28); -webkit-mask-image: var(--chalk-mask); mask-image: var(--chalk-mask); -webkit-mask-size: calc(var(--unit) * 16); mask-size: calc(var(--unit) * 16); }
+      .style-chalk .card .head em { color: var(--accent); }
+      .style-chalk .card .head em .ul { background: var(--accent); height: 0.075em; border-radius: 0.04em; rotate: -1.6deg; opacity: 0.95; }
+      .style-chalk .card .kicker { color: #f4f1e8; text-shadow: none; letter-spacing: 0.24em; opacity: 0.9; -webkit-mask-image: var(--chalk-mask); mask-image: var(--chalk-mask); -webkit-mask-size: calc(var(--unit) * 16); mask-size: calc(var(--unit) * 16); }
+      .chalkframe { position: absolute; left: calc(var(--unit) * 1.1); top: calc(var(--unit) * 1.1); width: calc(100% - var(--unit) * 2.2); height: calc(100% - var(--unit) * 2.2); overflow: visible; pointer-events: none; z-index: -1; -webkit-mask-image: var(--chalk-mask); mask-image: var(--chalk-mask); -webkit-mask-size: calc(var(--unit) * 16); mask-size: calc(var(--unit) * 16); }
+      /* template.stories: segmented progress bars and a name chip along the top edge; a tap ring on each cut. */
+      .stbars { position: absolute; left: calc(var(--unit) * 3.4); right: calc(var(--unit) * 3.4); top: calc(var(--unit) * 3); display: flex; gap: calc(var(--unit) * 0.8); pointer-events: none; opacity: 0; filter: drop-shadow(0 0 calc(var(--unit) * 0.5) rgba(0, 0, 0, 0.35)); }
+      .stbars > i { position: relative; flex: 1 1 0; height: calc(var(--unit) * 0.55); border-radius: 999px; background: rgba(255, 255, 255, 0.38); overflow: hidden; }
+      .stbars > i > b { position: absolute; inset: 0; background: #ffffff; transform-origin: 0% 50%; border-radius: 999px; }
+      .sthead { position: absolute; left: calc(var(--unit) * 3.4); top: calc(var(--unit) * 5.4); display: flex; align-items: center; gap: calc(var(--unit) * 1.6); pointer-events: none; opacity: 0; color: #ffffff; font-family: var(--body); font-weight: 600; font-size: calc(var(--unit) * 3.1); text-shadow: 0 0 calc(var(--unit) * 1) rgba(0, 0, 0, 0.5); }
+      .sthead .stav { width: calc(var(--unit) * 5.4); height: calc(var(--unit) * 5.4); border-radius: 50%; background: var(--accent); color: var(--ground); display: flex; align-items: center; justify-content: center; font-family: var(--head); font-size: calc(var(--unit) * 2.9); text-shadow: none; box-shadow: 0 0 0 calc(var(--unit) * 0.45) #ffffff; }
+      .sttap { position: absolute; width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); margin: calc(var(--unit) * -5) 0 0 calc(var(--unit) * -5); border-radius: 50%; border: calc(var(--unit) * 0.5) solid rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.16); pointer-events: none; opacity: 0; }
+      /* shot.turntable: the photo spins slowly on a round plate over the brand ground; the light on the plate stays put. */
+      .ttbox { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+      .ttplate { position: absolute; border-radius: 50%; overflow: hidden; }
+      .ttplate > .ttdisc { position: absolute; background-repeat: no-repeat; }
+      .ttplate > .ttlight { position: absolute; inset: 0; border-radius: 50%; }
+      /* overlay.dust: a sieve passes over the product and fine sugar falls and settles. */
+      .dust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .dust > i { position: absolute; left: 0; top: 0; border-radius: 50%; background: #fffdf8; opacity: 0; }
+      .dust > .dusthaze { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; }
       .fishrim { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.32) 62%, rgba(0, 0, 0, 0.85) 80%); }
       .ribbon { position: absolute; inset: 0; opacity: 0; pointer-events: none; filter: drop-shadow(0px 6px 10px rgba(0, 0, 0, 0.35)); }
       /* text.glass: a frosted-glass pane behind the headline. */
@@ -1909,10 +1932,36 @@
         // a half-disc, a bar, a quarter-circle, a ring, a square) slide in from the frame edges and frame the picture, the
         // kicker sits on a solid accent block, words slide in sideways out of their masks, hard and clean.
         bauhaus: { wipes: "none", every: 0, corners: false, grain: 0, letterbox: false, wordIn: "slide", ease: "power4.out", bauhaus: true },
+        // style.chalk: a chalkboard menu; every line sits on a slate panel, the text has a chalk grain, a chalk frame is
+        // drawn round the panel as it arrives, words are written on in short strokes (a stepped left-to-right reveal), the
+        // stressed word in accent chalk with a slanted chalk underline. Dissolves, light grain.
+        chalk: { wipes: "none", every: 0, corners: false, grain: 0.04, letterbox: false, wordIn: "chalk", ease: "power2.out", chalk: true },
       };
       const STYLE = STYLES[data.style] ? data.style : "editorial";
       const SP = STYLES[STYLE];
       box.classList.add("style-" + STYLE);
+      // style.chalk: a seeded chalk-grain mask (mostly solid, with small worn gaps), drawn once and tiled over the text.
+      if (SP.chalk) {
+        const cv = document.createElement("canvas");
+        cv.width = 128;
+        cv.height = 128;
+        const cx = cv.getContext("2d");
+        let cs = 29;
+        const crnd = () => {
+          cs = (cs * 16807) % 2147483647;
+          return (cs - 1) / 2147483646;
+        };
+        cx.fillStyle = "rgba(0, 0, 0, 1)";
+        cx.fillRect(0, 0, 128, 128);
+        cx.globalCompositeOperation = "destination-out";
+        for (let k = 0; k < 900; k++) {
+          const a = 0.25 + crnd() * 0.6;
+          cx.fillStyle = "rgba(0, 0, 0, " + a.toFixed(2) + ")";
+          const w = 0.6 + crnd() * 1.8;
+          cx.fillRect(crnd() * 128, crnd() * 128, w * (0.6 + crnd() * 2.2), w);
+        }
+        set("--chalk-mask", "url(" + cv.toDataURL() + ")");
+      }
       const IN = SP.ease;
       const OUT = "power3.in";
       const LAND = "back.out(1.15)";
@@ -1951,6 +2000,9 @@
       // template.advent: an advent calendar; every photo hides behind a numbered door on the brand ground that swings open
       // on its left hinge (December trend item). The numbers count up (b.day overrides).
       const ADVENT = data.pattern === "advent";
+      // template.stories: the video plays like a run of story frames; segmented progress bars and the brand's name chip
+      // along the top, one bar per beat filling in real time, hard cuts that land like a tap (a tap ring, a small settle).
+      const STORIES = data.pattern === "stories";
       if (ENCORE) box.classList.add("encore");
       // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
       const TEXTONLY = !B.some((b) => b.media);
@@ -1982,6 +2034,7 @@
         if (CAT && PHOTO.includes(r) && el("bi" + i)) return "catcut";
         if (RANK && PHOTO.includes(r) && el("bi" + i)) return "catcut";
         if (ADVENT && PHOTO.includes(r) && el("bi" + i)) return "advcut";
+        if (STORIES && PHOTO.includes(r) && el("bi" + i)) return "storycut";
         if (PING && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "pingpay" : "pingcut";
         if (RECAP && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() && i > 1 ? "recapgrid" : "recapcut";
         if (PEEK && PHOTO.includes(r) && el("bi" + i)) return i === revealOf() ? "peekopen" : "peekcut";
@@ -2018,6 +2071,7 @@
         if (b.recipe === "puzzle") return el("bi" + i) && i !== 0 && b.seconds >= 3.4 ? "puzzle" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "fogwipe") return el("bi" + i) && b.seconds >= 2.8 ? "fogwipe" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "equation") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") && i !== 0 && b.seconds >= 4.2 ? "equation" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "turntable") return el("bi" + i) && b.seconds >= 2.4 ? "turntable" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "fisheye") return el("bi" + i) && b.seconds >= 2.2 ? "fisheye" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "miniature") return el("bi" + i) && b.seconds >= 2.6 ? "miniature" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "triptych") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") ? "triptych" : el("bi" + i) && el("bi" + i + "b") ? "split" : el("bi" + i) ? "drift" : "statement";
@@ -2046,7 +2100,7 @@
         const n = B[i + 1];
         if (!n) return Infinity;
         // Hard-cut patterns: the next picture only appears on its beat.
-        if (POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE) return n.start;
+        if (POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
@@ -2588,7 +2642,7 @@
         // transition.ripple: a liquid heat-haze ripple. Over ~0.45 s before the beat the old picture starts to wave (an SVG
         // turbulence displacement that grows while its waves travel upward); the new picture fades in through the same waves,
         // which calm down to a still frame ~0.6 s after the beat. Only after a plain photo or clip shot (its picture is shown as is).
-        const rippleIn = b.transition === "ripple" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const rippleIn = b.transition === "ripple" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut", "storycut"].includes(recipeOf(B[i - 1], i - 1));
         const ripple = (node) => {
           const W = S.width;
           const u = Math.min(W, S.height) / 100;
@@ -2645,7 +2699,7 @@
         // the speed; on the beat the new picture comes out of the same spin (from the other side) and brakes (0.55 s
         // power3.out). Turns and scales on wrappers, so the shots' own moves keep working; scaled enough that no ground shows.
         // Only after a plain photo or clip shot; direction alternates.
-        const spinIn = b.transition === "spin" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const spinIn = b.transition === "spin" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut", "storycut"].includes(recipeOf(B[i - 1], i - 1));
         const spin = (node) => {
           const wrapOf = (n) => {
             const w = document.createElement("div");
@@ -2670,7 +2724,7 @@
         // (a small jolt), hangs for a moment, then swings down off the frame around that corner (gravity: power2.in),
         // uncovering the new picture, which sits still under it in its shadow and brightens as it is uncovered.
         // Only after a plain photo or clip shot; the hinge corner alternates.
-        const swingIn = b.transition === "swing" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const swingIn = b.transition === "swing" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut", "storycut"].includes(recipeOf(B[i - 1], i - 1));
         const swing = (node) => {
           const dir = whips % 2 ? -1 : 1;
           whips += 1;
@@ -2691,7 +2745,7 @@
         // the beat, then resolves step by step back to a sharp frame (~0.55 s). An SVG pixelate filter (a 1 px sample per block,
         // tiled, then dilated to fill the block) on a wrapper of each picture; its block size steps on every seek, and the
         // filter is switched off at 1 px. Only after a plain photo or clip shot (its picture is shown as is).
-        const pixelIn = b.transition === "pixel" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut", "mirror"].includes(recipeOf(B[i - 1], i - 1));
+        const pixelIn = b.transition === "pixel" && !first && prevMedia && media && ["drift", "footage", "macro", "snap", "iris", "spotlight", "catcut", "storycut", "mirror"].includes(recipeOf(B[i - 1], i - 1));
         const pixel = (node) => {
           const NS = "http://www.w3.org/2000/svg";
           const defs = document.createElementNS(NS, "svg");
@@ -3095,7 +3149,7 @@
         // past upright it shows the cream back of the paper), then the folded half-sheet flies up out of frame, uncovering
         // the new picture, which comes out of the fold's shadow. The flap is a background copy of the old photo that follows
         // its own drift every frame. Only after a plain photo shot (its picture is shown as is, not a clip).
-        const foldIn = b.transition === "fold" && !first && prevMedia && media && prevMedia.tagName === "IMG" && ["drift", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const foldIn = b.transition === "fold" && !first && prevMedia && media && prevMedia.tagName === "IMG" && ["drift", "macro", "snap", "iris", "spotlight", "catcut", "storycut"].includes(recipeOf(B[i - 1], i - 1));
         const fold = (node) => {
           const W = S.width;
           const H = S.height;
@@ -3189,9 +3243,54 @@
           tl.fromTo(node, { x: dir * W * 1.0, scaleX: 1.14, filter: "blur(16px)" }, { x: dir * W * 0.015, duration: 0.22, ease: "power3.in", immediateRender: false }, t0 - 0.22);
           tl.to(node, { x: 0, scaleX: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, t0);
         };
+        // transition.shake: an impact shake. The new picture slams in on the beat (a white hit for two frames) and the frame
+        // shakes like a camera taking a knock: x, y and a little roll from damped sines (fixed, no randomness) that die out
+        // in ~0.6 s, with a motion blur that clears as it settles; the old picture smears for the last 0.1 s. Scaled up with
+        // the shake so no ground ever shows; works after any shot; at most twice a video.
+        const shakeIn = b.transition === "shake" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn;
+        const shake = (node) => {
+          const dir = whips % 2 ? -1 : 1;
+          whips += 1;
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          const U = Math.min(S.width, S.height) / 100;
+          const tall = Math.max(S.width, S.height) / Math.min(S.width, S.height);
+          const LEN = 0.62;
+          const setS = (p) => {
+            if (p <= 0 || p >= 1) {
+              w.style.transform = "none";
+              w.style.filter = "none";
+              return;
+            }
+            const t = p * LEN;
+            const env = Math.exp(-t * 6.5) * (1 - p);
+            const ph = t * Math.PI * 2 * 8.5;
+            const x = dir * Math.sin(ph) * 2.6 * U * env;
+            const y = Math.sin(ph * 1.31 + 1.2) * 1.7 * U * env;
+            const rot = dir * Math.sin(ph * 0.77 + 0.5) * 2.4 * env;
+            const rr = (Math.abs(rot) * Math.PI) / 180;
+            const sc = (Math.cos(rr) + tall * Math.sin(rr)) * (1 + (5.4 * U * env) / Math.min(S.width, S.height)) + 0.012;
+            const bl = 9 * env;
+            w.style.transform = "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
+            w.style.filter = bl > 0.35 ? "blur(" + bl.toFixed(2) + "px)" : "none";
+          };
+          tl.fromTo(prevMedia, { filter: "blur(0px) brightness(1)" }, { filter: "blur(7px) brightness(1.18)", duration: 0.1, ease: "power2.in", immediateRender: false }, t0 - 0.1);
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, t0);
+          const hit = document.createElement("div");
+          hit.className = "wipe";
+          Object.assign(hit.style, { background: "#ffffff", top: "0", bottom: "0", left: "0", width: "100%", zIndex: "9", opacity: "0" });
+          el("wipes").appendChild(hit);
+          tl.fromTo(hit, { opacity: 0.42 }, { opacity: 0, duration: 0.14, ease: "power1.out", immediateRender: false }, t0);
+          const pr = { p: 0 };
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: LEN, ease: "none", immediateRender: false, onUpdate: () => setS(pr.p) }, t0);
+          tl.set(w, { filter: "none" }, t0 + LEN + 0.02);
+        };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
           if (gridIn) return gridcut(node);
+          if (shakeIn) return shake(node);
           if (rippleIn) return ripple(node);
           if (spinIn) return spin(node);
           if (swingIn) return swing(node);
@@ -3220,6 +3319,7 @@
         };
         const fadeIn = (node, blur) => {
           if (gridIn) return gridcut(node);
+          if (shakeIn) return shake(node);
           if (rippleIn) return ripple(node);
           if (spinIn) return spin(node);
           if (swingIn) return swing(node);
@@ -4668,6 +4768,54 @@
           tl.set(sh, { opacity: 1, filter: "saturate(1) contrast(1)" }, at);
           tl.fromTo(pic, { filter: "blur(0px) saturate(1) contrast(1)" }, { filter: "blur(" + (Math.min(S.width, S.height) / 100) * 2.2 + "px) saturate(1.45) contrast(1.08)", duration: 0.9, ease: "power2.inOut", immediateRender: false }, at);
           tl.fromTo(sh, { filter: "saturate(1) contrast(1)" }, { filter: "saturate(1.45) contrast(1.08)", duration: 0.9, ease: "power2.inOut", immediateRender: false }, at);
+        } else if (r === "turntable" && pic) {
+          // shot.turntable: the photo is set on a round plate over the brand ground (a cream rim, a soft shadow, a faint accent
+          // glow) and turns slowly like a cake stand (one turn in ~10 s, linear); the light and shading on the plate stay put,
+          // so it reads as the plate turning. The plate settles in (0.9 s expo.out); the next picture dissolves over it.
+          // Best with flat-lay / top-down photos (a tray, a plate, a cake from above). Plate kept between headline and captions.
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const tall = H > W * 1.2;
+          const Dm = tall ? 0.74 * W : 0.47 * Math.min(W, H);
+          const cy = (tall ? 0.515 : 0.6) * H;
+          const at = first ? 0 : t0;
+          const tb = document.createElement("div");
+          tb.className = "ttbox";
+          tb.style.background = "radial-gradient(circle " + (Dm * 0.95).toFixed(0) + "px at 50% " + ((cy / H) * 100).toFixed(1) + "%, " + rgba(S.brand.accent, 0.24) + ", " + rgba(S.brand.accent, 0) + "), " + S.brand.ground;
+          pic.parentNode.insertBefore(tb, pic.nextSibling);
+          const pl = document.createElement("div");
+          pl.className = "ttplate";
+          Object.assign(pl.style, { left: (W / 2 - Dm / 2).toFixed(1) + "px", top: (cy - Dm / 2).toFixed(1) + "px", width: Dm.toFixed(1) + "px", height: Dm.toFixed(1) + "px", boxShadow: "0 " + (2.2 * u).toFixed(1) + "px " + (5 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5), 0 0 0 " + (1.1 * u).toFixed(1) + "px " + S.brand.ink });
+          const dc = document.createElement("div");
+          dc.className = "ttdisc";
+          const side = Dm * 1.02;
+          Object.assign(dc.style, { left: ((Dm - side) / 2).toFixed(1) + "px", top: ((Dm - side) / 2).toFixed(1) + "px", width: side.toFixed(1) + "px", height: side.toFixed(1) + "px", backgroundImage: "url(" + pic.getAttribute("src") + ")", backgroundSize: "cover", backgroundPosition: fx * 100 + "% " + fy * 100 + "%" });
+          const lt = document.createElement("div");
+          lt.className = "ttlight";
+          lt.style.background = "radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 46%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.32) 100%)";
+          pl.appendChild(dc);
+          pl.appendChild(lt);
+          tb.appendChild(pl);
+          gsap.set(tb, { opacity: 0 });
+          if (first) tl.set(tb, { opacity: 1 }, 0);
+          else tl.fromTo(tb, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: false }, t0 - 0.3);
+          tl.fromTo(pl, { scale: first ? 1 : 0.86, y: first ? 0 : 3 * u, opacity: first ? 1 : 0 }, { scale: 1, y: 0, opacity: 1, duration: first ? 0.01 : 0.9, ease: "expo.out", immediateRender: false }, at);
+          const spinLen = t1 + 0.4 - at;
+          tl.fromTo(dc, { rotation: -16 }, { rotation: -16 + (360 * spinLen) / 10, duration: spinLen, ease: "none" }, at);
+          tl.set(tb, { opacity: 0 }, t1 + 0.15);
+        } else if (r === "storycut" && pic) {
+          // template.stories: a hard cut that lands like a tap to the next story frame: the photo settles from a touch closer
+          // (0.3 s power3.out), then a slow push; the bars and the tap ring are drawn once for the whole video (below).
+          shadeOn.push([t0, t1]);
+          const at = first ? 0 : t0;
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, at);
+          hardIn(pic);
+          if (first) tl.fromTo(pic, { scale: 1.04 }, { scale: 1.09, duration: Math.max(0.3, t1 - at), ease: "none" }, 0);
+          else {
+            tl.fromTo(pic, { scale: 1.1 }, { scale: 1.05, duration: 0.3, ease: "power3.out", immediateRender: false }, t0);
+            tl.to(pic, { scale: 1.09, duration: Math.max(0.3, t1 - t0 - 0.3), ease: "none" }, t0 + 0.3);
+          }
         } else if ((r === "catcut" || r === "stagecut") && pic) {
           // template.catalog: a hard cut to the next product, the same frame and the same slow push every time.
           shadeOn.push([t0, t1]);
@@ -5247,7 +5395,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || n.transition === "shake" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -5609,6 +5757,21 @@
           });
           c.insertBefore(rs, c.firstChild);
         }
+        // style.chalk: a chalk frame round the slate panel (a slightly wobbly hand-drawn rectangle, drawn on as it arrives;
+        // traced in pixels on its first frame, when the panel's size is known).
+        if (SP.chalk && !solo) {
+          const NS = "http://www.w3.org/2000/svg";
+          const fr = document.createElementNS(NS, "svg");
+          fr.setAttribute("class", "chalkframe");
+          const fp = document.createElementNS(NS, "path");
+          fp.setAttribute("fill", "none");
+          fp.setAttribute("stroke", "rgba(244, 241, 232, 0.8)");
+          fp.setAttribute("stroke-width", String(Math.max(2, Math.round((Math.min(S.width, S.height) / 100) * 0.42))));
+          fp.setAttribute("stroke-linecap", "round");
+          fp.setAttribute("stroke-opacity", "0");
+          fr.appendChild(fp);
+          c.insertBefore(fr, c.firstChild);
+        }
         // template.encore: the stressed word is a step bigger on each repeat.
         if (ENCORE && encBeats.includes(i)) c.style.setProperty("--enc", String(Math.min(1.45, 1 + 0.18 * encRep(i))));
         if (STYLE === "playful" && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.5 : -1.5) + "deg)";
@@ -5625,6 +5788,24 @@
           // Frame 0 is already a finished frame (it's the thumbnail).
           tl.set(c, { opacity: 1 }, 0);
           tl.fromTo(c, { scale: 1.05 }, { scale: 1, duration: 1.4, ease: IN }, 0);
+          // style.chalk: on the first frame the chalk frame is already drawn.
+          const cf0 = SP.chalk && !solo ? c.querySelector(".chalkframe path") : null;
+          if (cf0) {
+            const uu = Math.min(S.width, S.height) / 100;
+            let fw = -1;
+            const pr0 = { p: 0 };
+            tl.fromTo(pr0, { p: 0 }, { p: 1, duration: Math.max(0.5, t1 - 0.2), ease: "none", immediateRender: false, onUpdate: () => {
+              if (!(c.offsetWidth > 0) || c.offsetWidth === fw) return;
+              fw = c.offsetWidth;
+              const w = Math.max(10, fw - 2.2 * uu);
+              const h = Math.max(10, c.offsetHeight - 2.2 * uu);
+              const q = uu * 0.35;
+              const pt = (x, y) => (x * w).toFixed(1) + " " + (y * h).toFixed(1);
+              cf0.parentNode.setAttribute("viewBox", "0 0 " + w.toFixed(1) + " " + h.toFixed(1));
+              cf0.setAttribute("d", "M " + pt(0.012, 0.03) + " C " + pt(0.3, 0) + " " + pt(0.7, 0.025) + " " + (w - q).toFixed(1) + " " + q.toFixed(1) + " C " + pt(1.004, 0.35) + " " + pt(0.994, 0.7) + " " + (w + q).toFixed(1) + " " + (h + q).toFixed(1) + " C " + pt(0.7, 1.01) + " " + pt(0.3, 0.985) + " " + (-q).toFixed(1) + " " + (h + q).toFixed(1) + " C " + pt(0.004, 0.66) + " " + pt(-0.006, 0.32) + " " + pt(0.03, -0.02));
+              cf0.setAttribute("stroke-opacity", "1");
+            } }, 0);
+          }
         } else {
           let at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : r === "triptych" ? 0.5 : r === "filmstrip" ? 1.2 : r === "tree" ? 0.25 : r === "puzzle" ? 1.7 : 0.15);
           // shot.unwrap: the line waits for the paper to tear open.
@@ -5813,10 +5994,36 @@
           else if (SP.wordIn === "flash") tl.fromTo(words, { opacity: 0, filter: "brightness(2.6) blur(5px)" }, { opacity: 1, filter: "brightness(1) blur(0px)", duration: 0.36, ease: "power2.out", stagger: 0.07 }, w0);
           else if (SP.wordIn === "groove") tl.fromTo(words, { xPercent: -26, skewX: -14, opacity: 0 }, { xPercent: 0, skewX: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)", stagger: 0.07 }, w0);
           else if (SP.wordIn === "slide") tl.fromTo(words, { yPercent: 0, xPercent: -104 }, { xPercent: 0, duration: 0.7, ease: "power4.out", stagger: 0.08 }, w0);
+          else if (SP.wordIn === "chalk") tl.fromTo(words, { yPercent: 0, clipPath: "inset(-30% 100% -30% -4%)" }, { clipPath: "inset(-30% -6% -30% -4%)", duration: 0.42, ease: "steps(7)", stagger: 0.2 }, w0);
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
           else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
           // style.pastel: the panel floats up a little as its words arrive.
+          if (SP.chalk && !solo) {
+            const cf = c.querySelector(".chalkframe path");
+            const uu = Math.min(S.width, S.height) / 100;
+            let flen = 0;
+            let fw = -1;
+            const trace = () => {
+              fw = c.offsetWidth;
+              const w = Math.max(10, c.offsetWidth - 2.2 * uu);
+              const h = Math.max(10, c.offsetHeight - 2.2 * uu);
+              const j = i % 2 ? 1 : -1;
+              const q = uu * 0.35;
+              const pt = (x, y) => (x * w).toFixed(1) + " " + (y * h).toFixed(1);
+              const d = "M " + pt(0.012, 0.03) + " C " + pt(0.3, 0) + " " + pt(0.7, 0.025) + " " + (w + j * q).toFixed(1) + " " + (-j * q).toFixed(1) + " C " + pt(1.004, 0.35) + " " + pt(0.994, 0.7) + " " + (w - j * q).toFixed(1) + " " + (h + q).toFixed(1) + " C " + pt(0.7, 1.01) + " " + pt(0.3, 0.985) + " " + (-q).toFixed(1) + " " + (h - j * q).toFixed(1) + " C " + pt(0.004, 0.66) + " " + pt(-0.006, 0.32) + " " + pt(0.03, -0.02);
+              cf.parentNode.setAttribute("viewBox", "0 0 " + w.toFixed(1) + " " + h.toFixed(1));
+              cf.setAttribute("d", d);
+              flen = cf.getTotalLength() + 2;
+              cf.setAttribute("stroke-dasharray", flen.toFixed(1) + " " + flen.toFixed(1));
+            };
+            const fpr = { p: 0 };
+            if (cf) tl.fromTo(fpr, { p: 0 }, { p: 1, duration: 0.9, ease: "power1.inOut", immediateRender: false, onUpdate: () => {
+              if (c.offsetWidth > 0 && c.offsetWidth !== fw) trace();
+              cf.setAttribute("stroke-opacity", fpr.p > 0 ? "1" : "0");
+              cf.setAttribute("stroke-dashoffset", (flen * (1 - fpr.p)).toFixed(1));
+            } }, at + 0.05);
+          }
           if (SP.retro && !solo) tl.fromTo(c.querySelectorAll(".retrostripes i"), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 }, at);
           if (SP.pastel && !solo && !c.classList.contains("center") && !c.classList.contains("center-top")) tl.fromTo(c, { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.75, ease: "sine.out", immediateRender: false }, at);
           if (c.classList.contains("stack")) tl.fromTo(words, { scale: 1.35 }, { scale: 1, duration: 0.7, ease: LAND, stagger: 0.12 }, at + (kick ? 0.15 : 0));
@@ -6487,7 +6694,7 @@
         if (!b.burst || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -6535,7 +6742,7 @@
         el("fx").appendChild(svg);
         const r0 = r === "reveal" ? 1.6 : 0.85;
         const at = (i === 0 ? 0.6 : b.start) + r0;
-        const hard = ["loopcut", "reveal", "catcut", "stagecut", "encorecut", "quotecut"].includes(r);
+        const hard = ["loopcut", "reveal", "catcut", "storycut", "stagecut", "encorecut", "quotecut"].includes(r);
         const end = hard ? Math.min(b.start + b.seconds, endAt) - 0.3 : leaveAt(i);
         const shoot = (lines, t, d1) => {
           // In: the dash grows from the inner end; out: the dash slides off the outer end (the line flies away).
@@ -6559,7 +6766,7 @@
         if (!b.like || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -6604,7 +6811,7 @@
         const big = mkHeart(30 * u, S.brand.accent, "#fffaf2");
         big.style.filter = "drop-shadow(0 " + (0.8 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35))";
         el("fx").appendChild(svg);
-        const hard = ["loopcut", "reveal", "catcut", "stagecut", "encorecut", "quotecut"].includes(r);
+        const hard = ["loopcut", "reveal", "catcut", "storycut", "stagecut", "encorecut", "quotecut"].includes(r);
         const end = hard ? Math.min(b.start + b.seconds, endAt) - 0.3 : leaveAt(i);
         const at = Math.min(b.start + 0.9, end - 1.4);
         if (at < b.start + 0.4) return;
@@ -6704,7 +6911,7 @@
         if (!b.focus || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 3.2) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        if (!pic || !["drift", "macro", "catcut", "storycut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
         // The lock lands 1.15 s in and holds 1.1 s, all before the picture starts to leave (so the beat needs ≥ 3.2 s).
         if (b.start + 1.15 + 1.1 > leaveAt(i)) return;
         const W = S.width;
@@ -7359,7 +7566,7 @@
         if (!b.sparkle || i === endIdx || b.start >= endAt || b.seconds < 1.8) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut"].includes(r)) return;
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -7417,7 +7624,7 @@
         if (!b.steam || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut"].includes(r)) return;
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -7476,7 +7683,7 @@
       B.forEach((b, i) => {
         if (!b.bokeh || i === endIdx || b.start >= endAt || b.seconds < 2.2) return;
         const r = recipeOf(b, i);
-        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut"].includes(r)) return;
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -7525,7 +7732,7 @@
       B.forEach((b, i) => {
         if (!b.ribbon || i === endIdx || b.start >= endAt || b.seconds < 2.8) return;
         const r = recipeOf(b, i);
-        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature", "fisheye"].includes(r)) return;
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature", "fisheye"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -7600,6 +7807,151 @@
         gsap.set(box, { opacity: 0 });
       });
 
+      // template.stories: segmented progress bars along the top edge (one per beat before the end card; the current one
+      // fills in real time, earlier ones stay full), the brand's initial and name under them, and on every cut a white tap
+      // ring on the right side (0.45 s power2.out). Everything stays above 12 units, clear of the headline; gone at the end card.
+      if (STORIES) {
+        const segs = B.map((b, i) => i).filter((i) => i !== endIdx && B[i].start < endAt);
+        if (segs.length >= 2) {
+          const u = Math.min(S.width, S.height) / 100;
+          const bars = document.createElement("div");
+          bars.className = "stbars";
+          const fills = segs.map(() => {
+            const sl = document.createElement("i");
+            const f = document.createElement("b");
+            sl.appendChild(f);
+            bars.appendChild(sl);
+            return f;
+          });
+          const hd = document.createElement("div");
+          hd.className = "sthead";
+          const av = document.createElement("span");
+          av.className = "stav";
+          const nm = String(S.brand.name || "").replace(/\s*\(.*?\)\s*/g, " ").trim();
+          av.textContent = (nm.charAt(0) || "•").toUpperCase();
+          const tx = document.createElement("span");
+          tx.textContent = nm.length > 26 ? nm.slice(0, 25) + "…" : nm;
+          hd.appendChild(av);
+          hd.appendChild(tx);
+          el("fx").appendChild(bars);
+          el("fx").appendChild(hd);
+          gsap.set(fills, { scaleX: 0 });
+          tl.set([bars, hd], { opacity: 1 }, 0);
+          segs.forEach((i, k) => {
+            const s0 = k === 0 ? 0 : B[i].start;
+            const s1 = Math.min(endAt, B[i].start + B[i].seconds);
+            tl.fromTo(fills[k], { scaleX: 0 }, { scaleX: 1, duration: Math.max(0.1, s1 - s0), ease: "none", immediateRender: false }, s0);
+            if (k > 0) {
+              const tp = document.createElement("div");
+              tp.className = "sttap";
+              tp.style.left = (S.width * 0.84).toFixed(1) + "px";
+              tp.style.top = (S.height * 0.5).toFixed(1) + "px";
+              el("fx").appendChild(tp);
+              tl.fromTo(tp, { opacity: 0.9, scale: 0.35 }, { opacity: 0, scale: 1.5, duration: 0.45, ease: "power2.out", immediateRender: false }, B[i].start - 0.05);
+            }
+          });
+          tl.to([bars, hd], { opacity: 0, duration: 0.3, ease: "power2.in" }, Math.max(0.5, endAt - 0.3));
+          void u;
+        }
+      }
+
+      // overlay.dust: b.dust = true. A sieve passes over the product: a soft puff of powder travels across above the detail
+      // (focus) and fine sugar falls from it in a seeded curtain (each grain falls with gravity and a little sway), then
+      // settles on and around the product as a light dusting that holds, and everything fades out (0.4 s ease-in) before
+      // the shot leaves. Under the words; steady photo shots >= 3 s with the focus in the middle band.
+      B.forEach((b, i) => {
+        if (!b.dust || i === endIdx || b.start >= endAt || b.seconds < 3) return;
+        const r = recipeOf(b, i);
+        const pic = el("bi" + i);
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature", "rack"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        const iw = pic.naturalWidth || W;
+        const ih = pic.naturalHeight || H;
+        const kk = Math.max(W / iw, H / ih);
+        const X = fx * iw * kk - (iw * kk - W) / 2;
+        const Y = fy * ih * kk - (ih * kk - H) / 2;
+        if (Y < 0.38 * H || Y > 0.75 * H || X < 0.15 * W || X > 0.85 * W) return;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0.35 : b.start + 0.4;
+        const pass = 1.4;
+        const out = Math.min(t1, leaveAt(i) + 0.3) - 0.4;
+        if (out < at + pass + 0.2) return;
+        let seed = 41 + i * 7;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        const dir = i % 2 ? -1 : 1;
+        const Ys = Math.max(0.32 * H, Y - 0.24 * H);
+        const span = Math.min(0.2 * W, X - 0.1 * W, 0.9 * W - X);
+        const sx = (t) => {
+          const q = Math.min(1, Math.max(0, (t - at) / pass));
+          const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+          return X + dir * span * (e * 2 - 1);
+        };
+        const box = document.createElement("div");
+        box.className = "dust";
+        el("fx").appendChild(box);
+        const hz = document.createElement("i");
+        hz.className = "dusthaze";
+        const hw = 0.2 * W;
+        Object.assign(hz.style, { width: hw.toFixed(0) + "px", height: (hw * 0.5).toFixed(0) + "px", background: "radial-gradient(ellipse at 50% 50%, rgba(255, 253, 248, 0.8), rgba(255, 253, 248, 0) 70%)", filter: "blur(" + (1.2 * u).toFixed(1) + "px)" });
+        box.appendChild(hz);
+        const N = 300;
+        const gs = [];
+        for (let k = 0; k < N; k++) {
+          const g = document.createElement("i");
+          const sz = (0.36 + Math.pow(rnd(), 2) * 0.85) * u;
+          g.style.width = sz.toFixed(1) + "px";
+          g.style.height = sz.toFixed(1) + "px";
+          g.style.boxShadow = "0 0 " + (0.35 * u).toFixed(1) + "px rgba(255, 255, 255, 0.8), 0 " + (0.08 * u).toFixed(1) + "px " + (0.2 * u).toFixed(1) + "px rgba(70, 45, 25, 0.35)";
+          box.appendChild(g);
+          const te = at + (k / N) * pass + rnd() * 0.08;
+          gs.push({ g, sz, te, x0: sx(te) + (rnd() - 0.5) * 0.08 * W, yl: Y - 0.05 * H + rnd() * 0.12 * H, f: 0.55 + rnd() * 0.35, ph: rnd() * 6.28, sw: (0.4 + rnd() * 0.8) * u, keep: rnd() < 0.7 });
+        }
+        const draw = (t) => {
+          const fade = t <= out ? 1 : Math.max(0, 1 - Math.pow((t - out) / 0.4, 2));
+          const hq = (t - at) / pass;
+          if (hq < -0.05 || hq > 1.15 || fade <= 0) hz.style.opacity = "0";
+          else {
+            hz.style.opacity = (0.9 * Math.min(1, (hq + 0.05) * 5, (1.15 - hq) * 5) * fade).toFixed(3);
+            hz.style.transform = "translate(" + (sx(t) - hw / 2).toFixed(1) + "px, " + (Ys - hw * 0.25).toFixed(1) + "px)";
+          }
+          gs.forEach((d) => {
+            if (t < d.te || fade <= 0) {
+              d.g.style.opacity = "0";
+              return;
+            }
+            const q = (t - d.te) / d.f;
+            let x;
+            let y;
+            let o;
+            if (q < 1) {
+              x = d.x0 + Math.sin(q * 3.2 + d.ph) * d.sw;
+              y = Ys + (d.yl - Ys) * Math.pow(q, 1.6);
+              o = Math.min(1, q * 5) * 0.92;
+            } else {
+              if (!d.keep) {
+                d.g.style.opacity = "0";
+                return;
+              }
+              x = d.x0 + Math.sin(3.2 + d.ph) * d.sw;
+              y = d.yl;
+              o = 0.62;
+            }
+            d.g.style.opacity = (o * fade).toFixed(3);
+            d.g.style.transform = "translate(" + (x - d.sz / 2).toFixed(1) + "px, " + (y - d.sz / 2).toFixed(1) + "px)";
+          });
+        };
+        draw(-1);
+        const pr = { t: at - 0.05 };
+        tl.fromTo(pr, { t: at - 0.05 }, { t: out + 0.45, duration: out + 0.5 - at, ease: "none", immediateRender: false, onUpdate: () => draw(pr.t) }, at - 0.05);
+      });
+
       // overlay.sparkler: b.sparkler = true. A sparkler writes a looping flourish of light across the middle of the frame
       // (between the headline and the captions zone): a bright head throws seeded sparks (re-drawn every 1/15 s) and
       // leaves a glowing light-painted trail behind it (SVG stroke, 1.25 s, power1.inOut, like a hand); the head burns out,
@@ -7608,7 +7960,7 @@
       B.forEach((b, i) => {
         if (!b.sparkler || i === endIdx || b.start >= endAt || b.seconds < 2.8) return;
         const r = recipeOf(b, i);
-        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature", "rack", "fogwipe"].includes(r)) return;
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature", "rack", "fogwipe"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -7709,7 +8061,7 @@
       B.forEach((b, i) => {
         if (!b.lights || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
         const r = recipeOf(b, i);
-        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature"].includes(r)) return;
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -7813,7 +8165,7 @@
       B.forEach((b, i) => {
         if (!b.shadows || i === endIdx || b.start >= endAt || b.seconds < 2.6) return;
         const r = recipeOf(b, i);
-        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror"].includes(r)) return;
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -8271,7 +8623,7 @@
         if (!b.loupe || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "reveal", "catcut", "loopcut", "pingpay", "peekopen", "quotecut", "spotlight"].includes(r)) return;
+        if (!pic || !["drift", "macro", "reveal", "catcut", "storycut", "loopcut", "pingpay", "peekopen", "quotecut", "spotlight"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -8557,7 +8909,7 @@
         if (!b.arrow || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
-        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "stagecut", "encorecut", "quotecut"].includes(r)) return;
+        if (!pic || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "loopcut", "stagecut", "encorecut", "quotecut"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -8640,7 +8992,7 @@
         el("fx").appendChild(svg);
         const r0 = r === "reveal" ? 1.6 : 0.9;
         const at = (i === 0 ? 0.6 : b.start) + r0;
-        const hard = ["loopcut", "reveal", "catcut", "stagecut", "encorecut", "quotecut"].includes(r);
+        const hard = ["loopcut", "reveal", "catcut", "storycut", "stagecut", "encorecut", "quotecut"].includes(r);
         const out = Math.max(at + 1.8, hard ? Math.min(b.start + b.seconds, endAt) - 0.3 : leaveAt(i));
         tl.set(svg, { opacity: 1 }, at);
         tl.to(line, { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power2.out" }, at);

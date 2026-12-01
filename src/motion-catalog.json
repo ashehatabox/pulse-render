@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 161,
+ "count": 166,
  "items": [
   {
    "id": "shot.macro",
@@ -4721,6 +4721,156 @@
     "brand": 8,
     "originality": 9,
     "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "template.stories",
+   "name": "Story frames (tap through)",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "pattern": "stories"
+   },
+   "safe": "data.pattern = \"stories\" (whole video; 3–7 photo beats of 2.4–4 s). Along the top edge (above 12 units, clear of the headline) a row of segmented progress bars, one per beat before the end card: the current one fills in real time, earlier ones stay full; under them a round accent chip with the brand's initial and the brand name (from the brand kit, nothing invented). Photo beats are hard cuts that land like a tap: a white tap ring pulses on the right side (0.45 s power2.out) and the new photo settles from a touch closer (0.3 s power3.out) into a slow push. Plan transitions still work on the cuts (shake, spin, luma...). Bars and chip fade (0.3 s ease-in) before the end card.",
+   "source": "The 'story-style Reel' format (Reels edited to look like a run of Stories frames with tap-through cuts), common in Edits / CapCut 'stories' templates; evergreen, run 25 — idea only, no Instagram icons or UI copied. Code is our own (bars in #fx, one scaleX tween per segment).",
+   "differsFrom": "template.catalog — catalog fills one progress dot per product under a name chip on an even ~2 s lineup; stories runs time-true segmented bars across the top for every beat of any length, adds a tap ring on each cut and a settle-in on the photo, and keeps the brand chip fixed (unlike overlay.loading's single battery bar with a climbing number, or overlay.series' Part 1/3 tab).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "style.chalk",
+   "name": "Chalkboard menu",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text",
+     "detail"
+    ]
+   },
+   "use": {
+    "style": "chalk"
+   },
+   "safe": "data.style = \"chalk\". Every photo line sits on a slate panel (deep green-black, a faint smudge of light, soft shadow); the text is chalk-white with a seeded chalk-grain mask (small worn gaps), the stressed word in accent chalk with a slanted chalk underline; a slightly wobbly hand-drawn chalk frame is drawn round the panel as it arrives (0.9 s power1.inOut; already drawn on the first frame). Words are written on in short strokes: a stepped left-to-right reveal (7 steps, 0.42 s, 0.2 s apart). Dissolves, light grain. Cafés, bakeries, menus, specials.",
+   "source": "Chalkboard menu boards and the chalk-text / chalkboard Reel and Canva menu templates (evergreen café formats, run 25 queue 'menu-board chalk line') — idea only. Code is our own (seeded canvas mask, SVG stroke traced in pixels on the first frame).",
+   "differsFrom": "style.pastel — pastel floats dark ink on a rounded frosted cream panel with a pale wash over the photos; chalk sets chalk-grain light text on a dark slate panel, draws a wobbly chalk frame round it and writes the words on in steps (unlike style.zine's black word labels and photocopy grade, style.scrapbook's paper strips, or style.luxe's smooth unveil inside a fine double hairline).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.shake",
+   "name": "Impact shake",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "text"
+    ]
+   },
+   "use": {
+    "transition": "shake"
+   },
+   "safe": "b.transition = \"shake\" on a photo beat (not the first); works after any shot. The old picture smears for the last 0.1 s; on the beat the new picture slams in under a two-frame white hit and the frame shakes like a camera taking a knock — x, y and a little roll from fixed damped sines (no randomness) that die out in ~0.6 s, with a motion blur that clears as it settles; scaled with the shake so no ground ever shows. At most twice a video, on a strong word or a reveal.",
+   "source": "The 'shake' / impact transitions of CapCut and Edits transition packs (evergreen, run 25) — idea only. Code is our own (one progress tween writing the wrapper's transform and blur).",
+   "differsFrom": "transition.bounce — bounce drops the new picture in from above and squashes it as it lands (one vertical move); shake keeps it in place and jolts it in every direction with a roll and a decaying motion blur after a white hit (unlike transition.whip's sideways swing or transition.glitch's colour-split slices).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.turntable",
+   "name": "Turntable plate",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "turntable"
+   },
+   "safe": "b.recipe = \"turntable\" on a photo beat ≥ 2.4 s, best with a flat-lay / top-down photo (a tray, a plate, a cake or pizza from above). The photo is set on a round plate over the brand ground (cream rim from the brand ink, soft shadow, faint accent glow) between the headline and the captions, and turns slowly like a cake stand (one turn in ~10 s, linear); the highlight and edge shading stay put so it reads as the plate turning. The plate settles in (0.9 s expo.out); the next picture dissolves over it. Angled photos look wrong turning — keep it for top-down shots.",
+   "source": "Cake-turntable and lazy-susan reveal Reels (bakery and food creators), done with a still photo — idea only. Code is our own (background copy in a round clip, one linear rotation).",
+   "differsFrom": "transition.spin — spin turns the whole frame through a fast blurred cut between two beats; turntable is a calm shot that holds one round crop of the photo turning steadily on a plate with fixed light (unlike text.badge's spinning text ring or shot.arch's still window shape).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.dust",
+   "name": "Sugar dusting",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "dust": true
+   },
+   "safe": "b.dust = true on a steady photo shot ≥ 3 s whose focus sits in the middle band (38–75% height). A sieve passes over the product: a soft puff of powder travels across above the detail (1.4 s, ease-in-out) and fine sugar falls from it in a seeded curtain (each grain falls with gravity and a little sway), then settles on and around the product as a light dusting that holds, and everything fades out (0.4 s ease-in) before the shot leaves. Under the words. Pastries, bread, cakes, cookies; once a video.",
+   "source": "Powdered-sugar / flour-dusting moments in bakery Reels (the sieve shot), recreated as an overlay for still photos (run 25) — idea only. Code is our own (seeded grains positioned from one progress tween).",
+   "differsFrom": "style.festive — festive snow falls everywhere over every photo for the whole video; dust comes from one moving source above the detail, falls only onto the product and settles there as a dusting (unlike overlay.sparkle's twinkling stars on the detail or overlay.confetti's paper cannons).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-12-01"
   }
