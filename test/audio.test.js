@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
-import { MUSIC, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageSheet, footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords, sheetLayout } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -404,6 +404,8 @@ test("whisperModel: English uses the English model, other languages the multilin
   assert.deepEqual(whisperModel("en"), { model: "base.en", language: "" });
   assert.deepEqual(whisperModel("es"), { model: "base", language: "es" });
   assert.deepEqual(whisperModel("not a code"), { model: "base.en", language: "" });
+  // The owner's video in a language they didn't name: the multilingual model detects it.
+  assert.deepEqual(whisperModel("auto"), { model: "base", language: "" });
 });
 
 test("translate fixture: the owner's footage under a voice in another language, lines from Pulse", async () => {
@@ -433,6 +435,14 @@ test("talking fixture: type 3, footage beats with their own sound and jump-cut p
   assert.equal(spec.data.footageAudio, true);
   assert.ok(spec.data.beats.filter((b) => b.visual === "footage").length >= 3);
   assert.ok(spec.data.beats.every((b) => !/\d/.test(b.onScreen) && !b.voiceover));
+});
+
+test("heardLanguage: what whisper heard, else what was asked, else English", () => {
+  assert.equal(heardLanguage("ar", "auto"), "ar");
+  assert.equal(heardLanguage("", "hi"), "hi");
+  assert.equal(heardLanguage("", "auto"), "en");
+  assert.equal(heardLanguage(undefined, undefined), "en");
+  assert.equal(heardLanguage("zh", "zh-TW"), "zh");
 });
 
 test("footage sheet: screen recordings get frames big enough to read, short clips one row", async () => {

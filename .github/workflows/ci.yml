@@ -1,17 +1,51 @@
 name: Test and sample renders
 
-# On every pull request: unit tests, then the smoke-test template rendered in
-# all four sizes (draft quality) with a contact sheet, kept as an artifact.
+# To save GitHub Actions minutes (the free plan has 2,000 a month):
+# - Every push to a pull request runs only the quick tests (about a minute).
+# - The full run (end-to-end tests and the sample renders, 15-25 minutes) runs
+#   when a pull request is opened ready or marked "Ready for review", when the
+#   "render-samples" label is added, or by hand (Run workflow).
+# - A new push cancels the run still going for the same branch.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # A label other than render-samples gets its own group, so it never cancels a run.
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name || 'main' }}
+  cancel-in-progress: true
+
 jobs:
+  quick:
+    name: Quick tests
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install FFmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - name: Unit tests
+        run: npm test
+
   test:
+    name: Sample renders
+    # Full run only when asked for (see the top of this file).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft == false && (
+        github.event.action == 'opened' ||
+        github.event.action == 'reopened' ||
+        github.event.action == 'ready_for_review' ||
+        (github.event.action == 'labeled' && github.event.label.name == 'render-samples')))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
