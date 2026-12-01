@@ -444,3 +444,20 @@ test("footage sheet: screen recordings get frames big enough to read, short clip
   await footageSheet("in.mp4", "out.jpg", 48, async (cmd, args) => calls.push(args), 10);
   assert.match(calls[0].join(" "), /scale=560:-2,tile=6x2/);
 });
+
+test("tidyWords: a dash or a lone mark from whisper never shows as a caption word", async () => {
+  const { tidyWords } = await import("../src/audio.js");
+  const heard = [
+    { w: "sourd", start: 2.42, end: 2.98 },
+    { w: "-", start: 2.98, end: 2.98 },
+    { w: "and", start: 3, end: 4.02 },
+    { w: "buns", start: 4.02, end: 4.3 },
+    { w: "?", start: 4.3, end: 4.35 },
+    { w: "…", start: 4.35, end: 4.4 },
+    { w: "नमस्ते", start: 4.4, end: 4.9 },
+    { w: "।", start: 4.9, end: 4.95 },
+  ];
+  assert.deepEqual(tidyWords(heard).map((w) => w.w), ["sourd", "and", "buns?", "नमस्ते।"]);
+  assert.equal(tidyWords(heard)[2].end, 4.35);
+  assert.deepEqual(tidyWords([{ w: "-", start: 0, end: 0 }, { w: "Hi", start: 0, end: 1 }]).map((w) => w.w), ["Hi"]);
+});

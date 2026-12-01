@@ -303,12 +303,33 @@ export function whisperModel(language) {
   return { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }
 
+/**
+ * Whisper sometimes hears a pause as a word of its own ("-", "—", "...") or
+ * splits a comma off. A caption word with no letter or digit is never shown
+ * alone: dashes and dots are dropped, other marks join the word before them.
+ */
+export function tidyWords(words = []) {
+  const out = [];
+  for (const w of words) {
+    const text = String(w?.w ?? "").trim();
+    if (!text) continue;
+    if (/[\p{L}\p{N}]/u.test(text)) {
+      out.push({ ...w, w: text });
+      continue;
+    }
+    if (/^[-–—.…\s]+$/u.test(text) || !out.length) continue;
+    const prev = out[out.length - 1];
+    out[out.length - 1] = { ...prev, w: prev.w + text, end: Math.max(prev.end, Number(w.end) || prev.end) };
+  }
+  return out;
+}
+
 export async function whisperWords(file, language = "en") {
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
   const w = whisperModel(language);
   const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true, full: true });
   const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
-  return JSON.parse(line).words;
+  return tidyWords(JSON.parse(line).words);
 }
 
 async function download(url, file, fetchImpl) {
