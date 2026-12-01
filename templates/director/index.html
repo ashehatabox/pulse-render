@@ -887,6 +887,25 @@
       .notifx .ntitle { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .notifx .nnow { flex: none; color: #8a7f74; }
       .notifx .nmsg { line-height: 1.25; }
+      /* shot.live: the Live Photo badge (in #fx). */
+      .livebadge { position: absolute; z-index: 2; display: flex; align-items: center; color: #ffffff; font-family: var(--body); font-weight: 700; letter-spacing: 0.08em; background: rgba(20, 16, 12, 0.34); text-shadow: 0 0.2vmin 0.6vmin rgba(0, 0, 0, 0.45); }
+      .livebadge svg { display: block; overflow: visible; }
+      /* overlay.player: a "now playing" card (in #cards). */
+      .playerfx { position: absolute; z-index: 6; color: #fbf6ec; font-family: var(--body); box-shadow: 0 1.4vmin 3.6vmin rgba(0, 0, 0, 0.42); }
+      .playerfx .prow { display: flex; align-items: center; }
+      .playerfx .part { flex: none; background-size: cover; background-repeat: no-repeat; }
+      .playerfx .ptx { flex: 1; min-width: 0; }
+      .playerfx .ptitle { font-family: var(--head); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+      .playerfx .pby { opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .playerfx .peq { flex: none; display: flex; align-items: flex-end; }
+      .playerfx .peq i { display: block; transform-origin: 50% 100%; }
+      .playerfx .pbar { position: relative; overflow: visible; }
+      .playerfx .pfill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform-origin: 0 50%; }
+      .playerfx .pknob { position: absolute; top: 50%; border-radius: 50%; }
+      .playerfx .pctl { display: block; margin: 0 auto; overflow: visible; }
+      /* overlay.firework and overlay.trace (in #fx). */
+      .fwfx, .tracefx { position: absolute; inset: 0; pointer-events: none; }
+      .fwfx svg, .tracefx svg { position: absolute; left: 0; top: 0; overflow: visible; }
       .sealfx { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(0 0.5vmin 0.7vmin rgba(0, 0, 0, 0.45)); }
       .sealfx .squ, .sealfx svg { display: block; width: 100%; height: 100%; }
       .chipsfx .chipdot { width: 0.42em; height: 0.42em; border-radius: 50%; flex: none; }
@@ -2155,6 +2174,7 @@
         if (b.recipe === "crop") return el("bi" + i) && b.seconds >= 2.6 ? "crop" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "sketch") return el("bi" + i) && b.seconds >= 3 ? "sketch" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "negative") return el("bi" + i) && b.seconds >= 2.6 ? "negative" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "live") return el("bi" + i) && b.seconds >= 2.6 ? "live" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "stamp") return el("bi" + i) && b.seconds >= 3.2 ? "stamp" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "reflect") return el("bi" + i) && b.seconds >= 2.6 ? "reflect" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "turntable") return el("bi" + i) && b.seconds >= 2.4 ? "turntable" : el("bi" + i) ? "drift" : "statement";
@@ -3706,8 +3726,29 @@
           tl.fromTo(pr, { p: 0 }, { p: 1, duration: LEN, ease: "none", immediateRender: false, onUpdate: () => setS(pr.p) }, t0);
           tl.set(w, { filter: "none" }, t0 + LEN + 0.02);
         };
+        // transition.stutter: a stutter cut. Over the last 0.4 s before the beat the new picture flickers in and out over the
+        // old one in whole frames (on 0.067 s, off 0.067 s, on, off, then on for good), each look punched in a step closer
+        // (scale 1.16 → 1.1 → 1.05, a little over-exposed) and settling to 1 after the beat (0.45 s expo.out). Only the new
+        // picture's wrapper moves (the shot's own moves keep working); works after any shot; at most twice a video.
+        const stutterIn = b.transition === "stutter" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !shakeIn;
+        const stutter = (node) => {
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          w.style.transformOrigin = fx * 100 + "% " + fy * 100 + "%";
+          const st = t0 - 0.4;
+          const F = 1 / 15;
+          const looks = [[0, 1, 1.16, 1.3], [F, 0, 1.16, 1.3], [2 * F, 1, 1.1, 1.2], [3 * F, 0, 1.1, 1.2], [4.5 * F, 1, 1.05, 1.12]];
+          gsap.set(w, { opacity: 0 });
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, st);
+          looks.forEach((lk) => tl.set(w, { opacity: lk[1], scale: lk[2], filter: "brightness(" + lk[3] + ")" }, st + lk[0]));
+          tl.fromTo(w, { scale: 1.05, filter: "brightness(1.12)" }, { scale: 1, filter: "brightness(1)", duration: 0.45, ease: "expo.out", immediateRender: false }, t0);
+          tl.set(w, { filter: "none" }, t0 + 0.47);
+        };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (stutterIn) return stutter(node);
           if (meltIn) return melt(node);
           if (smokeIn) return smoke(node);
           if (gridIn) return gridcut(node);
@@ -3741,6 +3782,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (stutterIn) return stutter(node);
           if (meltIn) return melt(node);
           if (smokeIn) return smoke(node);
           if (gridIn) return gridcut(node);
@@ -3969,6 +4011,63 @@
           tl.set(w, { filter: pos(2.5, 0.28, 0.25) }, a + 0.32);
           tl.fromTo(w, { filter: pos(2.5, 0.28, 0.25) }, { filter: pos(1, 1, 1), duration: 1.3, ease: "power2.out", immediateRender: false }, a + 0.32);
           tl.set(w, { filter: "none" }, a + 1.64);
+        } else if (r === "live" && pic) {
+          // shot.live: a phone Live Photo being pressed and played. The photo opens still (the key frame) with a small LIVE
+          // badge top left (a dot inside a solid and a dashed ring, on a soft dark pill). 0.45 s in it is pressed: the frame
+          // swells softly (scale 1.04, 5 px blur, a touch darker, 0.16 s power2.out) — then it plays: it springs back sharp (0.5 s expo.out) while the
+          // picture makes the short move a Live Photo clip makes (a quick push and lift, 1.4 s power1.inOut) and the badge's
+          // dashed ring turns; the badge then fades (0.3 s, ease-in) and the shot settles into a slow push. Photo beats >= 2.6 s.
+          shadeOn.push([t0, t1]);
+          fadeIn(media, 8);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const w = document.createElement("div");
+          w.className = "layer";
+          pic.parentNode.insertBefore(w, pic);
+          w.appendChild(pic);
+          w.style.transformOrigin = "50% 50%";
+          const a = first ? 0.5 : t0 + 0.45;
+          const play = a + 0.16;
+          tl.set(pic, { transformOrigin: origin }, 0);
+          tl.fromTo(pic, { scale: 1.04, yPercent: 0 }, { scale: 1.04, yPercent: 0, duration: Math.max(0.05, play - mStart), ease: "none" }, mStart);
+          tl.to(pic, { scale: 1.1, yPercent: -1.6, duration: 1.4, ease: "power1.inOut" }, play);
+          tl.to(pic, { scale: 1.13, duration: Math.max(0.3, t1 - play - 1.4), ease: "none" }, play + 1.4);
+          tl.fromTo(w, { scale: 1, filter: "blur(0px) brightness(1)" }, { scale: 1.04, filter: "blur(5px) brightness(0.9)", duration: 0.16, ease: "power2.out", immediateRender: false }, a);
+          tl.to(w, { scale: 1, filter: "blur(0px) brightness(1)", duration: 0.5, ease: "expo.out" }, play);
+          tl.set(w, { filter: "none" }, play + 0.52);
+          // The badge: icon + LIVE, top left, well above the headline card.
+          const NS = "http://www.w3.org/2000/svg";
+          const bd = document.createElement("div");
+          bd.className = "livebadge";
+          const bh = 6.6 * u;
+          Object.assign(bd.style, { left: (4.6 * u).toFixed(1) + "px", top: (4.2 * u).toFixed(1) + "px", height: bh.toFixed(1) + "px", padding: "0 " + (2.2 * u).toFixed(1) + "px 0 " + (1.4 * u).toFixed(1) + "px", gap: (1.3 * u).toFixed(1) + "px", borderRadius: (bh / 2).toFixed(1) + "px", fontSize: (3.7 * u).toFixed(1) + "px" });
+          const ic = document.createElementNS(NS, "svg");
+          ic.setAttribute("viewBox", "0 0 24 24");
+          ic.style.width = (4.6 * u).toFixed(1) + "px";
+          ic.style.height = (4.6 * u).toFixed(1) + "px";
+          const dot = document.createElementNS(NS, "circle");
+          [["cx", 12], ["cy", 12], ["r", 3.2], ["fill", "#ffffff"]].forEach((q) => dot.setAttribute(q[0], q[1]));
+          const ring = document.createElementNS(NS, "circle");
+          [["cx", 12], ["cy", 12], ["r", 6.6], ["fill", "none"], ["stroke", "#ffffff"], ["stroke-width", 1.6]].forEach((q) => ring.setAttribute(q[0], q[1]));
+          const dash = document.createElementNS(NS, "circle");
+          [["cx", 12], ["cy", 12], ["r", 10.3], ["fill", "none"], ["stroke", "#ffffff"], ["stroke-width", 1.5], ["stroke-dasharray", "1.6 2.45"], ["stroke-linecap", "round"]].forEach((q) => dash.setAttribute(q[0], q[1]));
+          ic.appendChild(dash);
+          ic.appendChild(ring);
+          ic.appendChild(dot);
+          const lb = document.createElement("span");
+          lb.textContent = "LIVE";
+          bd.appendChild(ic);
+          bd.appendChild(lb);
+          el("fx").appendChild(bd);
+          gsap.set(bd, { opacity: 0 });
+          if (first) tl.set(bd, { opacity: 1 }, 0);
+          else tl.fromTo(bd, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, t0);
+          tl.fromTo(dash, { rotation: 0 }, { rotation: 150, duration: 1.4, ease: "power1.inOut", immediateRender: false, svgOrigin: "12 12" }, play);
+          tl.fromTo(dot, { scale: 1 }, { scale: 1.35, duration: 0.16, ease: "power2.out", immediateRender: false, svgOrigin: "12 12" }, a);
+          tl.to(dot, { scale: 1, duration: 0.4, ease: "back.out(1.15)", svgOrigin: "12 12" }, play);
+          const bOut = Math.min(play + 1.6, leaveAt(i) - 0.3);
+          tl.to(bd, { opacity: 0, duration: 0.3, ease: "power2.in" }, bOut);
         } else if (r === "stamp" && pic) {
           // shot.stamp: the photo becomes a postage stamp. It opens full frame; 0.45 s in it shrinks into a stamp (the
           // frame's own shape at half size, a white paper border with perforated edges) that settles a few degrees off on
@@ -6143,7 +6242,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.recipe === "live" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -8489,6 +8588,311 @@
         tl.to(box, { y: 0.9 * u, duration: 0.09, ease: "power2.out" }, at + 0.75);
         tl.to(box, { y: 0, duration: 0.4, ease: "back.out(1.15)" }, at + 0.84);
         tl.to(box, { opacity: 0, y: -6 * u, duration: 0.32, ease: "power2.in" }, out);
+      });
+
+      // overlay.player: b.player = "<title>" (<= 32 characters, the owner's words: "Sunday bake") or { title, by } (by
+      // defaults to the brand name). A "now playing" card rises onto the photo below the headline (50% height portrait,
+      // 52% square/wide): the beat's own photo as the cover art, the title and the brand name, four small equaliser bars,
+      // a progress bar whose accent fill creeps along, and back / play-pause / next controls. 0.6 s in it rises (0.55 s
+      // expo.out), the play button turns into pause (0.25 s), the bar fills slowly while it holds, then it sinks and fades
+      // (0.32 s, ease-in) before the shot leaves. No times or numbers. Needs a beat of 2.3 s + reading(title) before a
+      // dissolve (3.3 s for up to three words); not with another sticker; not on grids, statement cards or shot.stamp.
+      B.forEach((b, i) => {
+        if (!b.player || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip"].includes(r)) return;
+        if (b.notify || b.badge || b.pin || b.like || b.seal || b.giftTag || b.calendar || b.chips) return;
+        const pb = typeof b.player === "string" ? { title: b.player } : b.player;
+        const title = String((pb && pb.title) || "").trim();
+        if (!title || title.length > 32) return;
+        const by = String((pb && pb.by) || S.brand.name || "").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const at = i === 0 ? 0.4 : b.start + 0.6;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.4;
+        if (out - at < 0.6 + reading(title)) return;
+        const k = wide ? 0.82 : 1;
+        const cw = (wide ? 70 : 80) * u;
+        const box = document.createElement("div");
+        box.className = "playerfx";
+        const gnd = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground + "e6" : "rgba(28, 21, 16, 0.9)";
+        Object.assign(box.style, { width: cw.toFixed(1) + "px", left: ((W - cw) / 2).toFixed(1) + "px", top: (H * (wide ? 0.52 : 0.5)).toFixed(1) + "px", padding: (3.2 * k * u).toFixed(1) + "px", borderRadius: (4.4 * k * u).toFixed(1) + "px", background: gnd });
+        const row = document.createElement("div");
+        row.className = "prow";
+        row.style.gap = (3.2 * k * u).toFixed(1) + "px";
+        const art = document.createElement("div");
+        art.className = "part";
+        const aw = 15 * k * u;
+        Object.assign(art.style, { width: aw.toFixed(1) + "px", height: aw.toFixed(1) + "px", borderRadius: (2.2 * k * u).toFixed(1) + "px", backgroundImage: 'url("' + el("bi" + i).getAttribute("src") + '")', backgroundPosition: (Number.isFinite(b.focusX) ? b.focusX * 100 : 50) + "% " + (Number.isFinite(b.focusY) ? b.focusY * 100 : 50) + "%" });
+        const tx = document.createElement("div");
+        tx.className = "ptx";
+        const tt = document.createElement("div");
+        tt.className = "ptitle";
+        tt.style.fontSize = (5.2 * k * u).toFixed(1) + "px";
+        tt.textContent = title;
+        const bb = document.createElement("div");
+        bb.className = "pby";
+        Object.assign(bb.style, { fontSize: (3.7 * k * u).toFixed(1) + "px", marginTop: (0.6 * k * u).toFixed(1) + "px" });
+        bb.textContent = by;
+        tx.appendChild(tt);
+        tx.appendChild(bb);
+        const eq = document.createElement("div");
+        eq.className = "peq";
+        Object.assign(eq.style, { height: (4.6 * k * u).toFixed(1) + "px", gap: (0.7 * k * u).toFixed(1) + "px" });
+        const bars = [0, 1, 2, 3].map(() => {
+          const q = document.createElement("i");
+          Object.assign(q.style, { width: (0.9 * k * u).toFixed(1) + "px", height: "100%", background: S.brand.accent, borderRadius: (0.3 * u).toFixed(1) + "px" });
+          eq.appendChild(q);
+          return q;
+        });
+        row.appendChild(art);
+        row.appendChild(tx);
+        row.appendChild(eq);
+        box.appendChild(row);
+        const bar = document.createElement("div");
+        bar.className = "pbar";
+        const bhh = 0.9 * k * u;
+        Object.assign(bar.style, { height: bhh.toFixed(1) + "px", marginTop: (3.4 * k * u).toFixed(1) + "px", borderRadius: (bhh / 2).toFixed(1) + "px", background: "rgba(251, 246, 236, 0.22)" });
+        const fill = document.createElement("div");
+        fill.className = "pfill";
+        Object.assign(fill.style, { background: S.brand.accent, borderRadius: (bhh / 2).toFixed(1) + "px" });
+        const knob = document.createElement("div");
+        knob.className = "pknob";
+        const kw = 2.4 * k * u;
+        Object.assign(knob.style, { width: kw.toFixed(1) + "px", height: kw.toFixed(1) + "px", marginTop: (-kw / 2).toFixed(1) + "px", marginLeft: (-kw / 2).toFixed(1) + "px", left: "0", background: "#fbf6ec" });
+        bar.appendChild(fill);
+        bar.appendChild(knob);
+        box.appendChild(bar);
+        const NS = "http://www.w3.org/2000/svg";
+        const ctl = document.createElementNS(NS, "svg");
+        ctl.setAttribute("class", "pctl");
+        ctl.setAttribute("viewBox", "0 0 120 30");
+        Object.assign(ctl.style, { width: (34 * k * u).toFixed(1) + "px", height: (8.5 * k * u).toFixed(1) + "px", marginTop: (2.4 * k * u).toFixed(1) + "px" });
+        const path = (d, fillc) => {
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("fill", fillc);
+          ctl.appendChild(p);
+          return p;
+        };
+        path("M14 15 L26 7 V23 Z M27 15 L39 7 V23 Z M11 7 H13.5 V23 H11 Z", "#fbf6ec");
+        path("M106 15 L94 7 V23 Z M93 15 L81 7 V23 Z M109 7 H106.5 V23 H109 Z", "#fbf6ec");
+        const disc = document.createElementNS(NS, "circle");
+        [["cx", 60], ["cy", 15], ["r", 14], ["fill", "#fbf6ec"]].forEach((q) => disc.setAttribute(q[0], q[1]));
+        ctl.appendChild(disc);
+        const ink = S.brand.ground || "#1d1712";
+        const playI = path("M55 7.5 L68 15 L55 22.5 Z", ink);
+        const pauseI = path("M53.5 8 H58 V22 H53.5 Z M62 8 H66.5 V22 H62 Z", ink);
+        box.appendChild(ctl);
+        el("cards").appendChild(box);
+        gsap.set(box, { opacity: 0 });
+        pauseI.setAttribute("opacity", "0");
+        const fill0 = 0.12;
+        const fill1 = Math.min(0.62, fill0 + 0.11 * (out - at));
+        const bw = cw - 6.4 * k * u;
+        if (i === 0) tl.set(box, { opacity: 1 }, 0);
+        else tl.fromTo(box, { opacity: 0, y: 8 * u, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "expo.out", immediateRender: false }, at);
+        const sw = at + 0.35;
+        tl.fromTo(playI, { attr: { opacity: 1 } }, { attr: { opacity: 0 }, duration: 0.2, ease: "power2.inOut", immediateRender: false }, sw);
+        tl.fromTo(pauseI, { attr: { opacity: 0 } }, { attr: { opacity: 1 }, duration: 0.2, ease: "power2.inOut", immediateRender: false }, sw + 0.05);
+        tl.fromTo(disc, { scale: 1 }, { scale: 0.9, duration: 0.1, ease: "power2.out", immediateRender: false, svgOrigin: "60 15" }, sw - 0.05);
+        tl.to(disc, { scale: 1, duration: 0.35, ease: "back.out(1.15)", svgOrigin: "60 15" }, sw + 0.05);
+        gsap.set(fill, { scaleX: fill0 });
+        gsap.set(knob, { x: bw * fill0 });
+        tl.fromTo(fill, { scaleX: fill0 }, { scaleX: fill1, duration: Math.max(0.3, out - sw), ease: "none", immediateRender: false }, sw);
+        tl.fromTo(knob, { x: bw * fill0 }, { x: bw * fill1, duration: Math.max(0.3, out - sw), ease: "none", immediateRender: false }, sw);
+        // Equaliser: fixed sines (no randomness), only while it plays.
+        const eqp = { p: 0 };
+        const len = Math.max(0.3, out - sw);
+        const setEq = (p) => {
+          const t = p * len;
+          bars.forEach((q, j) => {
+            const v = p <= 0 ? 0.3 : 0.32 + 0.68 * Math.abs(Math.sin(t * (5.1 + j * 1.7) + j * 1.3) * Math.cos(t * (2.3 + j * 0.6)));
+            q.style.transform = "scaleY(" + v.toFixed(3) + ")";
+          });
+        };
+        setEq(0);
+        tl.fromTo(eqp, { p: 0 }, { p: 1, duration: len, ease: "none", immediateRender: false, onUpdate: () => setEq(eqp.p) }, sw);
+        tl.to(box, { opacity: 0, y: 6 * u, duration: 0.32, ease: "power2.in" }, out);
+      });
+
+      // overlay.firework: b.firework = true (or 1-3 bursts). Night-time fireworks over the photo, for New Year and
+      // celebration posts: the photo dims a little (to 72%), then up to three rockets (seeded by the beat) climb from the
+      // bottom as short glowing trails (0.55 s, power2.out — they slow as they rise) and burst at 40-56% height (56-64% on
+      // square/wide, clear of the headline): a white flash, then 18 streaks in the accent, cream and a light accent shoot out
+      // (1 s expo.out, drawn as moving dashes), sag under gravity and fade, with a few tips twinkling (0.067 s steps).
+      // One burst needs a photo beat of about 2.9 s before a dissolve; each extra burst 0.55 s more. Best on mid or dark photos.
+      B.forEach((b, i) => {
+        if (!b.firework || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const want = Math.max(1, Math.min(3, typeof b.firework === "number" ? Math.round(b.firework) : 3));
+        const at = i === 0 ? 0.3 : b.start + 0.35;
+        const stop = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.1;
+        const LIFE = 1.85;
+        const n = Math.min(want, Math.floor((stop - at - LIFE) / 0.55) + 1);
+        if (n < 1) return;
+        let seed = 9301 + i * 4973;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        const NS = "http://www.w3.org/2000/svg";
+        const box = document.createElement("div");
+        box.className = "fwfx";
+        const dim = document.createElement("div");
+        Object.assign(dim.style, { position: "absolute", inset: "0", background: "#0b0806", opacity: "0" });
+        box.appendChild(dim);
+        const sv = document.createElementNS(NS, "svg");
+        sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+        sv.setAttribute("width", W);
+        sv.setAttribute("height", H);
+        const fid = "fwglow" + i;
+        const defs = document.createElementNS(NS, "defs");
+        defs.innerHTML = '<filter id="' + fid + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="' + (1.3 * u).toFixed(1) + '" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+        sv.appendChild(defs);
+        box.appendChild(sv);
+        el("fx").appendChild(box);
+        const cols = [S.brand.accent, "#fbf1dc", S.brand.accent];
+        const light = (() => {
+          const m = /^#?([0-9a-f]{6})$/i.exec(S.brand.accent || "");
+          const v = m ? parseInt(m[1], 16) : 0xd99a4e;
+          const mix = (c) => Math.round(c + (255 - c) * 0.5);
+          return "rgb(" + mix((v >> 16) & 255) + ", " + mix((v >> 8) & 255) + ", " + mix(v & 255) + ")";
+        })();
+        cols[2] = light;
+        const end = at + (n - 1) * 0.55 + LIFE;
+        tl.fromTo(dim, { opacity: 0 }, { opacity: 0.4, duration: 0.45, ease: "power1.out", immediateRender: false }, at - 0.1);
+        tl.to(dim, { opacity: 0, duration: 0.5, ease: "power1.in" }, end - 0.4);
+        for (let kk = 0; kk < n; kk++) {
+          const la = at + kk * 0.55;
+          const bx = W * (kk === 0 ? 0.5 + (rnd() - 0.5) * 0.2 : kk === 1 ? 0.26 + rnd() * 0.1 : 0.64 + rnd() * 0.1);
+          const by = H * (wide ? 0.6 + rnd() * 0.05 : 0.43 + rnd() * 0.12);
+          const x0 = bx + (rnd() - 0.5) * 6 * u;
+          const y0 = H * 1.02;
+          const R = (wide ? 15 : 19) * u * (0.85 + rnd() * 0.3);
+          const g = document.createElementNS(NS, "g");
+          g.setAttribute("filter", "url(#" + fid + ")");
+          sv.appendChild(g);
+          const trail = document.createElementNS(NS, "path");
+          [["d", "M" + x0.toFixed(1) + " " + y0.toFixed(1) + " L" + bx.toFixed(1) + " " + by.toFixed(1)], ["pathLength", 100], ["stroke", "#fff3dc"], ["stroke-width", (0.5 * u).toFixed(1)], ["stroke-linecap", "round"], ["fill", "none"], ["stroke-dasharray", "14 200"], ["stroke-dashoffset", 14], ["opacity", 0]].forEach((q) => trail.setAttribute(q[0], q[1]));
+          g.appendChild(trail);
+          tl.set(trail, { attr: { opacity: 1 } }, la);
+          tl.fromTo(trail, { attr: { "stroke-dashoffset": 14 } }, { attr: { "stroke-dashoffset": -86 }, duration: 0.55, ease: "power2.out", immediateRender: false }, la);
+          tl.set(trail, { attr: { opacity: 0 } }, la + 0.56);
+          const tb = la + 0.55;
+          const flash = document.createElementNS(NS, "circle");
+          [["cx", bx.toFixed(1)], ["cy", by.toFixed(1)], ["r", (2.6 * u).toFixed(1)], ["fill", "#ffffff"], ["opacity", 0]].forEach((q) => flash.setAttribute(q[0], q[1]));
+          g.appendChild(flash);
+          tl.fromTo(flash, { attr: { opacity: 0.95 }, scale: 0.3 }, { attr: { opacity: 0 }, scale: 1.4, duration: 0.3, ease: "power2.out", immediateRender: false, svgOrigin: bx.toFixed(1) + " " + by.toFixed(1) }, tb);
+          const burst = document.createElementNS(NS, "g");
+          g.appendChild(burst);
+          const N = 22;
+          const rot = rnd() * Math.PI;
+          for (let j = 0; j < N; j++) {
+            const ang = rot + (j / N) * Math.PI * 2;
+            const rr = R * (0.82 + 0.25 * ((j * 7) % 5) / 4);
+            const ex = bx + Math.cos(ang) * rr;
+            const ey = by + Math.sin(ang) * rr + 0.22 * rr;
+            const cx = bx + Math.cos(ang) * rr * 0.6;
+            const cy = by + Math.sin(ang) * rr * 0.6;
+            const sk = document.createElementNS(NS, "path");
+            [["d", "M" + bx.toFixed(1) + " " + by.toFixed(1) + " Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1)], ["pathLength", 100], ["stroke", cols[j % 3]], ["stroke-width", (j % 3 === 1 ? 0.75 : 0.9) * u], ["stroke-linecap", "round"], ["fill", "none"], ["stroke-dasharray", "46 200"], ["stroke-dashoffset", 46]].forEach((q) => sk.setAttribute(q[0], q[1]));
+            burst.appendChild(sk);
+            tl.fromTo(sk, { attr: { "stroke-dashoffset": 46 } }, { attr: { "stroke-dashoffset": -62 }, duration: 1.0, ease: "expo.out", immediateRender: false }, tb);
+            if (j % 4 === 0) {
+              const tip = document.createElementNS(NS, "circle");
+              [["cx", ex.toFixed(1)], ["cy", (ey + 1.2 * u).toFixed(1)], ["r", (0.55 * u).toFixed(1)], ["fill", "#fffaf0"], ["opacity", 0]].forEach((q) => tip.setAttribute(q[0], q[1]));
+              burst.appendChild(tip);
+              const t1 = tb + 0.6 + (j % 3) * 0.067;
+              [1, 0.2, 1, 0.35, 0.9, 0].forEach((o, z) => tl.set(tip, { attr: { opacity: o } }, t1 + z * 0.067));
+            }
+          }
+          gsap.set(burst, { opacity: 0 });
+          tl.set(burst, { opacity: 1 }, tb);
+          tl.fromTo(burst, { y: 0 }, { y: 2.4 * u, duration: 1.3, ease: "power1.in", immediateRender: false }, tb);
+          tl.to(burst, { opacity: 0, duration: 0.65, ease: "power1.in" }, tb + 0.62);
+        }
+      });
+
+      // overlay.trace: b.trace = true. A comet of light laps the frame once: a small white-hot head with an accent glow
+      // runs clockwise round a rounded rectangle inset 3.2 units from the edges, starting at the top centre (1.6 s,
+      // power1.inOut), drawing a fine cream hairline behind it; the comet fades as it closes the loop and the hairline frame
+      // stays (breathing a little) until the shot leaves, then fades (0.35 s, ease-in). Photo beats >= 3.2 s; not on
+      // grids, split or statement cards, and not with style.luxe / style.chalk (they draw their own frames).
+      B.forEach((b, i) => {
+        if (!b.trace || i === endIdx || b.start >= endAt || b.seconds < 3.2) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        if (STYLE === "luxe" || SP.chalk) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const at = i === 0 ? 0.2 : b.start + 0.35;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.4;
+        if (out - at < 1.7) return;
+        const ins = 3.2 * u;
+        const rr = 3.6 * u;
+        const x0 = ins;
+        const y0 = ins;
+        const x1 = W - ins;
+        const y1 = H - ins;
+        const f = (v) => v.toFixed(1);
+        const d = "M" + f(W / 2) + " " + f(y0) + " H" + f(x1 - rr) + " A" + f(rr) + " " + f(rr) + " 0 0 1 " + f(x1) + " " + f(y0 + rr) + " V" + f(y1 - rr) + " A" + f(rr) + " " + f(rr) + " 0 0 1 " + f(x1 - rr) + " " + f(y1) + " H" + f(x0 + rr) + " A" + f(rr) + " " + f(rr) + " 0 0 1 " + f(x0) + " " + f(y1 - rr) + " V" + f(y0 + rr) + " A" + f(rr) + " " + f(rr) + " 0 0 1 " + f(x0 + rr) + " " + f(y0) + " Z";
+        const NS = "http://www.w3.org/2000/svg";
+        const box = document.createElement("div");
+        box.className = "tracefx";
+        const sv = document.createElementNS(NS, "svg");
+        sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+        sv.setAttribute("width", W);
+        sv.setAttribute("height", H);
+        const fid = "trglow" + i;
+        const defs = document.createElementNS(NS, "defs");
+        defs.innerHTML = '<filter id="' + fid + '" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="' + (1.1 * u).toFixed(1) + '"/></filter>';
+        sv.appendChild(defs);
+        const mk = (stroke, sw, dash, filt) => {
+          const p = document.createElementNS(NS, "path");
+          [["d", d], ["pathLength", 1000], ["fill", "none"], ["stroke", stroke], ["stroke-width", sw.toFixed(2)], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["stroke-dasharray", dash + " " + (2000 - dash)], ["stroke-dashoffset", dash]].forEach((q) => p.setAttribute(q[0], q[1]));
+          if (filt) p.setAttribute("filter", "url(#" + fid + ")");
+          sv.appendChild(p);
+          return p;
+        };
+        const hair = mk("rgba(251, 246, 236, 0.85)", 0.34 * u, 1000, false);
+        hair.setAttribute("stroke-dasharray", "1000 1000");
+        hair.setAttribute("stroke-dashoffset", "1000");
+        const shade = mk("rgba(0, 0, 0, 0.35)", 0.9 * u, 1000, true);
+        shade.setAttribute("stroke-dasharray", "1000 1000");
+        shade.setAttribute("stroke-dashoffset", "1000");
+        sv.insertBefore(shade, hair);
+        const glow = mk(S.brand.accent, 2.2 * u, 110, true);
+        const core = mk("#fffaf0", 0.6 * u, 45, false);
+        box.appendChild(sv);
+        el("fx").appendChild(box);
+        gsap.set(box, { opacity: 0 });
+        tl.set(box, { opacity: 1 }, at);
+        const pr = { p: 0 };
+        const LAP = 1.6;
+        const setP = (p) => {
+          const L = p * 1000;
+          hair.setAttribute("stroke-dashoffset", (1000 - L).toFixed(1));
+          shade.setAttribute("stroke-dashoffset", (1000 - L).toFixed(1));
+          glow.setAttribute("stroke-dashoffset", (110 - L).toFixed(1));
+          core.setAttribute("stroke-dashoffset", (45 - L).toFixed(1));
+        };
+        setP(0);
+        tl.fromTo(pr, { p: 0 }, { p: 1, duration: LAP, ease: "power1.inOut", immediateRender: false, onUpdate: () => setP(pr.p) }, at);
+        tl.to([glow, core], { opacity: 0, duration: 0.35, ease: "power2.in" }, at + LAP - 0.25);
+        tl.fromTo(hair, { opacity: 1 }, { opacity: 0.7, duration: Math.max(0.3, (out - at - LAP) / 2), ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, at + LAP);
+        tl.to(box, { opacity: 0, duration: 0.35, ease: "power2.in" }, out);
       });
 
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location
