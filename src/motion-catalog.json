@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 136,
+ "count": 141,
  "items": [
   {
    "id": "shot.macro",
@@ -3713,7 +3713,7 @@
     "focusX": "<detail x>",
     "focusY": "<detail y>"
    },
-   "safe": "b.focus = true on a steady photo beat ≥ 2.4 s (drift, macro, catalog-style cuts, spotlight), never the first beat; the detail (focusX/Y) must land at 30–70% height and 15–85% across. The photo opens soft (a 1.5-unit backdrop blur over the photos only, never the words) while a cream autofocus box hunts: wide in the middle, a jump to the side (0.2 s power3.out), a near miss (the blur eases), then it snaps onto the detail (back.out(1.6)) ~1.15 s in, turns accent and blinks twice as the picture goes sharp; it holds ~1 s and fades. Skips itself when the beat is too short to finish.",
+   "safe": "b.focus = true on a steady photo beat ≥ 3.2 s (the lock lands 1.15 s in and holds 1.1 s before the picture starts to leave; shorter beats skip it — audit run 20) (drift, macro, catalog-style cuts, spotlight), never the first beat; the detail (focusX/Y) must land at 30–70% height and 15–85% across. The photo opens soft (a 1.5-unit backdrop blur over the photos only, never the words) while a cream autofocus box hunts: wide in the middle, a jump to the side (0.2 s power3.out), a near miss (the blur eases), then it snaps onto the detail (back.out(1.6)) ~1.15 s in, turns accent and blinks twice as the picture goes sharp; it holds ~1 s and fades. Skips itself when the beat is too short to finish.",
    "source": "Camera autofocus UI used in digicam / 'POV: my camera' Reels and CapCut focus effects — idea only. Code is our own (SVG brackets, backdrop-filter blur).",
    "differsFrom": "overlay.corners — corners are four fixed viewfinder marks at the frame edges for the whole shot; the autofocus box is a small moving bracket that hunts and locks onto the detail while the picture goes from soft to sharp (unlike shot.rack, which shifts focus between the cut-out and the background without any camera UI).",
    "scores": {
@@ -3944,6 +3944,160 @@
     "trend": 8
    },
    "added": "2026-11-28"
+  },
+  {
+   "id": "overlay.lights",
+   "name": "Fairy-light garland",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "lights": true
+   },
+   "safe": "b.lights = true on a steady photo beat ≥ 2.4 s (drift, macro, snap, catalog-style cuts, spotlight, mirror, miniature; on beat 0 it is lit at frame 0). A string of fairy lights drapes along the very top of the frame in three soft swags (wire 0.6 units from the edge, sag 6.5 units, bulbs no lower than ~11 units, so a headline from 14 units down stays clear): the dark wire draws across from the left (SVG stroke, 0.7 s power2.out), each of the 15 bulbs pops on warm as the wire reaches it, then the bulbs twinkle on fixed seeded offsets (warm white, every third in the brand accent) while the string breathes 0.5 units; it fades out (0.35 s ease-in) before the shot leaves. Under the words. For December / festive / evening posts; one or two beats a video, not with style.festive's snow on the same beat.",
+   "source": "December seasonal string-light overlays in Instagram Edits / CapCut effect packs and holiday Reels templates (lights strung along the top of a photo, twinkling) — idea only, no stickers or assets copied. Code is our own (SVG path + radial-gradient glows, seeded twinkle).",
+   "differsFrom": "overlay.bokeh — bokeh floats soft out-of-focus circles over the sides of the picture; the garland is a sharp, visible string of bulbs hung along the top edge that light up in turn along a drawn wire and then twinkle (unlike overlay.sparkle, nothing sits on the product).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.block",
+   "name": "Block reveal",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "textFx": "block"
+   },
+   "safe": "b.textFx = \"block\" on any beat after the first with a headline (not typed, stacked or split lines). Word by word, 0.09 s apart, an accent block wipes in across the word from the left (0.26 s, power3.out), the word appears under it and the block wipes off to the right (0.22 s, power2.in), leaving the word; the emphasis word's block is a deeper accent. A 4-word line is whole ~0.8 s after it starts, so it suits beats ≥ 2.4 s. Works in every style (on playful's chips the block covers the chip).",
+   "source": "The classic 'block reveal' title (Animista-style reveal / CodePen GSAP block-reveal demos, free to use) — idea only. Code is our own (a scaleX block per word mask, origin flipped mid-way).",
+   "differsFrom": "text.highlight — highlight wipes a marker band behind the emphasis word that stays there; the block reveal passes a solid accent block over every word and takes it away again, so nothing is left behind but the words (unlike text.rise, the words don't move at all — they appear under the block).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.fold",
+   "name": "Paper fold",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "fold"
+   },
+   "safe": "b.transition = \"fold\" on a photo beat right after a plain photo shot (drift, macro, snap, iris, spotlight, catalog cut) whose picture is a photo, not a clip; otherwise the beat falls back to its normal cut. Over ~0.62 s before the beat the old picture folds in half like a printed sheet: its bottom half lifts on the middle crease and folds up over the top half in perspective (darkening as it turns; past upright it shows the cream back of the paper), then the folded half-sheet flies up out of frame, uncovering the new picture, which comes out of the fold's shadow (brightness 0.5 → 1). The flap is a background copy of the old photo that follows its drift every frame. Give it a plain photo beat before it, like swing and spin.",
+   "source": "CapCut / Edits 'fold' and paper-fold transitions (the clip folds like paper to reveal the next) — idea only. Code is our own (two clipped halves, a perspective rotateX flap driven from one progress value).",
+   "differsFrom": "transition.peel — the peel curls the old print off from one corner; the fold creases the whole picture across the middle, folds the bottom half up over the top and flies the folded sheet away (unlike transition.blinds, it is one fold of the whole picture, not many slats turning; unlike transition.swing, nothing hinges off the side).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.shadows",
+   "name": "Window-light shadows",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "shadows": true
+   },
+   "safe": "b.shadows = true on a steady photo beat ≥ 2.6 s (drift, macro, snap, catalog-style cuts, spotlight, mirror). Soft shadows of a window frame (two mullions and a transom, slanted 14° as if the sun came in low from one side, blurred 1.6 units, multiply at 80%) and a few plant leaves lie across the picture, with a faint warm light where the sun falls (screen); they fade in (0.8 s sine.out), drift 3.2 units as if the sun moved while the leaves sway, and fade out (0.4 s ease-in) before the shot leaves. Under the words, so headline and captions read as before. Side alternates by beat. Best on light, matte photos (a counter, a plate, bread); on a very dark photo the shadows barely show.",
+   "source": "The 'sunlight shadow' / window-light photo aesthetic on Instagram (gobo shadows across product shots) and CapCut / Edits shadow overlays — idea only. Code is our own (CSS gradients + blurred ovals, multiply / screen blends).",
+   "differsFrom": "transition.blinds — blinds is a cut where slats turn to open onto the next picture; the shadows are a held, soft light pattern lying over one picture, drifting slowly (unlike overlay.shade, it is a shaped window-and-leaves shadow, not a top/bottom gradient; unlike style.halation, nothing glows).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.gifttag",
+   "name": "Hanging gift tag",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "giftTag": "<the owner's short line ≤ 18 chars: who it's for, what's inside>"
+   },
+   "safe": "b.giftTag = a short line in the owner's own words (≤ 18 characters: 'For the weekend', 'For Mom', 'Gift box') on a photo beat ≥ 3 s (not split, triptych, filmstrip, tree, pip, gallery, droste or brand-card beats). A cream paper gift tag (cut top corners, punched hole with an accent ring) hangs on an accent string from a small pin just under the headline zone (33% height, 39% on square/wide, 62% across): it drops in from the pin (0.35 s power3.out) and swings like a damped pendulum (13°, about two visible swings, settled by 2.2 s), then sways ±1° while it's read and lifts away (0.3 s power2.in) before the picture leaves. The line sits on the tag in the heading font, italic (up to 9 characters on one line, longer lines on two at a smaller size). The template adds no words of its own. For December gift posts, gift guides, 'for her / for him' beats.",
+   "source": "December gift-guide and 'gift ideas' Reels / carousel templates with hanging paper gift tags (Edits / Canva holiday templates) — idea only, no stickers or layouts copied. Code is our own (CSS tag + a damped-pendulum rotation driven from one tween).",
+   "differsFrom": "overlay.tag — the Before/After tag is a flat label chip that slides into a corner; the gift tag is a paper tag on a string that hangs from a pin over the picture and swings to rest like a real tag (unlike text.poll or text.checklist, it carries one short line, not a sticker panel).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
   }
  ]
 }

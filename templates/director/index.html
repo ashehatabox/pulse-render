@@ -474,6 +474,8 @@
       .style-playful .kicker { background: var(--accent); color: var(--cta-ink, #111) !important; border-radius: 999px; padding: 0.35em 0.9em; transform: rotate(-3deg); }
       .style-playful .cap span.box { border-radius: 999px; background: rgba(255, 255, 255, 0.94); }
       .style-playful .cap .w { color: #1a1a1a; }
+      /* The light over-photo emphasis colour (#33) vanished on playful's white word chips: the word keeps the chip's dark ink. */
+      .style-playful .card:not(.solo) .head em, .style-playful .card.pinned .head em { color: #1a1a1a; }
       .style-cinematic .card:not(.solo) { top: calc(9% + var(--unit) * 5); }
       .style-cinematic .head { font-size: calc(var(--unit) * 9); letter-spacing: 0.01em; text-shadow: 0 2px calc(var(--unit) * 2.5) rgba(0, 0, 0, 0.75); }
       .style-cinematic .kicker { letter-spacing: 0.4em; }
@@ -1454,6 +1456,24 @@
       /* overlay.bokeh: soft out-of-focus lights drifting over the picture. */
       .bokeh { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; }
       .bokeh i { position: absolute; display: block; border-radius: 50%; }
+      /* overlay.lights: a string of fairy lights draped along the top edge, bulbs on in turn, then twinkling. */
+      .lights { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; overflow: visible; }
+      /* overlay.shadows: soft window-light shadows (frame bars + a plant) lying across the picture. */
+      .gobo { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: multiply; opacity: 0; }
+      .gobo i { position: absolute; display: block; }
+      .gobolight { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; }
+      /* text.block: an accent block wipes over each word and off again, leaving the word. */
+      .mask.hasblk { position: relative; }
+      .mask .blk { position: absolute; left: -0.04em; right: -0.04em; top: 0.06em; bottom: 0.1em; background: var(--accent); transform: scaleX(0); transform-origin: 0% 50%; pointer-events: none; }
+      /* text.gifttag: a cream paper gift tag hanging on an accent string from a pin. */
+      .gtag { position: absolute; width: 0; height: 0; z-index: 6; opacity: 0; pointer-events: none; }
+      .gtag .gdrop, .gtag .gswing { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+      .gtag .gswing { filter: drop-shadow(0 calc(var(--unit) * 1.2) calc(var(--unit) * 1.8) rgba(0, 0, 0, 0.38)); }
+      .gtag .gstr { position: absolute; left: calc(var(--unit) * -0.22); top: 0; width: calc(var(--unit) * 0.44); background: var(--accent); border-radius: 999px; }
+      .gtag .gpin { position: absolute; left: calc(var(--unit) * -0.9); top: calc(var(--unit) * -0.9); width: calc(var(--unit) * 1.8); height: calc(var(--unit) * 1.8); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6e6 0%, var(--accent) 45%, rgba(0, 0, 0, 0.6) 100%); }
+      .gtag .gcard { position: absolute; left: calc(var(--unit) * -15); width: calc(var(--unit) * 30); padding: calc(var(--unit) * 5.2) calc(var(--unit) * 2.2) calc(var(--unit) * 3.2); background: #f8f0e1; clip-path: polygon(22% 0, 78% 0, 100% 16%, 100% 100%, 0 100%, 0 16%); text-align: center; box-sizing: border-box; }
+      .gtag .ghole { position: absolute; left: 50%; top: calc(var(--unit) * 1.1); width: calc(var(--unit) * 2.2); height: calc(var(--unit) * 2.2); margin-left: calc(var(--unit) * -1.1); border-radius: 50%; background: rgba(40, 28, 20, 0.85); box-shadow: 0 0 0 calc(var(--unit) * 0.5) var(--accent); }
+      .gtag .gtx { font-family: var(--head); font-style: italic; font-size: calc(var(--unit) * 5.4); line-height: 1.15; color: #2a1d14; white-space: nowrap; }
       /* text.blank: the emphasis word starts as an empty accent blank, then drops onto it. */
       .head em.blank .fillw { display: inline-block; }
       .card .head em.blank .ul { transform: scaleX(1); background: var(--accent); height: 0.1em; bottom: -0.04em; box-shadow: 0 1px calc(var(--unit) * 0.8) rgba(0, 0, 0, 0.45); }
@@ -2688,6 +2708,62 @@
           tl.fromTo(pr, { p: 0 }, { p: 1, duration: e - a, ease: "power1.inOut", immediateRender: false, onUpdate: () => setL(pr.p) }, a);
           tl.set(w, { filter: "none" }, e + 0.01);
         };
+        // transition.fold: a paper fold. Over ~0.62 s before the beat the old picture folds in half like a printed sheet:
+        // its bottom half lifts on the middle crease and folds up over the top half (in perspective, darkening as it turns;
+        // past upright it shows the cream back of the paper), then the folded half-sheet flies up out of frame, uncovering
+        // the new picture, which comes out of the fold's shadow. The flap is a background copy of the old photo that follows
+        // its own drift every frame. Only after a plain photo shot (its picture is shown as is, not a clip).
+        const foldIn = b.transition === "fold" && !first && prevMedia && media && prevMedia.tagName === "IMG" && ["drift", "macro", "snap", "iris", "spotlight", "catcut"].includes(recipeOf(B[i - 1], i - 1));
+        const fold = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const top = document.createElement("div");
+          top.className = "layer";
+          prevMedia.parentNode.insertBefore(top, prevMedia);
+          top.appendChild(prevMedia);
+          const flap = document.createElement("div");
+          flap.className = "layer";
+          top.parentNode.insertBefore(flap, top.nextSibling);
+          const copy = document.createElement("div");
+          Object.assign(copy.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + (prevMedia.getAttribute("src") || "") + "\")", backgroundSize: "cover", backgroundPosition: prevMedia.style.objectPosition || "50% 50%", transformOrigin: "50% 50%" });
+          const back = document.createElement("div");
+          Object.assign(back.style, { position: "absolute", inset: "0", background: "linear-gradient(180deg, #efe4d0 50%, #f8f1e4 100%)", opacity: "0" });
+          flap.appendChild(copy);
+          flap.appendChild(back);
+          const P = (2.4 * H).toFixed(0);
+          const a = Math.max(mStart + 0.01, t0 - 0.62);
+          const span = t0 - a;
+          const sm = (x) => x * x * (3 - 2 * x);
+          const pose = (p) => {
+            if (p <= 0.0001) {
+              top.style.clipPath = "none";
+              top.style.transform = "none";
+              flap.style.transform = "none";
+              return;
+            }
+            const f = sm(Math.min(1, Math.max(0, p / 0.62)));
+            const g = Math.min(1, Math.max(0, (p - 0.56) / 0.44));
+            const rot = 180 * f;
+            const y = -0.62 * H * g * g;
+            top.style.clipPath = "inset(0 0 50% 0)";
+            top.style.transform = "translateY(" + y.toFixed(1) + "px)";
+            flap.style.clipPath = "inset(50% 0 0 0)";
+            flap.style.transform = "translateY(" + y.toFixed(1) + "px) perspective(" + P + "px) rotateX(" + rot.toFixed(2) + "deg)";
+            copy.style.transform = prevMedia.style.transform;
+            copy.style.filter = "brightness(" + (1 - 0.45 * Math.min(1, rot / 90)).toFixed(3) + ")";
+            back.style.opacity = rot > 90 ? "1" : "0";
+            back.style.filter = "brightness(" + (0.62 + 0.38 * Math.max(0, (rot - 90) / 90)).toFixed(3) + ")";
+          };
+          const pr = { p: 0 };
+          tl.set([top, flap], { zIndex: 3 }, a);
+          tl.set(flap, { opacity: 1 }, a);
+          tl.set(node, { opacity: 1, filter: "brightness(0.5)" }, a);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: span, ease: "none", immediateRender: false, onUpdate: () => pose(pr.p) }, a);
+          tl.to(node, { filter: "brightness(1)", duration: span + 0.3, ease: "power1.inOut" }, a);
+          tl.set(flap, { opacity: 0 }, t0 + 0.01);
+          tl.set(top, { zIndex: "auto", clipPath: "none", transform: "none" }, t0 + 0.01);
+          gsap.set(flap, { opacity: 0 });
+        };
         const leak = (node) => {
           const lk = document.createElement("div");
           lk.className = "leak";
@@ -2738,6 +2814,7 @@
           if (swingIn) return swing(node);
           if (pixelIn) return pixel(node);
           if (lumaIn) return luma(node);
+          if (foldIn) return fold(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -2760,6 +2837,7 @@
           if (swingIn) return swing(node);
           if (pixelIn) return pixel(node);
           if (lumaIn) return luma(node);
+          if (foldIn) return fold(node);
           if (burnIn) return burn(node);
           if (switchIn) return tvswitch(node);
           if (peelIn) return peel(node);
@@ -4265,7 +4343,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -4553,6 +4631,8 @@
         const shine = b.textFx === "shine" && i !== 0 && !typed && !stack;
         // text.track: the same letter spans; the line tracks in like a film title (letters close in from wide spacing).
         const track = b.textFx === "track" && i !== 0 && !typed && !stack;
+        // text.block: an accent block wipes across each word and off again, leaving the word behind it.
+        const block = b.textFx === "block" && i !== 0 && !typed && !stack;
         if (wave || shine || track) {
           h.querySelectorAll(".wd, .wd em").forEach((wd) => {
             Array.from(wd.childNodes).forEach((n) => {
@@ -4708,6 +4788,26 @@
             const pr = { p: 0 };
             tl.fromTo(pr, { p: 0 }, { p: 1, duration: 1.5, ease: "expo.out", immediateRender: false, onUpdate: () => place(pr.p) }, w0);
             tl.set(mks, { overflow: "hidden" }, w0 + 1.52);
+          } else if (block && !split) {
+            // text.block: a block reveal. Word by word (0.09 s apart), an accent block wipes in across the word from the left
+            // (0.26 s, power3.out), the word appears under it, and the block wipes off to the right (0.22 s, power2.in),
+            // leaving the word; the emphasis word's block is a deeper accent. The line is whole ~0.5 s after its last word starts.
+            const mks = Array.from(c.querySelectorAll(".head:not(.fillin) .mask"));
+            mks.forEach((m, k) => {
+              const wd = m.querySelector(".wd");
+              if (!wd) return;
+              const bk = document.createElement("i");
+              bk.className = "blk";
+              if (wd.querySelector("em") || wd.tagName === "EM") bk.style.background = darker(S.brand.accent, 0.35);
+              m.classList.add("hasblk");
+              m.appendChild(bk);
+              gsap.set(wd, { opacity: 0, yPercent: 0 });
+              const a0 = w0 + k * 0.09;
+              tl.fromTo(bk, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.26, ease: "power3.out", immediateRender: false }, a0);
+              tl.set(wd, { opacity: 1 }, a0 + 0.26);
+              tl.set(bk, { transformOrigin: "100% 50%" }, a0 + 0.27);
+              tl.to(bk, { scaleX: 0, duration: 0.22, ease: "power2.in" }, a0 + 0.3);
+            });
           } else if (typed) {
             // ~0.035 s a letter (0.06 s between words); the caret rides the newest letter, then blinks twice and goes.
             const chs = Array.from(c.querySelectorAll(".ch"));
@@ -5591,10 +5691,12 @@
       // accent and blinks twice as the picture goes sharp; it holds a moment and leaves. Detail must sit at 30-70% height,
       // 15-85% across; never on the first beat.
       B.forEach((b, i) => {
-        if (!b.focus || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
+        if (!b.focus || i === 0 || i === endIdx || b.start >= endAt || b.seconds < 3.2) return;
         const r = recipeOf(b, i);
         const pic = el("bi" + i);
         if (!pic || !["drift", "macro", "catcut", "loopcut", "stagecut", "encorecut", "quotecut", "spotlight"].includes(r)) return;
+        // The lock lands 1.15 s in and holds 1.1 s, all before the picture starts to leave (so the beat needs ≥ 3.2 s).
+        if (b.start + 1.15 + 1.1 > leaveAt(i)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -6115,6 +6217,229 @@
             tl.fromTo(l.d, { opacity: 0.45 }, { opacity: 1, duration: h, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, c0);
           }
         });
+      });
+
+      // overlay.lights: b.lights = true. A string of fairy lights drapes along the very top of the frame in three soft swags
+      // (sag 6.5 units, bulbs no lower than ~11 units, so the headline from 14 units down stays clear): the dark wire draws
+      // across from the left (SVG stroke, 0.7 s), each bulb lights as the wire reaches it (a quick warm pop) and then the
+      // bulbs twinkle on fixed seeded offsets (warm white and the brand accent), while the string breathes a little. It
+      // fades out (ease-in) before the shot leaves. Only on steady photo shots ≥ 2.4 s; never under a pinned or stacked card.
+      B.forEach((b, i) => {
+        if (!b.lights || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
+        const r = recipeOf(b, i);
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "miniature"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0 : b.start + 0.2;
+        const out = Math.max(at + 1.9, Math.min(t1, leaveAt(i) + 0.3) - 0.35);
+        const rnd = (n) => {
+          const x = Math.sin(n * 61.17 + (i + 1) * 5.31) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "lights");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        // Three swags hung from four points just above the frame edge.
+        const y0 = 0.6 * u;
+        const sag = 6.5 * u;
+        const xs = [-0.02 * W, 0.32 * W, 0.67 * W, 1.02 * W];
+        let d = "";
+        const pts = [];
+        for (let s = 0; s < 3; s++) {
+          const xa = xs[s];
+          const xb = xs[s + 1];
+          d += (s === 0 ? "M " + xa.toFixed(1) + " " + y0.toFixed(1) : "") + " Q " + ((xa + xb) / 2).toFixed(1) + " " + (y0 + 2 * sag).toFixed(1) + " " + xb.toFixed(1) + " " + y0.toFixed(1);
+          for (let k = 1; k <= 5; k++) {
+            const t = k / 6;
+            pts.push({ x: xa + t * (xb - xa), y: y0 + sag * 4 * t * (1 - t), slope: (sag * 4 * (1 - 2 * t)) / (xb - xa) });
+          }
+        }
+        const wire = document.createElementNS(NS, "path");
+        wire.setAttribute("d", d);
+        wire.setAttribute("fill", "none");
+        wire.setAttribute("stroke", "#2a2620");
+        wire.setAttribute("stroke-width", (0.42 * u).toFixed(2));
+        wire.setAttribute("stroke-linecap", "round");
+        const len = (W * 1.04) * 1.08;
+        wire.setAttribute("stroke-dasharray", len.toFixed(0));
+        svg.appendChild(wire);
+        const warm = "#fff1d6";
+        const acc = S.brand.accent;
+        const glowG = document.createElementNS(NS, "g");
+        const bulbG = document.createElementNS(NS, "g");
+        svg.appendChild(glowG);
+        svg.appendChild(bulbG);
+        const defs = document.createElementNS(NS, "defs");
+        const mkGrad = (id, col) => {
+          const g = document.createElementNS(NS, "radialGradient");
+          g.setAttribute("id", id);
+          [["0%", 0.85], ["35%", 0.4], ["100%", 0]].forEach((q) => {
+            const st = document.createElementNS(NS, "stop");
+            st.setAttribute("offset", q[0]);
+            st.setAttribute("stop-color", col);
+            st.setAttribute("stop-opacity", String(q[1]));
+            g.appendChild(st);
+          });
+          defs.appendChild(g);
+        };
+        mkGrad("lgw" + i, warm);
+        mkGrad("lga" + i, acc);
+        svg.appendChild(defs);
+        const bulbs = pts.map((p, k) => {
+          const col = k % 3 === 1 ? acc : warm;
+          const ang = Math.atan(p.slope) * (180 / Math.PI);
+          // A short dark cap on the wire and a bulb hanging under it (tilted with the wire).
+          const g = document.createElementNS(NS, "g");
+          g.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ") rotate(" + (ang * 0.6).toFixed(1) + ")");
+          const cap = document.createElementNS(NS, "rect");
+          [["x", -0.55 * u], ["y", -0.2 * u], ["width", 1.1 * u], ["height", 1.2 * u], ["rx", 0.2 * u], ["fill", "#2a2620"]].forEach((q) => cap.setAttribute(q[0], String(q[1])));
+          const bulb = document.createElementNS(NS, "ellipse");
+          [["cx", 0], ["cy", 2.3 * u], ["rx", 1.05 * u], ["ry", 1.6 * u], ["fill", col], ["opacity", "0.35"]].forEach((q) => bulb.setAttribute(q[0], String(q[1])));
+          g.appendChild(cap);
+          g.appendChild(bulb);
+          bulbG.appendChild(g);
+          const glow = document.createElementNS(NS, "circle");
+          [["cx", p.x], ["cy", p.y + 2.3 * u], ["r", 4.4 * u], ["fill", "url(#" + (col === acc ? "lga" : "lgw") + i + ")"], ["opacity", "0"]].forEach((q) => glow.setAttribute(q[0], String(q[1])));
+          glowG.appendChild(glow);
+          return { bulb, glow, on: at + 0.08 + ((p.x + 0.02 * W) / (1.04 * W)) * 0.7, per: 1.1 + rnd(k * 7 + 1) * 1.3, off: rnd(k * 11 + 2) * 1.1 };
+        });
+        el("fx").appendChild(svg);
+        tl.set(svg, { opacity: 1 }, at);
+        tl.fromTo(wire, { attr: { "stroke-dashoffset": len } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power2.out", immediateRender: false }, at);
+        if (i === 0) tl.set(wire, { attr: { "stroke-dashoffset": 0 } }, 0);
+        // The whole string breathes: a slow sway of a few pixels.
+        tl.fromTo(svg, { y: 0 }, { y: 0.5 * u, duration: Math.max(0.6, (out - at) / 2), ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, at);
+        bulbs.forEach((l) => {
+          const on = i === 0 ? 0 : l.on;
+          tl.fromTo(l.bulb, { attr: { opacity: 0.35 } }, { attr: { opacity: 1 }, duration: 0.12, ease: "power2.out", immediateRender: false }, on);
+          tl.fromTo(l.glow, { attr: { opacity: 0 } }, { attr: { opacity: 1 }, duration: 0.18, ease: "power2.out", immediateRender: false }, on);
+          for (let c0 = on + 0.3 + l.off; c0 + 0.3 < out; c0 += l.per) {
+            const h = Math.min(0.45, (out - c0) / 2);
+            tl.to(l.glow, { attr: { opacity: 0.45 }, duration: h, ease: "sine.inOut", yoyo: true, repeat: 1 }, c0);
+          }
+        });
+        tl.to(svg, { opacity: 0, duration: 0.35, ease: OUT }, out - 0.35);
+      });
+
+      // overlay.shadows: b.shadows = true. Window light: soft shadows of a window frame (two mullions and a transom, seen at
+      // an angle) and a few plant leaves lie across the picture (multiply), with a faint warm light where the sun falls
+      // (screen). They fade in (0.8 s, sine.out), drift slowly as if the sun moved and the leaves sway, then fade out
+      // (0.4 s ease-in) before the shot leaves. Under the words; only on steady photo shots ≥ 2.6 s.
+      B.forEach((b, i) => {
+        if (!b.shadows || i === endIdx || b.start >= endAt || b.seconds < 2.6) return;
+        const r = recipeOf(b, i);
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0 : b.start + 0.1;
+        const out = Math.max(at + 2.0, Math.min(t1, leaveAt(i) + 0.35) - 0.4);
+        const side = i % 2 ? -1 : 1;
+        const D = "rgba(58, 40, 26, 0.5)";
+        const gobo = document.createElement("div");
+        gobo.className = "gobo";
+        // The window frame: two vertical bars and a cross bar, slanted like light coming in low from one side.
+        gobo.style.backgroundImage = [
+          "linear-gradient(90deg, transparent 0%, transparent 33%, " + D + " 33%, " + D + " 36.5%, transparent 36.5%, transparent 63%, " + D + " 63%, " + D + " 66.5%, transparent 66.5%)",
+          "linear-gradient(0deg, transparent 0%, transparent 46%, " + D + " 46%, " + D + " 49.5%, transparent 49.5%)",
+          "linear-gradient(90deg, " + D + " 0%, " + D + " 9%, transparent 9%, transparent 91%, " + D + " 91%, " + D + " 100%)",
+        ].join(", ");
+        gobo.style.filter = "blur(" + (1.6 * u).toFixed(1) + "px)";
+        gobo.style.transformOrigin = "50% 50%";
+        // A few leaves of a window plant, as soft dark ovals clustered in one top corner.
+        const leaves = document.createElement("div");
+        Object.assign(leaves.style, { position: "absolute", left: side > 0 ? "62%" : "8%", top: "18%", width: "30%", height: "34%" });
+        [[10, 12, 30, 12, -35], [34, 4, 26, 11, 20], [48, 30, 30, 12, -60], [18, 42, 24, 10, 40], [58, 58, 26, 10, -20], [30, 70, 22, 9, 65]].forEach((q) => {
+          const lf = document.createElement("i");
+          Object.assign(lf.style, { left: q[0] + "%", top: q[1] + "%", width: q[2] + "%", height: q[3] + "%", borderRadius: "50%", background: "rgba(48, 34, 22, 0.55)", transform: "rotate(" + q[4] * side + "deg)" });
+          leaves.appendChild(lf);
+        });
+        gobo.appendChild(leaves);
+        const light = document.createElement("div");
+        light.className = "gobolight";
+        light.style.background = "radial-gradient(ellipse 46% 34% at " + (side > 0 ? 40 : 60) + "% 56%, rgba(255, 214, 160, 0.34) 0%, rgba(255, 214, 160, 0) 100%)";
+        el("fx").appendChild(light);
+        el("fx").appendChild(gobo);
+        const ang = side * 14;
+        tl.fromTo(gobo, { opacity: 0, skewX: -ang, rotation: side * -9, x: 0, scale: 1.04 }, { opacity: 0.8, duration: 0.8, ease: "sine.out", immediateRender: i === 0 }, at);
+        tl.fromTo(light, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.out", immediateRender: false }, at);
+        tl.to(gobo, { x: side * 3.2 * u, scale: 1.0, duration: Math.max(0.6, out - at), ease: "none" }, at);
+        tl.fromTo(leaves, { rotation: 0 }, { rotation: side * 2.6, duration: Math.max(0.5, (out - at) / 2), ease: "sine.inOut", yoyo: true, repeat: 1, transformOrigin: side > 0 ? "100% 0%" : "0% 0%", immediateRender: false }, at);
+        tl.to([gobo, light], { opacity: 0, duration: 0.4, ease: OUT }, out - 0.4);
+      });
+
+      // text.gifttag: b.giftTag = "<short line>" (≤ 18 characters, the owner's own words: who it's for, what's inside).
+      // A cream paper gift tag hangs on an accent string from a small pin just under the headline zone (33% height, 39% on
+      // square/wide, 62% across): it drops in from the pin and swings like a pendulum that settles (damped, about two
+      // visible swings), then sways gently while it is read, and lifts away (ease-in) before the picture leaves. The line
+      // sits on the tag in the heading font. Once per beat, on photo beats ≥ 2.8 s. The template adds no words of its own.
+      B.forEach((b, i) => {
+        const txt = typeof b.giftTag === "string" ? b.giftTag.trim() : "";
+        if (!txt || txt.length > 18 || i === endIdx || b.start >= endAt || b.seconds < 3) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "split", "pip", "statement", "gallery", "droste"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const end = Math.min(t1, leaveAt(i) + 0.3) - 0.3;
+        const at = i === 0 ? 0 : t0 + 0.35;
+        if (end - at < 1.8) return;
+        const L = (wide ? 6 : 8) * u;
+        const tag = document.createElement("div");
+        tag.className = "gtag";
+        Object.assign(tag.style, { left: (0.62 * W).toFixed(0) + "px", top: (wide ? 0.39 : 0.33) * H + "px" });
+        const sw = document.createElement("div");
+        sw.className = "gswing";
+        const str = document.createElement("i");
+        str.className = "gstr";
+        Object.assign(str.style, { height: L + 1.6 * u + "px" });
+        const card = document.createElement("div");
+        card.className = "gcard";
+        card.style.top = L + "px";
+        const hole = document.createElement("i");
+        hole.className = "ghole";
+        const tx = document.createElement("div");
+        tx.className = "gtx";
+        tx.textContent = txt;
+        if (txt.length > 9) {
+          tx.style.fontSize = "calc(var(--unit) * 4.6)";
+          tx.style.whiteSpace = "normal";
+        }
+        card.appendChild(hole);
+        card.appendChild(tx);
+        sw.appendChild(str);
+        sw.appendChild(card);
+        const pin = document.createElement("i");
+        pin.className = "gpin";
+        const drop = document.createElement("div");
+        drop.className = "gdrop";
+        drop.appendChild(sw);
+        tag.appendChild(drop);
+        tag.appendChild(pin);
+        el("cards").appendChild(tag);
+        // A damped pendulum: theta = A e^(-z w t) cos(w t), then a gentle idle sway.
+        const A = 13;
+        const w = (2 * Math.PI) / 0.95;
+        const z = 0.3;
+        const swing = { t: 0 };
+        const SET = 2.2;
+        const pose = () => {
+          const t = swing.t;
+          const th = t < SET ? A * Math.exp(-z * w * t) * Math.cos(w * t) : 0;
+          const idle = Math.sin((t - SET) * 1.9) * 1.1 * Math.min(1, Math.max(0, (t - SET + 0.6) / 0.6));
+          sw.style.transform = "rotate(" + (th + (t > SET - 0.6 ? idle : 0)).toFixed(3) + "deg)";
+        };
+        tl.set(tag, { opacity: 1 }, at);
+        tl.fromTo(drop, { y: -4 * u, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, at);
+        tl.fromTo(swing, { t: 0 }, { t: Math.max(0.5, end - at), duration: Math.max(0.5, end - at), ease: "none", immediateRender: false, onUpdate: pose }, at);
+        tl.to(tag, { y: -6 * u, opacity: 0, duration: 0.3, ease: "power2.in" }, end - 0.3);
       });
 
       // overlay.marquee: b.marquee = "<short line>". A slow tilted accent band runs across the lower middle of the frame
