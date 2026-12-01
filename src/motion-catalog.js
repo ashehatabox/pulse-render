@@ -743,6 +743,41 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 9 },
     added: "2026-12-01",
   }),
+  base("transition.pass", "Lens pass", "transition", "lively", ["bold", "editorial", "playful"], ["product", "people", "detail"], { transition: "pass" }, {
+    safe: "b.transition = \"pass\" on any picture beat after the first (works after any shot). The camera stays locked: a soft, dark, out-of-focus body in the brand ground (like an arm or a coat sweeping close past the lens; rounded, heavily blurred, a slight tilt) crosses the frame left to right in ~0.6 s, covering it completely on the beat; the old picture darkens as it comes, the new one is swapped in under the cover and uncovered in its own framing, coming out of the shadow (0.55 s). Nothing moves the pictures themselves, so it suits two photos framed alike (same product, same spot). Once or twice a video.",
+    source: "The 'outfit change' / cover transition trend in Reels (Later, Instagram Reels trends, Nov 13 2026: camera locked in one spot, one simple movement swaps the look; https://www.later.com/blog/instagram-reels-trends) and the hand/body-swipe cover cuts in CapCut / Edits — idea only, no footage. Code is our own (one blurred gradient body in #wipes + brightness on the pictures).",
+    differsFrom: "transition.whip — whip pans both pictures sideways on one blurred strip; the lens pass keeps the camera and both pictures still and only a dark out-of-focus body crosses in front (unlike transition.skew-wipe or transition.bars, there are no hard-edged brand panels, and unlike transition.blackout the frame is covered by a moving shape, not a dip).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("transition.frost", "Frosted window", "transition", "calm", ["editorial", "cinematic", "minimal"], ["product", "place", "detail"], { transition: "frost" }, {
+    safe: "b.transition = \"frost\" on any picture beat after the first (works after any shot). Over ~0.5 s before the beat frost creeps in over the old picture from the corners and edges along an uneven, crystalline front (seeded noise + distance from the middle) while the picture behind blurs, until the frame is iced over; the new picture is swapped in under the ice and the frost clears from the middle outwards (0.72 s, power2.out), like a breath on a cold window; the new photo sharpens as it clears and the headline waits ~0.45 s longer so it lands on a clear frame. The ice is the brand's ink colour with a cool tint and its own fine grain. For winter / December posts; once a video.",
+    source: "Frost / freeze transitions and 'frosted window' winter edits in CapCut and Edits seasonal effects and December Reels templates (frost grows over the clip, a wipe clears it) — idea only. Code is our own (an SVG filter: two feTurbulence fields, a radial distance map and a moving alpha threshold).",
+    differsFrom: "transition.luma — luma lets the new picture burn through by its brightness; the frost covers the old picture with an ice layer from the edges in and clears it from the middle out (unlike transition.ink or transition.burn, the cover is a translucent frost texture that comes and goes on both sides of the beat, not an edge that eats the old picture; unlike style.festive's snow, it is a one-off transition, not falling flakes).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 9, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("text.glass", "Frosted glass pane", "text", "calm", ["minimal", "editorial", "cinematic"], ["text", "product"], { textFx: "glass" }, {
+    safe: "b.textFx = \"glass\" on a headline over a picture (not the first beat, not statement cards, not on the zine/scrapbook/pastel/retro styles). A frosted-glass pane (backdrop blur of the photo behind, a little darker, a light rim, soft shadow, rounded) slides up and clears into place just before the words (0.5 s, power3.out), the line lands on it as usual, and one sheen of light crosses the pane after the line has landed (1 s); the pane leaves with the card. Helps a line read over a busy or bright photo without a solid block. One or two lines.",
+    source: "Glass / frosted text backgrounds in current Edits and Canva text styles and 'glassmorphism' Reels title templates — idea only. Code is our own (a backdrop-filter pane + a gradient sheen).",
+    differsFrom: "text.highlight — highlight paints a solid marker stroke behind the emphasis word; the glass pane sits behind the whole line and shows the photo through it, blurred (unlike text.block, nothing wipes over the words, and unlike overlay.shade it is a small rounded pane, not a frame-wide gradient).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("shot.dolly", "Dolly zoom (vertigo)", "shot", "lively", ["cinematic", "bold"], ["product", "place"], { recipe: "dolly" }, {
+    safe: "b.recipe = \"dolly\" on a photo beat ≥ 2.4 s where the product stands clear of its background (a cut-out is made automatically from the photo, like the parallax lift; no clear subject → a drift). The photo and its cut-out start aligned and close (1.4x on the focus point); after 0.4 s the room falls away behind the product (the photo pulls back to 1.04x, power2.inOut) while the product itself keeps its size, so the space around it seems to stretch; 0.5 s before the shot leaves the product catches up with the room (0.42 s, power2.in) and the cut-out is dropped once both match. Set focusX/Y on the product. Once a video.",
+    source: "The classic dolly-zoom / 'vertigo' camera move as used in product and food Reels and CapCut 3D zoom presets — idea only. Code is our own (two scale tweens on the photo and its own cut-out).",
+    differsFrom: "shot.parallax — parallax drifts the cut-out and the photo slightly apart so the product floats nearer; the dolly zoom holds the product's size while the room behind it pulls far back, the vertigo stretch (unlike shot.macro, which pulls back on everything together, here product and room move against each other).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 9 },
+    added: "2026-12-01",
+  }),
+  base("shot.puzzle", "Jigsaw assemble", "shot", "lively", ["playful", "editorial"], ["product", "detail"], { recipe: "puzzle" }, {
+    safe: "b.recipe = \"puzzle\" on a photo beat ≥ 3.4 s, not the first beat (frame 0 must be a picture). A hard cut to the brand ground; the photo's jigsaw pieces (3x4 on tall frames, 3x3 square, 4x3 wide, real interlocking tabs, seeded) fly in from around the frame with a small spin and a soft shadow, staggered, and land in place (0.6 s each, power3.out); the piece holding the focus point drops in last from above with a small overshoot (0.55 s, back.out). The seam shadows fade, the finished photo takes over and pushes in slowly; the headline waits 1.7 s. Set focusX/Y on the product so it is the last piece. Once a video.",
+    source: "Puzzle-piece photo reveals in Canva and CapCut animation templates and 'the last piece' product reveal posts — idea only. Code is our own (per-piece clip-path polygons traced from shared seeded tab edges).",
+    differsFrom: "transition.tiles — tiles flips a square mosaic from one picture to the next; the puzzle builds one photo from interlocking pieces that fly in from outside the frame onto the brand ground, the product's piece last (unlike template.dump, the pieces are parts of one photo, not separate prints).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 9 },
+    added: "2026-12-01",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

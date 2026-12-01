@@ -145,6 +145,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.textFx === "echo"/);
   assert.match(director, /b\.ribbon/);
   assert.match(director, /bauhaus: \{/);
+  assert.match(director, /b\.transition === "pass"/);
+  assert.match(director, /b\.transition === "frost"/);
+  assert.match(director, /b\.textFx === "glass"/);
+  assert.match(director, /b\.recipe === "dolly"/);
+  assert.match(director, /b\.recipe === "puzzle"/);
 });
 
 test("director template stays deterministic", () => {
