@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 176,
+ "count": 181,
  "items": [
   {
    "id": "shot.macro",
@@ -4650,7 +4650,7 @@
    "use": {
     "badge": "<short line>"
    },
-   "safe": "b.badge = a short true line in the owner's words (≤ 22 characters: \"Baked fresh daily\", \"Hand made\") on a photo beat ≥ 2.4 s (not grid, split, tree, pip, equation, puzzle, intro, gallery or brand-card beats). A round badge — a dark disc with an accent rim, the line set round its edge in caps (twice when ≤ 12 characters, once otherwise; the size fits the circle) and a small accent disc with a four-point star in the middle — spins in on the right at ~56% height (60% square/wide; scale 0.35 → 1 with a quarter turn, 0.65 s, back.out(1.3)); the ring of words then turns slowly and steadily (20°/s, linear) while the centre stays still, and it shrinks away (ease-in) before the shot leaves. Once a video.",
+   "safe": "b.badge = a short true line in the owner's words (≤ 22 characters: \"Baked fresh daily\", \"Hand made\") on a photo beat ≥ 3 s (2.4 s only when the next shot is a hard cut — audit run 28) (not grid, split, tree, pip, equation, puzzle, intro, gallery or brand-card beats). A round badge — a dark disc with an accent rim, the line set round its edge in caps (twice when ≤ 12 characters, once otherwise; the size fits the circle) and a small accent disc with a four-point star in the middle — spins in on the right at ~56% height (60% square/wide; scale 0.35 → 1 with a quarter turn, 0.65 s, back.out(1.3)); the ring of words then turns slowly and steadily (20°/s, linear) while the centre stays still, and it shrinks away (ease-in) before the shot leaves. Once a video.",
    "source": "Rotating circular text badges ('spinning text' stickers and Canva circle-text animations used on shop Reels and Stories; evergreen, run 24) — idea only, no sticker copied. Code is our own (SVG textPath with a fixed textLength).",
    "differsFrom": "overlay.marquee — marquee runs the line along a straight tilted band across the frame; badge sets it round a small disc that turns in place (unlike text.circle, which draws a hand-drawn ring round a headline word, the words themselves form the circle).",
    "scores": {
@@ -4990,7 +4990,7 @@
    "use": {
     "flare": true
    },
-   "safe": "b.flare = true on a photo beat ≥ 2.4 s; once or twice a video. As if the light sits just off the left edge at mid-height: a long thin horizontal streak across the whole frame (warm white core, accent glow) at ~55% height, a soft bloom at the source and four ghost discs and rings along the line through the frame's centre. While the shot holds the source slides in from the edge (sine.inOut, to 22% across) and the ghosts swing the other way; the bloom breathes slightly. Screen blend, under the words; fades in 0.7 s and out 0.35 s (ease-in) before the shot leaves. Best on mid or dark photos (it nearly vanishes on white ones); not on grids, splits or statement cards.",
+   "safe": "b.flare = true on a photo beat ≥ 2.6 s (audit run 28: 2.4 s vanished before a dissolve); once or twice a video. As if the light sits just off the left edge at mid-height: a long thin horizontal streak across the whole frame (warm white core, accent glow) at ~55% height, a soft bloom at the source and four ghost discs and rings along the line through the frame's centre. While the shot holds the source slides in from the edge (sine.inOut, to 22% across) and the ghosts swing the other way; the bloom breathes slightly. Screen blend, under the words; fades in 0.7 s and out 0.35 s (ease-in) before the shot leaves. Best on mid or dark photos (it nearly vanishes on white ones); not on grids, splits or statement cards.",
    "source": "Cinematic / anamorphic flare effects in Instagram Edits and CapCut effect packs (run 26) — idea only. Code is our own (plain gradient divs moved by one progress tween).",
    "differsFrom": "transition.leak — leak is a warm colour wash that covers the cut between two pictures; flare is a held anamorphic streak with ghosts that moves across one shot like a lens catching the light (unlike overlay.glow's accent glow, overlay.bokeh's drifting circles or overlay.sweep's light masked to the product).",
    "scores": {
@@ -5120,7 +5120,7 @@
      }
     ]
    },
-   "safe": "b.credits = [{ role: \"Baked by\", name: \"Maya\" }, ...] — 2–3 pairs of the owner's real people, places or suppliers (never invented); role ≤ 18 characters, name ≤ 22. On a beat of ≈ 5 s for two pairs (≈ 7 s for three); pairs that don't fit are dropped, and with fewer than two nothing shows. Not with a badge, pin, poll, checklist, receipt, definition, chips or measure on the same beat. Film opening-credit style, centred a little below the middle (55% portrait, 60% square/wide) on a soft dark scrim: the small spaced accent role line fades up (0.5 s power3.out), the big name rises out of its mask and sharpens (0.7 s expo.out); each pair holds to be read and leaves (0.3 s ease-in) as the next starts.",
+   "safe": "b.credits = [{ role: \"Baked by\", name: \"Maya\" }, ...] — 2–3 pairs of the owner's real people, places or suppliers (never invented); role ≤ 18 characters, name ≤ 22. On a beat of ≈ 5.4 s for two pairs (≈ 7.4 s for three; audit run 28: 5 s dropped to one pair before a dissolve); pairs that don't fit are dropped, and with fewer than two nothing shows. Not with a badge, pin, poll, checklist, receipt, definition, chips or measure on the same beat. Film opening-credit style, centred a little below the middle (55% portrait, 60% square/wide) on a soft dark scrim: the small spaced accent role line fades up (0.5 s power3.out), the big name rises out of its mask and sharpens (0.7 s expo.out); each pair holds to be read and leaves (0.3 s ease-in) as the next starts.",
    "source": "The 'movie opening credits' Reels format (\"directed by / starring\" over everyday shots), common in CapCut / Edits title templates (run 27) — idea only. Code is our own.",
    "differsFrom": "text.kicker-fade — a kicker is one small label above each headline; credits run a sequence of role + name pairs in one spot, each replacing the last like film titles (unlike shot.stack / text.stack's piled big words or text.receipt's itemised list).",
    "scores": {
@@ -5150,7 +5150,7 @@
    "use": {
     "measure": "<real size>"
    },
-   "safe": "b.measure = \"24 cm\" (≤ 12 characters, the owner's real size — never guessed) on a photo beat ≥ 3.4 s; optional b.measureAt = { x1, x2, y } (0–1 of the frame) to place it exactly, otherwise the focus ± 22% of the width, just under the subject (36–66% height). Like a maker's drawing: the two end ticks grow (0.3 s back.out(1.6)), the line draws out from the middle to both ticks (0.55 s expo.out), small arrowheads pop at the ends and the size rises in an accent label over the middle (0.45 s power3.out). Holds to be read, fades out (0.3 s ease-in) before the shot leaves. Under the words; not on grids, splits or statement cards.",
+   "safe": "b.measure = \"24 cm\" (≤ 12 characters, the owner's real size — never guessed) on a photo beat ≥ 3.6 s (audit run 28: 3.4 s vanished before a dissolve); optional b.measureAt = { x1, x2, y } (0–1 of the frame) to place it exactly, otherwise the focus ± 22% of the width, just under the subject (36–66% height). Like a maker's drawing: the two end ticks grow (0.3 s back.out(1.6)), the line draws out from the middle to both ticks (0.55 s expo.out), small arrowheads pop at the ends and the size rises in an accent label over the middle (0.45 s power3.out). Holds to be read, fades out (0.3 s ease-in) before the shot leaves. Under the words; not on grids, splits or statement cards.",
    "source": "Size-reference / 'actual size' product posts and dimension-annotation templates in Canva and CapCut (run 27) — idea only. Code is our own (SVG stroke draw).",
    "differsFrom": "overlay.callout — a callout is a label on a leader line pointing at one point; measure spans two points with end ticks and arrowheads and shows a size (unlike overlay.arrow's doodle arrow or text.chips' tag row).",
    "scores": {
@@ -5189,6 +5189,161 @@
     "brand": 9,
     "originality": 8,
     "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.smoke",
+   "name": "Smoke billow",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "smoke"
+   },
+   "safe": "b.transition = \"smoke\" on a photo beat (not the first); works after any shot. Over ~0.55 s before the beat a soft, churning smoke in the brand's ground colour (lighter wisps shaded in from the same noise) rises over the old picture from the bottom edge along a cloudy front until the frame is filled; the new picture is swapped in under it on the beat and the smoke thins and drifts up off the top (~0.85 s, power2.inOut), uncovering the new photo from the bottom up while it brightens from 72%. The noise scrolls upwards the whole time, so it billows. The headline waits 0.55 s for the top to clear. One SVG filter on a full-frame cover; at most twice a video.",
+   "source": "CapCut / Instagram Edits smoke and fog transition packs (evergreen editor effects, run 28) — idea only. Code is our own (SVG turbulence threshold, GSAP).",
+   "differsFrom": "transition.frost — frost is crisp white ice creeping in from the corners and clearing from the middle; smoke is a soft, dark, billowing cloud in the brand ground that rises from the bottom and drifts off the top (unlike transition.luma's brightness key or transition.ink's spreading ink).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.crop",
+   "name": "Crop-box reveal",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "crop"
+   },
+   "safe": "b.recipe = \"crop\" on a photo beat ≥ 2.6 s (else a drift). The \"behind the edit\" look: the photo opens inside a photo editor's crop box held tight on the subject (44% of the frame, the frame's shape; the rest dimmed to 32%, rule-of-thirds lines, thick white corner handles and small edge handles); after 0.4 s the handles are dragged out (0.95 s, power3.inOut) until the box takes in the whole frame, then the marks fade (0.3 s) and the shot carries on as a slow push. The headline lands after the crop opens (1.35 s in). The template adds no numbers or labels to the box.",
+   "source": "'Behind the edit' Reels that show the editor's crop box opening up, and CapCut / Edits crop-reveal templates (run 28) — idea only. Code is our own (SVG even-odd dim, GSAP).",
+   "differsFrom": "overlay.focus — focus is a camera autofocus square that hunts and locks while the picture blurs; crop is an editor's crop box whose handles drag out from a tight crop to the whole frame, with the outside dimmed (unlike shot.iris's circle opening or overlay.corners' fixed viewfinder).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.rays",
+   "name": "Light rays",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "rays": true
+   },
+   "safe": "b.rays = true on a steady photo shot ≥ 2.8 s (drift, macro, snap, crop, spotlight, mirror and pattern cuts). Soft shafts of warm light fall into the picture from a top corner (the side alternates by beat), as if through a high window: 9 + 6 seeded beams of different widths and strengths fanning from a point just above the frame and fading with distance, a soft glow at the source (screen blend, blurred). The two fans turn slowly against each other (±1.6° / ±1.3°, sine.inOut), so the beams shimmer and drift; in 0.9 s (sine.out), out 0.4 s (ease-in) before the shot leaves. Under the words. Best on mid or dark photos (screen light barely shows on white).",
+   "source": "CapCut / Edits 'light rays' and god-ray effects; window-light Reels of bakes and coffee (run 28) — idea only. Code is our own (seeded conic gradients, CSS mask, GSAP).",
+   "differsFrom": "overlay.shadows — shadows darken the picture with a window frame and leaves (multiply); rays add bright beams of light fanning from a corner (screen), and turn slowly (unlike overlay.flare's horizontal lens streak or transition.leak's drifting glow).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.calendar",
+   "name": "Tear-off calendar",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "calendar": {
+     "month": "<Dec>",
+     "day": "<6>",
+     "label": "<short line>"
+    }
+   },
+   "safe": "b.calendar = { month: \"Dec\", day: 6, label: \"Market day\" } — the owner's real date (month ≤ 4 letters, day 1–31; label optional, ≤ 14 characters, the owner's words) on a photo beat ≥ 3.7 s, not the first; not with a badge, pin, gift tag, seal or like. A small tear-off desk calendar (two binding rings, the month on an accent band, a big day number in the heading font, the label under it) drops in on the right just under the headline zone (33% height portrait, 50% square/wide; 0.5 s back.out) with a blank top sheet; 0.85 s later the sheet lifts at one corner and is torn off, turning and falling out of frame (0.7 s power2.in), leaving a torn stub under the rings and the owner's date. Holds; leaves with a small shrink (0.3 s ease-in). The template adds no dates of its own.",
+   "source": "December kick-off posts ('It's time' Christmas-season openers, Nuelink's December 2026 Instagram trends, https://blog.nuelink.com/trending-on-instagram-december-2026/) and tear-off calendar date reveals for markets and opening days (run 28) — idea only. Code is our own (DOM sheets, GSAP).",
+   "differsFrom": "template.advent — advent turns every shot into a door that swings open on a big number; calendar is one small desk calendar on a single shot whose top sheet is torn off to show the owner's date (unlike text.slot's rolling word or text.countdown's numbers).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "style.watercolour",
+   "name": "Watercolour wash",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "text"
+    ]
+   },
+   "use": {
+    "style": "watercolour"
+   },
+   "safe": "data.style = \"watercolour\". Every photo line sits on a hand-painted wash: a pale accent wash with softly bleeding edges, a darker dried-pigment band just inside the edge and blotchy thickness with a whisper of paper grain (one SVG filter stretched over the card). It blooms open like wet paint as the line arrives — spreading out from the left (scale 0.5 → 1, 0.9 s power2.out) while its edge bleeds wide and settles as it dries (displacement 28 → 9, 1.2 s); on the first frame it is already painted. Dark ink text floats in (sine.out), the stressed word in a deep accent (half the accent's brightness) with a soft brush underline. Dissolves, light grain.",
+   "source": "Watercolour Reels and Canva watercolour templates (evergreen hand-made look; queue item 'watercolour paper panels', run 28) — idea only. Code is our own (SVG displacement + edge filter, GSAP).",
+   "differsFrom": "style.pastel — pastel sets lines on a clean, rounded frosted panel; watercolour paints an organic wash with bleeding edges, pooled pigment and blotches that blooms open like wet paint (unlike style.scrapbook's torn paper strips or style.chalk's slate panel).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-12-01"
   }

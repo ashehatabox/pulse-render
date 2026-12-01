@@ -936,6 +936,29 @@
       .eqsym { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; line-height: 1; opacity: 0; }
       .lenspass { position: absolute; left: 0; opacity: 0; pointer-events: none; }
       .frostsvg { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+      /* transition.smoke: a billow of smoke in the brand's ground colour rises over the old picture and thins away off the top. */
+      .smokesvg { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+      /* style.watercolour: a hand-painted wash behind every photo line (ragged, bleeding edges, darker pigment rim). */
+      .style-watercolour .card:not(.solo) { left: calc(var(--unit) * 6); right: auto; max-width: calc(100% - var(--unit) * 12); padding: calc(var(--unit) * 3.6) calc(var(--unit) * 5.4) calc(var(--unit) * 4.2); isolation: isolate; }
+      .style-watercolour .card:not(.solo) .head { color: #2a1f18; text-shadow: none; }
+      .style-watercolour .card:not(.solo) .head em { color: var(--wc-em, #6b3f17); }
+      .style-watercolour .card:not(.solo) .head em .ul { background: var(--wc-em, #6b3f17); height: 0.11em; border-radius: 0.06em; rotate: -1.4deg; opacity: 0.55; }
+      .style-watercolour .card:not(.solo) .kicker { color: #4a3426; text-shadow: none; letter-spacing: 0.2em; }
+      .wcwash { position: absolute; left: calc(var(--unit) * -2.4); top: calc(var(--unit) * -2.2); width: calc(100% + var(--unit) * 4.8); height: calc(100% + var(--unit) * 4.4); z-index: -1; pointer-events: none; overflow: visible; }
+      /* shot.crop: a photo editor's crop box opening from a tight crop on the subject to the whole picture. */
+      .cropui { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+      .cropui svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      /* overlay.rays: soft shafts of light falling in from a top corner. */
+      .raysfx { position: absolute; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+      .raysrc { position: absolute; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+      /* text.calendar: a small tear-off desk calendar; the top sheet tears away to the owner's date. */
+      .calfx { position: absolute; z-index: 6; opacity: 0; pointer-events: none; filter: drop-shadow(0 calc(var(--unit) * 1.1) calc(var(--unit) * 1.8) rgba(0, 0, 0, 0.42)); }
+      .calfx .csheet { position: absolute; inset: 0; background: #f8f1e4; border-radius: calc(var(--unit) * 1.1); overflow: hidden; text-align: center; }
+      .calfx .cmon { position: absolute; left: 0; right: 0; top: 0; height: 27%; background: var(--accent); color: #2a1f18; font-family: var(--body); font-weight: 700; letter-spacing: 0.2em; display: flex; align-items: center; justify-content: center; }
+      .calfx .cday { position: absolute; left: 0; right: 0; top: 27%; height: 52%; display: flex; align-items: center; justify-content: center; color: #2a1f18; font-family: var(--head); line-height: 1; }
+      .calfx .clab { position: absolute; left: 6%; right: 6%; bottom: 6%; color: #6b4a33; font-family: var(--body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .calfx .cring { position: absolute; top: calc(var(--unit) * -1.3); width: calc(var(--unit) * 1.5); height: calc(var(--unit) * 3); border-radius: 999px; background: linear-gradient(90deg, #6d6256, #e9e1d4 45%, #8a7f72); z-index: 3; }
+      .calfx .cstub { position: absolute; left: 0; right: 0; top: 0; height: 9%; background: var(--accent); z-index: 2; opacity: 0; clip-path: polygon(0 0, 100% 0, 100% 62%, 94% 100%, 88% 58%, 81% 96%, 74% 60%, 67% 100%, 60% 55%, 53% 94%, 46% 58%, 39% 100%, 32% 62%, 25% 96%, 18% 56%, 11% 100%, 5% 60%, 0 92%); }
       .scanline { position: absolute; left: 0; right: 0; top: 0; opacity: 0; pointer-events: none; }
       .bau { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
       /* text.echo: outlined echoes of the line, thrown down the frame and pulled back in. */
@@ -1968,6 +1991,11 @@
         // (faint, under the words), accent crosshairs snap onto the grid around each photo's subject, a mono shot counter
         // ("01 / 05") rolls over in the top corner, and the kicker is set in mono between accent brackets. Dissolves, no grain.
         tech: { wipes: "none", every: 0, corners: false, grain: 0, letterbox: false, wordIn: "rise", ease: "expo.out", tech: true },
+        // style.watercolour: hand-painted; every photo line sits on a watercolour wash (a pale accent wash with ragged,
+        // bleeding edges and a darker pigment rim where the paint dried) that blooms open like wet paint as the words float in
+        // (the edges spread and settle, ~1 s), dark ink text, the stressed word in a deep accent with a soft brush underline.
+        // Dissolves, light paper grain.
+        watercolour: { wipes: "none", every: 0, corners: false, grain: 0.035, letterbox: false, wordIn: "float", ease: "sine.out", watercolour: true },
       };
       const STYLE = STYLES[data.style] ? data.style : "editorial";
       const SP = STYLES[STYLE];
@@ -1994,6 +2022,8 @@
         }
         set("--chalk-mask", "url(" + cv.toDataURL() + ")");
       }
+      // style.watercolour: the stressed word and its brush stroke in a deep accent (half as bright as the brand accent).
+      if (SP.watercolour) set("--wc-em", darker(S.brand.accent || "#d99a4e", 0.5));
       const IN = SP.ease;
       const OUT = "power3.in";
       const LAND = "back.out(1.15)";
@@ -2107,6 +2137,7 @@
         if (b.recipe === "puzzle") return el("bi" + i) && i !== 0 && b.seconds >= 3.4 ? "puzzle" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "fogwipe") return el("bi" + i) && b.seconds >= 2.8 ? "fogwipe" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "equation") return el("bi" + i) && el("bi" + i + "b") && el("bi" + i + "c") && i !== 0 && b.seconds >= 4.2 ? "equation" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "crop") return el("bi" + i) && b.seconds >= 2.6 ? "crop" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "reflect") return el("bi" + i) && b.seconds >= 2.6 ? "reflect" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "turntable") return el("bi" + i) && b.seconds >= 2.4 ? "turntable" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "fisheye") return el("bi" + i) && b.seconds >= 2.2 ? "fisheye" : el("bi" + i) ? "drift" : "statement";
@@ -3237,6 +3268,90 @@
           gsap.set(sv, { opacity: 0 });
           setF(0);
         };
+        // transition.smoke: a billow of smoke. Over ~0.55 s before the beat a soft, churning smoke in the brand's ground
+        // colour rises over the old picture from the bottom edge (an uneven, cloudy front: seeded noise plus the height,
+        // thresholded softly, with lighter wisps shaded in), until the frame is filled; the new picture is swapped in under it
+        // on the beat and the smoke thins and drifts up off the top (~0.85 s), uncovering the new photo from the bottom up.
+        // The noise scrolls upwards the whole time, so it billows rather than slides. Works after any shot.
+        const smokeIn = b.transition === "smoke" && !first && prevMedia && media;
+        const smoke = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const NS = "http://www.w3.org/2000/svg";
+          const hx = (S.brand.ground || "#33241b").replace("#", "");
+          const gv = hx.length === 6 ? [0, 2, 4].map((k) => parseInt(hx.slice(k, k + 2), 16) / 255) : [0.2, 0.14, 0.1];
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("width", String(W));
+          sv.setAttribute("height", String(H));
+          sv.setAttribute("class", "smokesvg");
+          const defs = document.createElementNS(NS, "defs");
+          const lg = document.createElementNS(NS, "linearGradient");
+          lg.setAttribute("id", "smg" + i);
+          [["x1", "0"], ["y1", "0"], ["x2", "0"], ["y2", "1"]].forEach((q) => lg.setAttribute(q[0], q[1]));
+          [["0", "#000"], ["1", "#fff"]].forEach((q) => {
+            const st = document.createElementNS(NS, "stop");
+            st.setAttribute("offset", q[0]);
+            st.setAttribute("stop-color", q[1]);
+            lg.appendChild(st);
+          });
+          const f = document.createElementNS(NS, "filter");
+          f.setAttribute("id", "smf" + i);
+          [["x", "0"], ["y", "0"], ["width", String(W)], ["height", String(Math.round(H * 1.8))], ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+          const fe = (tag, attrs) => {
+            const n = document.createElementNS(NS, tag);
+            attrs.forEach((q) => n.setAttribute(q[0], q[1]));
+            f.appendChild(n);
+            return n;
+          };
+          const sc = 1080 / Math.min(W, H);
+          // The noise is made over a taller region (down to 1.8 H) and scrolled up by feOffset, so it always covers the frame.
+          fe("feTurbulence", [["type", "fractalNoise"], ["baseFrequency", (0.0042 * sc).toFixed(5) + " " + (0.0062 * sc).toFixed(5)], ["numOctaves", "4"], ["seed", String(17 + i)], ["x", "0"], ["y", "0"], ["width", String(W)], ["height", String(Math.round(H * 1.8))], ["result", "n"]]);
+          const off = fe("feOffset", [["in", "n"], ["dx", "0"], ["dy", "0"], ["result", "no"]]);
+          fe("feColorMatrix", [["in", "no"], ["type", "matrix"], ["values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"], ["result", "na"]]);
+          fe("feColorMatrix", [["in", "SourceGraphic"], ["type", "matrix"], ["values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"], ["result", "ea"]]);
+          fe("feComposite", [["in", "ea"], ["in2", "na"], ["operator", "arithmetic"], ["k1", "0"], ["k2", "0.72"], ["k3", "0.55"], ["k4", "-0.16"], ["result", "v"]]);
+          const ct = document.createElementNS(NS, "feComponentTransfer");
+          ct.setAttribute("in", "v");
+          ct.setAttribute("result", "m");
+          const fa = document.createElementNS(NS, "feFuncA");
+          fa.setAttribute("type", "linear");
+          fa.setAttribute("slope", "3.2");
+          fa.setAttribute("intercept", "-4");
+          ct.appendChild(fa);
+          f.appendChild(ct);
+          // Colour: the ground colour, with the same noise lifting lighter wisps (up to ~38% towards a warm grey).
+          const lift = [0.62, 0.58, 0.54];
+          const row = (k) => [(lift[k] - gv[k]) * 0.75, 0, 0, 0, gv[k] - (lift[k] - gv[k]) * 0.12].map((x) => x.toFixed(3)).join(" ");
+          fe("feColorMatrix", [["in", "no"], ["type", "matrix"], ["values", row(0) + "  " + row(1) + "  " + row(2) + "  0 0 0 0 1"], ["result", "col"]]);
+          fe("feGaussianBlur", [["in", "col"], ["stdDeviation", (2.2 / sc).toFixed(2)], ["result", "col2"]]);
+          fe("feComposite", [["in", "col2"], ["in2", "m"], ["operator", "in"]]);
+          defs.appendChild(lg);
+          defs.appendChild(f);
+          sv.appendChild(defs);
+          const rc = document.createElementNS(NS, "rect");
+          [["width", String(W)], ["height", String(H)], ["fill", "url(#smg" + i + ")"]].forEach((q) => rc.setAttribute(q[0], q[1]));
+          rc.setAttribute("filter", "url(#smf" + i + ")");
+          sv.appendChild(rc);
+          el("wipes").appendChild(sv);
+          const SL = 3.2;
+          // v runs from about -0.16 (the top, thinnest noise) to 1.11 (the bottom edge, thickest noise).
+          const setF = (p) => fa.setAttribute("intercept", (-SL * 1.12 + p * (SL * 1.12 + SL * 0.16 + 1.05)).toFixed(3));
+          const a = t0 - 0.56;
+          const pr = { p: 0 };
+          const sp = { y: 0 };
+          const setO = () => off.setAttribute("dy", (-sp.y).toFixed(1));
+          tl.set(sv, { opacity: 1, y: 0 }, a);
+          tl.fromTo(sp, { y: 0 }, { y: H * 0.75, duration: 1.45, ease: "none", immediateRender: false, onUpdate: setO }, a);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: 0.52, ease: "power1.in", immediateRender: false, onUpdate: () => setF(pr.p) }, a);
+          tl.fromTo(prevMedia, { filter: "brightness(1)" }, { filter: "brightness(0.7)", duration: 0.52, ease: "power1.in", immediateRender: false }, a);
+          tl.set(node, { opacity: 1 }, t0 - 0.04);
+          tl.fromTo(pr, { p: 1 }, { p: 0.12, duration: 0.86, ease: "power2.inOut", immediateRender: false, onUpdate: () => setF(pr.p) }, t0);
+          tl.to(sv, { y: -H * 0.16, duration: 0.86, ease: "power1.in" }, t0);
+          tl.fromTo(node, { filter: "brightness(0.72)" }, { filter: "brightness(1)", duration: 0.86, ease: "power2.out", immediateRender: false }, t0 - 0.04);
+          tl.set(sv, { opacity: 0 }, t0 + 0.87);
+          gsap.set(sv, { opacity: 0 });
+          setF(0);
+        };
         // transition.fold: a paper fold. Over ~0.62 s before the beat the old picture folds in half like a printed sheet:
         // its bottom half lifts on the middle crease and folds up over the top half (in perspective, darkening as it turns;
         // past upright it shows the cream back of the paper), then the folded half-sheet flies up out of frame, uncovering
@@ -3531,6 +3646,7 @@
         };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (smokeIn) return smoke(node);
           if (gridIn) return gridcut(node);
           if (twirlIn) return twirl(node);
           if (shakeIn) return shake(node);
@@ -3562,6 +3678,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (smokeIn) return smoke(node);
           if (gridIn) return gridcut(node);
           if (twirlIn) return twirl(node);
           if (shakeIn) return shake(node);
@@ -3653,6 +3770,74 @@
           tl.set(media, { opacity: 1, transformOrigin: origin }, mStart);
           tl.fromTo(media, { clipPath: "circle(0% at " + cx + " " + cy + ")" }, { clipPath: "circle(150% at " + cx + " " + cy + ")", duration: 1.0, ease: IN }, t0);
           tl.fromTo(media, { scale: 1.9 }, { scale: 1.04, duration: Math.max(1.2, mLen), ease: "power3.out" }, t0);
+        } else if (r === "crop" && media) {
+          // shot.crop: the "behind the edit" crop reveal. The photo opens inside a photo editor's crop box held tight on the
+          // subject (the rest of the picture dimmed, rule-of-thirds lines, thick corner handles and small edge handles); after
+          // a beat the handles are dragged out (0.95 s, power3.inOut) until the box takes in the whole frame, then the editor
+          // marks fade away and the shot carries on as a slow push. The box keeps the frame's shape. Photo beats ≥ 2.6 s.
+          shadeOn.push([t0 + 1.25, t1]);
+          fadeIn(media, 12);
+          tl.set(media, { transformOrigin: origin }, 0);
+          tl.fromTo(media, { scale: 1.04 }, { scale: 1.04, duration: 1.4, ease: "none" }, mStart);
+          tl.to(media, { scale: 1.11, duration: Math.max(0.6, t1 - t0 - 1.4), ease: "none" }, t0 + 1.4);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const NS = "http://www.w3.org/2000/svg";
+          const ui = document.createElement("div");
+          ui.className = "cropui";
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+          const mk = (tag, attrs) => {
+            const n = document.createElementNS(NS, tag);
+            attrs.forEach((q) => n.setAttribute(q[0], q[1]));
+            sv.appendChild(n);
+            return n;
+          };
+          const dim = mk("path", [["fill", "rgba(12, 9, 7, 0.68)"], ["fill-rule", "evenodd"]]);
+          const frame = mk("rect", [["fill", "none"], ["stroke", "rgba(255, 255, 255, 0.92)"], ["stroke-width", (0.32 * u).toFixed(1)]]);
+          const thirds = [0, 1, 2, 3].map(() => mk("line", [["stroke", "rgba(255, 255, 255, 0.42)"], ["stroke-width", (0.16 * u).toFixed(1)]]));
+          const corners = [0, 1, 2, 3].map(() => mk("path", [["fill", "none"], ["stroke", "#ffffff"], ["stroke-width", (0.95 * u).toFixed(1)], ["stroke-linecap", "square"]]));
+          const edges = [0, 1, 2, 3].map(() => mk("line", [["stroke", "#ffffff"], ["stroke-width", (0.75 * u).toFixed(1)], ["stroke-linecap", "round"]]));
+          ui.appendChild(sv);
+          el("fx").appendChild(ui);
+          // The tight box: 44% of the frame in the frame's shape, round the subject (kept inside the frame).
+          const k0 = 0.44;
+          const w0 = W * k0;
+          const h0 = H * k0;
+          const cx = Math.min(W - w0 / 2 - 2 * u, Math.max(w0 / 2 + 2 * u, W * (0.5 + (fx - 0.5) * 0.5)));
+          const cy = Math.min(H * 0.72 - h0 / 2, Math.max(H * 0.3 + h0 / 2 - h0 * 0.2, H * (0.5 + (fy - 0.5) * 0.6)));
+          const m = 2.2 * u;
+          const L = 4.6 * u;
+          const place = (p) => {
+            const x = (cx - w0 / 2) * (1 - p) + m * p;
+            const y = (cy - h0 / 2) * (1 - p) + m * p;
+            const w = w0 * (1 - p) + (W - 2 * m) * p;
+            const h = h0 * (1 - p) + (H - 2 * m) * p;
+            const X = x + w;
+            const Y = y + h;
+            [["x", x], ["y", y], ["width", w], ["height", h]].forEach((q) => frame.setAttribute(q[0], q[1].toFixed(1)));
+            [[x + w / 3, y, x + w / 3, Y], [x + (2 * w) / 3, y, x + (2 * w) / 3, Y], [x, y + h / 3, X, y + h / 3], [x, y + (2 * h) / 3, X, y + (2 * h) / 3]].forEach((q, k) => {
+              ["x1", "y1", "x2", "y2"].forEach((a, j) => thirds[k].setAttribute(a, q[j].toFixed(1)));
+            });
+            const o = 0.3 * u;
+            [[x - o, y - o, 1, 1], [X + o, y - o, -1, 1], [X + o, Y + o, -1, -1], [x - o, Y + o, 1, -1]].forEach((q, k) => {
+              corners[k].setAttribute("d", "M " + (q[0] + q[2] * L).toFixed(1) + " " + q[1].toFixed(1) + " L " + q[0].toFixed(1) + " " + q[1].toFixed(1) + " L " + q[0].toFixed(1) + " " + (q[1] + q[3] * L).toFixed(1));
+            });
+            const e = 2.4 * u;
+            [[x + w / 2 - e, y - o, x + w / 2 + e, y - o], [X + o, y + h / 2 - e, X + o, y + h / 2 + e], [x + w / 2 - e, Y + o, x + w / 2 + e, Y + o], [x - o, y + h / 2 - e, x - o, y + h / 2 + e]].forEach((q, k) => {
+              ["x1", "y1", "x2", "y2"].forEach((a, j) => edges[k].setAttribute(a, q[j].toFixed(1)));
+            });
+            // The dim: the whole frame with the box cut out (even-odd fill).
+            dim.setAttribute("d", "M 0 0 H " + W + " V " + H + " H 0 Z M " + x.toFixed(1) + " " + y.toFixed(1) + " H " + X.toFixed(1) + " V " + Y.toFixed(1) + " H " + x.toFixed(1) + " Z");
+          };
+          place(0);
+          const pr = { p: 0 };
+          const a0 = i === 0 ? 0 : t0 + 0.05;
+          if (i === 0) tl.set(ui, { opacity: 1 }, 0);
+          else tl.fromTo(ui, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out", immediateRender: false }, a0);
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: 0.95, ease: "power3.inOut", immediateRender: false, onUpdate: () => place(pr.p) }, a0 + 0.4);
+          tl.to(ui, { opacity: 0, duration: 0.3, ease: OUT }, a0 + 1.4);
         } else if ((r === "drift" || r === "footage") && media) {
           if (pic && b.fit === "contain") pic.classList.add("whole");
           else shadeOn.push([t0, t1]);
@@ -5725,7 +5910,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -6102,6 +6287,77 @@
           fr.appendChild(fp);
           c.insertBefore(fr, c.firstChild);
         }
+        // style.watercolour: the wash behind the line — an SVG stretched over the card (its size isn't known at build, so the
+        // paint lives in a 100 x 100 box with preserveAspectRatio none). A soft pale-accent fill with a darker pigment rim,
+        // pushed out of shape by a displacement map (the bleeding edge) and grained by a fine noise in its alpha.
+        let wash = null;
+        if (SP.watercolour && !solo) {
+          const NS = "http://www.w3.org/2000/svg";
+          const hx = (h, fb) => {
+            const v = String(h || "").replace("#", "");
+            return v.length === 6 ? [0, 2, 4].map((k) => parseInt(v.slice(k, k + 2), 16)) : fb;
+          };
+          const A = hx(S.brand.accent, [217, 154, 78]);
+          const C = [250, 244, 233];
+          const mix = (f, al) => "rgba(" + C.map((x, k) => Math.round(x * (1 - f) + A[k] * f)).join(", ") + ", " + al + ")";
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("class", "wcwash");
+          sv.setAttribute("viewBox", "0 0 100 100");
+          sv.setAttribute("preserveAspectRatio", "none");
+          const defs = document.createElementNS(NS, "defs");
+          const rg = document.createElementNS(NS, "radialGradient");
+          rg.setAttribute("id", "wcg" + i);
+          [["cx", "0.34"], ["cy", "0.4"], ["r", "0.78"]].forEach((q) => rg.setAttribute(q[0], q[1]));
+          [["0", mix(0.14, 0.95)], ["0.7", mix(0.3, 0.93)], ["1", mix(0.48, 0.9)]].forEach((q) => {
+            const st = document.createElementNS(NS, "stop");
+            st.setAttribute("offset", q[0]);
+            st.setAttribute("stop-color", q[1]);
+            rg.appendChild(st);
+          });
+          defs.appendChild(rg);
+          const f = document.createElementNS(NS, "filter");
+          f.setAttribute("id", "wcf" + i);
+          [["x", "-15%"], ["y", "-20%"], ["width", "130%"], ["height", "140%"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+          const fe = (tag, attrs) => {
+            const n = document.createElementNS(NS, tag);
+            attrs.forEach((q) => n.setAttribute(q[0], q[1]));
+            f.appendChild(n);
+            return n;
+          };
+          // The bleeding edge: low-frequency noise pushes the shape about (its strength is what blooms and settles).
+          fe("feTurbulence", [["type", "fractalNoise"], ["baseFrequency", "0.022 0.04"], ["numOctaves", "3"], ["seed", String(7 + i * 3)], ["result", "n"]]);
+          const dm = fe("feDisplacementMap", [["in", "SourceGraphic"], ["in2", "n"], ["scale", "9"], ["xChannelSelector", "R"], ["yChannelSelector", "G"], ["result", "d0"]]);
+          fe("feGaussianBlur", [["in", "d0"], ["stdDeviation", "0.25 0.8"], ["result", "d"]]);
+          // The dried edge: where the paint pooled, a band just inside the outline (the shape minus a blurred copy of itself)
+          // in a deeper tint of the accent.
+          fe("feGaussianBlur", [["in", "d"], ["stdDeviation", "0.9 3"], ["result", "db"]]);
+          fe("feComposite", [["in", "d"], ["in2", "db"], ["operator", "arithmetic"], ["k1", "0"], ["k2", "1"], ["k3", "-1"], ["k4", "0"], ["result", "rimA"]]);
+          fe("feFlood", [["flood-color", "rgb(" + A.map((x) => Math.round(x * 0.72)).join(", ") + ")"], ["flood-opacity", "1"], ["result", "rc"]]);
+          fe("feComposite", [["in", "rc"], ["in2", "rimA"], ["operator", "in"], ["result", "rim"]]);
+          // Blotches: a soft, slow noise varies how thick the wash lies (78–100%), plus a whisper of paper grain.
+          fe("feTurbulence", [["type", "fractalNoise"], ["baseFrequency", "0.06 0.12"], ["numOctaves", "2"], ["seed", String(3 + i)], ["result", "bl"]]);
+          fe("feTurbulence", [["type", "fractalNoise"], ["baseFrequency", "0.9 0.6"], ["numOctaves", "1"], ["seed", String(5 + i)], ["result", "gr"]]);
+          fe("feComposite", [["in", "bl"], ["in2", "gr"], ["operator", "arithmetic"], ["k1", "0"], ["k2", "0.85"], ["k3", "0.15"], ["k4", "0"], ["result", "tx"]]);
+          fe("feColorMatrix", [["in", "tx"], ["type", "matrix"], ["values", "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 0.62"], ["result", "ta"]]);
+          fe("feComposite", [["in", "d"], ["in2", "ta"], ["operator", "in"], ["result", "body"]]);
+          const mg = document.createElementNS(NS, "feMerge");
+          ["body", "rim"].forEach((k) => {
+            const mn = document.createElementNS(NS, "feMergeNode");
+            mn.setAttribute("in", k);
+            mg.appendChild(mn);
+          });
+          f.appendChild(mg);
+          defs.appendChild(f);
+          sv.appendChild(defs);
+          const g = document.createElementNS(NS, "g");
+          g.setAttribute("filter", "url(#wcf" + i + ")");
+          const body = document.createElementNS(NS, "rect");
+          [["x", "4"], ["y", "6"], ["width", "92"], ["height", "88"], ["rx", "9"], ["ry", "16"], ["fill", "url(#wcg" + i + ")"]].forEach((q) => body.setAttribute(q[0], q[1]));
+          g.appendChild(body);
+          sv.appendChild(g);
+          c.insertBefore(sv, c.firstChild);
+          wash = { sv, dm };
+        }
         // template.encore: the stressed word is a step bigger on each repeat.
         if (ENCORE && encBeats.includes(i)) c.style.setProperty("--enc", String(Math.min(1.45, 1 + 0.18 * encRep(i))));
         if (STYLE === "playful" && !solo) c.style.transform = "rotate(" + (i % 2 ? 1.5 : -1.5) + "deg)";
@@ -6118,6 +6374,8 @@
           // Frame 0 is already a finished frame (it's the thumbnail).
           tl.set(c, { opacity: 1 }, 0);
           tl.fromTo(c, { scale: 1.05 }, { scale: 1, duration: 1.4, ease: IN }, 0);
+          // style.watercolour: on the first frame the wash is already painted.
+          if (wash) tl.set(wash.sv, { opacity: 1 }, 0);
           // style.chalk: on the first frame the chalk frame is already drawn.
           const cf0 = SP.chalk && !solo ? c.querySelector(".chalkframe path") : null;
           if (cf0) {
@@ -6137,11 +6395,13 @@
             } }, 0);
           }
         } else {
-          let at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : r === "triptych" ? 0.5 : r === "filmstrip" ? 1.2 : r === "tree" ? 0.25 : r === "puzzle" ? 1.7 : 0.15);
+          let at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : r === "triptych" ? 0.5 : r === "filmstrip" ? 1.2 : r === "tree" ? 0.25 : r === "puzzle" ? 1.7 : r === "crop" ? 1.35 : 0.15);
           // shot.unwrap: the line waits for the paper to tear open.
           if (b.recipe === "unwrap" && el("bi" + i)) at = t0 + 1.0;
           // transition.frost: the line waits until the frost has cleared from the middle.
           if (b.transition === "frost" && i > 0 && el("bi" + i)) at += 0.45;
+          // transition.smoke: the smoke clears the top of the frame last, so the line waits for it.
+          if (b.transition === "smoke" && i > 0 && el("bi" + i)) at += 0.55;
           // text.beat: the words flash in one at a time, big, each replacing the last, on a steady beat; then the line lands.
           const fw = String(b.onScreen).split(/\s+/).filter(Boolean);
           if (b.textFx === "beat" && !solo && !typed && !pinned && fw.length >= 2 && fw.length <= 7 && t1 - at >= fw.length * 0.34 + 1.6 + reading(b.onScreen)) {
@@ -6176,6 +6436,12 @@
           }
           tl.set(c, { opacity: 1 }, at);
           if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
+          // style.watercolour: the wash blooms open like wet paint — it spreads out from the left of the line (scale 0.5 -> 1,
+          // 0.9 s, power2.out) while its edge bleeds wide and then settles as it dries (displacement 28 -> 9, 1.2 s).
+          if (wash) {
+            tl.fromTo(wash.sv, { opacity: 0, scaleX: 0.5, scaleY: 0.78, transformOrigin: "18% 55%" }, { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.9, ease: "power2.out", immediateRender: false }, Math.max(t0, at - 0.12));
+            tl.fromTo(wash.dm, { attr: { scale: 28 } }, { attr: { scale: 9 }, duration: 1.2, ease: "power2.out", immediateRender: false }, Math.max(t0, at - 0.12));
+          }
           const w0 = at + (kick ? 0.15 : 0);
           if (glassP) {
             // The pane slides up and clears into place just before the words (0.5 s, power3.out); a sheen crosses it once
@@ -7503,7 +7769,7 @@
       // disc with a four-point star in the middle) spins in on the right of the frame at ~56% height (scale 0.35 -> 1 and
       // a quarter turn, 0.65 s, back.out(1.3)), then the ring of words turns slowly and steadily (20 deg/s, linear) while
       // the centre stays still; it shrinks away (ease-in) before the shot leaves. The text sits on an SVG textPath with a
-      // fixed textLength, so it closes the circle exactly without measuring fonts. Photo beats of 2.4 s or more.
+      // fixed textLength, so it closes the circle exactly without measuring fonts. Photo beats of 3 s or more (2.4 s before a hard cut).
       B.forEach((b, i) => {
         const line = typeof b.badge === "string" ? b.badge.trim().toUpperCase() : "";
         if (!line || line.length > 22 || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
@@ -8890,6 +9156,149 @@
         tl.to(gobo, { x: side * 3.2 * u, scale: 1.0, duration: Math.max(0.6, out - at), ease: "none" }, at);
         tl.fromTo(leaves, { rotation: 0 }, { rotation: side * 2.6, duration: Math.max(0.5, (out - at) / 2), ease: "sine.inOut", yoyo: true, repeat: 1, transformOrigin: side > 0 ? "100% 0%" : "0% 0%", immediateRender: false }, at);
         tl.to([gobo, light], { opacity: 0, duration: 0.4, ease: OUT }, out - 0.4);
+      });
+
+      // overlay.rays: b.rays = true. Light rays: soft shafts of warm light fall into the picture from a top corner (the
+      // side alternates by beat), as if through a high window — eight to ten seeded beams of different widths and
+      // strengths, fanning out from a point just above the frame and fading with distance, with a soft glow at the source
+      // (screen blend, blurred). Two fans turn very slowly against each other (±2.5°), so the beams shimmer and drift;
+      // they fade in (0.9 s, sine.out) and out (0.4 s, ease-in) before the shot leaves. Under the words; steady photo
+      // shots ≥ 2.8 s; best on mid or dark photos (screen light barely shows on white).
+      B.forEach((b, i) => {
+        if (!b.rays || i === endIdx || b.start >= endAt || b.seconds < 2.8) return;
+        const r = recipeOf(b, i);
+        if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "velcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "crop"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = i === 0 ? 0 : b.start + 0.1;
+        const out = Math.min(t1, leaveAt(i) + 0.35) - 0.4;
+        if (out - at < 1.6) return;
+        const side = i % 2 ? -1 : 1;
+        let seed = 977 + i * 131;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        // The source: just above the top corner on one side; the fan points down and across the frame.
+        const sx = side > 0 ? -0.06 * W : 1.06 * W;
+        const sy = -0.1 * H;
+        const R = Math.hypot(W, H) * 1.25;
+        const aim = (Math.atan2(H * 0.62 - sy, W * 0.5 - sx) * 180) / Math.PI;
+        // CSS conic angles: 0deg points up, clockwise. A beam aimed down-right (atan2 ~ 50deg) is at 90 + 50 = 140deg.
+        const mid = 90 + aim;
+        const fan = (n, spread, a0) => {
+          const stops = [];
+          const step = spread / n;
+          for (let k = 0; k < n; k++) {
+            const c = mid - spread / 2 + step * (k + 0.5) + (rnd() - 0.5) * step * 0.5;
+            const w = step * (0.18 + rnd() * 0.3);
+            const al = (a0 * (0.45 + rnd() * 0.55)).toFixed(3);
+            stops.push("rgba(255, 233, 196, 0) " + (c - w).toFixed(2) + "deg", "rgba(255, 233, 196, " + al + ") " + c.toFixed(2) + "deg", "rgba(255, 233, 196, 0) " + (c + w).toFixed(2) + "deg");
+          }
+          const d = document.createElement("div");
+          d.className = "raysfx";
+          Object.assign(d.style, { left: (sx - R).toFixed(1) + "px", top: (sy - R).toFixed(1) + "px", width: (2 * R).toFixed(1) + "px", height: (2 * R).toFixed(1) + "px" });
+          d.style.background = "conic-gradient(from 0deg at 50% 50%, rgba(255, 233, 196, 0) 0deg, " + stops.join(", ") + ", rgba(255, 233, 196, 0) 360deg)";
+          d.style.filter = "blur(" + (1.3 * u).toFixed(1) + "px)";
+          const mask = "radial-gradient(circle closest-side at 50% 50%, #000 0%, rgba(0, 0, 0, 0.9) 22%, rgba(0, 0, 0, 0.5) 55%, transparent 82%)";
+          d.style.webkitMaskImage = mask;
+          d.style.maskImage = mask;
+          el("fx").appendChild(d);
+          return d;
+        };
+        const f1 = fan(9, 34, 0.78);
+        const f2 = fan(6, 30, 0.5);
+        const glow = document.createElement("div");
+        glow.className = "raysrc";
+        Object.assign(glow.style, { left: (sx - 0.55 * W).toFixed(1) + "px", top: (sy - 0.4 * W).toFixed(1) + "px", width: (1.1 * W).toFixed(1) + "px", height: (0.8 * W).toFixed(1) + "px", background: "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 228, 186, 0.55) 0%, rgba(255, 228, 186, 0.18) 45%, rgba(255, 228, 186, 0) 100%)" });
+        el("fx").appendChild(glow);
+        const len = Math.max(0.8, out - at);
+        tl.fromTo([f1, f2, glow], { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "sine.out", immediateRender: i === 0 }, at);
+        tl.fromTo(f1, { rotation: -1.6 * side }, { rotation: 1.6 * side, duration: len, ease: "sine.inOut", immediateRender: i === 0 }, at);
+        tl.fromTo(f2, { rotation: 1.3 * side }, { rotation: -1.3 * side, duration: len, ease: "sine.inOut", immediateRender: i === 0 }, at);
+        tl.fromTo(glow, { scale: 0.94 }, { scale: 1.06, duration: len, ease: "sine.inOut", immediateRender: i === 0 }, at);
+        tl.to([f1, f2, glow], { opacity: 0, duration: 0.4, ease: OUT }, out - 0.4);
+      });
+
+      // text.calendar: b.calendar = { month: "Dec", day: 6, label: "Market day" } (the owner's real date; label optional,
+      // ≤ 14 characters). A small tear-off desk calendar (two binding rings, a month band in the accent, a big day number in
+      // the heading font, the label under it) drops onto the right of the frame just under the headline zone (0.5 s,
+      // back.out) with a blank top sheet; after a beat its top sheet is torn off — it lifts at one corner, turns and falls
+      // away out of frame (0.7 s, power2.in) — revealing the owner's day underneath, with a torn stub left under the rings.
+      // It holds to be read and leaves (0.3 s, ease-in) before the shot leaves. Photo beats ≥ 3.7 s, not the first.
+      B.forEach((b, i) => {
+        const cal = b.calendar && typeof b.calendar === "object" ? b.calendar : null;
+        if (!cal || i === 0 || i === endIdx || b.start >= endAt) return;
+        const mon = String(cal.month || "").trim().slice(0, 4).toUpperCase();
+        const day = Math.round(Number(cal.day));
+        const lab = typeof cal.label === "string" ? cal.label.trim() : "";
+        if (!mon || !(day >= 1 && day <= 31) || lab.length > 14) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "split", "pip", "statement", "equation", "puzzle", "gallery", "intro", "droste"].includes(r)) return;
+        if (b.badge || b.pin || b.giftTag || b.seal || b.like) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t1 = Math.min(b.start + b.seconds, endAt);
+        const at = b.start + 0.25;
+        const tear = at + 0.85;
+        const end = Math.min(t1, leaveAt(i) + 0.3) - 0.3;
+        if (end - (tear + 0.5) < Math.max(1.1, reading(lab))) return;
+        const cw = (wide ? 22 : 27) * u;
+        const ch = cw * 1.08;
+        const box = document.createElement("div");
+        box.className = "calfx";
+        Object.assign(box.style, { width: cw.toFixed(1) + "px", height: ch.toFixed(1) + "px", left: (W * (wide ? 0.8 : 0.76) - cw / 2).toFixed(1) + "px", top: (H * (wide ? 0.5 : 0.33)).toFixed(1) + "px" });
+        const sheet = (d) => {
+          const sh = document.createElement("div");
+          sh.className = "csheet";
+          const mb = document.createElement("div");
+          mb.className = "cmon";
+          mb.textContent = mon;
+          mb.style.fontSize = (cw * 0.13).toFixed(1) + "px";
+          const db = document.createElement("div");
+          db.className = "cday";
+          db.textContent = String(d);
+          db.style.fontSize = (cw * 0.44).toFixed(1) + "px";
+          sh.appendChild(mb);
+          sh.appendChild(db);
+          return sh;
+        };
+        const under = sheet(day);
+        if (lab) {
+          const lb = document.createElement("div");
+          lb.className = "clab";
+          lb.textContent = lab;
+          lb.style.fontSize = Math.min(cw * 0.1, (cw * 0.88) / (lab.length * 0.68)).toFixed(1) + "px";
+          under.appendChild(lb);
+        }
+        // The sheet on top is blank under its month band (the template adds no dates of its own).
+        const top = sheet("");
+        top.style.boxShadow = "0 " + (0.4 * u).toFixed(1) + "px " + (0.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.25)";
+        const stub = document.createElement("i");
+        stub.className = "cstub";
+        box.appendChild(under);
+        box.appendChild(stub);
+        box.appendChild(top);
+        [0.3, 0.7].forEach((x) => {
+          const rg = document.createElement("i");
+          rg.className = "cring";
+          rg.style.left = (cw * x - 0.75 * u).toFixed(1) + "px";
+          box.appendChild(rg);
+        });
+        el("cards").appendChild(box);
+        const side = 1;
+        tl.fromTo(box, { opacity: 0, y: -10 * u, rotation: -4 }, { opacity: 1, y: 0, rotation: -2, duration: 0.5, ease: "back.out(1.5)", immediateRender: false }, at);
+        // The tear: the sheet lifts from its top-right corner (a small turn about the top-left), then falls away.
+        tl.fromTo(top, { rotation: 0, x: 0, y: 0, opacity: 1, transformOrigin: "8% 6%" }, { rotation: -7 * side, duration: 0.18, ease: "power2.out", immediateRender: false }, tear);
+        tl.set(stub, { opacity: 1 }, tear + 0.12);
+        tl.to(top, { rotation: -38 * side, x: -0.35 * cw, y: 1.6 * ch, opacity: 0, duration: 0.7, ease: "power2.in" }, tear + 0.18);
+        tl.fromTo(under, { filter: "brightness(0.9)" }, { filter: "brightness(1)", duration: 0.5, ease: "power2.out", immediateRender: false }, tear + 0.2);
+        tl.to(box, { rotation: 0, duration: Math.max(0.4, end - tear - 0.6), ease: "sine.inOut" }, tear + 0.5);
+        tl.to(box, { opacity: 0, y: -3 * u, scale: 0.92, duration: 0.3, ease: OUT }, end);
       });
 
       // text.gifttag: b.giftTag = "<short line>" (≤ 18 characters, the owner's own words: who it's for, what's inside).
