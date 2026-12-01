@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 141,
+ "count": 146,
  "items": [
   {
    "id": "shot.macro",
@@ -4096,6 +4096,160 @@
     "brand": 8,
     "originality": 9,
     "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.fisheye",
+   "name": "Fisheye lens pop",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "recipe": "fisheye"
+   },
+   "safe": "b.recipe = \"fisheye\" on a photo beat ≥ 2.2 s (shorter beats fall back to drift). The photo cuts in through a strong round fisheye bulge centred on the frame (the middle swells to ~2x, the edges squeeze in, a dark round lens rim) and the lens relaxes to a flat, true picture over 1.2 s (power3.out) while the camera pushes in slowly; on beats ≥ 3 s the bulge kicks back in (to 60%, 0.45 s power2.in) just before the cut. The product is shown true for the whole hold. Takes the beat's transition (scan, blackout, whip…) or a hard cut. An SVG displacement map drawn once on a canvas (deterministic), switched off while flat. One or two beats a video, for lively product and detail shots; on beat 0 frame 0 is the bulged frame.",
+   "source": "The Instagram Edits 'fisheye' video effect (one of the 25 effects added to Edits in 2026, with bounce and blackout) and the skate-video fisheye punch-in trend in Reels — idea only, nothing copied. Code is our own (canvas displacement map + feDisplacementMap).",
+   "differsFrom": "transition.zoom-through — zoom-through pushes the camera through the old picture into the new one; the fisheye pop bends the new picture itself with a lens bulge that relaxes to flat (unlike shot.droste or overlay.loupe, nothing is copied or magnified in a frame: the whole photo is warped and un-warped).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.scan",
+   "name": "Scanner pass",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "minimal",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "scan"
+   },
+   "safe": "b.transition = \"scan\" on any picture beat after the first (works after any shot). A bright scan line (a white core in an accent glow, with a soft light band trailing above it) travels down the frame over ~0.72 s, finishing on the beat; above the line the new picture is already there but 'just scanned' (mono, contrasty, a little bright), below it the old picture; once the line has passed the colour develops into the full photo (~0.5 s, power2.in). The line passes over the frame for 0.7 s only, after the old headline has left.",
+   "source": "CapCut / Edits 'scan' and photocopier-style transitions in current Reels templates (a light bar sweeps the frame revealing the next clip) — idea only. Code is our own (clip-path at the line + a gradient bar + a filter develop).",
+   "differsFrom": "transition.luma — luma lets the new picture burn through by its own brightness, all over at once; the scan reveals it behind one travelling light line, top to bottom, in a mono 'scanned' look that develops into colour (unlike the skewed brand wipe, there is no colour panel, and unlike transition.leak it is a hard line, not a soft glow).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.echo",
+   "name": "Echo repeat",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "textFx": "echo"
+   },
+   "safe": "b.textFx = \"echo\" on a top headline over a picture (not the first beat, not centred, low, stacked, typed or pinned cards, not on the scrapbook/zine/pastel paper styles). Once the line has landed it throws outlined echoes of itself (accent stroke, no fill, fainter each time; three on tall frames, two on square/wide) down the frame one line apart (0.6 s, expo.out, 0.07 s apart) while the solid line gives a small kick; they hold 0.7-0.9 s, then snap back up into the line and vanish (0.4 s, power2.in, last first). The solid line never moves, so it reads throughout. Needs ~1.9 s after the line lands: beats ≥ 3.8 s for a 3-4 word line (it skips itself on shorter beats). Best on one-line headlines.",
+   "source": "The repeated / echo kinetic-type text animation in Edits and CapCut text presets and current Reels title templates (a line repeats in outline and collapses back) — idea only. Code is our own (outlined clones of the line driven by yPercent).",
+   "differsFrom": "text.outline — outline lands the line as an outline and fills it in place; the echo keeps the solid line and throws outlined copies down the frame and pulls them back (unlike shot.stack or template.encore, the copies are a moving afterimage of the same line, not new words or a re-cut).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.ribbon",
+   "name": "Gift ribbon and bow",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "ribbon": true
+   },
+   "safe": "b.ribbon = true on a steady photo beat ≥ 2.6 s (drift, macro, snap, catalog-style cuts, spotlight, mirror, miniature, fisheye). The photo gets gift-wrapped: a satin ribbon in the accent (lighter sheen down its middle, darker edges, soft shadow) runs across the frame at ~58% height (62% on square/wide) from the left (0.55 s, power3.out), a second one rises from the bottom edge through the right third (74% across; its top end fades out from 31% height, below the headline), and a bow pops onto the crossing with a small twist (0.55 s, back.out(1.4)); the bow breathes while the shot holds and everything fades out (0.34 s ease-in) before the shot leaves. Under the words. For December gift posts, gift boxes and hampers; once or twice a video. It does cover a strip of the photo: keep it off beats where the product detail sits on those lines.",
+   "source": "December 'gift-wrapped' product reveals and gift-guide Reels / Edits holiday templates (a ribbon and bow over the product photo) — idea only, no stickers copied. Code is our own (two CSS gradient ribbons + an SVG bow).",
+   "differsFrom": "shot.unwrap — unwrap tears wrapping paper away to reveal the photo; the ribbon dresses the photo as a gift with a crossing ribbon and a bow that stay while it's seen (unlike text.gifttag, there are no words: it's a held overlay, not a hanging tag).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "style.bauhaus",
+   "name": "Bauhaus blocks",
+   "kind": "style",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "style": "bauhaus"
+   },
+   "safe": "data.style = \"bauhaus\". A flat geometric poster look: on every photo beat ≥ 1.8 s three flat shapes in the accent, a deep accent and cream (circle, half-disc, bar / quarter-circle, upright bar, dot / square, half-disc, ring) slide in from the frame edges 0.12 s apart (0.6 s, power4.out; circles land with a tiny overshoot), sit mostly off-frame along the side and bottom edges (never in the headline band; the bottom ones sit below the caption band on 9:16), drift a couple of units while the shot holds and slide back out before the cut (0.3 s, power2.in); three layouts take turns so neighbouring shots never repeat. The kicker sits on a solid accent block, words slide in sideways out of their masks (0.7 s, power4.out), no wipes or grain. Brand fonts and colours only.",
+   "source": "Bauhaus / mid-century geometric poster aesthetics in current Canva and Edits graphic templates (flat circles, half-discs and bars framing a photo) — idea only. Code is our own (plain divs with border-radius shapes).",
+   "differsFrom": "style.zine — zine is a photocopy look (mono halftone photos, every word on a black label); bauhaus keeps the photos as they are and frames them with flat geometric colour shapes on the edges, with clean sideways word slides (unlike style.retro, no grade, stripes or offset shadows; unlike style.luxe, colour blocks instead of a hairline frame).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
    },
    "added": "2026-12-01"
   }
