@@ -905,6 +905,15 @@
       .playerfx .pctl { display: block; margin: 0 auto; overflow: visible; }
       /* overlay.firework and overlay.trace (in #fx). */
       .fwfx, .tracefx { position: absolute; inset: 0; pointer-events: none; }
+      .duskfx { position: absolute; inset: 0; pointer-events: none; }
+      .backhalo { position: absolute; pointer-events: none; mix-blend-mode: screen; border-radius: 50%; }
+      .kalbox { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .kalwedge { position: absolute; overflow: hidden; clip-path: polygon(50% 50%, 20.4% 0%, 79.6% 0%); }
+      .kalimg { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
+      .discofx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .discofx .dfield { position: absolute; left: 0; top: 0; width: 0; height: 0; mix-blend-mode: screen; }
+      .discofx .dspot { position: absolute; border-radius: 50%; }
+      .head em.jl { display: inline-block; }
       .fwfx svg, .tracefx svg { position: absolute; left: 0; top: 0; overflow: visible; }
       .sealfx { position: absolute; z-index: 6; pointer-events: none; filter: drop-shadow(0 0.5vmin 0.7vmin rgba(0, 0, 0, 0.45)); }
       .sealfx .squ, .sealfx svg { display: block; width: 100%; height: 100%; }
@@ -2175,6 +2184,9 @@
         if (b.recipe === "sketch") return el("bi" + i) && b.seconds >= 3 ? "sketch" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "negative") return el("bi" + i) && b.seconds >= 2.6 ? "negative" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "live") return el("bi" + i) && b.seconds >= 2.6 ? "live" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "dusk") return el("bi" + i) && b.seconds >= 3 ? "dusk" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "backlight") return el("bi" + i) && el("co" + i) && b.seconds >= 3 ? "backlight" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "kaleido") return el("bi" + i) && b.seconds >= 2.8 ? "kaleido" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "stamp") return el("bi" + i) && b.seconds >= 3.2 ? "stamp" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "reflect") return el("bi" + i) && b.seconds >= 2.6 ? "reflect" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "turntable") return el("bi" + i) && b.seconds >= 2.4 ? "turntable" : el("bi" + i) ? "drift" : "statement";
@@ -4068,6 +4080,140 @@
           tl.to(dot, { scale: 1, duration: 0.4, ease: "back.out(1.15)", svgOrigin: "12 12" }, play);
           const bOut = Math.min(play + 1.6, leaveAt(i) - 0.3);
           tl.to(bd, { opacity: 0, duration: 0.3, ease: "power2.in" }, bOut);
+        } else if (r === "dusk" && pic) {
+          // shot.dusk: day falls to dusk on one photo (the "lofi dusk" photo edit). The photo opens in daylight and drifts;
+          // ~0.55 s in, a deep blue-violet sky slides down from the top (multiply) while the picture cools and dims
+          // (brightness 0.74, saturation 0.8, a little hue shift, ~2 s power1.inOut), a warm sunset band sinks through the
+          // middle of the frame and fades, and a warm lamp glow comes on round the focus point (screen) as the light goes.
+          // Everything is on a wrapper and two layers over the photo, so the shot's own push keeps working. Photo beats >= 3 s.
+          shadeOn.push([t0, t1]);
+          fadeIn(media, 8);
+          const H = S.height;
+          const w = document.createElement("div");
+          w.className = "layer";
+          pic.parentNode.insertBefore(w, pic);
+          const wi = document.createElement("div");
+          wi.className = "layer";
+          w.appendChild(wi);
+          wi.appendChild(pic);
+          tl.set(pic, { transformOrigin: origin }, 0);
+          tl.fromTo(pic, { scale: 1.04 }, { scale: 1.12, duration: mLen, ease: "none" }, mStart);
+          const a = first ? 0.5 : t0 + 0.55;
+          const len = Math.min(2.1, Math.max(1.2, leaveAt(i) - a - 0.5));
+          const sky = document.createElement("div");
+          sky.className = "duskfx";
+          sky.style.background = "linear-gradient(180deg, #161d47 0%, #2c2f66 30%, rgba(92, 78, 138, 0.78) 58%, rgba(150, 110, 150, 0.35) 80%, rgba(150, 110, 150, 0) 100%)";
+          sky.style.mixBlendMode = "multiply";
+          const band = document.createElement("div");
+          band.className = "duskfx";
+          band.style.background = "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, " + rgba(S.brand.accent, 0.5) + " 46%, rgba(255, 214, 160, 0.55) 50%, " + rgba(S.brand.accent, 0.4) + " 56%, rgba(0, 0, 0, 0) 100%)";
+          band.style.mixBlendMode = "screen";
+          band.style.height = (H * 0.34).toFixed(1) + "px";
+          band.style.bottom = "auto";
+          const lamp = document.createElement("div");
+          lamp.className = "duskfx";
+          lamp.style.background = "radial-gradient(ellipse 46% 30% at " + (fx * 100).toFixed(1) + "% " + (Math.min(0.8, fy + 0.04) * 100).toFixed(1) + "%, rgba(255, 210, 150, 0.45) 0%, " + rgba(S.brand.accent, 0.26) + " 40%, rgba(0, 0, 0, 0) 75%)";
+          lamp.style.mixBlendMode = "screen";
+          [sky, band, lamp].forEach((x) => w.appendChild(x));
+          gsap.set([sky, band, lamp], { opacity: 0 });
+          const day = "brightness(1) saturate(1) hue-rotate(0deg)";
+          const dusk = "brightness(0.74) saturate(0.8) hue-rotate(-8deg)";
+          tl.set(wi, { filter: day }, 0);
+          tl.fromTo(wi, { filter: day }, { filter: dusk, duration: len, ease: "power1.inOut", immediateRender: false }, a);
+          tl.fromTo(sky, { opacity: 0, yPercent: -70 }, { opacity: 1, yPercent: 0, duration: len, ease: "power1.inOut", immediateRender: false }, a);
+          tl.fromTo(band, { opacity: 0, y: H * 0.18 }, { opacity: 1, y: H * 0.34, duration: len * 0.45, ease: "sine.out", immediateRender: false }, a);
+          tl.to(band, { opacity: 0, y: H * 0.5, duration: len * 0.55, ease: "power1.in" }, a + len * 0.45);
+          tl.fromTo(lamp, { opacity: 0 }, { opacity: 1, duration: len * 0.6, ease: "sine.inOut", immediateRender: false }, a + len * 0.55);
+          tl.set([sky, band, lamp], { opacity: 0 }, t1);
+        } else if (r === "backlight" && pic && cut) {
+          // shot.backlight: the product is lit from behind (the "backlight" photo edit). The photo dissolves in and drifts;
+          // ~0.5 s in the room sinks to a low-key silhouette (a dark layer in a deeper brand ground, 0.8 s power2.out)
+          // while a warm light blooms behind the product (a soft white-hot core in an accent halo, screen, growing from
+          // 0.45x) and the product itself — its own cut-out, laid exactly over the photo — keeps its colour and picks up a
+          // glowing rim (two drop-shadows). The halo breathes; before the shot leaves the light and the dark go (0.4 s,
+          // ease-in) and the cut-out is dropped. Needs a cut-out (made automatically from the photo); beat >= 3 s.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          gsap.set(cut, { xPercent: 0, yPercent: 0, filter: "none", opacity: 0 });
+          tl.set(pic, { transformOrigin: origin }, 0);
+          tl.set(cut, { transformOrigin: origin }, 0);
+          tl.fromTo(pic, { scale: 1.04 }, { scale: 1.11, duration: mLen, ease: "none" }, mStart);
+          tl.fromTo(cut, { scale: 1.04 + (0.07 * Math.max(0, t0 - mStart)) / mLen }, { scale: 1.11, duration: Math.max(0.3, mStart + mLen - t0), ease: "none", immediateRender: false }, t0);
+          const a = first ? 0.4 : t0 + 0.5;
+          const off = Math.max(a + 1.4, leaveAt(i) - 0.45);
+          const dark = document.createElement("div");
+          dark.className = "duskfx";
+          dark.style.background = "radial-gradient(ellipse 80% 70% at " + (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%, rgba(28, 20, 16, 0.66) 0%, rgba(6, 4, 3, 0.86) 100%)";
+          const halo = document.createElement("div");
+          halo.className = "backhalo";
+          const hs = Math.min(W, H) * 1.3;
+          Object.assign(halo.style, { width: hs.toFixed(1) + "px", height: hs.toFixed(1) + "px", left: (fx * W - hs / 2).toFixed(1) + "px", top: (fy * H - hs * 0.56).toFixed(1) + "px" });
+          halo.style.background = "radial-gradient(circle at 50% 50%, rgba(255, 252, 240, 0.95) 0%, rgba(255, 236, 200, 0.8) 14%, " + rgba(S.brand.accent, 0.62) + " 32%, " + rgba(S.brand.accent, 0.2) + " 52%, rgba(0, 0, 0, 0) 70%)";
+          pic.parentNode.insertBefore(halo, pic.nextSibling);
+          pic.parentNode.insertBefore(dark, pic.nextSibling);
+          gsap.set([dark, halo], { opacity: 0 });
+          const rimOff = "drop-shadow(0px 0px 0px rgba(255, 246, 224, 0)) drop-shadow(0px 0px 0px " + rgba(S.brand.accent, 0) + ")";
+          const rimOn = "drop-shadow(0px 0px " + (0.7 * u).toFixed(1) + "px rgba(255, 246, 224, 0.95)) drop-shadow(0px 0px " + (2.6 * u).toFixed(1) + "px " + rgba(S.brand.accent, 0.85) + ")";
+          tl.set(cut, { opacity: 1, filter: rimOff }, a - 0.02);
+          tl.fromTo(dark, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out", immediateRender: false }, a);
+          tl.fromTo(halo, { opacity: 0, scale: 0.45 }, { opacity: 1, scale: 1, duration: 1.0, ease: "expo.out", immediateRender: false }, a + 0.1);
+          tl.fromTo(cut, { filter: rimOff }, { filter: rimOn, duration: 0.8, ease: "power2.out", immediateRender: false }, a + 0.15);
+          if (off - (a + 1.1) > 0.6) tl.fromTo(halo, { scale: 1 }, { scale: 1.07, duration: (off - (a + 1.1)) / 2, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, a + 1.1);
+          tl.to([dark, halo], { opacity: 0, duration: 0.4, ease: "power2.in" }, off);
+          tl.to(cut, { filter: rimOff, duration: 0.4, ease: "power2.in" }, off);
+          tl.set(cut, { opacity: 0 }, off + 0.42);
+        } else if (r === "kaleido" && pic) {
+          // shot.kaleido: a kaleidoscope bloom. On a hard cut the photo opens as a six-fold kaleidoscope — six wedges of
+          // its own picture (mirrored every other one, so the seams match) round the centre — that blooms open (scale
+          // 1.16 -> 1, a 30 degree turn, 1.2 s expo.out) and keeps turning slowly; then the wedges fly apart outward along
+          // their own axes (0.6 s power2.in, a small stagger) and the real photo is there underneath, drifting.
+          // Photo beats >= 2.8 s. Wedges are background copies of the photo clipped to a 61-degree sector.
+          shadeOn.push([t0, t1]);
+          const W = S.width;
+          const H = S.height;
+          const at = first ? 0 : t0;
+          const Dg = Math.hypot(W, H) * 1.02;
+          const box = document.createElement("div");
+          box.className = "kalbox";
+          const rot = document.createElement("div");
+          rot.className = "layer";
+          box.appendChild(rot);
+          const src = pic.getAttribute("src");
+          const wedges = [];
+          for (let k = 0; k < 6; k++) {
+            const wd = document.createElement("div");
+            wd.className = "kalwedge";
+            Object.assign(wd.style, { width: Dg.toFixed(1) + "px", height: Dg.toFixed(1) + "px", left: ((W - Dg) / 2).toFixed(1) + "px", top: ((H - Dg) / 2).toFixed(1) + "px" });
+            const im = document.createElement("div");
+            im.className = "kalimg";
+            im.style.backgroundImage = 'url("' + src + '")';
+            im.style.backgroundPosition = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
+            im.style.transformOrigin = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
+            im.style.transform = "translate(" + ((0.5 - fx) * Dg).toFixed(1) + "px, " + ((0.3 - fy) * Dg).toFixed(1) + "px) scale(1.6)";
+            wd.appendChild(im);
+            rot.appendChild(wd);
+            gsap.set(wd, { rotation: k * 60, scaleX: k % 2 ? -1 : 1, transformOrigin: "50% 50%" });
+            wedges.push(wd);
+          }
+          pic.parentNode.insertBefore(box, pic.nextSibling);
+          gsap.set(box, { opacity: 0 });
+          const go = at + (first ? 1.6 : 1.45);
+          const fly = 0.6;
+          tl.set(pic, { opacity: 1, filter: "blur(0px)", transformOrigin: origin }, at);
+          tl.set(box, { opacity: 1 }, at);
+          tl.fromTo(rot, { scale: 1.2, rotation: -45 }, { scale: 1, rotation: 0, duration: 1.3, ease: "power3.out", immediateRender: false }, at);
+          tl.to(rot, { rotation: 8, duration: Math.max(0.2, go + fly - (at + 1.3)), ease: "none" }, at + 1.3);
+          wedges.forEach((wd, k) => {
+            const ang = (k * 60 * Math.PI) / 180;
+            const d = Dg * 0.62;
+            tl.fromTo(wd, { x: 0, y: 0, opacity: 1 }, { x: Math.sin(ang) * d, y: -Math.cos(ang) * d, opacity: 0, duration: fly, ease: "power2.in", immediateRender: false }, go + k * 0.03);
+          });
+          tl.set(box, { opacity: 0 }, go + fly + 0.2);
+          tl.fromTo(pic, { scale: 1.12 }, { scale: 1.05, duration: fly + 0.5, ease: "power2.out", immediateRender: false }, go);
+          tl.to(pic, { scale: 1.1, duration: Math.max(0.3, t1 - (go + fly + 0.5)), ease: "none" }, go + fly + 0.5);
         } else if (r === "stamp" && pic) {
           // shot.stamp: the photo becomes a postage stamp. It opens full frame; 0.45 s in it shrinks into a stamp (the
           // frame's own shape at half size, a white paper border with perforated edges) that settles a few degrees off on
@@ -6242,7 +6388,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.recipe === "live" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -6435,6 +6581,9 @@
               ring.appendChild(pth);
               e.appendChild(ring);
               m.classList.add("circled");
+            } else if (b.textFx === "jelly" && i !== 0 && !typed && STYLE !== "bold") {
+              // text.jelly: the emphasis word hops once it has landed (squash, stretch up, fall, squash on landing, settle).
+              e.classList.add("jl");
             } else if (b.textFx === "wordart" && STYLE !== "bold" && STYLE !== "playful") {
               // text.wordart: a stepped extrude in darker steps of the accent sits behind the word (shown once it pops).
               e.classList.add("wa");
@@ -7101,6 +7250,24 @@
         const fillAt = i === 0 ? 0.35 : t0 + 0.15 + (r === "reveal" ? 0.85 : 0) + (kick ? 0.15 : 0) + 0.75 + nWords * 0.075;
         c.querySelectorAll(".fillin").forEach((u) => tl.fromTo(u, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: 0.7, ease: "power2.inOut" }, fillAt));
         const gone = pinned ? endAt : PROC && i === 0 ? t1 : Math.min(t1, leaveAt(i) + 0.3);
+        // text.jelly: once the line has landed the emphasis word makes one squash-and-stretch hop on its baseline: it
+        // squashes (0.13 s), stretches up and leaps ~0.3 em (0.24 s power2.out), falls (0.2 s power2.in), squashes on
+        // landing (0.09 s), rebounds a little (0.1 em) and settles (back.out(1.15)). About 1.1 s, once; then it is still.
+        c.querySelectorAll(".head:not(.fillin) em.jl").forEach((e) => {
+          const fs = parseFloat(getComputedStyle(e).fontSize) || 60;
+          const mk = e.closest(".mask");
+          const at = hlAt + 0.1;
+          if (at + 1.15 + 0.6 > gone) return;
+          gsap.set(e, { transformOrigin: "50% 100%" });
+          tl.set(mk, { overflow: "visible" }, at - 0.02);
+          tl.fromTo(e, { scaleX: 1, scaleY: 1, y: 0 }, { scaleX: 1.07, scaleY: 0.84, duration: 0.13, ease: "power2.out", immediateRender: false }, at);
+          tl.to(e, { scaleX: 0.9, scaleY: 1.16, y: -fs * 0.3, duration: 0.24, ease: "power2.out" }, at + 0.13);
+          tl.to(e, { scaleX: 1, scaleY: 1, y: 0, duration: 0.2, ease: "power2.in" }, at + 0.37);
+          tl.to(e, { scaleX: 1.06, scaleY: 0.88, duration: 0.09, ease: "power2.out" }, at + 0.57);
+          tl.to(e, { scaleX: 0.97, scaleY: 1.04, y: -fs * 0.1, duration: 0.16, ease: "power2.out" }, at + 0.66);
+          tl.to(e, { scaleX: 1, scaleY: 1, y: 0, duration: 0.32, ease: "back.out(1.15)" }, at + 0.82);
+          tl.set(mk, { overflow: "hidden" }, at + 1.16);
+        });
         // text.wordart: once the line has landed the word pops off the page: it lifts up-left, grows a little and tilts,
         // while the extrude steps out behind it; it holds still to be read and folds back in before the line leaves.
         c.querySelectorAll("em.wa").forEach((e) => {
@@ -8822,6 +8989,82 @@
           tl.fromTo(burst, { y: 0 }, { y: 2.4 * u, duration: 1.3, ease: "power1.in", immediateRender: false }, tb);
           tl.to(burst, { opacity: 0, duration: 0.65, ease: "power1.in" }, tb + 0.62);
         }
+      });
+
+      // overlay.disco: b.disco = true. Mirror-ball light spots for a party or New Year beat: the photo dims a little and
+      // a field of small bright spots (warm white, cream and the accent; seeded by the beat) sweeps slowly across the
+      // middle of the frame, as if thrown by a mirror ball turning above it (the field turns about a point well above
+      // the frame, sine.inOut); each spot twinkles on its own slow beat. A soft vertical mask keeps the spots between
+      // ~30% and ~72% height, so the headline and captions stay clear. In 0.5 s, out 0.4 s (ease-in) before the shot
+      // leaves. Photo beats >= 2.6 s; not on grids, split, pip, statement cards or shot.stamp.
+      B.forEach((b, i) => {
+        if (!b.disco || i === endIdx || b.start >= endAt || b.seconds < 2.6) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const at = i === 0 ? 0.2 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.4;
+        if (out - at < 1.6) return;
+        let seed = 7717 + i * 3181;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        const box = document.createElement("div");
+        box.className = "discofx";
+        const y0 = wide ? 34 : 29;
+        const y1 = wide ? 74 : 72;
+        const m = "linear-gradient(180deg, transparent " + y0 + "%, #000 " + (y0 + 7) + "%, #000 " + (y1 - 7) + "%, transparent " + y1 + "%)";
+        box.style.webkitMaskImage = m;
+        box.style.maskImage = m;
+        const dim = document.createElement("div");
+        dim.className = "duskfx";
+        dim.style.background = "rgba(10, 8, 14, 0.36)";
+        const field = document.createElement("div");
+        field.className = "dfield";
+        const px = W / 2;
+        const py = -H * 0.3;
+        field.style.left = px.toFixed(1) + "px";
+        field.style.top = py.toFixed(1) + "px";
+        const cols = ["#fffaf0", "#fff1d6", S.brand.accent, "#ffffff", "#ffe6c4"];
+        const spots = [];
+        const N = wide ? 44 : 54;
+        for (let k = 0; k < N; k++) {
+          const x = (-0.25 + 1.5 * rnd()) * W;
+          const y = ((y0 - 2 + (y1 - y0 + 4) * rnd()) / 100) * H;
+          const sz = (1.8 + 2.0 * rnd()) * u;
+          const c = cols[k % cols.length];
+          const sp = document.createElement("div");
+          sp.className = "dspot";
+          const dx = x - px;
+          const dy = y - py;
+          const ang = Math.atan2(dy, dx);
+          Object.assign(sp.style, { width: (sz * 1.5).toFixed(1) + "px", height: sz.toFixed(1) + "px", left: (dx - sz * 0.75).toFixed(1) + "px", top: (dy - sz / 2).toFixed(1) + "px", transform: "rotate(" + ((ang * 180) / Math.PI + 90).toFixed(1) + "deg)" });
+          sp.style.background = "radial-gradient(ellipse at 50% 50%, #ffffff 0%, " + (c === S.brand.accent ? rgba(c, 0.95) : c) + " 34%, " + rgba(S.brand.accent, 0.35) + " 62%, rgba(0, 0, 0, 0) 72%)";
+          sp.style.boxShadow = "0 0 " + (sz * 0.6).toFixed(1) + "px " + rgba(S.brand.accent, 0.45);
+          field.appendChild(sp);
+          spots.push(sp);
+        }
+        box.appendChild(field);
+        const host = el("fx");
+        host.appendChild(dim);
+        host.appendChild(box);
+        gsap.set([dim, box], { opacity: 0 });
+        tl.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at);
+        tl.fromTo(dim, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at);
+        const dir = i % 2 ? -1 : 1;
+        tl.fromTo(field, { rotation: -9 * dir }, { rotation: 9 * dir, duration: out + 0.4 - at, ease: "sine.inOut", immediateRender: false }, at);
+        spots.forEach((sp) => {
+          const d = 0.35 + 0.45 * rnd();
+          const o = 0.6 * rnd();
+          const n = Math.floor((out - at - o) / (2 * d));
+          if (n >= 1) tl.fromTo(sp, { opacity: 1 }, { opacity: 0.25, duration: d, ease: "sine.inOut", yoyo: true, repeat: 2 * n - 1, immediateRender: false }, at + o);
+        });
+        tl.to([dim, box], { opacity: 0, duration: 0.4, ease: "power2.in" }, out);
       });
 
       // overlay.trace: b.trace = true. A comet of light laps the frame once: a small white-hot head with an accent glow

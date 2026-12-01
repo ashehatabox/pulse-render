@@ -190,6 +190,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.player/);
   assert.match(director, /b\.firework/);
   assert.match(director, /b\.trace/);
+  assert.match(director, /b\.recipe === "dusk"/);
+  assert.match(director, /b\.recipe === "backlight"/);
+  assert.match(director, /b\.recipe === "kaleido"/);
+  assert.match(director, /b\.disco/);
+  assert.match(director, /b\.textFx === "jelly"/);
 });
 
 test("director template stays deterministic", () => {

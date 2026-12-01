@@ -1058,6 +1058,41 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
     added: "2026-12-01",
   }),
+  base("shot.dusk", "Day to dusk", "shot", "calm", ["cinematic", "editorial"], ["place", "product", "people"], { recipe: "dusk" }, {
+    safe: "b.recipe = \"dusk\" on a photo beat ≥ 3 s (falls back to drift on shorter beats). The photo dissolves in by daylight and keeps its slow push; ~0.55 s in (0.5 s on the first beat) the light falls over ~2 s (1.2–2.1 s, power1.inOut): a deep blue-violet sky slides down from the top (multiply), the picture cools and dims (brightness 0.74, saturation 0.8, hue −8°), a warm sunset band (the accent and a pale gold, screen) sinks through the middle of the frame and fades, and a warm lamp glow comes on round the focus point (screen). Works on any photo; strongest on places, shop fronts and warm interiors; on the end of a day or an 'open late' message. The headline sits on the darker sky, so it stays readable. Once a video. Not with style.halation on the same beat.",
+    source: "CapCut 'LOFI DUSK' and 'aesthetic' day-to-night photo templates (https://www.capcut.com/id-id/explore/glowing-viral-photo — 42K+ uses) and Edits colour-grade timelapses (run 31) — idea only. Code is our own (CSS gradients with blend modes, GSAP filter tween).",
+    differsFrom: "transition.luma — luma fades one picture into the next through its lights; dusk keeps one photo and turns its daylight into evening (a sky sliding down, a sunset band sinking, a lamp glow coming on; unlike style.halation's constant glow round the highlights or overlay.shadows' window shadows).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("shot.backlight", "Backlight halo", "shot", "lively", ["cinematic", "bold"], ["product"], { recipe: "backlight" }, {
+    safe: "b.recipe = \"backlight\" on a photo beat ≥ 3 s with a product that stands clear of its background (the worker cuts it out of the photo, like the parallax lift; without a cut-out it is a drift). The photo dissolves in and pushes slowly; ~0.5 s in (0.4 s on the first beat) the room sinks to a low-key silhouette (a dark vignette layer, 0.8 s power2.out) while a warm light blooms behind the product (a white-hot core in an accent halo, screen, growing from 0.45x, 1 s expo.out) and the product — its own cut-out, laid exactly over the photo and pushed with it — keeps its colour and picks up a glowing rim (a cream and an accent drop-shadow). The halo breathes; 0.45 s before the shot leaves, the light, the dark and the rim go (0.4 s, ease-in). Once a video, on the product's hero moment.",
+    source: "CapCut 'JJ cahaya belakang' / 'backlight foto' trending photo templates (https://www.capcut.com/id-id/explore/glowing-viral-photo — the top 'JJ TREND CAHAYA' template shows 4M uses) (run 31) — idea only. Code is our own (rembg cut-out from the worker, CSS radial gradients, GSAP filter tween).",
+    differsFrom: "shot.intro — intro freezes the photo into a dark mono still with a white die-cut outline and a name card; backlight keeps the shot moving, sinks the room into shadow and blooms a warm light behind the product so it glows at the rim (unlike shot.hero's cut-out on the brand ground or overlay.rays' beams from a corner).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("shot.kaleido", "Kaleidoscope bloom", "shot", "lively", ["playful", "bold"], ["product", "detail"], { recipe: "kaleido" }, {
+    safe: "b.recipe = \"kaleido\" on a photo beat ≥ 2.8 s (else a drift). Comes in on a hard cut (no brand wipe). The photo opens as a six-fold kaleidoscope — six wedges of its own picture round the centre, every other one mirrored so the seams match — that blooms open (scale 1.16 → 1 and a 30° turn, 1.2 s expo.out) and keeps turning slowly; ~1.45 s in (1.6 s on the first beat) the wedges fly apart outward along their own axes (0.6 s power2.in, 0.03 s stagger) and the real photo is underneath, settling (1.12 → 1.05) and drifting on. Best on photos with texture and colour round the focus (crumb, tray of cookies, flowers); the focus point is pulled into the wedges. Once a video, as an opener or a playful turn. Not with overlay.disco on the same beat.",
+    source: "CapCut / Edits 'kaleidoscope' and mirror-tile photo effects (https://www.capcut.com/explore/trending-effect) (run 31) — idea only. Code is our own (six clip-path sector copies of the photo, GSAP).",
+    differsFrom: "shot.mirror — mirror shows one two-way reflection and slides the mirror line off the edge; kaleido turns the photo into a six-fold rotating rosette that blooms open and then bursts apart into the real photo (unlike shot.droste's picture-in-picture zoom or transition.twirl's vortex).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 9, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("overlay.disco", "Mirror-ball spots", "overlay", "lively", ["playful", "cinematic"], ["product", "place", "people"], { disco: true }, {
+    safe: "b.disco = true on a photo beat ≥ 2.6 s (needs 1.6 s between 0.3 s in and the shot leaving). The photo dims a little (a dark layer to 30%) and a field of 46 small bright spots (38 on square/wide; warm white, cream and the accent, slightly oval, seeded by the beat) sweeps slowly across the middle of the frame, as if thrown by a mirror ball turning above it (the field turns ±9° about a point 30% above the frame, sine.inOut, direction alternating by beat); each spot twinkles on its own slow beat. A soft mask keeps the spots between ~29% and ~72% height (34–74% square/wide), so headline and captions stay clear. In 0.5 s, out 0.4 s (ease-in) before the shot leaves. For New Year, parties and late openings; best on mid or dark photos. Once a video. Not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+    source: "New Year's Eve / party Reels templates with disco-ball light (CapCut / Edits New Year packs, https://www.capcut.com/template/calendar/december) (run 31) — idea only. Code is our own (seeded CSS spots, one rotating field, GSAP).",
+    differsFrom: "overlay.bokeh — bokeh is a few soft out-of-focus discs floating at the frame's sides; disco is a field of many sharp light spots sweeping together across the middle as one turning pattern, each twinkling (unlike overlay.lights' garland or overlay.sparkle's three stars).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
+  base("text.jelly", "Jelly hop", "text", "lively", ["playful", "bold"], ["text", "product"], { textFx: "jelly" }, {
+    safe: "b.textFx = \"jelly\" with a *word* in the line, on any beat but the first. Once the line has landed (with the usual rise), the emphasis word makes one squash-and-stretch hop on its own baseline: squash (scaleX 1.07 / scaleY 0.84, 0.13 s), stretch up and leap ~0.3 em (0.24 s power2.out), fall (0.2 s power2.in), squash on landing (0.09 s), a small rebound (0.1 em) and settle (back.out(1.15)) — about 1.15 s, once, then still to be read. Needs a beat of 3.4 s + 0.075 s per word before a dissolve (3.7 s for a four-word line, +0.15 s with a kicker); on shorter beats it skips itself and the line just lands. Not in style.bold (its stacked, boxed words would hop into the line above — the beat keeps the plain landing there); not with typewriter, wordart, slot or blank on the same line.",
+    source: "CapCut / Edits 'jelly' and 'bounce' text animations (squash-and-stretch word animations in Reels titles; https://www.capcut.com/help/latest-capcut-editing-trends) (run 31) — idea only. Code is our own (GSAP scaleX/scaleY/y on the emphasis word, base origin).",
+    differsFrom: "text.pop — pop brings the whole line in with a rotated bounce; jelly leaves the line still and makes only the emphasis word hop on its baseline with squash and stretch (unlike text.wave's letter ripple, text.wordart's extrude pop or transition.bounce, which moves the picture).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-01",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];
