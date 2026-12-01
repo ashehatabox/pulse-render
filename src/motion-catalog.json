@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 186,
+ "count": 191,
  "items": [
   {
    "id": "shot.macro",
@@ -5493,6 +5493,162 @@
    "safe": "b.transition = \"melt\" on a photo beat (not the first) whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, catalog/story cuts); otherwise the normal cut. Over 0.7 s before the beat the old picture melts down the frame in uneven drips — an SVG displacement whose map is a tall, narrow noise squashed so every column only samples from above, by different amounts — while it slides down a little (power2.in); its top drains away first, showing the new picture already underneath, and it fades in the last 0.2 s; the new picture settles (0.8 s, power2.out). At most twice a video.",
    "source": "CapCut / Edits 'melt' and liquid-drip transitions (run 29) — idea only. Code is our own (SVG turbulence + one-sided displacement, GSAP).",
    "differsFrom": "transition.ink — ink pours a colour wipe over the frame; melt warps the old picture itself so it runs down in drips and drains away to show the new one (unlike transition.ripple's waves or transition.smoke's cover).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.live",
+   "name": "Live Photo press",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "people"
+    ]
+   },
+   "use": {
+    "recipe": "live"
+   },
+   "safe": "b.recipe = \"live\" on a photo beat ≥ 2.6 s (falls back to drift on shorter beats). The photo opens still, like a Live Photo's key frame, with a small LIVE badge top left (4.6 / 4.2 units, a white dot inside a solid and a dashed ring on a soft dark pill — well above the headline card). 0.45 s in it is pressed: the frame swells softly (scale 1.04 + 5 px blur, a touch darker, 0.16 s power2.out) and the badge's dot swells; then it plays: it springs back sharp (0.5 s expo.out) while the picture makes the short move a Live Photo clip makes (push 1.04 → 1.1 and a 1.6% lift, 1.4 s power1.inOut) and the dashed ring turns; the badge fades (0.3 s, ease-in) about 1.6 s after the press and the shot settles into a slow push. Works as the first beat (badge shown at frame 0, press at 0.5 s). No brand wipe on its cut. Once or twice a video.",
+   "source": "CapCut / Edits 'Live Photo' trending effect and templates (https://www.capcut.com/explore/trending-effect — a still that plays its short clip when pressed) (run 30) — idea only. Code is our own (CSS transform/filter on a wrapper, inline SVG badge, GSAP).",
+   "differsFrom": "shot.snap — snap holds wide then snaps in close to a detail and stays there; live presses the whole frame in (a give with a blur), springs back and plays a short push-and-lift with a LIVE badge that turns and fades (unlike style.digicam's flash pop and date stamp, or shot.negative's develop).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.stutter",
+   "name": "Stutter cut",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "stutter"
+   },
+   "safe": "b.transition = \"stutter\" on a photo beat (not the first); works after any shot. Over the last 0.4 s before the beat the new picture flickers in and out over the old one in whole frames — on 0.067 s, off 0.067 s, on, off, then on for good at beat − 0.1 s — each look punched a step closer (scale 1.16 → 1.1 → 1.05, a little over-exposed: brightness 1.3 → 1.12) from the beat's focus point, then it settles to 1 after the beat (0.45 s expo.out). Only the new picture's wrapper moves, so the shot's own moves keep working. No brand wipe on that cut. At most twice a video, on a strong word or the reveal; not with shake on the same cut.",
+   "source": "CapCut / Edits stutter and flicker transitions (https://www.capcut.com/explore/transition-trends, https://www.capcut.com/help/capcut-transitions — the cut repeats in stepped zoom punches) (run 30) — idea only. Code is our own (GSAP sets on a wrapper).",
+   "differsFrom": "transition.glitch — glitch flicks six slices of the new picture sideways with an accent bar; stutter flickers the whole frame between old and new in stepped zoom punches (unlike transition.shake's damped camera knock after the cut, or style.digicam's white flash).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.player",
+   "name": "Now-playing card",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "player": "<title> | { title, by }"
+   },
+   "safe": "b.player = \"Sunday bake\" (≤ 32 characters, the owner's words) or { title, by } (by defaults to the brand name). A \"now playing\" card rises onto the photo below the headline (50% height portrait, 52% square/wide; 80 / 70 units wide) in the brand ground: the beat's own photo as cover art, the title and the brand name, four accent equaliser bars (fixed sines), a progress bar whose accent fill creeps along from 12% (never full), and back / play-pause / next controls. 0.6 s into the beat it rises (0.55 s expo.out), the play button turns into pause (0.25 s, the disc gives a little), then it sinks and fades (0.32 s, ease-in) before the shot leaves. No times, counts or numbers; never a real song or artist name. Needs a photo beat of 2.3 s + reading time (1 s + 0.25 s per word beyond three) before a dissolve: 3.3 s for up to three words. Not with a notification, badge, pin, like, seal, gift tag, calendar or chips on the same beat; not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "Instagram / CapCut 'now playing' music-card photo templates (a music-player screen framing the photo; e.g. https://www.capcut.com/explore/8-latest-aesthetic-photo-trends-2026 'Lyrics photo dump' family) (run 30) — idea only, no song, artist or app look copied. Code is our own (DOM card, inline SVG controls, GSAP).",
+   "differsFrom": "overlay.notify — notify drops a white phone notification banner that buzzes and slides away; player raises a dark music-player card with the photo as cover art, a creeping progress bar, dancing equaliser bars and a play→pause switch (unlike overlay.loading's percent bar or text.chat's bubbles).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.firework",
+   "name": "Fireworks",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "firework": "true | 1–3"
+   },
+   "safe": "b.firework = true (three bursts) or 1–3 on a photo beat. The photo dims a little (a dark layer to 28%), then rockets (seeded by the beat) climb from the bottom as short glowing trails (0.55 s power2.out, each 0.55 s after the last) and burst at 40–56% height (56–64% on square/wide, clear of the headline): a white flash, then 18 curved streaks in the accent, cream and a light accent shoot out as moving dashes (1 s expo.out), sag under gravity (power1.in) and fade, a few tips twinkling in 0.067 s steps. As many bursts as fit: one needs a photo beat of 2.9 s before a dissolve, each extra 0.55 s more (4 s for three). Best on mid or dark photos (a soft glow + dark under-layer keeps them visible on light ones). For New Year, launches and celebrations; once a video. Not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "New Year's Eve fireworks Reels templates and effects (CapCut / Edits New Year packs, https://www.capcut.com/template/calendar/december) (run 30) — idea only. Code is our own (inline SVG strokes, stroke-dashoffset, seeded random, GSAP).",
+   "differsFrom": "overlay.burst — burst shoots one ring of short comic strokes around a detail; firework launches rocket trails that climb, burst into long curved streaks that sag and fade with twinkling tips over a dimmed photo (unlike overlay.sparkler's hand-written trail of sparks or overlay.confetti's paper cannons).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.trace",
+   "name": "Light trace frame",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "trace": true
+   },
+   "safe": "b.trace = true on a photo beat ≥ 3.2 s before a dissolve (needs 1.7 s between 0.35 s in and the shot leaving). A comet of light laps the frame once: a small white-hot head with an accent glow runs clockwise round a rounded rectangle inset 3.2 units (corner radius 3.6), starting at the top centre (1.6 s, power1.inOut), drawing a fine cream hairline (with a soft dark under-line) behind it; the comet fades as it closes the loop and the hairline frame stays, breathing a little, until the shot leaves, then fades (0.35 s, ease-in). Works on the first beat (starts at 0.2 s). Not with style.luxe or style.chalk (they draw their own frames); not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "CapCut / Edits 'border light' and glow-outline frame effects (https://www.capcut.com/explore/trending-effect) (run 30) — idea only. Code is our own (inline SVG path, stroke-dashoffset, GSAP).",
+   "differsFrom": "style.luxe — luxe keeps a static double hairline frame on every shot; trace sends one glowing comet round the frame of one beat, drawing the hairline as it goes (unlike overlay.frame's static brand PNG, overlay.corners' viewfinder corners or style.chalk's chalk rectangle round the text panel).",
    "scores": {
     "polish": 8,
     "readability": 9,
