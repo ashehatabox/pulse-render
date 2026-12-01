@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 181,
+ "count": 186,
  "items": [
   {
    "id": "shot.macro",
@@ -5344,6 +5344,161 @@
     "readability": 9,
     "brand": 8,
     "originality": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.sketch",
+   "name": "Sketch to photo",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "recipe": "sketch"
+   },
+   "safe": "b.recipe = \"sketch\" on a photo beat ≥ 3 s (else a drift). The photo arrives as a pencil drawing of itself on warm cream paper — dark pencil lines in the brand ground where its edges and creases are, soft shading in its dark parts and a pencil grain (one SVG filter: a difference of two blurs of its brightness) — whose lines darken in over 0.9 s as if being drawn; 1.25 s in the colour washes in (1 s, sine.inOut) until it is the photo, which then carries on as a slow push. Best on photos with clear shapes (a loaf, a cookie, a storefront); busy textures draw as dense hatching. The filter is switched off once the photo is back.",
+   "source": "CapCut / Edits 'sketch to real' and drawing-to-photo effects; hand-drawn reveal Reels (run 29) — idea only. Code is our own (SVG luminance-to-alpha difference of blurs + grain, arithmetic blend, GSAP).",
+   "differsFrom": "transition.halftone — halftone turns the picture into a print of dots as it cuts; sketch opens a single photo as a pencil drawing whose lines darken in and then washes it into colour (unlike style.watercolour's painted text panel or style.chalk's slate).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.negative",
+   "name": "Film negative develops",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "people"
+    ]
+   },
+   "use": {
+    "recipe": "negative"
+   },
+   "safe": "b.recipe = \"negative\" on a photo beat ≥ 2.6 s (else a drift). The photo arrives as a colour film negative (inverted, with the orange cast of the film base), holds 0.6 s, flares to white as if exposed (0.32 s, power2.in), then develops out of the white like a print in the tray — pale and flat, gaining contrast and colour (1.3 s, power2.out) — while the shot keeps a slow push. CSS filters on a wrapper, switched off once developed. Once or twice a video.",
+   "source": "CapCut / Edits film-negative and 'developing' effects; analogue film Reels (run 29) — idea only. Code is our own (CSS filter chains on a wrapper, GSAP).",
+   "differsFrom": "style.digicam — digicam gives every photo a flash pop and a camera grade; negative opens one photo inverted like a film negative, exposes it to white and develops it into the real picture (unlike transition.blackout's dark dip or transition.luma's brightness-keyed fade).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.stamp",
+   "name": "Postage stamp + postmark",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "stamp"
+   },
+   "safe": "b.recipe = \"stamp\" on a photo beat ≥ 3.2 s (else a drift). The photo opens full frame; 0.45 s in it shrinks into a postage stamp (the frame's own shape at half size on portrait, 42% on square/wide; a white paper border with perforated edges and a soft shadow) that settles at −3° on an envelope in the brand ground with an accent-and-ink airmail border (0.95 s, power3.inOut); then a round postmark in the accent (the brand name round the ring, POSTED, a small star and five wavy cancel lines, with an ink speckle) is stamped over its top-right corner (0.2 s, power3.in) and the stamp gives a little (back.out). The photo keeps a slow push inside the stamp. The headline lands after the stamp settles (1.5 s in); captions may sit over the stamp's lower edge. The template adds no dates or prices. Good for shipping days, gift and holiday-card posts.",
+   "source": "December shipping-deadline and holiday-mail posts; postage-stamp photo frames in CapCut's December / Christmas template packs (https://www.capcut.com/template/calendar/december) (run 29) — idea only. Code is our own (SVG perforation mask, textPath postmark, GSAP).",
+   "differsFrom": "shot.polaroid — polaroid drops a white-bordered print in from above; stamp shrinks the full-frame photo into a perforated postage stamp on an airmail envelope and then a postmark is slammed over its corner (unlike overlay.seal's wax seal over a photo that stays full frame).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.notify",
+   "name": "Phone notification",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "text"
+    ]
+   },
+   "use": {
+    "notify": "<the owner's message> | { title, text }"
+   },
+   "safe": "b.notify = \"Your loaf is out of the oven\" (≤ 64 characters, the owner's own words — never an invented order, review or number) or { title, text } (title defaults to the brand name). A phone notification slides onto the photo just under the headline (29% height portrait, 50% square/wide; 86 / 80 units wide): a rounded off-white card with the brand's initial on an accent app icon, the title and \"now\", and the message on up to two lines. It drops in from a little higher 0.75 s into the beat (0.55 s expo.out), gives a small second nudge as if the phone buzzed (back.out), holds to be read and slides back up and fades (0.32 s, ease-in) before the shot leaves. Needs a beat of 2.2 s + reading time (1 s + 0.25 s per word beyond three) before a dissolve: 3.7 s for five words, 4.2 s for seven. Not with a badge, pin, like, seal, gift tag, calendar or chips on the same beat; not on grids, statement cards or shot.stamp.",
+   "source": "Evergreen 'notification' Reels templates in CapCut / Edits (a lock-screen banner with the brand's message) (run 29) — idea only. Code is our own (DOM card, GSAP).",
+   "differsFrom": "text.chat — chat builds a message thread of bubbles with typing dots; notify drops one phone notification banner (app icon, title, \"now\", message) that buzzes once and slides away (unlike text.define's search pill or text.gifttag's hanging tag).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.melt",
+   "name": "Melt away",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "melt"
+   },
+   "safe": "b.transition = \"melt\" on a photo beat (not the first) whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, catalog/story cuts); otherwise the normal cut. Over 0.7 s before the beat the old picture melts down the frame in uneven drips — an SVG displacement whose map is a tall, narrow noise squashed so every column only samples from above, by different amounts — while it slides down a little (power2.in); its top drains away first, showing the new picture already underneath, and it fades in the last 0.2 s; the new picture settles (0.8 s, power2.out). At most twice a video.",
+   "source": "CapCut / Edits 'melt' and liquid-drip transitions (run 29) — idea only. Code is our own (SVG turbulence + one-sided displacement, GSAP).",
+   "differsFrom": "transition.ink — ink pours a colour wipe over the frame; melt warps the old picture itself so it runs down in drips and drains away to show the new one (unlike transition.ripple's waves or transition.smoke's cover).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
    },
    "added": "2026-12-01"
   }
