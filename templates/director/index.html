@@ -7098,13 +7098,14 @@
         }
         if (SP.zine && !solo) {
           // style.zine: the labels are pulled off one by one, last word first.
-          tl.to(words, { opacity: 0, scale: 0.86, duration: 0.22, ease: OUT, stagger: { each: 0.035, from: "end" } }, gone - 0.4);
+          tl.to(words, { opacity: 0, scale: 0.86, duration: 0.22, ease: OUT, stagger: (k) => (Math.max(1, nWords) - 1 - (k % Math.max(1, nWords))) * 0.035 }, gone - 0.4);
           tl.to(c, { opacity: 0, duration: 0.12, ease: OUT }, gone - 0.12);
         } else if (SP.tape && !solo) {
           // style.scrapbook: the strip is peeled off upwards with a twist.
           tl.to(c, { opacity: 0, y: -18, rotation: i % 2 ? 4 : -4, duration: 0.3, ease: OUT }, gone - 0.32);
         } else {
-          tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: 0.025 }, gone - 0.4);
+          // An outline line has a filled twin: word k of both copies leaves at the same moment, so they never drift apart.
+          tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: (k) => (k % Math.max(1, nWords)) * 0.025 }, gone - 0.4);
           tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
         }
       });
