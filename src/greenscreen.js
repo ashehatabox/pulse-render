@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { run } from "./render.js";
 
 export const SEGMENTER_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+// The multiclass selfie model (hair, skin, clothes; Apache 2.0) trims props the person holds or leans on (cutout.py).
+export const MULTICLASS_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
 const CUTOUT = fileURLToPath(new URL("./py/cutout.py", import.meta.url));
 
 /**
@@ -62,7 +64,8 @@ export function compositeFilter(w, h, side, ground = "#101820", seconds = 12, wi
     `[g][pic]overlay=x=0:y=${top}:shortest=1,format=yuv420p[bg]`,
     // A landscape clip is cut to a 3:4 window around its middle, where the person usually is, so they stand beside the picture.
     // A person far from the camera gets a window around where they stand instead (personWindow), so they aren't tiny.
-    `[0:v]${crop},scale=${pw}:${ph},format=rgba[p]`,
+    // An enlarged far-away person gets a light sharpen, so they aren't soft.
+    `[0:v]${crop},scale=${pw}:${ph},${win && win.fh < 0.99 ? "unsharp=5:5:0.6:5:5:0," : ""}format=rgba[p]`,
     `[2:v]${win ? "" : crop + ","}scale=${pw}:${ph},erosion,boxblur=2:1,format=gray[m]`,
     `[p][m]alphamerge[cut]`,
     `[bg][cut]overlay=x=${x}:y=H-overlay_h:shortest=1,format=yuv420p[v]`,
@@ -100,6 +103,23 @@ export function personWindow(box, aspect) {
   return { fx: r(fx), fy: r(top), fw: r(fw), fh: r(fh) };
 }
 
+/**
+ * A full-height 3:4 window over a landscape clip, moved to where the person
+ * stands, when they're off to one side (the usual middle window would cut off
+ * a shoulder or an arm). Null for tall clips, no box, or a person near the middle.
+ */
+export function sideWindow(box, aspect) {
+  if (!Array.isArray(box) || box.length !== 4 || !(aspect > 0.75)) return null;
+  const [x0, , x1] = box.map(Number);
+  if (![x0, x1].every(Number.isFinite) || x1 <= x0) return null;
+  const fw = 0.75 / aspect;
+  const middle = (1 - fw) / 2;
+  const fx = Math.min(1 - fw, Math.max(0, (x0 + x1) / 2 - fw / 2));
+  if (Math.abs(fx - middle) < 0.03) return null;
+  const r = (n) => Math.round(n * 10000) / 10000;
+  return { fx: r(fx), fy: 0, fw: r(fw), fh: 1 };
+}
+
 /** Reads the cut-out's JSON line from its output. */
 export function cutoutResult(out) {
   const line = String(out || "").split("\n").reverse().find((l) => l.trim().startsWith("{"));
@@ -121,13 +141,28 @@ export async function makeGreenScreen(plan, files, spec, work, deps = {}) {
     if (!res.ok) throw new Error(`Couldn't download the cut-out model (HTTP ${res.status}).`);
     await writeFile(model, Buffer.from(await res.arrayBuffer()));
   }
+  // The second model is a help, not a must: without it the cut-out works as before.
+  let multi = deps.multiModel ?? null;
+  if (multi === null && !deps.model) {
+    try {
+      const res = await (deps.fetch ?? fetch)(MULTICLASS_URL);
+      if (res.ok) {
+        multi = join(work, "selfie_multiclass.tflite");
+        await writeFile(multi, Buffer.from(await res.arrayBuffer()));
+      }
+    } catch {
+      multi = null;
+    }
+  }
+  const extra = (win) => (multi ? [win ? [win.fx, win.fy, win.fw, win.fh].join(",") : "-", multi] : win ? [[win.fx, win.fy, win.fw, win.fh].join(",")] : []);
   const mask = join(work, `${plan.person}-mask.mp4`);
   const out = join(work, `${plan.person}-green.mp4`);
   // -X faulthandler: if the segmenter crashes, the log shows where.
-  const cut = cutoutResult(await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512"], { quiet: true }));
-  const win = cut ? personWindow(cut.box, cut.aspect) : null;
-  // A far-away person: read the clip again inside their window, so the mask is made up close (the composite then uses it as is).
-  if (win) await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512", [win.fx, win.fy, win.fw, win.fh].join(",")], { quiet: true });
+  const cut = cutoutResult(await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512", ...extra(null)], { quiet: true }));
+  const win = cut ? personWindow(cut.box, cut.aspect) ?? sideWindow(cut.box, cut.aspect) : null;
+  // A far-away person, or one off to the side: read the clip again inside their window, so the mask
+  // is made there (up close for a far-away person); the composite then uses it as is.
+  if (win) await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512", ...extra(win)], { quiet: true });
   await runImpl(
     "ffmpeg",
     ["-v", "error", "-y", "-i", files[plan.person], "-loop", "1", "-i", files[plan.background], "-i", mask,

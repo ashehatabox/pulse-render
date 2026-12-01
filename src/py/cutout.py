@@ -2,11 +2,16 @@
 """Person cut-out masks for a clip (type 12, green-screen), with MediaPipe's
 selfie segmenter (Apache 2.0, runs on the CPU, no key).
 
-Usage: cutout.py <clip.mp4> <mask.mp4> <model.tflite> [width] [fx,fy,fw,fh]
+Usage: cutout.py <clip.mp4> <mask.mp4> <model.tflite> [width] [fx,fy,fw,fh | -] [multiclass.tflite]
 Writes a greyscale mask video (white = person) the same length and frame
 rate as the clip, at <width> px wide (default 512; ffmpeg scales it back up).
 With a window (fractions of the clip), only that part of the clip is read and
 the mask covers just the window: a far-away person is segmented up close.
+With MediaPipe's multiclass selfie model as well (hair, skin, clothes; also
+Apache 2.0), things the person holds or leans on (a railing, a table, a
+magazine) are trimmed below the head: the selfie model counts them as the
+person, the multiclass one doesn't. The head keeps the selfie model's edge,
+because the multiclass one sometimes loses a blurred forehead or hair.
 Prints JSON: {"frames": n, "person": share of frames with a person in them,
 "box": [x0, y0, x1, y1] where the person is over the clip (0-1, most frames) or
 null, "aspect": the clip's width / height}.
@@ -20,6 +25,8 @@ import numpy as np
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python.vision import ImageSegmenter, ImageSegmenterOptions, RunningMode
+
+MULTI_EVERY = 5
 
 
 def probe(path):
@@ -38,7 +45,7 @@ def main():
     w0, h0, fps = probe(src)
     aspect = w0 / h0
     crop = ""
-    if len(sys.argv) > 5:
+    if len(sys.argv) > 5 and sys.argv[5] not in ("", "-"):
         fx, fy, fw, fh = (float(v) for v in sys.argv[5].split(","))
         crop = f"crop=iw*{fw}:ih*{fh}:iw*{fx}:ih*{fy},"
         w0, h0 = w0 * fw, h0 * fh
@@ -59,6 +66,7 @@ def main():
         output_confidence_masks=True,
         output_category_mask=False,
     )
+    second = sys.argv[6] if len(sys.argv) > 6 and sys.argv[6] else None
     size = w * h * 3
     fade_from = h - max(2, int(h * 0.07))
     fade = np.linspace(1.0, 0.0, h - fade_from, dtype=np.float32)[:, None]
@@ -66,6 +74,17 @@ def main():
     person = 0
     prev = None
     boxes = []
+    multi = None
+    if second:
+        multi = ImageSegmenter.create_from_options(ImageSegmenterOptions(
+            base_options=BaseOptions(model_asset_path=second),
+            running_mode=RunningMode.VIDEO,
+            output_confidence_masks=True,
+            output_category_mask=False,
+        ))
+    grow = np.ones((5, 5), np.uint8)
+    rows = np.arange(h, dtype=np.float32)[:, None]
+    prev_body = None
     with ImageSegmenter.create_from_options(options) as seg:
         while True:
             buf = reader.stdout.read(size)
@@ -89,6 +108,21 @@ def main():
                 keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
                 near = cv2.dilate((labels == keep).astype(np.uint8), np.ones((9, 9), np.uint8))
                 alpha = alpha * near
+            if multi is not None:
+                # Person = not background in the multiclass model. It's about 10x slower than the selfie
+                # model, so it reads every 5th frame and the frames between reuse it (props don't move fast).
+                if prev_body is None or frames % MULTI_EVERY == 0:
+                    bg = np.array(multi.segment_for_video(image, int(frames * 1000 / fps)).confidence_masks[0].numpy_view(), dtype=np.float32, copy=True).reshape(h, w)
+                    body = 1.0 - bg
+                    prev_body = body if prev_body is None else 0.6 * body + 0.4 * prev_body
+                body = prev_body
+                ys = np.nonzero((alpha > 0.5).any(axis=1))[0]
+                if len(ys):
+                    # The top 30% of the person (head and neck) stays as the selfie model has it.
+                    head = ys[0] + 0.3 * (ys[-1] - ys[0])
+                    keep = cv2.dilate(np.clip((body - 0.3) / 0.4, 0.0, 1.0), grow)
+                    keep = np.where(rows < head, 1.0, keep)
+                    alpha = alpha * keep
             # Fade the bottom edge so a cut through a desk or the frame's edge doesn't show.
             alpha[fade_from:] *= fade
             if alpha.mean() > 0.02:
@@ -98,6 +132,8 @@ def main():
                     boxes.append((xs.min() / w, ys.min() / h, (xs.max() + 1) / w, (ys.max() + 1) / h))
             writer.stdin.write((alpha * 255).astype(np.uint8).tobytes())
             frames += 1
+    if multi is not None:
+        multi.close()
     writer.stdin.close()
     writer.wait()
     reader.wait()
