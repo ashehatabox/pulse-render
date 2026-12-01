@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 156,
+ "count": 161,
  "items": [
   {
    "id": "shot.macro",
@@ -4210,7 +4210,7 @@
    "use": {
     "ribbon": true
    },
-   "safe": "b.ribbon = true on a steady photo beat ≥ 2.6 s (drift, macro, snap, catalog-style cuts, spotlight, mirror, miniature, fisheye). The photo gets gift-wrapped: a satin ribbon in the accent (lighter sheen down its middle, darker edges, soft shadow) runs across the frame at ~58% height (62% on square/wide) from the left (0.55 s, power3.out), a second one rises from the bottom edge through the right third (74% across; its top end fades out from 31% height, below the headline), and a bow pops onto the crossing with a small twist (0.55 s, back.out(1.4)); the bow breathes while the shot holds and everything fades out (0.34 s ease-in) before the shot leaves. Under the words. For December gift posts, gift boxes and hampers; once or twice a video. It does cover a strip of the photo: keep it off beats where the product detail sits on those lines.",
+   "safe": "b.ribbon = true on a steady photo beat ≥ 2.8 s (drift, macro, snap, catalog-style cuts, spotlight, mirror, miniature, fisheye). The photo gets gift-wrapped: a satin ribbon in the accent (lighter sheen down its middle, darker edges, soft shadow) runs across the frame at ~58% height (62% on square/wide) from the left (0.55 s, power3.out), a second one rises from the bottom edge through the right third (74% across; its top end fades out from 31% height, below the headline), and a bow pops onto the crossing with a small twist (0.55 s, back.out(1.4)); the bow breathes while the shot holds and everything fades out (0.34 s ease-in) before the shot leaves. Under the words. For December gift posts, gift boxes and hampers; once or twice a video. It does cover a strip of the photo: keep it off beats where the product detail sits on those lines.",
    "source": "December 'gift-wrapped' product reveals and gift-guide Reels / Edits holiday templates (a ribbon and bow over the product photo) — idea only, no stickers copied. Code is our own (two CSS gradient ribbons + an SVG bow).",
    "differsFrom": "shot.unwrap — unwrap tears wrapping paper away to reveal the photo; the ribbon dresses the photo as a gift with a crossing ribbon and a bow that stay while it's seen (unlike text.gifttag, there are no words: it's a held overlay, not a hanging tag).",
    "scores": {
@@ -4555,6 +4555,166 @@
    "safe": "b.recipe = \"equation\" with media2 and media3, on a beat ≥ 4.2 s, not the first beat. A hard cut to the brand ground: media2 lands as a rounded, bordered tile (slight tilt, back.out), a \"+\" pops in, media3 lands beside it, an \"=\" pops in, and the beat's own photo (the result) opens as a tile from a point, holds, then expands from that tile to fill the frame (0.75 s, power3.inOut) and drifts on. Tall frames: two tiles in a row at ~30–52% height, \"=\" and the result below; square/wide: one row. The headline sits above on the ground. Pairings the owner really sells (coffee + cookie = Saturday); once a video.",
    "source": "The 'this + this = that' pairing format in Reels and TikTok food and shop posts (product A + product B = the combo / the occasion) and Canva equation templates — idea only. Code is our own (background-copy tiles, text symbols, a clip-path inset on the result photo).",
    "differsFrom": "shot.triptych — triptych shows three photos at once as fixed panels; the equation builds them one at a time as a sum and the result photo grows out of its tile into the full frame (unlike text.poll, nothing is chosen; unlike shot.split or template.recap, two inputs lead to one payoff).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "shot.intro",
+   "name": "Freeze-frame intro",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "intro",
+    "label": "<name>",
+    "sub": "<line>"
+   },
+   "safe": "b.recipe = \"intro\" + b.label (the plan's own name for the product, ≤ 22 characters) and optional b.sub (≤ 30), on a beat ≥ 3 s with a product that stands clear of its background (the worker makes the cut-out; without one, or without a label, it is a drift). The photo pushes in (1.02x → 1.08x on the focus point, speeding up) and freezes 0.85 s in on a soft white flash: the room drops to a dark mono still, the product stays in colour, pops forward a touch (back.out) with a white die-cut outline and a soft shadow, and a name card slides in low on the left over a dark side scrim (accent bar draws, the name rises out of a mask in the heading font, the sub-line follows in spaced caps). Before the shot leaves the card goes, the colour comes back and the cut-out is dropped. Leave onScreen empty or short (the card is the line). Once or twice a video; a little slow to render (filters on the freeze).",
+   "source": "The freeze-frame 'character intro' edit (the clip freezes, the subject is outlined and named on a card — CapCut and Edits 'intro' templates, 'introducing…' Reels; evergreen, recreated with the client's own photo), scouted run 24 when the trend roundups had nothing newer than Nov 27 — idea only. Code is our own (static mono copy of the photo, an SVG dilate outline filter on the cut-out, CSS card).",
+   "differsFrom": "shot.hero — hero lifts the cut-out onto the brand ground with a glow and floats it from the first frame; intro starts as the plain photo, freezes it into a dark mono still around the coloured product with a white die-cut outline and adds a name card (unlike shot.dolly, the room does not move; unlike shot.spotlight, the frame is frozen, not lit).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.define",
+   "name": "Look it up (dictionary entry)",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "define": {
+     "word": "<word>",
+     "say": "<say>",
+     "kind": "<kind>",
+     "means": "<meaning>"
+    }
+   },
+   "safe": "b.define = { word, say?, kind?, means } in the owner's own words (word ≤ 16 characters, say ≤ 24, kind ≤ 12, means ≤ 64) on a photo beat, not the first; about 4.8 s for a 7-word meaning (it skips itself when it can't be read in time). A white search pill with a magnifier slides in below the headline zone (33% height; 36% and 82% size on square/wide) and the word is typed into it (0.05 s a letter, accent caret); then the entry unfolds out of the pill (clip-path, 0.5 s, power3.out): the headword in the heading font, /pronunciation/ and the word kind (accent italic), a hairline, \"1.\" and the meaning. It holds, then lifts away. Good for a product's own name, a craft word (sourdough, laminated), a local word.",
+   "source": "The 'definition' post format (a word defined like a dictionary entry — Reels and carousels, Canva dictionary templates; evergreen, run 24) plus the search-bar typing of 'look it up' Reels — idea only. Code is our own.",
+   "differsFrom": "text.typewriter — typewriter types the headline itself with a caret; define types only the search word into a pill and then unfolds a whole dictionary entry under it (unlike text.receipt, it is one word explained, not a printed list; unlike text.chat, there is no message thread).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "text.badge",
+   "name": "Spinning round badge",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "badge": "<short line>"
+   },
+   "safe": "b.badge = a short true line in the owner's words (≤ 22 characters: \"Baked fresh daily\", \"Hand made\") on a photo beat ≥ 2.4 s (not grid, split, tree, pip, equation, puzzle, intro, gallery or brand-card beats). A round badge — a dark disc with an accent rim, the line set round its edge in caps (twice when ≤ 12 characters, once otherwise; the size fits the circle) and a small accent disc with a four-point star in the middle — spins in on the right at ~56% height (60% square/wide; scale 0.35 → 1 with a quarter turn, 0.65 s, back.out(1.3)); the ring of words then turns slowly and steadily (20°/s, linear) while the centre stays still, and it shrinks away (ease-in) before the shot leaves. Once a video.",
+   "source": "Rotating circular text badges ('spinning text' stickers and Canva circle-text animations used on shop Reels and Stories; evergreen, run 24) — idea only, no sticker copied. Code is our own (SVG textPath with a fixed textLength).",
+   "differsFrom": "overlay.marquee — marquee runs the line along a straight tilted band across the frame; badge sets it round a small disc that turns in place (unlike text.circle, which draws a hand-drawn ring round a headline word, the words themselves form the circle).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.pin",
+   "name": "Location pin drop",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product"
+    ]
+   },
+   "use": {
+    "pin": "<place>"
+   },
+   "safe": "b.pin = the owner's real town or street (≤ 24 characters, e.g. \"Kitchener, ON\") on a photo beat ≥ 3 s (not grid, split, tree, pip, equation, puzzle or brand-card beats). A map pin in the accent (white edge and hole) drops onto the photo low on the left (64% height; 66% square/wide): it falls (0.38 s, power2.in) while its ground shadow grows, squashes on landing and settles (back.out), two accent rings ripple out from the point, and a white chip with the place name unrolls out of the pin to the right (clip-path, 0.45 s, power3.out). It holds to be read; the chip rolls back in and the pin lifts away before the shot leaves. Once a video — the 'find us' beat.",
+   "source": "The location sticker / map-pin drop of local-shop Reels and Instagram's own location stickers (evergreen; run 24) — idea only, no sticker or map copied. Code is our own (SVG pin, CSS chip and rings).",
+   "differsFrom": "overlay.callout — callout points a feature label at a detail on the photo; pin drops a map pin with a landing ripple and names a place (unlike overlay.tag, it is not a before/after pill, and unlike overlay.like, the pop is a physical drop and squash, not a heart).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
+  },
+  {
+   "id": "transition.grid",
+   "name": "Back to the grid",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "grid"
+   },
+   "safe": "b.transition = \"grid\" on a photo beat (not the first) whose previous beat shows a photo. Over the last ~0.9 s before the beat the camera pulls back from the old photo until it is the middle tile of a 3x3 grid of the video's own photos (rounded tiles, thin brand-ground gaps, like a profile grid; other tiles a touch darker), holds a breath, then pushes into a corner tile (the corner turns with the beat) holding the new photo and lands on the beat (0.4 s power2.inOut out, 0.42 s power3.inOut in; scale moves are geometric, so both feel even). Works best with 4+ photos in the video; at most twice a video.",
+   "source": "Profile-grid tours and Edits / CapCut grid-zoom templates (the feed grid as a transition between photos; evergreen, run 24) — idea only. Code is our own (background-copy tiles in #wipes, one camera transform).",
+   "differsFrom": "template.recap — recap ends the video on a still grid of white-bordered prints; grid is a camera move between two beats that zooms out to a feed-style grid and straight into the next photo (unlike transition.zoom-through, it travels sideways through a wall of the video's own photos; unlike shot.gallery, there is no frame or label).",
    "scores": {
     "polish": 8,
     "readability": 9,
