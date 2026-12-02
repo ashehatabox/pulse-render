@@ -1452,6 +1452,42 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
     added: "2026-12-02",
   }),
+  // Run 42 — 2026-12-02
+  base("transition.bokeh", "Bokeh focus pull", "transition", "calm", ["cinematic", "editorial"], ["product", "place", "detail"], {"transition": "bokeh"}, {
+    safe: "b.transition = \"bokeh\" after a photo beat (the old picture is copied). Over the 0.55 s before the beat a blurred copy of the old picture fades in over it and grows softer (power2.in) while 16 round out-of-focus lights (cream, pale gold and the accent, each a soft disc with a brighter rim, screen-blended, seeded places) bloom open across the frame and drift up a touch; the new picture arrives just as soft (0.2 s cross-fade) and comes into focus (0.75 s power2.out) while the lights close back down to points and go out (0.4 s ease-in). Calm; good into a detail or a hero shot.",
+    source: "The bokeh / defocus transitions of the editors' cinematic packs (CapCut 'Cinematic & Aesthetic Edits', https://www.capcut.com/help/latest-capcut-editing-trends, read run 42) — idea only. Code is our own (a blurred background-image copy that follows the old picture's drift, CSS radial-gradient discs with a rim, a filter tween on the new picture's wrapper).",
+    differsFrom: "overlay.bokeh — bokeh is a few soft lights floating at the sides through a whole shot; transition.bokeh pulls focus out of the old picture into a frame full of blooming lights and racks it back in on the new picture, then the lights close and go (unlike the blur dissolve, which cross-fades through blur with no lights, or text.pull's rack focus between two lines).",
+    scores: { polish: 9, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-02",
+  }),
+  base("shot.oven", "Fresh out of the oven", "shot", "lively", ["playful", "cinematic", "editorial"], ["product", "detail"], {"oven": true}, {
+    safe: "b.oven = true on a photo beat (≥ 4.2 s before a dissolve, ≥ 3.8 s before a hard cut; once a video). The beat opens on an oven front in the brand ground (dark enamel body under the headline running off the bottom, three knobs on a strip, a bar handle across the door); the photo waits behind the door's glass and the oven light comes on (0.9 s: dim to warm, sepia and an amber glow); the door drops open towards us on its bottom hinge (0.32 s ease-in to edge-on, then its inside face swings out under the opening, 0.3 s), uncovering the photo glowing in the oven (inner wall shadow, a rack bar), light spilling out and four soft puffs of heat rising; the camera flies into the opening until the photo fills the frame (0.85 s power3.inOut) and the scene dissolves into the real photo, which carries on with its shot. Bakes, roasts, pizza, pies. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover or another opener.",
+    source: "The oven-door reveals of bakers' and food creators' bake Reels ('fresh out of the oven', December baking) (run 42) — idea only. Code is our own (CSS-drawn oven, a scaleY door on its hinge, the photo framed as the video frame inside the opening as shot.bigscreen does, so the fly-in hands off exactly).",
+    differsFrom: "shot.bigscreen — bigscreen shows the photo on a venue's LED screen above a swaying crowd; oven hides it behind an oven door's glass, warms the light, drops the door open on its hinge with heat puffs and flies in (unlike shot.train's moving window view, shot.envelope's card pulled out or overlay.haze's heat shimmer over a plain photo).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
+    added: "2026-12-02",
+  }),
+  base("overlay.snowflakes", "Paper snowflakes on threads", "overlay", "calm", ["playful", "editorial"], ["product", "place", "detail"], {"snowflakes": true}, {
+    safe: "b.snowflakes = true on a photo beat (≥ 2.8 s). Four cream paper-cut snowflakes (six arms with side branches, a hexagon centre with a hole, a soft paper shadow, no two alike) drop in on fine threads at the left and right edges under the headline (0.9 s soft spring, staggered), swing gently (settling from ~6° to ~2.5°) and slowly turn like paper on a string (scaleX following a cosine), then are drawn back up (0.4 s ease-in). Threads fade out towards the top, clear of the headline. December. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with overlay.lights, overlay.knit or style.festive.",
+    source: "December shop-window decoration Reels (paper-cut snowflakes hung in bakery and café windows) and cosy December templates (run 42) — idea only. Code is our own (SVG stroked arms + evenodd hexagon, a clock-driven pendulum and turn).",
+    differsFrom: "style.festive — festive lets seeded snow fall over every picture of the video; snowflakes hangs four large paper-cut flakes on threads at the frame's edges for one shot, swinging and turning in place (unlike overlay.lights' garland across the top, overlay.ribbon's gift bow or overlay.knit's sweater hems).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+    added: "2026-12-02",
+  }),
+  base("text.banner", "Ribbon banner", "text", "calm", ["editorial", "playful"], ["product", "text"], {"banner": "<line>"}, {
+    safe: "b.banner = \"<line>\" (1–3 words, ≤ 16 characters, the owner's words, shown in capitals: \"BAKED TODAY\") on a photo beat. A ribbon banner like those on old bakery signs and labels: the front band unfurls from the middle out (0.55 s power3.out, settling from a narrower height), then two forked tails fold out from behind its ends, stepped down in a deeper shade with a darker fold (0.45 s); it rocks very gently while read and rolls back into the middle (0.35 s ease-in). Heading font in capitals in the brand's dark on the accent (cream when the accent is too pale), two fine printed lines along the band, a soft drop shadow. 47% height portrait under a headline (38% without), 60% square (48% without). ≈ 1.1 s + reading before a dissolve (≈ 3 s for two words). One sticker per beat.",
+    source: "Vintage badge and ribbon-banner text presets (Canva and CapCut 'vintage label' text styles) and the ribbon banners of old bakery signs (run 42) — idea only. Code is our own (SVG polygons for band, tails and folds, clip-path inset unfurl, SVG textLength).",
+    differsFrom: "text.badge — badge spins the line round a circular sticker; banner lays it straight across a ribbon band with forked tails that unfurls from the middle (unlike text.spine's vertical edge labels, overlay.marquee's scrolling tilted band or overlay.ribbon's gift bow).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
+    added: "2026-12-02",
+  }),
+  base("text.fortune", "Fortune cookie", "text", "lively", ["playful", "editorial"], ["product", "text"], {"fortune": "<line>"}, {
+    safe: "b.fortune = \"<line>\" (2–7 words, ≤ 34 characters, the owner's words: \"a warm loaf is in your future\") on a photo beat. A golden folded fortune cookie (two winged halves in tones of the accent with fold lines) drops in with a small bounce (0.5 s back.out), rocks once and cracks — its halves tip apart (0.3 s) — and a paper slip slides out of the crack to the right (0.55 s expo.out), then floats to the middle and grows to be read (0.5 s power3.inOut) while the halves sink away; the line in the heading font's italic, dark on cream paper (two lines when long), a small accent dot at each end, a soft shade behind. Flutters off (0.35 s ease-in). 50% height portrait under a headline (42% without), 60% square (48% without). ≈ 1.9 s + reading before a dissolve (≈ 5.4 s for seven words). One sticker per beat.",
+    source: "The 'open your fortune' Reels and fortune-cookie templates of Canva and CapCut (cookie-shop and café promos; run 42) — idea only, no fortunes copied: the line is the owner's. Code is our own (SVG halves with radial gradients, clip-path slip reveal).",
+    differsFrom: "text.receipt — receipt prints a list down a paper strip line by line; fortune cracks a drawn cookie and pulls one slip out sideways, then lifts it to the middle to be read (unlike shot.envelope's card from an envelope or text.ask's sticker).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 9 },
+    added: "2026-12-02",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

@@ -1000,6 +1000,16 @@
       .steamfx .stmwisp { position: absolute; border-radius: 50%; }
       .pullfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       .pullfx .pline { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; }
+      /* Run 42: transition.bokeh (lights in #wipes), shot.oven (in #fx), overlay.snowflakes, text.banner, text.fortune (in #cards). */
+      .bokehfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .bokehfx .bkdisc { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+      .ovenfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .ovenfx .ovpart { position: absolute; }
+      .snowflfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .bannerfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .fortunefx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .fortunefx .fslip { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #fbf6ec; font-family: var(--head); font-style: italic; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+      .fortunefx .fdot { position: absolute; border-radius: 50%; }
       /* Run 41: transition.swirl (in #wipes), template.wishes tags, text.bilingual, text.stencil (in #cards), shot.flatlay (in #fx). */
       .swirlfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
       .wishtag { position: absolute; z-index: 6; white-space: nowrap; font-family: var(--head); font-style: italic; font-weight: 700; line-height: 1; pointer-events: none; }
@@ -4526,8 +4536,95 @@
           tl.fromTo(w, { scale: 1.07, filter: "blur(" + (0.9 * u).toFixed(1) + "px) brightness(1.08)" }, { scale: 1, filter: "blur(0px) brightness(1)", duration: 0.8, ease: "power2.out", immediateRender: false }, t0);
           tl.set(w, { filter: "none" }, t0 + 0.82);
         };
+        // transition.bokeh: the focus goes and comes back through a handful of soft lights (the bokeh / defocus transitions
+        // of the editors' "cinematic" packs, our own code): over the 0.55 s before the beat a blurred copy of the old picture
+        // fades in over it and grows softer (power2.in) while round out-of-focus lights in cream and the accent — each a soft
+        // disc with a brighter rim, as real bokeh has — bloom open across the frame and drift up a touch; just before the beat
+        // the new picture arrives just as soft (0.2 s cross-fade) and comes into focus (0.75 s power2.out) while the lights
+        // close back down to points and go out (0.4 s ease-in). Only after a photo (the old picture is copied).
+        const bokehIn = b.transition === "bokeh" && !first && prevMedia && media && prevMedia.tagName === "IMG" && !blackIn && !whipIn && !zoomIn && !shakeIn && !stutterIn && !flickerIn;
+        const bokeh = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+          const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+          const hx = (h) => {
+            const n = parseInt(h.slice(1), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+          };
+          const mixc = (h1, h2, f, a) => {
+            const p = hx(h1);
+            const q = hx(h2);
+            return "rgba(" + p.map((v, k) => Math.round(v + (q[k] - v) * f)).join(", ") + ", " + a + ")";
+          };
+          const a = Math.max(mStart + 0.01, t0 - 0.55);
+          // The old picture loses focus: a blurred copy over it that follows its drift.
+          const lay = document.createElement("div");
+          lay.className = "layer bokehfx";
+          prevMedia.parentNode.insertBefore(lay, prevMedia.nextSibling);
+          const copy = document.createElement("div");
+          Object.assign(copy.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + (prevMedia.getAttribute("src") || "") + "\")", backgroundSize: "cover", backgroundPosition: prevMedia.style.objectPosition || "50% 50%" });
+          lay.appendChild(copy);
+          gsap.set(lay, { opacity: 0 });
+          const pr = { p: 0 };
+          const pose = () => {
+            const p = pr.p;
+            copy.style.transform = prevMedia.style.transform;
+            copy.style.transformOrigin = prevMedia.style.transformOrigin;
+            lay.style.opacity = Math.min(1, p * 1.5).toFixed(3);
+            lay.style.filter = p > 0.001 ? "blur(" + (0.4 * u + 2.8 * u * p).toFixed(1) + "px) brightness(" + (1 + 0.1 * p).toFixed(3) + ")" : "none";
+          };
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: t0 - a, ease: "power2.in", immediateRender: false, onUpdate: pose }, a);
+          tl.set(lay, { display: "none" }, t0 + 0.12);
+          // The lights: seeded positions, cream / pale gold / accent, a brighter rim.
+          const host = document.createElement("div");
+          host.className = "bokehfx";
+          let sd = 7 + (i % 5) * 13;
+          const rnd = () => {
+            sd = (sd * 16807) % 2147483647;
+            return (sd - 1) / 2147483646;
+          };
+          const N = 16;
+          const lights = [];
+          for (let k = 0; k < N; k++) {
+            const r = (3.2 + 6.5 * rnd()) * u;
+            const x = (0.04 + 0.92 * ((k + rnd() * 0.9) / N)) * W;
+            const y = (0.1 + 0.8 * rnd()) * H;
+            const f = rnd();
+            const c = f < 0.4 ? ink : acc;
+            const tint = f < 0.4 ? mixc(ink, acc, 0.15, 1) : f < 0.7 ? mixc(acc, ink, 0.45, 1) : mixc(acc, acc, 0, 1);
+            const al = (0.3 + 0.25 * rnd()).toFixed(2);
+            const d = document.createElement("div");
+            d.className = "bkdisc";
+            const g = "radial-gradient(circle at 50% 50%, " + tint.replace(", 1)", ", " + (al * 0.55).toFixed(2) + ")") + " 0%, " + tint.replace(", 1)", ", " + (al * 0.7).toFixed(2) + ")") + " 72%, " + tint.replace(", 1)", ", " + al + ")") + " 86%, " + tint.replace(", 1)", ", 0)") + " 100%)";
+            Object.assign(d.style, { left: (x - r).toFixed(1) + "px", top: (y - r).toFixed(1) + "px", width: (2 * r).toFixed(1) + "px", height: (2 * r).toFixed(1) + "px", background: g, filter: "blur(" + (0.25 * u).toFixed(1) + "px)" });
+            host.appendChild(d);
+            lights.push({ d, k, c });
+          }
+          el("wipes").appendChild(host);
+          gsap.set(host, { opacity: 1 });
+          gsap.set(lights.map((q) => q.d), { opacity: 0, scale: 0.15, transformOrigin: "50% 50%" });
+          lights.forEach((q) => {
+            const st = a + 0.03 * (q.k % 6);
+            tl.fromTo(q.d, { opacity: 0, scale: 0.15, y: 0 }, { opacity: 1, scale: 1, y: -1.5 * u, duration: t0 + 0.05 - st, ease: "power2.out", immediateRender: false }, st);
+            tl.to(q.d, { opacity: 0, scale: 0.2, y: -2.5 * u, duration: 0.4, ease: "power2.in" }, t0 + 0.12 + 0.02 * (q.k % 5));
+          });
+          tl.set(host, { display: "none" }, t0 + 0.7);
+          // The new picture arrives soft and comes into focus.
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          gsap.set(w, { opacity: 0 });
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, t0 - 0.12);
+          tl.fromTo(w, { opacity: 0, filter: "blur(" + (3.2 * u).toFixed(1) + "px) brightness(1.1)" }, { opacity: 1, filter: "blur(" + (3.2 * u).toFixed(1) + "px) brightness(1.1)", duration: 0.2, ease: "none", immediateRender: false }, t0 - 0.12);
+          tl.to(w, { filter: "blur(0px) brightness(1)", duration: 0.75, ease: "power2.out" }, t0 + 0.08);
+          tl.set(w, { filter: "none" }, t0 + 0.85);
+        };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (bokehIn) return bokeh(node);
           if (pinchIn) return pinch(node);
           if (blinkIn) return blink(node);
           if (swirlIn) return swirl(node);
@@ -4570,6 +4667,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (bokehIn) return bokeh(node);
           if (pinchIn) return pinch(node);
           if (blinkIn) return blink(node);
           if (swirlIn) return swirl(node);
@@ -7265,7 +7363,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -14186,6 +14284,547 @@
         tl.set(host, { display: "none" }, tz + 0.97);
       });
 
+      // shot.oven: b.oven = true on a photo beat (>= 4.2 s before a dissolve, >= 3.8 s before a hard cut). "Fresh out of
+      // the oven" (the oven-door reveal of bakers' and food creators' bake Reels, December baking), our own drawing: the beat
+      // opens on an oven front in the brand ground (dark enamel, three knobs on a strip, a bar handle across the door); the
+      // photo waits in the dark behind the door's glass and the oven light comes on (0.9 s: dim to warm, an amber glow in
+      // the glass); then the door drops open towards us on its bottom hinge (0.32 s ease-in down to edge-on, then its inside
+      // face swings out under the opening, 0.3 s), uncovering the photo glowing in the hot oven, light spilling out and a few
+      // soft puffs of heat rising off it; the camera flies into the opening until the photo fills the frame (0.85 s
+      // power3.inOut) and the scene dissolves into the real photo, which carries on with its shot. Not on grids, split,
+      // pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover or another opener (contact, envelope,
+      // folder, wheel, train, restore, bag, bigscreen, flatlay).
+      B.forEach((b, i) => {
+        if (!b.oven || i === endIdx || b.start >= endAt || b.seconds < 3.6) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.contact || b.envelope || b.folder || b.wheel || b.train || b.restore || b.bag || b.bigscreen || b.flatlay) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const leave = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        if (leave - t0 < 3.3) return;
+        const head = !!String(b.onScreen || "").trim();
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const mixc = (h1, h2, f) => {
+          const p = parseInt(h1.slice(1), 16);
+          const q = parseInt(h2.slice(1), 16);
+          return "rgb(" + [16, 8, 0].map((s) => Math.round(((p >> s) & 255) * (1 - f) + ((q >> s) & 255) * f)).join(", ") + ")";
+        };
+        // The oven: its body under the headline running off the bottom of the frame; a knob strip; the opening (the door)
+        // with the video frame's own shape in its middle at the opening's height.
+        const topY = head ? (wide ? 0.45 : 0.285) * H : (wide ? 0.08 : 0.1) * H;
+        const ow = (wide ? 0.64 : 0.92) * W;
+        const ox = (W - ow) / 2;
+        const strip = (wide ? 0.075 : 0.06) * H;
+        const sw = ow - 2 * (wide ? 3 : 4) * u;
+        const sx = (W - sw) / 2;
+        const sy = topY + strip;
+        const sh = Math.min(sw * 0.66, (wide ? (head ? 0.33 : 0.6) : head ? 0.4 : 0.52) * H);
+        const fw = (sh * W) / H;
+        const cxs = W / 2;
+        const cys = sy + sh / 2;
+        const host = document.createElement("div");
+        host.className = "ovenfx";
+        const scene = document.createElement("div");
+        Object.assign(scene.style, { position: "absolute", inset: "0" });
+        host.appendChild(scene);
+        const part = (z, x, y, w, h, css, parent) => {
+          const d = document.createElement("div");
+          d.className = "ovpart";
+          Object.assign(d.style, { left: x.toFixed(1) + "px", top: y.toFixed(1) + "px", width: w.toFixed(1) + "px", height: h.toFixed(1) + "px", zIndex: String(z) }, css);
+          (parent || scene).appendChild(d);
+          return d;
+        };
+        const enamel = "linear-gradient(180deg, " + darker(g, 0.18) + " 0%, " + darker(g, 0.42) + " 100%)";
+        part(0, 0, 0, W, H, { background: "radial-gradient(ellipse 80% 40% at 50% " + ((cys / H) * 100).toFixed(0) + "%, " + rgba(acc, 0.12) + " 0%, " + rgba(acc, 0) + " 70%), linear-gradient(180deg, " + darker(g, 0.55) + " 0%, " + darker(g, 0.7) + " 100%)" });
+        part(1, ox, topY, ow, H - topY + 4 * u, { background: enamel, borderRadius: (2.2 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px 0 0", boxShadow: "inset 0 " + (0.4 * u).toFixed(1) + "px 0 " + rgba(ink, 0.12) + ", 0 0 " + (3 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)" });
+        // Knobs on the strip, each with a pointer line.
+        [-0.3, 0, 0.3].forEach((fx, k) => {
+          const kr = 0.3 * strip;
+          const kx = W / 2 + fx * ow;
+          const ky = topY + 0.52 * strip;
+          const kn = part(2, kx - kr, ky - kr, 2 * kr, 2 * kr, { borderRadius: "50%", background: "radial-gradient(circle at 40% 35%, " + mixc(ink, g, 0.55) + " 0%, " + darker(g, 0.35) + " 70%)", boxShadow: "0 " + (0.3 * u).toFixed(1) + "px " + (0.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55)", transform: "rotate(" + [-40, 20, 70][k] + "deg)" });
+          part(1, kr - 0.18 * u, 0.15 * kr, 0.36 * u, 0.7 * kr, { background: rgba(ink, 0.75), borderRadius: (0.2 * u).toFixed(1) + "px" }, kn);
+        });
+        // The hot oven: the photo framed as the video frame, its sides a blurred, darker copy, an amber tint.
+        const cav = part(3, sx, sy, sw, sh, { overflow: "hidden", background: "#120b07", borderRadius: (0.8 * u).toFixed(1) + "px" });
+        const src = "url(\"" + pic.getAttribute("src") + "\")";
+        const pos = pic.style.objectPosition || "50% 50%";
+        const side = document.createElement("div");
+        Object.assign(side.style, { position: "absolute", inset: (-2 * u).toFixed(1) + "px", backgroundImage: src, backgroundSize: "cover", backgroundPosition: pos, filter: "blur(" + (2.4 * u).toFixed(1) + "px) brightness(0.48) sepia(0.3)" });
+        const mid = document.createElement("div");
+        Object.assign(mid.style, { position: "absolute", left: ((sw - fw) / 2).toFixed(1) + "px", top: "0px", width: fw.toFixed(1) + "px", height: sh.toFixed(1) + "px", overflow: "hidden" });
+        const midIm = document.createElement("div");
+        Object.assign(midIm.style, { position: "absolute", inset: "0", backgroundImage: src, backgroundSize: "cover", backgroundPosition: pos, transform: "scale(1.1)" });
+        mid.appendChild(midIm);
+        const edge = "linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, #000 7%, #000 93%, rgba(0, 0, 0, 0) 100%)";
+        Object.assign(mid.style, { maskImage: edge, webkitMaskImage: edge });
+        const tint = document.createElement("div");
+        Object.assign(tint.style, { position: "absolute", inset: "0", background: "radial-gradient(ellipse 70% 80% at 50% 30%, " + rgba(acc, 0.18) + " 0%, " + rgba(acc, 0.05) + " 60%, rgba(0, 0, 0, 0.35) 100%)" });
+        cav.appendChild(side);
+        cav.appendChild(mid);
+        cav.appendChild(tint);
+        // The oven's walls: a deep inner shadow round the opening and a rack bar across it.
+        const walls = document.createElement("div");
+        Object.assign(walls.style, { position: "absolute", inset: "0", boxShadow: "inset 0 0 " + (5 * u).toFixed(1) + "px " + (1.5 * u).toFixed(1) + "px rgba(8, 4, 2, 0.75)" });
+        const rack = document.createElement("div");
+        Object.assign(rack.style, { position: "absolute", left: "0px", width: sw.toFixed(1) + "px", top: (0.8 * sh).toFixed(1) + "px", height: Math.max(3, 0.5 * u).toFixed(1) + "px", background: "linear-gradient(180deg, " + rgba(ink, 0.35) + ", " + rgba(ink, 0.08) + ")" });
+        cav.appendChild(rack);
+        cav.appendChild(walls);
+        // Light spilling out of the open oven.
+        const spill = part(4, sx - 0.1 * sw, sy - 0.25 * sh, 1.2 * sw, 1.5 * sh, { background: "radial-gradient(ellipse 50% 45% at 50% 50%, " + rgba(acc, 0.32) + " 0%, " + rgba(acc, 0) + " 75%)", mixBlendMode: "screen" });
+        // The door: enamel, a window onto the dim photo, a bar handle.
+        const door = part(5, sx, sy, sw, sh, { background: enamel, borderRadius: (0.8 * u).toFixed(1) + "px", boxShadow: "inset 0 0 0 " + (0.3 * u).toFixed(1) + "px " + rgba(ink, 0.1) + ", 0 " + (0.6 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", transformOrigin: "50% 100%" });
+        const wx = 0.1 * sw;
+        const wy = 0.27 * sh;
+        const ww = 0.8 * sw;
+        const wh = 0.6 * sh;
+        const win = part(1, wx, wy, ww, wh, { overflow: "hidden", borderRadius: (1.2 * u).toFixed(1) + "px", background: "#0c0705", boxShadow: "inset 0 0 0 " + (0.5 * u).toFixed(1) + "px " + darker(g, 0.6) }, door);
+        const view = document.createElement("div");
+        Object.assign(view.style, { position: "absolute", left: (-wx).toFixed(1) + "px", top: (-wy).toFixed(1) + "px", width: sw.toFixed(1) + "px", height: sh.toFixed(1) + "px", backgroundImage: src, backgroundSize: "cover", backgroundPosition: pos });
+        win.appendChild(view);
+        const amber = document.createElement("div");
+        Object.assign(amber.style, { position: "absolute", inset: "0", background: "radial-gradient(ellipse 80% 70% at 50% 40%, " + rgba(acc, 0.45) + " 0%, " + rgba(acc, 0.12) + " 70%)", mixBlendMode: "screen" });
+        win.appendChild(amber);
+        const glare = document.createElement("div");
+        Object.assign(glare.style, { position: "absolute", inset: "0", background: "linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0) 64%, rgba(255, 255, 255, 0.05) 70%, rgba(255, 255, 255, 0) 76%)" });
+        win.appendChild(glare);
+        const hy = 0.08 * sh;
+        const hh = Math.max(6, 1.5 * u);
+        part(2, 0.16 * sw, hy + 0.45 * hh, 0.9 * u, 0.9 * hh, { background: darker(g, 0.6), borderRadius: (0.3 * u).toFixed(1) + "px" }, door);
+        part(2, 0.84 * sw - 0.9 * u, hy + 0.45 * hh, 0.9 * u, 0.9 * hh, { background: darker(g, 0.6), borderRadius: (0.3 * u).toFixed(1) + "px" }, door);
+        part(3, 0.12 * sw, hy, 0.76 * sw, hh, { background: "linear-gradient(180deg, " + mixc(ink, g, 0.35) + " 0%, " + mixc(ink, g, 0.7) + " 100%)", borderRadius: (hh / 2).toFixed(1) + "px", boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (0.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)" }, door);
+        // The door's inside face, swinging out under the opening.
+        const face = part(5, sx, sy + sh, sw, 0.22 * sh, { background: "linear-gradient(180deg, " + darker(g, 0.5) + " 0%, " + darker(g, 0.3) + " 100%)", borderRadius: "0 0 " + (0.8 * u).toFixed(1) + "px " + (0.8 * u).toFixed(1) + "px", boxShadow: "inset 0 0 0 " + (0.3 * u).toFixed(1) + "px " + rgba(ink, 0.08) + ", 0 " + (1 * u).toFixed(1) + "px " + (2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", transformOrigin: "50% 0%" });
+        part(1, 0.1 * sw, 0.25 * 0.22 * sh, 0.8 * sw, 0.5 * 0.22 * sh, { background: darker(g, 0.68), borderRadius: (0.8 * u).toFixed(1) + "px" }, face);
+        // Puffs of heat.
+        const puffs = [0.32, 0.5, 0.66, 0.42].map((fx, k) => part(6, sx + fx * sw - 0.16 * sw, sy - 0.05 * sh, 0.32 * sw, 0.32 * sw, { borderRadius: "50%", background: "radial-gradient(circle at 50% 50%, " + rgba(ink, 0.2) + " 0%, " + rgba(ink, 0.06) + " 45%, " + rgba(ink, 0) + " 70%)", filter: "blur(" + (1 * u).toFixed(1) + "px)" }));
+        el("fx").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        gsap.set([spill].concat(puffs), { opacity: 0 });
+        gsap.set(face, { scaleY: 0 });
+        gsap.set(view, { filter: "sepia(0) brightness(0.22)" });
+        gsap.set(amber, { opacity: 0 });
+        const tin = i === 0 ? 0 : t0 - 0.4;
+        if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out", immediateRender: false }, tin);
+        // The oven light comes on.
+        const lon = i === 0 ? 0.15 : t0 - 0.1;
+        tl.fromTo(view, { filter: "sepia(0) brightness(0.22)" }, { filter: "sepia(0.35) brightness(0.74)", duration: 0.9, ease: "power2.out", immediateRender: false }, lon);
+        tl.fromTo(amber, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out", immediateRender: false }, lon);
+        // The door drops open on its bottom hinge.
+        const tOpen = Math.min(t0 + 1.45, leave - 2.05);
+        tl.to(door, { scaleY: 0, filter: "brightness(0.55)", duration: 0.32, ease: "power2.in" }, tOpen);
+        tl.set(door, { display: "none" }, tOpen + 0.33);
+        tl.to(face, { scaleY: 1, duration: 0.3, ease: "power2.out" }, tOpen + 0.3);
+        tl.to(spill, { opacity: 1, duration: 0.5, ease: "power2.out" }, tOpen + 0.15);
+        puffs.forEach((p, k) => {
+          const st = tOpen + 0.22 + 0.13 * k;
+          tl.fromTo(p, { opacity: 0, y: 0, scale: 0.6 }, { opacity: 1, y: -0.16 * sh, scale: 1, duration: 0.45, ease: "power2.out", immediateRender: false }, st);
+          tl.to(p, { opacity: 0, y: -0.42 * sh, scale: 1.4, duration: 0.6, ease: "power1.in" }, st + 0.45);
+        });
+        // The camera pushes in, then flies into the oven.
+        gsap.set(scene, { transformOrigin: cxs.toFixed(1) + "px " + cys.toFixed(1) + "px" });
+        const tz = tOpen + 0.8;
+        tl.fromTo(scene, { scale: 1, y: 0 }, { scale: 1.05, duration: tz - t0, ease: "power1.inOut", immediateRender: false }, t0);
+        tl.to(scene, { scale: H / sh, y: H / 2 - cys, duration: 0.85, ease: "power3.inOut" }, tz + 0.05);
+        tl.to([side, tint, spill, walls, rack], { opacity: 0, duration: 0.5, ease: "power2.in" }, tz + 0.25);
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.92);
+        tl.set(host, { display: "none" }, tz + 1.24);
+      });
+      // overlay.snowflakes: b.snowflakes = true on a photo beat (>= 2.8 s). Paper-cut snowflakes hung in a shop window (the
+      // December shop-window decoration Reels and cosy December templates, our own drawing): four cream paper snowflakes —
+      // each a six-armed cut with side branches, a hexagon centre with a hole and a soft paper shadow, no two alike — drop
+      // in on fine threads at the left and right edges of the frame, under the headline (0.9 s, a soft spring, 0.14 s
+      // apart), swing gently on their threads (the swing settling from ~6° to ~2.5°) and slowly turn like paper on a string
+      // (scaleX following a cosine), then are drawn back up (0.4 s ease-in) before the shot leaves. The threads fade out
+      // towards the top so they never cut the headline. Not on grids, split, pip, statement cards, shot.stamp or kaleido;
+      // not with overlay.lights, overlay.knit or style.festive (which has its own snow).
+      B.forEach((b, i) => {
+        if (!b.snowflakes || i === endIdx || b.start >= endAt || b.seconds < 2.8) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.lights || b.knit || b.stomp || b.cover || STYLE === "festive") return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const at = i === 0 ? 0.15 : b.start + 0.2;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.55;
+        if (out - at < 1.7) return;
+        const cream = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const NS = "http://www.w3.org/2000/svg";
+        // x, centre height, radius (in u) and a seed for each flake.
+        const ys = wide ? (head ? [0.6, 0.52, 0.56, 0.65] : [0.3, 0.2, 0.25, 0.34]) : head ? [0.43, 0.34, 0.38, 0.47] : [0.25, 0.16, 0.2, 0.29];
+        const xs = wide ? [0.085, 0.2, 0.8, 0.915] : [0.1, 0.24, 0.76, 0.9];
+        const rs = [9, 6.6, 7.4, 9.8];
+        const host = document.createElement("div");
+        host.className = "snowflfx";
+        const flakes = xs.map((fx, k) => {
+          const R = rs[k] * u;
+          const cy = ys[k] * H;
+          const x = fx * W;
+          const len = cy - R;
+          const outer = document.createElement("div");
+          Object.assign(outer.style, { position: "absolute", left: x.toFixed(1) + "px", top: "0px", width: "0px", height: "0px" });
+          const swing = document.createElement("div");
+          Object.assign(swing.style, { position: "absolute", left: "0px", top: "0px", width: "0px", height: "0px", transformOrigin: "0px 0px" });
+          const thread = document.createElement("div");
+          Object.assign(thread.style, { position: "absolute", left: (-0.13 * u).toFixed(1) + "px", top: "0px", width: Math.max(1.5, 0.26 * u).toFixed(1) + "px", height: (len + 0.3 * R).toFixed(1) + "px", background: "linear-gradient(180deg, " + rgba(cream, 0) + " 0%, " + rgba(cream, 0) + " " + (100 * Math.min(0.85, (0.3 * H) / len)).toFixed(0) + "%, " + rgba(cream, 0.75) + " 100%)" });
+          const turn = document.createElement("div");
+          Object.assign(turn.style, { position: "absolute", left: (-R).toFixed(1) + "px", top: (cy - R).toFixed(1) + "px", width: (2 * R).toFixed(1) + "px", height: (2 * R).toFixed(1) + "px" });
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("width", (2 * R).toFixed(1));
+          sv.setAttribute("height", (2 * R).toFixed(1));
+          sv.setAttribute("viewBox", "-100 -100 200 200");
+          Object.assign(sv.style, { position: "absolute", left: "0px", top: "0px", overflow: "visible", filter: "drop-shadow(0 " + (0.35 * u).toFixed(1) + "px " + (0.5 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45))" });
+          // Six arms of the same cut: a trunk with two pairs of branches (their places and lengths vary by flake) and a
+          // small diamond at the tip.
+          const b1 = [0.42, 0.36, 0.48, 0.4][k];
+          const b2 = [0.7, 0.66, 0.74, 0.68][k];
+          const l1 = [34, 28, 30, 36][k];
+          const l2 = [22, 18, 24, 20][k];
+          let d = "";
+          for (let a = 0; a < 6; a++) {
+            const ang = (a * Math.PI) / 3;
+            const rot = (px, py) => [px * Math.cos(ang) - py * Math.sin(ang), px * Math.sin(ang) + py * Math.cos(ang)];
+            const seg = (x1, y1, x2, y2) => {
+              const p = rot(x1, y1);
+              const q = rot(x2, y2);
+              d += "M" + p[0].toFixed(1) + " " + p[1].toFixed(1) + "L" + q[0].toFixed(1) + " " + q[1].toFixed(1);
+            };
+            seg(0, -18, 0, -86);
+            [[b1, l1], [b2, l2]].forEach((q) => {
+              const y = -100 * q[0];
+              seg(0, y, -q[1] * 0.866, y - q[1] * 0.5);
+              seg(0, y, q[1] * 0.866, y - q[1] * 0.5);
+            });
+          }
+          const arms = document.createElementNS(NS, "path");
+          arms.setAttribute("d", d);
+          arms.setAttribute("fill", "none");
+          arms.setAttribute("stroke", cream);
+          arms.setAttribute("stroke-width", String([11, 13, 12, 10][k]));
+          arms.setAttribute("stroke-linecap", "round");
+          arms.setAttribute("stroke-linejoin", "round");
+          sv.appendChild(arms);
+          let tips = "";
+          for (let a = 0; a < 6; a++) {
+            const ang = (a * Math.PI) / 3 - Math.PI / 2;
+            const cx = 90 * Math.cos(ang);
+            const cyy = 90 * Math.sin(ang);
+            const s = 9;
+            tips += "M" + (cx + s * Math.cos(ang)).toFixed(1) + " " + (cyy + s * Math.sin(ang)).toFixed(1) + "L" + (cx + s * Math.cos(ang + Math.PI / 2)).toFixed(1) + " " + (cyy + s * Math.sin(ang + Math.PI / 2)).toFixed(1) + "L" + (cx - s * Math.cos(ang)).toFixed(1) + " " + (cyy - s * Math.sin(ang)).toFixed(1) + "L" + (cx - s * Math.cos(ang + Math.PI / 2)).toFixed(1) + " " + (cyy - s * Math.sin(ang + Math.PI / 2)).toFixed(1) + "Z";
+          }
+          // The centre: a hexagon with a smaller hexagon cut out of it.
+          const hexp = (rr, off) => {
+            let p = "";
+            for (let a = 0; a < 6; a++) {
+              const ang = (a * Math.PI) / 3 + off;
+              p += (a ? "L" : "M") + (rr * Math.cos(ang)).toFixed(1) + " " + (rr * Math.sin(ang)).toFixed(1);
+            }
+            return p + "Z";
+          };
+          const solid = document.createElementNS(NS, "path");
+          solid.setAttribute("d", tips + hexp(26, Math.PI / 6) + hexp(11, 0));
+          solid.setAttribute("fill", cream);
+          solid.setAttribute("fill-rule", "evenodd");
+          sv.appendChild(solid);
+          turn.appendChild(sv);
+          swing.appendChild(thread);
+          swing.appendChild(turn);
+          outer.appendChild(swing);
+          host.appendChild(outer);
+          return { outer, swing, turn, k, cy, R, ph: 1.3 * k + 0.4, sp: 1.9 + 0.23 * k, tw: 0.55 + 0.12 * k };
+        });
+        el("cards").appendChild(host);
+        gsap.set(flakes.map((f) => f.outer), { y: -0.75 * H });
+        const ck = { t: 0 };
+        const place = () => {
+          const t = ck.t;
+          flakes.forEach((f) => {
+            const amp = 2.5 + 3.5 * Math.exp(-1.1 * t);
+            f.swing.style.transform = "rotate(" + (amp * Math.sin(t * f.sp + f.ph)).toFixed(2) + "deg)";
+            const c = Math.cos(t * f.tw + f.k);
+            const sx = Math.sign(c || 1) * Math.max(0.08, Math.abs(c));
+            f.turn.style.transform = "scaleX(" + sx.toFixed(3) + ")";
+          });
+        };
+        place();
+        tl.fromTo(ck, { t: 0 }, { t: out + 0.45 - at, duration: out + 0.45 - at, ease: "none", immediateRender: false, onUpdate: place }, at);
+        flakes.forEach((f) => {
+          tl.fromTo(f.outer, { y: -0.75 * H }, { y: 0, duration: 0.9, ease: "back.out(1.15)", immediateRender: false }, at + 0.14 * [0, 2, 1, 3][f.k]);
+          tl.to(f.outer, { y: -0.75 * H, duration: 0.4, ease: "power2.in" }, out + 0.04 * f.k);
+        });
+        tl.set(host, { display: "none" }, out + 0.6);
+      });
+      // text.banner: b.banner = "<line>" (1-4 words, <= 20 characters, the owner's words, shown in capitals: "BAKED THIS
+      // MORNING") on a photo beat. A ribbon banner like the ones on old bakery signs and labels (the vintage badge and
+      // ribbon-banner text presets of Canva and CapCut, our own drawing): the front band unfurls from the middle outwards
+      // (0.55 s power3.out, settling from a narrower height), then the two forked tails fold out from behind its ends,
+      // stepped down and in a deeper shade, with a darker fold where the ribbon turns (0.45 s power3.out); it rocks very
+      // gently while it's read and rolls back into the middle (0.35 s ease-in). Heading font in capitals on the accent (or
+      // the brand's cream when the accent is too pale for dark letters), letters in the brand's dark. Under the headline: 47%
+      // height portrait (38% without one), 60% square/wide (48% without). Needs ≈ 1.1 s + reading before a dissolve. Not with
+      // another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        const line = typeof b.banner === "string" ? b.banner.replace(/[*]/g, "").replace(/\s+/g, " ").trim().toUpperCase() : "";
+        const nW = line.split(" ").filter(Boolean).length;
+        if (line.length < 2 || line.length > 16 || nW > 3 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.fortune) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const at = i === 0 ? 0.3 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        if (out - 0.35 - (at + 0.75) < reading(line)) return;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const txt = g;
+        const band = contrast(acc, g) >= 3.2 ? acc : ink;
+        const n = line.length;
+        const fs = Math.min((wide ? 7.4 : 8.6) * u, (0.66 * W) / (0.74 * n));
+        const tw = 0.74 * n * fs;
+        const bh = 1.75 * fs;
+        const bw = tw + 2.0 * fs;
+        const cy = (wide ? (head ? 0.6 : 0.48) : head ? 0.47 : 0.38) * H;
+        const bx = (W - bw) / 2;
+        const by = cy - bh / 2;
+        const tlen = 1.25 * fs;
+        const f = 0.9 * fs;
+        const drop = 0.42 * bh;
+        const NS = "http://www.w3.org/2000/svg";
+        const host = document.createElement("div");
+        host.className = "bannerfx";
+        Object.assign(host.style, { filter: "drop-shadow(0 " + (0.5 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45))", transformOrigin: (W / 2).toFixed(1) + "px " + cy.toFixed(1) + "px" });
+        const svgAt = (x, y, w, h) => {
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("width", w.toFixed(1));
+          sv.setAttribute("height", h.toFixed(1));
+          sv.setAttribute("viewBox", "0 0 " + w.toFixed(1) + " " + h.toFixed(1));
+          Object.assign(sv.style, { position: "absolute", left: x.toFixed(1) + "px", top: y.toFixed(1) + "px", overflow: "visible" });
+          host.appendChild(sv);
+          return sv;
+        };
+        const poly = (sv, pts, fill) => {
+          const p = document.createElementNS(NS, "polygon");
+          p.setAttribute("points", pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "));
+          p.setAttribute("fill", fill);
+          sv.appendChild(p);
+          return p;
+        };
+        // A tail: a stepped-down strip with a forked (V-notched) outer end, and the dark fold where it meets the band.
+        const tail = (left) => {
+          const w = tlen + f;
+          const sv = svgAt(left ? bx - tlen : bx + bw - f, by, w, bh + drop);
+          const o = left ? 0 : w;
+          const sg = left ? 1 : -1;
+          poly(sv, [[o, drop], [o + sg * w, drop], [o + sg * w, drop + bh], [o, drop + bh], [o + sg * 0.5 * fs, drop + bh / 2]], darker(band, 0.2));
+          const e = left ? tlen : f;
+          poly(sv, [[e, bh], [left ? e + f : e - f, drop + bh], [left ? e + f : e - f, bh]], darker(band, 0.48));
+          return sv;
+        };
+        const tL = tail(true);
+        const tR = tail(false);
+        const front = svgAt(bx, by, bw, bh);
+        const rect = document.createElementNS(NS, "rect");
+        rect.setAttribute("x", "0");
+        rect.setAttribute("y", "0");
+        rect.setAttribute("width", bw.toFixed(1));
+        rect.setAttribute("height", bh.toFixed(1));
+        rect.setAttribute("fill", band);
+        front.appendChild(rect);
+        // Two fine lines along the band's edges, as printed ribbons have.
+        [0.13, 0.87].forEach((fy) => {
+          const ln = document.createElementNS(NS, "rect");
+          ln.setAttribute("x", (0.5 * fs).toFixed(1));
+          ln.setAttribute("y", (fy * bh - 0.12 * u).toFixed(1));
+          ln.setAttribute("width", (bw - fs).toFixed(1));
+          ln.setAttribute("height", Math.max(1.5, 0.24 * u).toFixed(1));
+          ln.setAttribute("fill", rgba(txt, 0.35));
+          front.appendChild(ln);
+        });
+        const t = document.createElementNS(NS, "text");
+        t.setAttribute("x", (bw / 2).toFixed(1));
+        t.setAttribute("y", (bh / 2 + 0.34 * fs).toFixed(1));
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", fs.toFixed(1));
+        t.setAttribute("fill", txt);
+        t.setAttribute("textLength", tw.toFixed(1));
+        t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        t.style.fontFamily = "var(--head)";
+        t.style.fontWeight = "700";
+        t.textContent = line;
+        front.appendChild(t);
+        el("cards").appendChild(host);
+        gsap.set(front, { clipPath: "inset(0% 50% 0% 50%)", transformOrigin: "50% 50%" });
+        gsap.set(tL, { opacity: 0, x: tlen + f });
+        gsap.set(tR, { opacity: 0, x: -(tlen + f) });
+        tl.fromTo(front, { clipPath: "inset(0% 50% 0% 50%)", scaleY: 0.7 }, { clipPath: "inset(0% 0% 0% 0%)", scaleY: 1, duration: 0.55, ease: "power3.out", immediateRender: false }, at);
+        tl.fromTo(tL, { opacity: 0, x: tlen + f }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, at + 0.32);
+        tl.fromTo(tR, { opacity: 0, x: -(tlen + f) }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, at + 0.32);
+        const rockEnd = out - 0.4;
+        for (let tt = at + 0.8, k = 0; tt < rockEnd - 0.5; tt += 1.2, k += 1) tl.to(host, { rotation: k % 2 ? -0.7 : 0.7, duration: Math.min(1.2, rockEnd - tt), ease: "sine.inOut" }, tt);
+        tl.to(host, { rotation: 0, duration: 0.3, ease: "sine.inOut" }, rockEnd - 0.3);
+        tl.to(tL, { opacity: 0, x: tlen + f, duration: 0.25, ease: "power2.in" }, out - 0.38);
+        tl.to(tR, { opacity: 0, x: -(tlen + f), duration: 0.25, ease: "power2.in" }, out - 0.38);
+        tl.to(front, { clipPath: "inset(0% 50% 0% 50%)", duration: 0.35, ease: "power2.in" }, out - 0.35);
+        tl.set(host, { display: "none" }, out + 0.02);
+      });
+      // text.fortune: b.fortune = "<line>" (2-7 words, <= 34 characters, the owner's words: "a warm loaf is in your
+      // future") on a photo beat. A fortune-cookie message (the "open your fortune" Reels and fortune-cookie templates of
+      // Canva and CapCut, our own drawing): a golden folded cookie (two lobes in tones of the accent, a crease between them)
+      // drops into the frame with a small bounce (0.5 s back.out), rocks once and cracks — its halves tip apart (0.3 s
+      // power3.out) — and a paper slip slides out of the crack to the right (0.55 s expo.out); the slip then floats to the
+      // middle and grows to be read (0.5 s power3.inOut) while the halves sink away (0.4 s ease-in): the owner's line in the
+      // heading font's italic, dark on cream paper, a small accent dot at each end. Held for reading, it flutters off
+      // (0.35 s ease-in). 50% height portrait under a headline (42% without), 60% square/wide (48% without). Needs
+      // ≈ 1.9 s + reading before a dissolve. Not with another sticker; not on grids, split, pip, statement cards, shot.stamp
+      // or kaleido.
+      B.forEach((b, i) => {
+        const raw = typeof b.fortune === "string" ? b.fortune.replace(/[*]/g, "").replace(/\s+/g, " ").trim() : "";
+        const nW = raw.split(" ").filter(Boolean).length;
+        if (raw.length < 4 || raw.length > 34 || nW < 2 || nW > 7 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const at = i === 0 ? 0.3 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        if (out - 0.35 - (at + 1.9) < reading(raw)) return;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const mixc = (h1, h2, f) => {
+          const p = parseInt(h1.slice(1), 16);
+          const q = parseInt(h2.slice(1), 16);
+          return "rgb(" + [16, 8, 0].map((s) => Math.round(((p >> s) & 255) * (1 - f) + ((q >> s) & 255) * f)).join(", ") + ")";
+        };
+        // The slip: one line if it fits, else two (broken at the middle space).
+        let rows = [raw];
+        if (raw.length > 18 && nW > 2) {
+          const md = raw.length / 2;
+          let best = -1;
+          for (let k = 0; k < raw.length; k++) if (raw[k] === " " && (best < 0 || Math.abs(k - md) < Math.abs(best - md))) best = k;
+          rows = [raw.slice(0, best), raw.slice(best + 1)];
+        }
+        const maxN = Math.max(...rows.map((x) => x.length));
+        const fs = Math.min((wide ? 5.6 : 6.6) * u, (0.72 * W) / (0.5 * maxN));
+        const sW = Math.min(0.9 * W, 0.5 * maxN * fs + 3.2 * fs);
+        const sH = (rows.length * 1.25 + 0.9) * fs;
+        const cyF = (wide ? (head ? 0.6 : 0.48) : head ? 0.5 : 0.42) * H;
+        const CW = (wide ? 34 : 44) * u;
+        const CH = 0.62 * CW;
+        const cxC = W / 2;
+        const cyC = cyF + (wide ? 0.05 : 0.06) * H;
+        const host = document.createElement("div");
+        host.className = "fortunefx";
+        const shade = document.createElement("div");
+        Object.assign(shade.style, { position: "absolute", left: "0px", top: (cyF - 0.24 * H).toFixed(1) + "px", width: W + "px", height: (0.5 * H).toFixed(1) + "px", background: "radial-gradient(ellipse 55% 42% at 50% 50%, rgba(16, 11, 8, 0.4) 0%, rgba(16, 11, 8, 0) 100%)" });
+        host.appendChild(shade);
+        const NS = "http://www.w3.org/2000/svg";
+        const cookie = document.createElement("div");
+        Object.assign(cookie.style, { position: "absolute", left: (cxC - CW / 2).toFixed(1) + "px", top: (cyC - CH / 2).toFixed(1) + "px", width: CW.toFixed(1) + "px", height: CH.toFixed(1) + "px", transformOrigin: "50% 80%", filter: "drop-shadow(0 " + (0.6 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5))" });
+        const light = mixc(acc, "#f6e2b4", 0.45);
+        const deep = darker(acc, 0.32);
+        const half = (left) => {
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("width", CW.toFixed(1));
+          sv.setAttribute("height", CH.toFixed(1));
+          sv.setAttribute("viewBox", "0 0 100 62");
+          Object.assign(sv.style, { position: "absolute", left: "0px", top: "0px", overflow: "visible" });
+          const defs = document.createElementNS(NS, "defs");
+          const gr = document.createElementNS(NS, "radialGradient");
+          gr.setAttribute("id", "fcg" + i + (left ? "l" : "r"));
+          gr.setAttribute("cx", left ? "0.36" : "0.64");
+          gr.setAttribute("cy", "0.36");
+          gr.setAttribute("r", "0.62");
+          [[0, light], [0.65, acc], [1, deep]].forEach((q) => {
+            const st = document.createElementNS(NS, "stop");
+            st.setAttribute("offset", String(q[0]));
+            st.setAttribute("stop-color", q[1]);
+            gr.appendChild(st);
+          });
+          defs.appendChild(gr);
+          sv.appendChild(defs);
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("d", left ? "M50.5 5 C36 5 21 13 11 27 C4 37 1 48 5 57 C14 54 25 50 35 50 C43 50 47 52 50.5 56 Z" : "M49.5 5 C64 5 79 13 89 27 C96 37 99 48 95 57 C86 54 75 50 65 50 C57 50 53 52 49.5 56 Z");
+          p.setAttribute("fill", "url(#fcg" + i + (left ? "l" : "r") + ")");
+          sv.appendChild(p);
+          // The crease and a soft rim.
+          const c = document.createElementNS(NS, "path");
+          c.setAttribute("d", left ? "M49 54 C40 44 36 28 44 10" : "M51 54 C60 44 64 28 56 10");
+          c.setAttribute("fill", "none");
+          c.setAttribute("stroke", deep);
+          c.setAttribute("stroke-width", "2.2");
+          c.setAttribute("stroke-linecap", "round");
+          sv.appendChild(c);
+          const rim = document.createElementNS(NS, "path");
+          rim.setAttribute("d", left ? "M10 34 C16 20 28 11 42 8" : "M90 34 C84 20 72 11 58 8");
+          rim.setAttribute("fill", "none");
+          rim.setAttribute("stroke", "rgba(255, 246, 225, 0.45)");
+          rim.setAttribute("stroke-width", "2.4");
+          rim.setAttribute("stroke-linecap", "round");
+          sv.appendChild(rim);
+          cookie.appendChild(sv);
+          return sv;
+        };
+        const hl = half(true);
+        const hr = half(false);
+        host.appendChild(cookie);
+        const slip = document.createElement("div");
+        slip.className = "fslip";
+        Object.assign(slip.style, { left: ((W - sW) / 2).toFixed(1) + "px", top: (cyF - sH / 2).toFixed(1) + "px", width: sW.toFixed(1) + "px", height: sH.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: darker(g, 0.15), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)", borderRadius: (0.3 * u).toFixed(1) + "px", transformOrigin: "0% 50%" });
+        rows.forEach((row) => {
+          const dv = document.createElement("div");
+          dv.textContent = row;
+          slip.appendChild(dv);
+        });
+        [0, 1].forEach((k) => {
+          const dot = document.createElement("span");
+          dot.className = "fdot";
+          Object.assign(dot.style, { background: acc, width: (0.7 * u).toFixed(1) + "px", height: (0.7 * u).toFixed(1) + "px", top: (sH / 2 - 0.35 * u).toFixed(1) + "px", left: k ? (sW - 0.8 * fs).toFixed(1) + "px" : (0.8 * fs - 0.7 * u).toFixed(1) + "px" });
+          slip.appendChild(dot);
+        });
+        host.appendChild(slip);
+        el("cards").appendChild(host);
+        const x0 = cxC - (W - sW) / 2;
+        const y0 = cyC - cyF;
+        gsap.set([shade, cookie, slip], { opacity: 0 });
+        gsap.set([hl, hr], { transformOrigin: "50% 80%" });
+        tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at - 0.1);
+        tl.fromTo(cookie, { opacity: 0, y: -10 * u, rotation: -8 }, { opacity: 1, y: 0, rotation: 0, duration: 0.5, ease: "back.out(1.3)", immediateRender: false }, at);
+        tl.to(cookie, { rotation: 5, duration: 0.12, ease: "power1.out" }, at + 0.5);
+        tl.to(cookie, { rotation: 0, duration: 0.14, ease: "power1.inOut" }, at + 0.62);
+        tl.to(hl, { rotation: -16, x: -2.2 * u, duration: 0.3, ease: "power3.out" }, at + 0.78);
+        tl.to(hr, { rotation: 16, x: 2.2 * u, duration: 0.3, ease: "power3.out" }, at + 0.78);
+        tl.fromTo(slip, { opacity: 1, x: x0, y: y0, scale: 0.42, clipPath: "inset(0% 100% 0% 0%)" }, { opacity: 1, x: x0, y: y0, scale: 0.42, clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "expo.out", immediateRender: false }, at + 0.88);
+        tl.to(slip, { x: 0, y: 0, scale: 1, duration: 0.5, ease: "power3.inOut" }, at + 1.4);
+        tl.to(cookie, { y: 8 * u, opacity: 0, duration: 0.4, ease: "power2.in" }, at + 1.45);
+        tl.set(slip, { clipPath: "none" }, at + 1.45);
+        tl.to(slip, { opacity: 0, y: -3 * u, rotation: -4, duration: 0.35, ease: "power2.in" }, out - 0.35);
+        tl.to(shade, { opacity: 0, duration: 0.35, ease: "power2.in" }, out - 0.3);
+        tl.set(host, { display: "none" }, out + 0.02);
+      });
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location
       // pin drops onto the photo low on the left (64% height; 66% on square/wide): it falls from above (0.38 s, power2.in)
       // while its ground shadow grows, squashes on landing and settles (back.out), and two accent rings ripple out from the
