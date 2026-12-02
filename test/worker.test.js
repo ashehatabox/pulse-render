@@ -214,6 +214,14 @@ test("green-screen: a person far from the camera gets a window around where they
   assert.match(f, /\[2:v\]scale=548:730,erosion/);
 });
 
+test("green-screen: the cut-out's left and right edges fade out, so a window through a shoulder ends softly", async () => {
+  const { compositeFilter } = await import("../src/greenscreen.js");
+  for (const win of [null, { fx: 0.3, fy: 0, fw: 0.4219, fh: 1 }]) {
+    const f = compositeFilter(1080, 1920, "centre", "#2b1d14", 12, win);
+    assert.match(f, /format=gray,geq=lum='lum\(X,Y\)\*min\(1,min\(X,W-1-X\)\/\(W\*0\.06\)\)'\[m\]/);
+  }
+});
+
 test("green-screen: a far-away person is cut out a second time inside their window", async () => {
   const { makeGreenScreen } = await import("../src/greenscreen.js");
   const calls = [];

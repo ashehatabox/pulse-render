@@ -66,7 +66,9 @@ export function compositeFilter(w, h, side, ground = "#101820", seconds = 12, wi
     // A person far from the camera gets a window around where they stand instead (personWindow), so they aren't tiny.
     // An enlarged far-away person gets a light sharpen, so they aren't soft.
     `[0:v]${crop},scale=${pw}:${ph},${win && win.fh < 0.99 ? "unsharp=5:5:0.6:5:5:0," : ""}format=rgba[p]`,
-    `[2:v]${win ? "" : crop + ","}scale=${pw}:${ph},erosion,boxblur=2:1,format=gray[m]`,
+    // The window's straight left and right edges fade out over 6% of its width, so a shoulder or an arm the
+    // window cuts through ends softly instead of on a hard vertical line (nothing changes where the mask is clear).
+    `[2:v]${win ? "" : crop + ","}scale=${pw}:${ph},erosion,boxblur=2:1,format=gray,geq=lum='lum(X,Y)*min(1,min(X,W-1-X)/(W*0.06))'[m]`,
     `[p][m]alphamerge[cut]`,
     `[bg][cut]overlay=x=${x}:y=H-overlay_h:shortest=1,format=yuv420p[v]`,
   ].join(";");
