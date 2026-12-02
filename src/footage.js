@@ -102,6 +102,23 @@ export function footageVoices(beats = [], files = {}, kinds = {}) {
   });
 }
 
+/**
+ * The footage beats that open with a jump: a different clip, or a part of the
+ * same clip that doesn't carry straight on from the beat before (more than
+ * `gap` seconds apart). A caption shouldn't run across such a cut; a beat that
+ * simply continues the same take (a punch-in) keeps its captions flowing.
+ */
+export function jumpBeats(footage = [], gap = 0.25) {
+  const jumps = new Set();
+  const list = [...footage].sort((a, b) => a.beat - b.beat);
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1];
+    const b = list[i];
+    if (a.media !== b.media || Math.abs(a.from + a.seconds - b.from) > gap) jumps.add(b.beat);
+  }
+  return jumps;
+}
+
 /** Seconds of the clip around a beat that whisper also hears, so a word on the beat's edge is read whole. */
 export const LISTEN_PAD = 1.5;
 
