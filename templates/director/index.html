@@ -939,6 +939,27 @@
       .routinechip .rpill { position: absolute; top: 0; left: 0; bottom: 0; border-radius: 999px; }
       .routinechip .rrow { position: absolute; inset: 0; display: flex; }
       .routinechip .rrow span { flex: 1 1 0; text-align: center; }
+      /* Run 37: shot.folder, shot.wheel (in #fx), text.lightbox, text.domino (in #cards). */
+      .folderfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .folderfx .fdground { position: absolute; inset: 0; }
+      .folderfx .fdpart { position: absolute; }
+      .folderfx .fdlabel { position: absolute; text-align: center; white-space: nowrap; font-family: var(--body); font-weight: 600; text-shadow: 0 0.06em 0.3em rgba(0, 0, 0, 0.6); }
+      .folderfx .fdwin { position: absolute; }
+      .folderfx .fdframe { position: absolute; inset: 0; }
+      .folderfx .fddot { position: absolute; border-radius: 50%; }
+      .folderfx .fdview { position: absolute; overflow: hidden; z-index: 1; }
+      .wheelfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .wheelfx .whground { position: absolute; inset: 0; }
+      .wheelfx .whpart { position: absolute; overflow: hidden; }
+      .lightfx { position: absolute; z-index: 6; pointer-events: none; }
+      .lightfx .lbglow { position: absolute; }
+      .lightfx .lbpart { position: absolute; }
+      .lightfx .lbrow { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+      .lightfx .lbl { display: inline-block; }
+      .domfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .domfx .domrow { position: absolute; left: 0; right: 0; text-align: center; white-space: pre; font-family: var(--head); font-weight: 700; }
+      .domfx .doml { display: inline-block; }
+      .domfx .domline { position: absolute; border-radius: 999px; }
       /* Run 35: overlay.highlights, text.stretch, overlay.addyours (in #cards), overlay.haze (filter on the photo + #fx bloom), shot.contact (in #fx). */
       .hlfx { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; }
       .hlfx .hli { position: absolute; }
@@ -3024,6 +3045,85 @@
           tl.set(oldW, { filter: "none" }, t0 + 0.01);
           tl.fromTo(newW, { scale: 1.05 }, { scale: 1, duration: 0.8, ease: "power2.out", immediateRender: false }, a + 0.15);
         };
+        // transition.disintegrate: b.transition = "disintegrate". The old picture crumbles into grains that blow away (the
+        // CapCut "disintegration / dust" transition templates, our own code). Over 1 s before the beat the picture breaks
+        // up from the left edge to the right along an uneven grainy front (an SVG noise plus a left-to-right ramp, thresholded
+        // as the front sweeps across, sine.inOut); the grains that have just come loose stay visible in four bands that drift
+        // further right and up the older they are (each band displaced by a finer noise, offset more and fainter), so the
+        // crumbs fly off on a wind while the rest of the picture is still whole. The new picture is already there underneath
+        // and settles (0.8 s, power2.out). Only after a plain photo shot.
+        const disIn = b.transition === "disintegrate" && !first && prevMedia && media && prevMedia.tagName === "IMG" && ["drift", "macro", "snap", "iris", "spotlight", "catcut", "storycut"].includes(recipeOf(B[i - 1], i - 1));
+        const disintegrate = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const sc = 1080 / Math.min(W, H);
+          const NS = "http://www.w3.org/2000/svg";
+          const defs = document.createElementNS(NS, "svg");
+          defs.setAttribute("width", "0");
+          defs.setAttribute("height", "0");
+          defs.style.position = "absolute";
+          const fid = "dis" + i;
+          const ramp = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + W + "' height='" + H + "'><defs><linearGradient id='g'><stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='1' stop-color='#fff' stop-opacity='1'/></linearGradient></defs><rect width='" + W + "' height='" + H + "' fill='url(#g)'/></svg>");
+          const K = 4;
+          const GAP = 0.085;
+          const SL = 14;
+          let fx = '<filter id="' + fid + '" filterUnits="userSpaceOnUse" x="0" y="' + (-0.15 * H).toFixed(0) + '" width="' + (1.4 * W).toFixed(0) + '" height="' + (1.3 * H).toFixed(0) + '" color-interpolation-filters="sRGB">' +
+            '<feTurbulence type="fractalNoise" baseFrequency="' + (0.02 * sc).toFixed(5) + '" numOctaves="2" seed="' + (41 + i) + '" result="n"/>' +
+            '<feTurbulence type="fractalNoise" baseFrequency="' + (0.06 * sc).toFixed(5) + '" numOctaves="1" seed="' + (73 + i) + '" result="n2"/>' +
+            '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.7 0 0 0 -0.35" result="na"/>' +
+            '<feImage href="' + ramp + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="none" result="g"/>' +
+            '<feComposite in="na" in2="g" operator="arithmetic" k1="0" k2="0.45" k3="0.8" k4="0" result="v"/>';
+          for (let k = 0; k <= K; k++) fx += '<feComponentTransfer in="v" result="t' + k + '"><feFuncA class="dth" type="linear" slope="' + SL + '" intercept="' + SL + '"/></feComponentTransfer>';
+          fx += '<feComposite in="SourceGraphic" in2="t0" operator="in" result="m"/>';
+          for (let k = 1; k <= K; k++) {
+            fx += '<feComposite in="t' + k + '" in2="t' + (k - 1) + '" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="b' + k + '"/>' +
+              '<feComposite in="SourceGraphic" in2="b' + k + '" operator="in" result="p' + k + '"/>' +
+              '<feDisplacementMap in="p' + k + '" in2="n2" scale="' + (2.5 * k * u).toFixed(1) + '" xChannelSelector="R" yChannelSelector="G" result="d' + k + '"/>' +
+              '<feOffset class="dof" in="d' + k + '" dx="0" dy="0" result="o' + k + '"/>' +
+              '<feColorMatrix in="o' + k + '" type="matrix" values="1.08 0 0 0 0.02  0 1.08 0 0 0.02  0 0 1.08 0 0.02  0 0 0 ' + (1 - 0.19 * k).toFixed(2) + ' 0" result="f' + k + '"/>';
+          }
+          fx += "<feMerge>";
+          for (let k = K; k >= 1; k--) fx += '<feMergeNode in="f' + k + '"/>';
+          fx += '<feMergeNode in="m"/></feMerge></filter>';
+          defs.innerHTML = fx;
+          el("root").appendChild(defs);
+          const ths = Array.from(defs.querySelectorAll(".dth"));
+          const ofs = Array.from(defs.querySelectorAll(".dof"));
+          const wrapOf = (n) => {
+            const w = document.createElement("div");
+            w.className = "layer";
+            n.parentNode.insertBefore(w, n);
+            w.appendChild(n);
+            return w;
+          };
+          let top = prevMedia;
+          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const oldW = wrapOf(top);
+          const newW = wrapOf(node);
+          const a = Math.max(mStart + 0.01, t0 - 1.0);
+          const d = t0 - a;
+          const P0 = 0.12;
+          const P1 = 1.25 + K * GAP + 0.06;
+          // The front position p (and how far the loose grains have travelled) is set from one proxy, so seeking is exact.
+          const st = { p: P0 };
+          const pose = () => {
+            const p = st.p;
+            const g = Math.max(0, Math.min(1, (p - P0) / (P1 - P0)));
+            ths.forEach((f, k) => f.setAttribute("intercept", (-SL * (p - GAP * k)).toFixed(3)));
+            ofs.forEach((f, k) => {
+              const s = (k + 1) * (1.6 + 4.4 * g) * u;
+              f.setAttribute("dx", (1.0 * s).toFixed(1));
+              f.setAttribute("dy", (-0.45 * s).toFixed(1));
+            });
+          };
+          pose();
+          tl.set(oldW, { zIndex: 3, filter: "url(#" + fid + ")" }, a);
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, a);
+          tl.fromTo(st, { p: P0 }, { p: P1, duration: d, ease: "sine.inOut", immediateRender: false, onUpdate: pose }, a);
+          tl.set(oldW, { zIndex: "auto", filter: "none", opacity: 0 }, t0 + 0.01);
+          tl.fromTo(newW, { scale: 1.05 }, { scale: 1, duration: 0.8, ease: "power2.out", immediateRender: false }, a + 0.15);
+        };
         // transition.spin: a spin cut. Over ~0.3 s before the beat the old picture turns 24 degrees, scales up and blurs with
         // the speed; on the beat the new picture comes out of the same spin (from the other side) and brakes (0.55 s
         // power3.out). Turns and scales on wrappers, so the shots' own moves keep working; scaled enough that no ground shows.
@@ -3952,6 +4052,7 @@
           if (flickerIn) return flicker(node);
           if (meltIn) return melt(node);
           if (crumpleIn) return crumple(node);
+          if (disIn) return disintegrate(node);
           if (smokeIn) return smoke(node);
           if (gridIn) return gridcut(node);
           if (twirlIn) return twirl(node);
@@ -3988,6 +4089,7 @@
           if (flickerIn) return flicker(node);
           if (meltIn) return melt(node);
           if (crumpleIn) return crumple(node);
+          if (disIn) return disintegrate(node);
           if (smokeIn) return smoke(node);
           if (gridIn) return gridcut(node);
           if (twirlIn) return twirl(node);
@@ -6649,7 +6751,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -11368,6 +11470,515 @@
         tl.to(ground, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.6);
         tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.92);
         tl.set(host, { display: "none" }, tz + 1.23);
+      });
+
+      // shot.folder: b.folder = true or "<label>" (<= 22 characters, the owner's words: "this week's bakes"; true uses the
+      // brand name) on a photo beat (>= 3.6 s). The "desktop folder" photo edit (Picsart, June 2026: a desktop folder opens
+      // and the shots pop up as photo windows), our own code and drawing: the beat opens on the brand ground with a folder
+      // icon in the accent and its label under it; it settles (0.55 s expo.out), its front flap tips open (0.3 s), then
+      // photo windows — a cream frame with a title bar and three dots, the video's other photos — pop out of it one after
+      // another, scattered a little (0.45 s back.out, 0.32 s apart), this photo last and in front; that window maximises
+      // until its photo fills the frame (0.85 s power3.inOut, the bar slides off the top) and dissolves into the real photo
+      // (0.3 s), which carries on with its shot. Under the headline. Not on grids, split, pip, statement cards, shot.stamp
+      // or kaleido; not with stretch, stomp, cover, contact or envelope.
+      B.forEach((b, i) => {
+        if (!b.folder || i === endIdx || b.start >= endAt || b.seconds < 3.6) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.contact || b.envelope) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const leave = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        if (leave - t0 < 3.3) return;
+        const label = (typeof b.folder === "string" && b.folder.trim() && b.folder.trim().length <= 22 ? b.folder.trim() : String(S.brand.name || "").replace(/\s*\(demo\)\s*$/i, "")).slice(0, 26);
+        const head = !!String(b.onScreen || "").trim();
+        const topY = head ? (wide ? 0.43 : 0.28) * H : 0.06 * H;
+        const botY = 0.95 * H;
+        const midY = (topY + botY) / 2;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const acc = S.brand.accent;
+        const paper = "#f4ede2";
+        const host = document.createElement("div");
+        host.className = "folderfx";
+        const ground = document.createElement("div");
+        ground.className = "fdground";
+        ground.style.background = "radial-gradient(ellipse at 50% " + ((midY / H) * 100).toFixed(0) + "%, " + rgba(acc, 0.14) + " 0%, " + rgba(acc, 0) + " 60%), " + g;
+        host.appendChild(ground);
+        // The folder: back panel with a tab, front flap; label under it.
+        const fw = (wide ? 0.25 : 0.36) * W;
+        const fh = 0.74 * fw;
+        const fcx = W / 2;
+        const fcy = midY - (wide ? 0.02 : 0.03) * H;
+        const folder = document.createElement("div");
+        folder.className = "fdpart";
+        Object.assign(folder.style, { left: (fcx - fw / 2).toFixed(1) + "px", top: (fcy - fh / 2).toFixed(1) + "px", width: fw.toFixed(1) + "px", height: fh.toFixed(1) + "px", zIndex: "1" });
+        const tab = document.createElement("div");
+        tab.className = "fdpart";
+        Object.assign(tab.style, { left: "0px", top: (-0.11 * fw).toFixed(1) + "px", width: (0.42 * fw).toFixed(1) + "px", height: (0.18 * fw).toFixed(1) + "px", background: darker(acc, 0.8), borderRadius: (1.2 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px 0 0" });
+        const back = document.createElement("div");
+        back.className = "fdpart";
+        Object.assign(back.style, { left: "0px", top: "0px", width: "100%", height: "100%", background: darker(acc, 0.8), borderRadius: "0 " + (1.2 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px", boxShadow: "0 " + (1.4 * u).toFixed(1) + "px " + (3.5 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+        const sheet = document.createElement("div");
+        sheet.className = "fdpart";
+        Object.assign(sheet.style, { left: "7%", top: "8%", width: "86%", height: "70%", background: paper, borderRadius: (0.6 * u).toFixed(1) + "px" });
+        const front = document.createElement("div");
+        front.className = "fdpart";
+        Object.assign(front.style, { left: "0px", top: "20%", width: "100%", height: "80%", background: "linear-gradient(180deg, " + acc + " 0%, " + darker(acc, 0.9) + " 100%)", borderRadius: (1.2 * u).toFixed(1) + "px", boxShadow: "inset 0 " + (0.35 * u).toFixed(1) + "px 0 rgba(255, 255, 255, 0.28)" });
+        folder.appendChild(tab);
+        folder.appendChild(back);
+        folder.appendChild(sheet);
+        folder.appendChild(front);
+        host.appendChild(folder);
+        const lab = document.createElement("div");
+        lab.className = "fdlabel";
+        lab.textContent = label;
+        const ls = (wide ? 4.2 : 4.6) * u;
+        Object.assign(lab.style, { left: "0px", width: W + "px", top: (fcy + fh / 2 + 2.2 * u).toFixed(1) + "px", fontSize: ls.toFixed(1) + "px", color: S.brand.ink || "#fbf6ec", zIndex: "1" });
+        host.appendChild(lab);
+        // Photos for the windows: up to two of the video's other photos, then this one.
+        const others = [];
+        B.forEach((bb, j) => {
+          if (j === i || j === endIdx) return;
+          const im = el("bi" + j);
+          if (!im || others.some((x) => x.s === im.getAttribute("src")) || im.getAttribute("src") === pic.getAttribute("src")) return;
+          others.push({ s: im.getAttribute("src"), pos: im.style.objectPosition || "50% 50%" });
+        });
+        const me = { s: pic.getAttribute("src"), pos: pic.style.objectPosition || "50% 50%" };
+        const list = others.slice(0, 2);
+        while (list.length < 2) list.push({ s: me.s, pos: me.pos, crop: list.length + 1 });
+        list.push(me);
+        const bar = (wide ? 3.6 : 4.2) * u;
+        const pad = 0.7 * u;
+        // This photo's window: its picture area has the frame's shape, so maximising fills the frame exactly.
+        const ih = Math.min(wide ? 0.4 * H : 0.46 * H, (botY - topY) * 0.8 - bar);
+        const iw = (ih * W) / H;
+        const oh = 0.78 * ih;
+        const ow = 0.82 * oh;
+        const spots = wide
+          ? [[-0.2, -0.04], [0.2, 0.0], [0.01, 0.03]]
+          : [[-0.17, -0.07], [0.15, -0.02], [0.02, 0.05]];
+        const wins = list.map((p, k) => {
+          const last = k === list.length - 1;
+          const pw = last ? iw : ow;
+          const ph = last ? ih : oh;
+          const cx = W / 2 + spots[k][0] * W;
+          const cy = midY + spots[k][1] * H + bar / 2;
+          const win = document.createElement("div");
+          win.className = "fdwin";
+          const L = cx - pw / 2 - pad;
+          const T = cy - ph / 2 - bar;
+          Object.assign(win.style, { left: L.toFixed(1) + "px", top: T.toFixed(1) + "px", width: (pw + 2 * pad).toFixed(1) + "px", height: (ph + bar + pad).toFixed(1) + "px", zIndex: String(3 + k) });
+          const frame = document.createElement("div");
+          frame.className = "fdframe";
+          Object.assign(frame.style, { background: paper, borderRadius: (1.3 * u).toFixed(1) + "px", boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (3.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.42)" });
+          win.appendChild(frame);
+          [acc, darker(acc, 0.78), "#c9bba6"].forEach((c, q) => {
+            const dot = document.createElement("div");
+            dot.className = "fddot";
+            const dr = 0.62 * u;
+            Object.assign(dot.style, { left: (pad + 1.4 * u + q * 2.1 * u - dr).toFixed(1) + "px", top: (bar / 2 - dr).toFixed(1) + "px", width: (2 * dr).toFixed(1) + "px", height: (2 * dr).toFixed(1) + "px", background: c });
+            frame.appendChild(dot);
+          });
+          const view = document.createElement("div");
+          view.className = "fdview";
+          Object.assign(view.style, { left: pad.toFixed(1) + "px", top: bar.toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px" });
+          const inner = document.createElement("div");
+          Object.assign(inner.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + p.s + "\")", backgroundSize: "cover", backgroundPosition: p.pos, transform: p.crop ? "scale(" + (1.5 + 0.35 * p.crop).toFixed(2) + ")" : "scale(1.1)" });
+          view.appendChild(inner);
+          win.appendChild(view);
+          host.appendChild(win);
+          return { win, frame, cx, cy, pw, ph };
+        });
+        el("fx").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        gsap.set(front, { transformOrigin: "50% 100%" });
+        wins.forEach((w) => gsap.set(w.win, { opacity: 0, transformOrigin: (w.cx - parseFloat(w.win.style.left)).toFixed(1) + "px " + (w.cy - parseFloat(w.win.style.top)).toFixed(1) + "px" }));
+        if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, t0);
+        tl.fromTo([folder, lab], { y: 4 * u, scale: 0.92 }, { y: 0, scale: 1, duration: 0.55, ease: "expo.out", immediateRender: false }, t0);
+        tl.fromTo(front, { scaleY: 1, skewX: 0 }, { scaleY: 0.86, skewX: -7, duration: 0.3, ease: "power2.out", immediateRender: false }, t0 + 0.45);
+        const tw = t0 + 0.7;
+        wins.forEach((w, k) => {
+          const at = tw + k * 0.32;
+          tl.set(w.win, { opacity: 1 }, at);
+          tl.fromTo(w.win, { x: fcx - w.cx, y: fcy - w.cy, scale: 0.18 }, { x: 0, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.2)", immediateRender: false }, at);
+        });
+        const me3 = wins[wins.length - 1];
+        const tz = tw + (wins.length - 1) * 0.32 + 0.45 + 0.42;
+        const rest = wins.slice(0, -1).map((w) => w.win).concat([folder, lab]);
+        tl.to(rest, { opacity: 0, scale: 0.94, duration: 0.4, ease: "power2.in" }, tz);
+        tl.to(me3.win, { x: W / 2 - me3.cx, y: H / 2 - me3.cy, scale: W / me3.pw, duration: 0.85, ease: "power3.inOut" }, tz);
+        tl.to(me3.frame, { opacity: 0, duration: 0.35, ease: "power2.in" }, tz + 0.15);
+        tl.to(ground, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.55);
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.87);
+        tl.set(host, { display: "none" }, tz + 1.18);
+      });
+
+      // shot.wheel: b.wheel = true on a photo beat (>= 3.8 s). The "spin the wheel" picker format (Instagram's random-picker
+      // wheel filters, "spin to choose what I bake today"), our own code and drawing: the beat opens on the brand ground with
+      // a round wheel of six photo slices — the video's other photos and close crops of this one, split by thin ground gaps,
+      // an accent rim, a cream hub — and an accent pointer at the top; the wheel settles (0.5 s expo.out), then spins two
+      // and a half turns and brakes (2 s, power3.out; blurred while fast, the pointer's flapper ticking over each slice),
+      // landing on this photo; that slice flashes in the accent, the photo opens out of it in a growing circle until
+      // it fills the frame (0.7 s power3.inOut) and dissolves into the real photo (0.3 s), which carries on with its shot.
+      // Under the headline. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp,
+      // cover, contact, envelope or folder.
+      B.forEach((b, i) => {
+        if (!b.wheel || i === endIdx || b.start >= endAt || b.seconds < 3.8) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.contact || b.envelope || b.folder) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const leave = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        if (leave - t0 < 3.5) return;
+        const head = !!String(b.onScreen || "").trim();
+        const topY = head ? (wide ? 0.44 : 0.3) * H : 0.08 * H;
+        const botY = 0.94 * H;
+        const D = Math.min((wide ? 0.62 : 0.8) * W, (botY - topY) * 0.84);
+        const R = D / 2;
+        const cx = W / 2;
+        const cy = (topY + botY) / 2 + 0.03 * D;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const acc = S.brand.accent;
+        const paper = "#f4ede2";
+        const host = document.createElement("div");
+        host.className = "wheelfx";
+        const ground = document.createElement("div");
+        ground.className = "whground";
+        ground.style.background = "radial-gradient(circle at 50% " + ((cy / H) * 100).toFixed(0) + "%, " + rgba(acc, 0.16) + " 0%, " + rgba(acc, 0) + " " + (wide ? 46 : 40) + "%), " + g;
+        host.appendChild(ground);
+        // Slices: this photo is slice 0; then the other photos, then close crops of this one.
+        const me = { s: pic.getAttribute("src"), pos: pic.style.objectPosition || "50% 50%" };
+        const pool = [];
+        B.forEach((bb, j) => {
+          if (j === i || j === endIdx) return;
+          const im = el("bi" + j);
+          if (!im || im.getAttribute("src") === me.s || pool.some((x) => x.s === im.getAttribute("src"))) return;
+          pool.push({ s: im.getAttribute("src"), pos: im.style.objectPosition || "50% 50%" });
+        });
+        const N = 6;
+        const slices = [me];
+        let c = 0;
+        for (let k = 1; k < N; k++) {
+          if (k % 2 === 1 && pool[(k - 1) / 2]) slices.push(pool[(k - 1) / 2]);
+          else if (pool.length > 3 && pool[Math.floor(k / 2) + 2]) slices.push(pool[Math.floor(k / 2) + 2]);
+          else slices.push({ s: me.s, pos: me.pos, crop: ++c });
+        }
+        const disc = document.createElement("div");
+        disc.className = "whpart";
+        Object.assign(disc.style, { left: (cx - R).toFixed(1) + "px", top: (cy - R).toFixed(1) + "px", width: D.toFixed(1) + "px", height: D.toFixed(1) + "px", zIndex: "1" });
+        const rim = document.createElement("div");
+        rim.className = "whpart";
+        const rw = 1.5 * u;
+        Object.assign(rim.style, { left: (cx - R - rw).toFixed(1) + "px", top: (cy - R - rw).toFixed(1) + "px", width: (D + 2 * rw).toFixed(1) + "px", height: (D + 2 * rw).toFixed(1) + "px", borderRadius: "50%", background: acc, boxShadow: "0 " + (1.6 * u).toFixed(1) + "px " + (4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)", zIndex: "0" });
+        const face = document.createElement("div");
+        face.className = "whpart";
+        Object.assign(face.style, { left: "0px", top: "0px", width: "100%", height: "100%", borderRadius: "50%", background: g });
+        disc.appendChild(face);
+        const half = 180 / N;
+        const gapDeg = (0.45 * u * 180) / (Math.PI * R);
+        const pts = [];
+        for (let q = 0; q <= 8; q++) {
+          const ang = ((-half + gapDeg + (q / 8) * (2 * half - 2 * gapDeg)) * Math.PI) / 180;
+          pts.push((50 + 50 * Math.sin(ang) * 1.02).toFixed(2) + "% " + (50 - 50 * Math.cos(ang) * 1.02).toFixed(2) + "%");
+        }
+        const off = ((0.45 * u) / D) * 100 / Math.sin((half * Math.PI) / 180);
+        const poly = "polygon(50% " + (50 - off).toFixed(2) + "%, " + pts.join(", ") + ")";
+        slices.forEach((p, k) => {
+          const sl = document.createElement("div");
+          sl.className = "whpart";
+          Object.assign(sl.style, { left: "0px", top: "0px", width: "100%", height: "100%", clipPath: poly, transform: "rotate(" + (k * 2 * half).toFixed(1) + "deg)" });
+          const im = document.createElement("div");
+          Object.assign(im.style, { position: "absolute", left: "18%", width: "64%", top: "0%", height: "52%", backgroundImage: "url(\"" + p.s + "\")", backgroundSize: "cover", backgroundPosition: p.pos, transform: p.crop ? "scale(" + (1.35 + 0.25 * p.crop).toFixed(2) + ")" : "none" });
+          sl.appendChild(im);
+          disc.appendChild(sl);
+        });
+        const hub = document.createElement("div");
+        hub.className = "whpart";
+        const hr = 0.11 * D;
+        Object.assign(hub.style, { left: (R - hr).toFixed(1) + "px", top: (R - hr).toFixed(1) + "px", width: (2 * hr).toFixed(1) + "px", height: (2 * hr).toFixed(1) + "px", borderRadius: "50%", background: paper, boxShadow: "0 0 0 " + (0.7 * u).toFixed(1) + "px " + acc + ", 0 " + (0.6 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+        Object.assign(hub.style, { left: (cx - hr).toFixed(1) + "px", top: (cy - hr).toFixed(1) + "px", zIndex: "3" });
+        host.appendChild(rim);
+        host.appendChild(disc);
+        host.appendChild(hub);
+        // The pointer: an accent drop at the top with a cream pin; it flicks as each slice edge passes.
+        const pw = 0.13 * D;
+        const ptr = document.createElement("div");
+        ptr.className = "whpart";
+        Object.assign(ptr.style, { left: (cx - pw / 2).toFixed(1) + "px", top: (cy - R - rw - 0.42 * pw).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: (1.15 * pw).toFixed(1) + "px", zIndex: "3" });
+        const drop = document.createElement("div");
+        Object.assign(drop.style, { position: "absolute", inset: "0", background: acc, clipPath: "polygon(50% 100%, 6% 34%, 14% 12%, 32% 2%, 50% 0%, 68% 2%, 86% 12%, 94% 34%)", filter: "drop-shadow(0 " + (0.4 * u).toFixed(1) + "px " + (0.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45))" });
+        const pin = document.createElement("div");
+        Object.assign(pin.style, { position: "absolute", left: "38%", top: "14%", width: "24%", height: (0.24 * pw).toFixed(1) + "px", borderRadius: "50%", background: paper });
+        ptr.appendChild(drop);
+        ptr.appendChild(pin);
+        host.appendChild(ptr);
+        // The landed slice lights up; then this photo opens out of it in a circle.
+        const ring = document.createElement("div");
+        ring.className = "whpart";
+        Object.assign(ring.style, { left: (cx - R).toFixed(1) + "px", top: (cy - R).toFixed(1) + "px", width: D.toFixed(1) + "px", height: D.toFixed(1) + "px", clipPath: poly, background: rgba(acc, 0.5), zIndex: "2", opacity: "0" });
+        host.appendChild(ring);
+        const open = document.createElement("div");
+        open.className = "whpart";
+        Object.assign(open.style, { left: "0px", top: "0px", width: W + "px", height: H + "px", zIndex: "4", overflow: "hidden" });
+        const oin = document.createElement("div");
+        Object.assign(oin.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + me.s + "\")", backgroundSize: "cover", backgroundPosition: me.pos, transform: "scale(1.1)" });
+        open.appendChild(oin);
+        host.appendChild(open);
+        el("fx").appendChild(host);
+        const ox = cx;
+        const oy = cy - 0.3 * D;
+        const far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) * 1.02;
+        gsap.set(host, { opacity: 0 });
+        gsap.set(open, { clipPath: "circle(0px at " + ox.toFixed(1) + "px " + oy.toFixed(1) + "px)" });
+        gsap.set(disc, { transformOrigin: "50% 50%" });
+        gsap.set(ptr, { transformOrigin: "50% 30%" });
+        if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, t0);
+        tl.fromTo([disc, rim, hub], { scale: 0.86 }, { scale: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
+        tl.fromTo(ptr, { y: -3 * u, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out", immediateRender: false }, t0 + 0.1);
+        // The spin: one proxy drives the angle, the speed blur and the flapper, so seeking is exact.
+        const A0 = 147;
+        const A1 = 1080;
+        const ts = t0 + 0.45;
+        const TS = 2.0;
+        const st = { a: A0 };
+        const step = 2 * half;
+        const pose = () => {
+          const a = st.a;
+          const prog = (a - A0) / (A1 - A0);
+          const speed = 3 * Math.pow(Math.max(0, 1 - prog), 2 / 3);
+          disc.style.transform = "rotate(" + a.toFixed(2) + "deg)";
+          disc.style.filter = prog > 0 && prog < 1 ? "blur(" + Math.min(1.1 * u, speed * 0.42 * u).toFixed(2) + "px)" : "none";
+          // Flapper: pushed by the slice edge, it falls back; after the stop it rests upright.
+          const ph = (((a + half) % step) + step) % step / step;
+          const kick = prog >= 1 ? 0 : -14 * Math.min(1, speed / 0.6) * Math.exp(-5 * ph) * (ph > 0.02 ? 1 : ph / 0.02);
+          ptr.style.transform = "rotate(" + kick.toFixed(2) + "deg)";
+        };
+        tl.fromTo(st, { a: A0 }, { a: A1, duration: TS, ease: "power3.out", immediateRender: false, onUpdate: pose }, ts);
+        const tl0 = ts + TS;
+        tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out", immediateRender: false }, tl0 - 0.05);
+        tl.to(ring, { opacity: 0.35, duration: 0.25, ease: "power1.inOut" }, tl0 + 0.1);
+        const to = tl0 + 0.3;
+        // The circle's radius is set from a proxy (GSAP doesn't tween circle() strings).
+        const oc = { r: 0 };
+        const openAt = () => {
+          open.style.clipPath = "circle(" + oc.r.toFixed(1) + "px at " + ox.toFixed(1) + "px " + oy.toFixed(1) + "px)";
+        };
+        tl.fromTo(oc, { r: 0.12 * D }, { r: far, duration: 0.7, ease: "power3.inOut", immediateRender: false, onUpdate: openAt }, to);
+        tl.to(ground, { opacity: 0, duration: 0.2, ease: "power2.in" }, to + 0.72);
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, to + 0.72);
+        tl.set(host, { display: "none" }, to + 1.03);
+      });
+
+      // text.lightbox: b.lightbox = "<line>" (<= 36 characters in up to three rows of <= 14, the owner's words; *word* in
+      // the accent: "fresh *bread* every saturday") on a photo beat. A cinema lightbox sign (the letter-box signs on café
+      // counters and in "our week" Reels), our own drawing: a box with a dark frame and a pale face rises in the middle of
+      // the photo (0.45 s expo.out), switches on — two quick flickers (0.067 s steps), then a warm glow — and its letters are
+      // slid into the rails one by one from the right (0.32 s power3.out each, ~0.045 s apart, row by row) in the heading
+      // font, dark, the emphasis in a deep accent. It holds to be read; the light goes off (0.2 s) and the box drops away
+      // (0.35 s ease-in) before the shot leaves. 37-66% height portrait, 46-76% square/wide (a headline can stay). Needs a
+      // beat of ≈ 2.3 s + 0.045 s per letter + reading before a dissolve; not with another sticker; not on grids, split,
+      // pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        const line = typeof b.lightbox === "string" ? b.lightbox.replace(/\s+/g, " ").trim() : "";
+        if (line.replace(/\*/g, "").length < 3 || line.replace(/\*/g, "").length > 36 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve) return;
+        // Rows of <= 14 letters, words kept whole; an emphasis word keeps its stars until it's drawn.
+        const words = line.split(" ");
+        const rows = [];
+        words.forEach((w) => {
+          const plain = w.replace(/\*/g, "");
+          const last = rows[rows.length - 1];
+          if (last && last.n + 1 + plain.length <= 14) {
+            last.w.push(w);
+            last.n += 1 + plain.length;
+          } else rows.push({ w: [w], n: plain.length });
+        });
+        if (rows.length > 3 || rows.some((rw) => rw.n > 14)) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const nL = line.replace(/[\s*]/g, "").length;
+        const stg = Math.min(0.045, 0.9 / nL);
+        const at = i === 0 ? 0.25 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.35;
+        const lettersEnd = 0.7 + stg * nL + 0.32;
+        if (out - at < lettersEnd + 0.2 + reading(line.replace(/\*/g, ""))) return;
+        const bw = (wide ? 0.62 : 0.8) * W;
+        const maxN = Math.max(...rows.map((rw) => rw.n));
+        const fs = Math.min((wide ? 7.4 : 8.2) * u, (bw - 8 * u) / (0.86 * Math.max(maxN, 8)));
+        const rh = 1.32 * fs;
+        const fr = 1.6 * u;
+        const bh = rows.length * rh + 3.4 * u + 2 * fr;
+        const cyB = (wide ? 0.61 : 0.515) * H;
+        const host = document.createElement("div");
+        host.className = "lightfx";
+        Object.assign(host.style, { left: ((W - bw) / 2).toFixed(1) + "px", top: (cyB - bh / 2).toFixed(1) + "px", width: bw.toFixed(1) + "px", height: bh.toFixed(1) + "px" });
+        const frameC = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.45) : "#16100c";
+        const glow = document.createElement("div");
+        glow.className = "lbglow";
+        Object.assign(glow.style, { inset: (-0.5 * u).toFixed(1) + "px", borderRadius: (2 * u).toFixed(1) + "px", boxShadow: "0 0 " + (6 * u).toFixed(1) + "px " + (1.5 * u).toFixed(1) + "px " + rgba("#ffe9c4", 0.55) });
+        host.appendChild(glow);
+        const frame = document.createElement("div");
+        frame.className = "lbpart";
+        Object.assign(frame.style, { inset: "0", background: frameC, borderRadius: (1.4 * u).toFixed(1) + "px", boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (3.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)" });
+        host.appendChild(frame);
+        const faceOff = document.createElement("div");
+        faceOff.className = "lbpart";
+        Object.assign(faceOff.style, { inset: fr.toFixed(1) + "px", background: "linear-gradient(180deg, #a9a197 0%, #9b9389 100%)", borderRadius: (0.5 * u).toFixed(1) + "px" });
+        host.appendChild(faceOff);
+        const faceOn = document.createElement("div");
+        faceOn.className = "lbpart";
+        Object.assign(faceOn.style, { inset: fr.toFixed(1) + "px", background: "radial-gradient(ellipse at 50% 45%, #fffdf7 0%, #f6efe2 70%, #eadfcb 100%)", borderRadius: (0.5 * u).toFixed(1) + "px" });
+        host.appendChild(faceOn);
+        const ink = "#1c1511";
+        const letters = [];
+        rows.forEach((rw, k) => {
+          const y = fr + 1.7 * u + k * rh;
+          const rail = document.createElement("div");
+          rail.className = "lbpart";
+          Object.assign(rail.style, { left: fr.toFixed(1) + "px", right: fr.toFixed(1) + "px", top: (y + rh * 0.88).toFixed(1) + "px", height: Math.max(2, 0.28 * u).toFixed(1) + "px", background: "rgba(0, 0, 0, 0.13)" });
+          host.appendChild(rail);
+          const row = document.createElement("div");
+          row.className = "lbrow";
+          Object.assign(row.style, { top: y.toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px" });
+          rw.w.forEach((w, q) => {
+            const emph = /^\*.+\*[.,!?]?$/.test(w);
+            const plain = w.replace(/\*/g, "");
+            if (q > 0) row.appendChild(document.createTextNode(" "));
+            for (const ch of plain) {
+              const s = document.createElement("span");
+              s.className = "lbl";
+              s.textContent = ch;
+              s.style.color = emph ? darker(S.brand.accent, 0.78) : ink;
+              row.appendChild(s);
+              letters.push(s);
+            }
+          });
+          host.appendChild(row);
+        });
+        el("cards").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        gsap.set([faceOn, glow], { opacity: 0 });
+        gsap.set(letters, { opacity: 0 });
+        if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, at);
+        tl.fromTo(host, { y: 3 * u }, { y: 0, duration: 0.45, ease: "expo.out", immediateRender: false }, at);
+        const on = at + 0.4;
+        tl.set(faceOn, { opacity: 0.85 }, on);
+        tl.set(faceOn, { opacity: 0.25 }, on + 0.067);
+        tl.set(faceOn, { opacity: 1 }, on + 0.134);
+        tl.fromTo(glow, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, on + 0.134);
+        letters.forEach((s, k) => {
+          const t = at + 0.7 + k * stg;
+          tl.fromTo(s, { opacity: 0, x: 1.4 * fs }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out", immediateRender: false }, t);
+        });
+        tl.to([faceOn, glow], { opacity: 0, duration: 0.2, ease: "power2.in" }, out - 0.2);
+        tl.to(host, { opacity: 0, y: 2.5 * u, duration: 0.35, ease: "power2.in" }, out);
+      });
+
+      // text.domino: b.domino = "<line>" (2-6 words, <= 30 characters, the owner's words: "rise and shine") on a photo
+      // beat. Domino letters (a domino-chain text animation; the hinge entrances of Animista, our own code): a thin accent
+      // line draws under the row (0.4 s power3.out), then the letters stand up on it one after another from the left, each
+      // tipping up off its bottom-left corner from lying flat (0.34 s back.out(1.15), 0.05 s apart) in the heading font,
+      // cream with a dark edge. It holds to be read; then the chain falls: the letters topple over to the right off their
+      // bottom-right corners one after another (0.2 s power2.in, 0.03 s apart) and the line wipes away. 50-64% height
+      // portrait, 56-72% square/wide (a headline can stay). Needs a beat of ≈ 2.2 s + 0.08 s per letter + reading before a
+      // dissolve; not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        const line = typeof b.domino === "string" ? b.domino.replace(/\s+/g, " ").trim() : "";
+        const nW = line.split(" ").filter(Boolean).length;
+        if (line.length < 4 || line.length > 30 || nW > 6 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        // One row up to 16 letters, else two rows split near the middle at a space.
+        let rows = [line];
+        if (line.length > 16) {
+          const mid = line.length / 2;
+          let best = -1;
+          for (let k = 0; k < line.length; k++) if (line[k] === " " && (best < 0 || Math.abs(k - mid) < Math.abs(best - mid))) best = k;
+          if (best < 0) return;
+          rows = [line.slice(0, best), line.slice(best + 1)];
+        }
+        const maxN = Math.max(...rows.map((x) => x.length));
+        const fs = Math.min((wide ? 9 : 10.5) * u, (0.84 * W) / (0.6 * maxN));
+        const nL = line.replace(/\s/g, "").length;
+        const stg = 0.05;
+        const at = i === 0 ? 0.25 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const upEnd = at + 0.3 + stg * nL + 0.34;
+        const fallDur = 0.2 + 0.03 * nL;
+        if (out - fallDur - upEnd < reading(line)) return;
+        const rh = 1.18 * fs;
+        const y0 = (wide ? 0.6 : 0.55) * H - (rows.length * rh) / 2;
+        const host = document.createElement("div");
+        host.className = "domfx";
+        host.style.filter = "drop-shadow(0px " + (0.35 * u).toFixed(1) + "px " + (1.1 * u).toFixed(1) + "px rgba(0, 0, 0, 0.6))";
+        const edge = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.6) : "rgb(20, 14, 10)";
+        const letters = [];
+        const lines = [];
+        rows.forEach((txt, k) => {
+          const y = y0 + k * rh;
+          const row = document.createElement("div");
+          row.className = "domrow";
+          Object.assign(row.style, { top: y.toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: S.brand.ink || "#fbf6ec", WebkitTextStroke: (0.035 * fs).toFixed(1) + "px " + edge, paintOrder: "stroke fill" });
+          for (const ch of txt) {
+            if (ch === " ") {
+              row.appendChild(document.createTextNode(" "));
+              continue;
+            }
+            const s = document.createElement("span");
+            s.className = "doml";
+            s.textContent = ch;
+            row.appendChild(s);
+            letters.push(s);
+          }
+          host.appendChild(row);
+          const hl = document.createElement("div");
+          hl.className = "domline";
+          const lw = Math.min(0.9 * W, 0.62 * fs * txt.length + 4 * u);
+          Object.assign(hl.style, { left: ((W - lw) / 2).toFixed(1) + "px", width: lw.toFixed(1) + "px", top: (y + rh * 0.86).toFixed(1) + "px", height: Math.max(3, 0.45 * u).toFixed(1) + "px", background: S.brand.accent });
+          host.appendChild(hl);
+          lines.push(hl);
+        });
+        el("cards").appendChild(host);
+        gsap.set(letters, { opacity: 0, transformOrigin: "0% 88%" });
+        gsap.set(lines, { scaleX: 0, transformOrigin: "0% 50%" });
+        tl.to(lines, { scaleX: 1, duration: 0.4, ease: "power3.out" }, at);
+        letters.forEach((s, k) => {
+          const t = at + 0.3 + k * stg;
+          tl.set(s, { opacity: 1 }, t);
+          tl.fromTo(s, { rotation: -90 }, { rotation: 0, duration: 0.34, ease: "back.out(1.15)", immediateRender: false }, t);
+        });
+        const tf = out - fallDur;
+        tl.set(letters, { transformOrigin: "100% 88%" }, tf - 0.01);
+        letters.forEach((s, k) => {
+          tl.to(s, { rotation: 90, duration: 0.2, ease: "power2.in" }, tf + k * 0.03);
+          tl.to(s, { opacity: 0, duration: 0.08, ease: "power1.in" }, tf + k * 0.03 + 0.14);
+        });
+        tl.to(lines, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.24, ease: "power2.in" }, out - 0.26);
       });
 
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location

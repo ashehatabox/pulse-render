@@ -1275,6 +1275,41 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 9, trend: 8 },
     added: "2026-12-02",
   }),
+  base("shot.folder", "Desktop folder pop-up", "shot", "lively", ["playful", "editorial"], ["product", "people", "place"], {"folder": true}, {
+    safe: "b.folder = true (label = the brand name) or b.folder = \"<label>\" (<= 22 characters, the owner's words: \"this week's bakes\") on a photo beat >= 3.6 s (≈ 3.4 s of it is the opener). The beat opens on the brand ground: a folder icon in the accent with its label settles (0.55 s expo.out), its front flap tips open (0.3 s), photo windows (cream frame, title bar, three dots; the video's other photos, close crops of this one if there are fewer than two) pop out of it 0.32 s apart (0.45 s back.out), scattered a little; this photo's window comes last and in front, then maximises until its photo fills the frame (0.85 s power3.inOut) and dissolves into the real photo, which carries on with its shot. Under the headline. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover, contact or envelope.",
+    source: "The \"desktop folder\" photo edit (Picsart, 'Desktop Folder OOTD trend', June 2026: https://picsart.com/blog/desktop-folder-ootd-trend/ — a desktop folder opens and the shots pop up as photo windows) (run 37) — idea only. Code and drawing are our own (DOM windows in #fx, GSAP back.out pops and a maximise to the frame's shape).",
+    differsFrom: "shot.contact — contact picks one frame off a printed proof sheet and pushes into it; folder opens a desktop folder whose photo windows pop out one by one, and the last window maximises (unlike template.dump's pile of prints, shot.envelope's single card or shot.arch's one window shape).",
+    scores: { polish: 8, readability: 8, brand: 9, originality: 9, trend: 9 },
+    added: "2026-12-02",
+  }),
+  base("shot.wheel", "Spin-the-wheel pick", "shot", "lively", ["playful", "bold"], ["product", "detail"], {"wheel": true}, {
+    safe: "b.wheel = true on a photo beat >= 3.8 s (≈ 3.6 s of it is the opener). The beat opens on the brand ground with a round wheel of six photo slices (this photo, the video's other photos, close crops of this one), thin ground gaps, an accent rim, a cream hub and an accent pointer at the top; it settles (0.5 s expo.out), spins two and a half turns and brakes (2 s power3.out; blurred while fast, the pointer's flapper flicks at each slice edge), lands on this photo, that slice flashes in the accent, and the photo opens out of it in a growing circle until it fills the frame (0.7 s power3.inOut), then dissolves into the real photo, which carries on with its shot. Under the headline (\"What's in the oven?\"). Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover, contact, envelope or folder.",
+    source: "The 'spin the wheel' random-picker format on Instagram (picker-wheel AR filters; 'spin to choose what I bake today' Reels) (run 37) — idea only. Code and drawing are our own (clip-path slices, GSAP angle proxy with a speed blur and flapper, circle reveal).",
+    differsFrom: "shot.turntable — turntable turns one plate slowly to show it off; wheel spins a wheel of several photos fast and brakes to pick one, which opens to full frame (unlike text.slot's rolling word or text.poll's this-or-that choice).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 9, trend: 8 },
+    added: "2026-12-02",
+  }),
+  base("transition.disintegrate", "Dust disintegrate", "transition", "lively", ["cinematic", "bold"], ["product", "place", "people"], {"transition": "disintegrate"}, {
+    safe: "b.transition = \"disintegrate\" on a photo beat after a plain photo shot (drift, macro, snap, iris, spotlight). Over 1 s before the beat the old picture breaks up from the left edge to the right along an uneven grainy front (SVG noise plus a left-to-right ramp, thresholded as the front sweeps, power1.in); the grains that have just come loose fly off right and up in four bands, further, more scattered and fainter the older they are, while the rest of the picture is still whole; the new picture is already underneath and settles (0.8 s power2.out). Skips itself after other recipes (then the beat's usual cut runs).",
+    source: "CapCut 'disintegration / dust' transition templates (https://www.capcut.com/explore/disintegration-effect-after-effects-template, https://www.capcut.com/explore/particle-transition-effect) (run 37) — idea only. Code is our own (one SVG filter: feTurbulence + feImage ramp + feComponentTransfer thresholds + feDisplacementMap/feOffset bands, driven from a GSAP proxy).",
+    differsFrom: "transition.smoke — smoke rolls a soft cloud of the ground colour up over the picture; disintegrate crumbles the picture itself into grains that blow away sideways (unlike transition.burn's ember hole, transition.tiles' square grid, transition.shatter's glass shards or overlay.dust's falling sugar).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 9, trend: 9 },
+    added: "2026-12-02",
+  }),
+  base("text.lightbox", "Lightbox sign", "text", "calm", ["playful", "editorial"], ["text", "place", "product"], {"lightbox": "<line>"}, {
+    safe: "b.lightbox = \"<line>\" (3-36 characters in up to three rows of <= 14, the owner's words; *word* in a deep accent: \"fresh *bread* every saturday\") on a photo beat. A cinema lightbox sign rises in the middle (0.45 s expo.out), switches on (two 0.067 s flickers, then a warm glow) and its letters slide into the rails one by one from the right (0.32 s power3.out, ≤ 0.045 s apart), heading font in caps, dark on the lit face. Holds to be read; the light goes off (0.2 s) and the box drops away (0.35 s ease-in). 37-66% height portrait, 46-76% square. Needs a beat of ≈ 2.7 s + 0.045 s per letter + reading before a dissolve (≈ 5.2 s for 24 letters); one sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+    source: "Café-counter cinema lightbox signs (letter-box signs in bakery and café 'our week' Reels; Canva/CapCut lightbox templates) (run 37) — idea only. Code and drawing are our own.",
+    differsFrom: "text.neon — neon lights a glowing tube outline of the word; lightbox switches on a lit box and slides separate dark letters into its rails (unlike template.stages' split-flap counter, style.chalk's chalk slate or text.typewriter's caret).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-02",
+  }),
+  base("text.domino", "Domino letters", "text", "lively", ["playful", "bold"], ["text", "product"], {"domino": "<line>"}, {
+    safe: "b.domino = \"<line>\" (4-30 characters, 2-6 words, the owner's words: \"rise and shine\"; two rows over 16 characters) on a photo beat. A thin accent line draws under the row (0.4 s power3.out), then the letters stand up on it one after another from the left, each tipping up off its bottom-left corner from lying flat (0.34 s back.out(1.15), 0.05 s apart), heading font, cream with a dark edge. Holds to be read; then the chain falls: the letters topple to the right off their bottom-right corners one after another (0.2 s power2.in, 0.03 s apart) and the line wipes away. 50-64% height portrait, 56-72% square. Needs a beat of ≈ 2.2 s + 0.08 s per letter + reading before a dissolve; one sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+    source: "Domino-chain text animations (hinge entrances like Animista's rotate-in-bl, https://animista.net/play/entrances/rotate-in) (run 37) — idea only. Code is our own (per-letter GSAP rotation about a corner, origin swapped for the fall).",
+    differsFrom: "text.letter-drop — letter drop lets letters fall in from above; domino stands each letter up off its corner like a domino and ends with the whole chain toppling over (unlike text.pop's bouncy rotated words, text.wave's ripple or text.jelly's hop).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 8 },
+    added: "2026-12-02",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

@@ -220,6 +220,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /Array\.isArray\(b\.morph\)/);
   assert.match(director, /typeof b\.curve === "string"/);
   assert.match(director, /b\.transition === "crumple"/);
+  assert.match(director, /b\.folder/);
+  assert.match(director, /b\.wheel/);
+  assert.match(director, /b\.transition === "disintegrate"/);
+  assert.match(director, /typeof b\.lightbox === "string"/);
+  assert.match(director, /typeof b\.domino === "string"/);
 });
 
 test("director template stays deterministic", () => {
