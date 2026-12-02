@@ -26,7 +26,7 @@ export async function directorCutouts(full, workDir, deps = {}) {
   const beats = [];
   for (const b of full.data?.beats ?? []) {
     // A 2.5D lift: the product cut out of its own photo, whole frame, edges allowed.
-    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
+    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
       const cid = `lift_${b.media}`.slice(0, 80);
       const rel = `assets/media/${cid}.png`;
       try {

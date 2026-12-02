@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 196,
+ "count": 201,
  "items": [
   {
    "id": "shot.macro",
@@ -5808,6 +5808,160 @@
     "trend": 8
    },
    "added": "2026-12-01"
+  },
+  {
+   "id": "overlay.fizz",
+   "name": "Champagne fizz",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "fizz": true
+   },
+   "safe": "b.fizz = true on a photo beat ≥ 2.6 s (needs 1.6 s between 0.3 s in and the shot leaving). The photo dims a little (a dark layer to 30%) and small hollow bubbles (34 on portrait, 28 on square/wide; 1.9–5.2 units, a fine cream rim, a bright glint top left and a faint accent body, seeded by the beat) rise through the middle of the frame from just above the captions, each wobbling side to side on its own slow beat and speeding up as it climbs (power1.in, 1.5–2.8 s), then pops at the top of its run (a quick swell to 1.7x and gone, 0.13 s) and rises again from below. A soft mask keeps them between ~30% and ~70% height (36–76% square/wide), so headline and captions stay clear. In 0.4 s, out 0.4 s (ease-in) before the shot leaves. For a toast, New Year, a launch or a celebration; best on mid or dark photos. Once a video. Not with overlay.disco on the same beat; not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "New Year's Eve 'cheers' / champagne-toast Reels templates with rising bubbles (CapCut / Edits New Year packs, https://www.capcut.com/template/calendar/december) (run 32) — idea only, no footage or stickers used. Code is our own (seeded CSS bubbles, GSAP).",
+   "differsFrom": "overlay.steam — steam sends three soft white wisps up from warm food; fizz sends many small hollow bubbles rising with a wobble that pop at the top of their run (unlike overlay.bokeh's few soft out-of-focus discs at the sides, overlay.disco's sweeping light spots or overlay.confetti's paper cannons).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.popout",
+   "name": "Out-of-frame pop",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "popout"
+   },
+   "safe": "b.recipe = \"popout\" on a photo beat ≥ 3.2 s with a product that stands clear of its background (the worker cuts it out of the photo, like the parallax lift; without a cut-out it is a drift). Best when the product's top sits a little above the focus point and the product isn't wider than the frame. The photo dissolves in full frame; ~0.5 s in (0.45 s on the first beat) the photo and its cut-out shrink together about the focus point (to 0.76, 0.72 on square/wide; 0.75 s power3.inOut) while the photo is clipped to a rounded card — the whole photo except its top, which is cut 8% above the focus point — with a cream border and a soft shadow, over a blurred, darkened copy of itself; the product's own cut-out stays whole, so its top rises out over the card's edge with a drop-shadow. Card and product float together (1.2 units, sine) while it holds; ~0.55 s before the shot leaves the card opens back to full frame (0.45 s, ease-in) and the cut-out is dropped. Once a video, on the product's hero moment.",
+   "source": "CapCut / Edits 'pop out' and '3D out of frame' photo templates (the subject breaks out of a photo frame; e.g. https://www.capcut.com/explore/photo-edit-trending-2026) (run 32) — idea only. Code is our own (rembg cut-out from the worker, CSS clip-path, GSAP).",
+   "differsFrom": "shot.intro — intro freezes the photo into a dark mono still with a white die-cut outline round the product; popout keeps the colour photo, shrinks it into a bordered card over its own blurred copy and lets the product's top break out over the card's edge (unlike shot.polaroid's print drop, shot.stamp's postage stamp or shot.behind's word behind the subject).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.aurora",
+   "name": "Northern lights",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "aurora": true
+   },
+   "safe": "b.aurora = true on a photo beat ≥ 3 s (needs 1.8 s between 0.3 s in and the shot leaving). The photo dims a little (a night-blue layer, darker at the top) and three soft curtains of light — the accent, a pale gold and a pale cool tint; fine vertical rays over broad folds, bright along their lower edge and fading upward, each tilted a few degrees — hang across the upper middle of the frame just under the headline (lower edges at 45–55% portrait, 57–68% square/wide) and ripple: each sways sideways (±5 units), shears (skewX ±9–17°), breathes taller and shorter (scaleY 0.86–1.14) and shimmers, each on its own slow sine. Screen blend, lightly blurred. In 0.9 s (sine.out), out 0.45 s (ease-in) before the shot leaves. For winter evenings, the holidays or a calm night-time message; best on mid or dark photos. Once a video. Not with overlay.rays, disco, fizz or searchlights on the same beat; not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "CapCut / Edits aurora and 'northern lights' glow photo effects and winter-night templates (https://www.capcut.com/explore/8-latest-aesthetic-photo-trends-2026) (run 32) — idea only. Code is our own (layered CSS gradients with blend and masks, GSAP).",
+   "differsFrom": "overlay.rays — rays are straight shafts of window light fanning from a top corner and barely moving; aurora is three coloured curtains of light across the upper middle that sway, shear and breathe like the northern lights (unlike shot.dusk's falling daylight, style.halation's glow round the highlights or overlay.lights' garland).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.searchlights",
+   "name": "Premiere searchlights",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "bold"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "searchlights": true
+   },
+   "safe": "b.searchlights = true on a photo beat ≥ 3 s (needs 1.8 s between 0.3 s in and the shot leaving). The photo dims a little (a dark layer to 30–46%) and two tall beams of pale light rise from just below the frame, a quarter in from each side, and sweep slowly side to side in opposite directions (from ±24° to ∓18°, 30° on square/wide; sine.inOut, out and back once), crossing in the middle twice. Each is a narrow, soft-edged wedge of warm white with an accent fringe, brightest at the bottom and fading upward; a soft mask fades them out above ~27% height (36% square/wide) so the headline stays clear; the captions sit on top of them. In 0.6 s, out 0.4 s (ease-in) before the shot leaves. For an opening, a launch, an event night; best on mid or dark photos. Once a video. Not with overlay.rays, disco, fizz or aurora on the same beat; not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "'Grand opening' / premiere-night Reels templates with crossing searchlight beams (CapCut / Edits event and New Year packs, https://www.capcut.com/template/calendar/december) (run 32) — idea only. Code is our own (CSS clip-path wedges with gradients and masks, GSAP rotation).",
+   "differsFrom": "overlay.rays — rays are a fan of soft window shafts from one top corner that only shimmer; searchlights are two hard-edged beams rising from below the frame that sweep wide across each other like a premiere night (unlike overlay.flare's lens streak or overlay.disco's light spots).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.spine",
+   "name": "Spine label",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "spine": "<words> | true"
+   },
+   "safe": "b.spine = \"Winter edition\" (≤ 24 characters, the owner's words; shown in capitals) or true (the brand name), on a photo beat of 3 s + 0.035 s per letter before a dissolve (3.5 s for 14 letters; it skips itself on shorter beats). A spine label runs up the left edge of the photo like the spine of a magazine or a book: a narrow strip in the brand ground (the spine, 72% opaque) with an accent hairline down its edge draws upward (0.6 s expo.out) between ~33% and ~69% height (47–86% square/wide, under the taller headline card), then the letters slide into place one after another along it, reading bottom to top (from a mask, 0.55 s expo.out each, 0.035 s apart), in the heading font with wide tracking (up to 4.4 units, smaller for long labels; it skips itself below 2.8 units — over ~20 letters on portrait, ~14 on square/wide, so b.spine = true with a long brand name may skip on square), cream with a soft dark shadow. It holds while the shot runs, then slips down and fades (0.3 s, ease-in) before the shot leaves. Clear of the headline and captions and away from the platform buttons on the right. Not with a notification, player, calendar or chips on the same beat; not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "Magazine-spine / vertical side-text layouts in CapCut and Edits 'aesthetic' photo templates (https://www.capcut.com/explore/8-latest-aesthetic-photo-trends-2026) (run 32) — idea only. Code is our own (rotated DOM line, per-letter masks, GSAP).",
+   "differsFrom": "overlay.marquee — marquee runs a band of words across the frame in a loop; spine sets one short label sideways up the left edge, letter by letter beside an accent hairline, and holds it still (unlike text.kicker-fade's small line over the headline, overlay.series' corner tab, text.credits' paired names or text.track's tracking-in title).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
   }
  ]
 }
