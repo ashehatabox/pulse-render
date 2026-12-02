@@ -210,6 +210,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.balance/);
   assert.match(director, /b\.dropcap/);
   assert.match(director, /b\.cover/);
+  assert.match(director, /b\.highlights/);
+  assert.match(director, /b\.stretch/);
+  assert.match(director, /b\.haze/);
+  assert.match(director, /b\.addYours/);
+  assert.match(director, /b\.contact/);
 });
 
 test("director template stays deterministic", () => {

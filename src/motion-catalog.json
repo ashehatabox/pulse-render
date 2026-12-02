@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 211,
+ "count": 216,
  "items": [
   {
    "id": "shot.macro",
@@ -6273,6 +6273,163 @@
     "readability": 8,
     "brand": 9,
     "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.highlights",
+   "name": "Highlight switch",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "highlights": [
+     "<label>",
+     "<label>",
+     "<label>"
+    ]
+   },
+   "safe": "b.highlights = [\"Bread\", \"Cookies\", \"Muffins\"] (2–4 labels ≤ 10 characters, the owner's words) on a photo beat of ~2.15 s + 0.6 s per label before a dissolve (≈ 4 s for three, ≈ 4.6 s for four); optional b.highlightMedia = [media ids] (one per label) picks each bubble's photo, otherwise the video's photos in order (each once) — so label them in that order. A row of round profile-highlight bubbles under the headline (31–46% portrait, 44–63% square/wide; bigger with three or fewer): each bubble is a photo in a thin cream ring with its label under it; they pop in left to right (0.4 s back.out(1.15), 0.08 s apart), then an accent ring lands on the first and hops bubble to bubble (0.45 s power3.inOut, a stop every 0.6 s) — the chosen bubble dips and grows a touch, its label sits on an accent pill, the others dim — and stays on the last. Fades out 0.32 s (ease-in) before the shot leaves. Not with another sticker (notify, player, call, lyrics, wordsearch, balance, dropcap, cover, stomp, calendar, chips, spine, addYours, stretch); not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "Later's Instagram Reels trends list, \"Highlight switch\" (Feb 13, 2026; https://www.later.com/blog/instagram-reels-trends), rebuilt as a profile-highlights row (run 35) — idea only, no Instagram UI, icons or anyone's content copied. Code is our own (DOM bubbles, GSAP).",
+   "differsFrom": "template.stories — stories is a whole-video tap-through with progress bars along the top; highlights is one sticker row of round photo bubbles under the headline that an accent ring hops across, picking each label in turn (unlike text.chips' text-only tag row or text.poll's two-way pick).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.stretch",
+   "name": "Panorama word",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "cinematic"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "stretch": "<WORD>"
+   },
+   "safe": "b.stretch = \"SOURDOUGH\" (3–12 characters, the owner's word; shown in capitals) on a photo beat with no headline (onScreen empty), a beat of ≈ 3.5 s + the glide (0.2 s a letter, 1.2–2.2 s) before a dissolve (≈ 4.7 s for five letters, ≈ 5.3 s for nine). One word set so big it is several frames wide — letters 26% of the frame height portrait (34% square/wide), cream in the heading font on a soft dark band across the middle (~37–63%) — settles in (0.35 s expo.out), glides right to left from its first letter to its last (sine.inOut), then pulls back (0.8 s power3.inOut) until the whole word fits the width with an accent hairline drawing under it, and holds to be read. Out 0.35 s (ease-in) before the shot leaves. Not with shot.stomp, overlay.cover, text.spine or another sticker; not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "Later's Instagram Reels trends list, \"Stretched word\" (Jun 12, 2026: one word revealed across the frames; https://www.later.com/blog/instagram-reels-trends) (run 35) — idea only, no footage, audio or text copied. Code is our own (fixed letter slots, GSAP x/scale).",
+   "differsFrom": "overlay.marquee — marquee is a band of small repeating text running past; stretch is one giant word, wider than several frames, that the frame reads along once and then pulls back to show whole (unlike text.track's letter-spacing title, shot.wordmask's picture inside a word or shot.stomp's word on a panel).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.haze",
+   "name": "Heat haze",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "haze": true
+   },
+   "safe": "b.haze = true on a photo beat ≥ 2.4 s (any length; it eases off 0.45 s before the shot leaves). The picture shimmers as if seen through hot air rising off something fresh from the oven: a fine, wide-and-flat SVG turbulence field scrolls upward through a displacement filter on the photo (mostly sideways wobble, up to ~2% of the frame; the photo is scaled 1.5% so no edge shows) while a faint warm accent bloom over the focus breathes (overlay blend). In over 0.6 s. Best on hot food (bread, pies, coffee). Not on grids, split, pip, statement cards, shot.stamp, kaleido, the cut-out recipes (popout, backlight, dolly, intro, parallax) or with shot.stomp.",
+   "source": "Heat-wave / heat-distortion effects in the CapCut and Edits effect packs, used on 'fresh out of the oven' food Reels (run 35; evergreen editor effect, no new roundup entry this week) — idea only. Code is our own (SVG feTurbulence + feOffset + feDisplacementMap on a wrapper, GSAP attr tweens).",
+   "differsFrom": "overlay.steam — steam draws soft white wisps rising over the picture; haze draws nothing and instead makes the picture itself shimmer, like air above a hot oven (unlike transition.ripple's liquid ripple cut or transition.melt's dripping exit).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.addyours",
+   "name": "Add yours sticker",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "people",
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "addYours": "<prompt>"
+   },
+   "safe": "b.addYours = \"Show us your Sunday loaf\" (≤ 32 characters, the owner's words) on a photo beat with ~2.4 s + reading(prompt) before a dissolve (≈ 4.4 s for five words; the prompt wraps to two balanced lines past ~20 characters). A cream sticker card rises onto the photo (0.55 s expo.out; 31–60% portrait, 45–85% square/wide): a small accent \"ADD YOURS\" pill, the prompt in the heading font, a stack of round photo avatars from the other beats sliding in from the right (0.35 s back.out(1.15), 0.16 s apart) and an accent \"Join in\" button; the button is pressed (dip + flash ring), the stack makes room and the beat's own photo drops into the front with an accent ring (0.4 s back.out(1.15)). Holds, then sinks and fades (0.32 s ease-in). Template words only \"Add yours\" and \"Join in\"; no counts. Not with another sticker, badge, pin or seal; not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "Instagram's 'Add Yours' sticker chains and Add Yours Reels templates (an evergreen Instagram format, used for December prompts like 'show your holiday table') (run 35) — idea only, no Instagram UI, icons or anyone's content copied. Code is our own (DOM card, GSAP).",
+   "differsFrom": "text.ask — ask shows a question bubble that gets an answer stamp; addyours is a chain sticker where a stack of photo avatars builds up, a join button is pressed and this video's photo joins the front of the stack (unlike text.poll's two-way vote or overlay.call's incoming-call screen).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.contact",
+   "name": "Contact-sheet pick",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "contact": true
+   },
+   "safe": "b.contact = true on a photo beat ≥ 3.4 s (the pick takes ~2.75 s from the beat's start, then the shot carries on). The beat opens on a proof sheet in #fx (under the headline): dark film strips (the brand ground darkened) on warm paper with faint sprocket holes — three strips of three frames on a beat with no headline, two strips sized to sit under the headline when it has one — this photo as the shot shows it in the picked frame (middle, or bottom-centre with two strips), close crops of it and the video's other photos around it (seeded) — that fade up one after another (0.04 s apart) while the sheet settles; an accent grease-pencil cross strikes out one frame (0.6 s in), a loose hand-drawn loop circles the middle frame (0.55 s power2.inOut), the sheet pushes into that frame (0.95 s power3.inOut from 1.8 s) until it fills the screen and dissolves into the real photo (0.3 s ease-in). Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with text.stretch, shot.stomp or overlay.cover.",
+   "source": "35mm contact-sheet photo templates in CapCut and Canva (proof-sheet frames with grease-pencil picks; e.g. https://www.capcut.com/explore/photo-edit-trending-2026) (run 35) — idea only. Code is our own (DOM sheet, SVG stroke draw, GSAP push).",
+   "differsFrom": "template.recap — recap cuts through moments and ends on a grid of them; contact starts on a proof sheet of one photo's takes, marks one with a grease pencil and pushes into it until it becomes the shot (unlike shot.filmstrip's running strip, shot.droste's endless zoom or transition.grid's zoom back to a grid).",
+   "scores": {
+    "polish": 9,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
     "trend": 8
    },
    "added": "2026-12-02"
