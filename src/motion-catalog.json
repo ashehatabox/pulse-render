@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 252,
+ "count": 257,
  "items": [
   {
    "id": "shot.macro",
@@ -7548,6 +7548,155 @@
     "readability": 9,
     "brand": 8,
     "originality": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "transition.drape",
+   "name": "Cloth unveil",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "drape"
+   },
+   "safe": "b.transition = \"drape\" on a photo beat (not the first), after any shot; at most twice a video. Over ≈ 0.42 s before the beat a heavy cloth in a deep tint of the brand (the ground mixed with the accent; soft vertical folds, a wavy hem with an accent trim, a shadow under it) drops over the old picture from the top (power2.in) and covers it for ≈ 0.2 s; the new picture is switched in behind it and the cloth is whisked up and away to one side (0.5 s sine.in, turning ≈ 9° and skewing as it's pulled; the side alternates by beat) while the new picture settles from 105% and a little dim (0.8 s power2.out). Best for a reveal: a new bake, a new menu, a launch.",
+   "source": "'New year, new menu' / new-product unveil Reels (a cloth pulled off the reveal) and the curtain/unveil transitions of CapCut and Edits launch templates (run 43) — idea only. Code is our own (one SVG cloth: a wavy-hem path, a seeded fold gradient and a top-to-hem shade, accent trim stroke; moved by transforms).",
+   "differsFrom": "transition.peel — peel lifts the old picture itself off along a straight diagonal fold; drape drops a separate cloth over it and pulls the cloth away (unlike shot.break-open's split doors, overlay.ribbon's gift ribbon or transition.goo / transition.swirl's covers, it is a draped fabric with folds and a hem that is whisked off).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.slate",
+   "name": "Film clapperboard",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "slate": "<line>"
+   },
+   "safe": "b.slate = \"<line>\" (1–6 words, ≤ 28 characters, the owner's words: \"Behind the bake\"; two lines when longer than 14 characters) on a photo beat. A dark slate with a striped clapper (accent and dark stripes, a hinge) rises into the frame (0.5 s expo.out) with its top stick open, lifts a little and snaps shut (0.11 s power3.in), the board jolts on the clap, and the line is chalked on left to right (0.45 s a line) under the brand name and a chalk rule. No scene, take or date numbers. Drops out of shot (0.35 s ease-in). 52% height portrait under a headline (44% without), 62% square (50% without). ≈ 1.6 s + reading before a dissolve (≈ 4.2 s for three words; ≈ 4.8 s for six on two lines). One sticker per beat; good as a behind-the-scenes opener.",
+   "source": "Behind-the-scenes 'documentary' Reels (Later, 'Netflix documentary' trend, Jul 10 2026, https://www.later.com/blog/instagram-reels-trends) and the film-slate intro templates of CapCut and Edits (run 43) — idea only, no footage or audio. Code is our own (CSS stripes on two sticks, one hinged by rotation; clip-path inset chalk write-on).",
+   "differsFrom": "text.credits — credits roll film-style title cards; slate snaps a clapperboard shut and chalks the owner's line on it (unlike style.chalk's slate panels behind every line, text.lightbox's lit letter box or text.newspaper's spinning page, the clap is the event).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.accordion",
+   "name": "Folded paper strip",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "accordion": "<line>"
+   },
+   "safe": "b.accordion = \"<line>\" (1–5 words, ≤ 24 characters, the owner's words: \"New winter menu\") on a photo beat. A folded paper strip, like a fold-out menu: it pops in as a small zigzag stack (0.35 s power3.out) and unfolds into one flat strip (0.75 s power2.inOut) — six facets opening like an accordion, the ones turned from the light darker, the creases fading as it flattens; the line in the heading font, dark on cream, between two fine accent rules. Held flat for reading, it folds back up (0.35 s ease-in) and fades. 47% height portrait under a headline (40% without), 60% square (50% without). ≈ 1.6 s + reading before a dissolve (≈ 4 s for three words). One sticker per beat.",
+   "source": "Paper-fold text presets of CapCut and Canva and the fold-out menus and leaflets of bakeries and cafés (run 43) — idea only. Code is our own (six clipped copies of one strip placed by translateX + scaleX = cos θ from one proxy, alternating facet shades).",
+   "differsFrom": "text.banner — banner unfurls a ribbon band from the middle with forked tails; accordion opens a zigzag-folded paper strip facet by facet, its folds lit and shaded (unlike transition.fold, which folds the whole picture once, or text.domino's hinged letters).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.beam",
+   "name": "Projected light lettering",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "beam": "<line>"
+   },
+   "safe": "b.beam = \"<line>\" (1–3 words, ≤ 16 characters, the owner's words: \"fresh today\") on a photo beat. The room dims a little (0.5 s), a projector flickers on (three steps ≥ 0.07 s) and the line falls on the picture as warm light, out of focus and a touch large, then racks into focus (0.7 s power2.out) with a faint warm spill round it; the letters are screen-blended light on the photo (its texture shows through), heading font italic. Goes off with a soft blur (0.3 s ease-in). Under the words (#fx). 50% height portrait under a headline (42% without), 60% square (50% without). ≈ 1.5 s + reading before a dissolve (≈ 3.4 s for two words). Best on mid or dark photos. One sticker per beat.",
+   "source": "Gobo / monogram lettering projections at shop fronts, weddings and events and the 'projector light' text looks in Reels edits (run 43) — idea only. Code is our own (dim and spill gradients, screen-blended text with a glow shadow, stepped flicker + blur focus pull).",
+   "differsFrom": "text.neon — neon draws a glowing tube outline that buzzes on; beam lays soft projected light in letter shapes on the photo's surface and racks it into focus (unlike overlay.shadows' window-frame gobo, shot.spotlight's moving pool of light or text.deboss's pressed letters).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.wreath",
+   "name": "Leaf wreath",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "wreath": true
+   },
+   "safe": "b.wreath = true on a steady photo beat ≥ 2.8 s (drift, macro, snap, catalog-style cuts, spotlight, mirror, crop). A bow in a deep accent pops in at the bottom of a ring round the middle of the picture, then ≈ 96 leaves in tones of the accent (three rows, tilted in and out like a laurel, fine dark veins) grow from it up both sides (each from its stem with a small overshoot, 1.1 s in all) and small cream berries pop in clusters as the sides meet at the top; it breathes very gently (±0.8°, 1.5%) and fades out (0.35 s ease-in) before the shot leaves. Under the words. Ring ≈ 32–73% height portrait, 41–87% square under a headline (round the middle without). Not with another light overlay (lights, knit, snowflakes, ribbon, shadows, rays) or a sticker; December.",
+   "source": "Wreath-framed product posts and holiday frame templates on Instagram, Canva and CapCut in December (run 43) — idea only, our own drawing in the brand's colours. Code is our own (seeded SVG leaf paths placed round a circle, scaled from their stems by one proxy).",
+   "differsFrom": "overlay.snowflakes — snowflakes hang paper flakes on threads at the side edges; wreath grows a ring of leaves and berries round the middle of the picture from a bow (unlike overlay.lights' garland across the top, overlay.ribbon's crossing gift ribbon or shot.arch's shaped mask).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-12-02"
   }
