@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 
 import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
-import { footageSheet, footageVoices, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
+import { footageSheet, footageVoices, jumpBeats, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
 
 const hasFfmpeg = (() => {
@@ -496,4 +496,29 @@ test("tidyWords: a dash or a lone mark from whisper never shows as a caption wor
   assert.deepEqual(tidyWords(heard).map((w) => w.w), ["sourd", "and", "buns?", "नमस्ते।"]);
   assert.equal(tidyWords(heard)[2].end, 4.35);
   assert.deepEqual(tidyWords([{ w: "-", start: 0, end: 0 }, { w: "Hi", start: 0, end: 1 }]).map((w) => w.w), ["Hi"]);
+});
+
+test("jumpBeats: a new clip or a jump in the same clip is a cut; a take that carries on is not", () => {
+  const f = [
+    { beat: 0, media: "f0", from: 0, seconds: 2.1 },
+    { beat: 1, media: "f0", from: 2.1, seconds: 3.2 },
+    { beat: 2, media: "f0", from: 9, seconds: 2 },
+    { beat: 4, media: "f1", from: 0, seconds: 3 },
+  ];
+  assert.deepEqual([...jumpBeats(f)], [2, 4]);
+  assert.deepEqual([...jumpBeats([])], []);
+});
+
+test("captionGroups: a caption never runs across a hard cut, and a word after it isn't pulled back", () => {
+  const said = [["Every", 0], ["morning", 0], ["we", 0], ["bake", 0], ["sourdough", 0], ["rye", 1], ["and", 1], ["seeded", 1], ["loaves.", 1]];
+  const words = said.map(([w, beat], i) => ({ w, beat, start: i * 0.4, end: i * 0.4 + 0.35 }));
+  const join = (g) => g.map((x) => x.words.map((w) => w.w).join(" "));
+  // Without cuts (or a take that carries on): one flowing line, as before.
+  assert.deepEqual(join(captionGroups(words)), ["Every morning we bake sourdough rye", "and seeded loaves."]);
+  assert.deepEqual(join(captionGroups(words, 6, { cuts: new Set() })), ["Every morning we bake sourdough rye", "and seeded loaves."]);
+  // A hard cut before beat 1 breaks the caption there.
+  assert.deepEqual(join(captionGroups(words, 6, { cuts: new Set([1]) })), ["Every morning we bake sourdough", "rye and seeded loaves."]);
+  // A single word after a cut stays on its own beat instead of joining the line before it.
+  const one = [...words.slice(0, 5), { w: "Yes", beat: 1, start: 2.2, end: 2.5 }];
+  assert.deepEqual(join(captionGroups(one, 6, { cuts: new Set([1]) })), ["Every morning we bake sourdough", "Yes"]);
 });
