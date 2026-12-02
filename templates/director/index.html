@@ -248,6 +248,20 @@
       }
       .cap .w {
         color: #ffffff;
+        border-radius: calc(var(--unit) * 0.6);
+      }
+      /* The spoken word lit as a highlight (the accent behind white text), for an accent too dark to read on the pill. */
+      .cap .w.hl {
+        padding: 0 calc(var(--unit) * 0.5);
+        margin: 0 calc(var(--unit) * -0.5);
+      }
+      /* The owner's own speech (footage sound): the captions carry the words, so they are bigger, on a darker pill, and
+         sit lower, under a face that fills the frame. */
+      .talk .cap { top: 80%; }
+      .talk .cap span.box {
+        font-size: calc(var(--unit) * 6.6);
+        background: rgba(0, 0, 0, 0.72);
+        line-height: 1.45;
       }
       .logo {
         position: absolute;
@@ -7590,6 +7604,12 @@
       const caps = el("caps");
       const plain = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").trim();
       const onAt = (t) => B.find((b) => t >= b.start && t < b.start + b.seconds);
+      if (data.footageAudio) caps.classList.add("talk");
+      // The lit word: the accent as its colour when it reads on the dark pill, else as a highlight behind white text.
+      const litColor = STYLE === "playful" ? (contrast(S.brand.accent, "#ffffff") >= 3 ? S.brand.accent : "#000000") : S.brand.captionAccent || S.brand.accent;
+      // The owner's speech always gets the highlight: white words that stay white, the brand colour behind the one being said.
+      const litBehind = STYLE !== "playful" && (!!data.footageAudio || contrast(litColor, "#1a1a1a") < 4.5);
+      const hlColor = litBehind && data.footageAudio ? S.brand.accent : litColor;
       const groups = data.captions === false ? [] : (A.groups || []).filter((g) => {
         if (g.start >= endAt - 0.05) return false;
         const b = onAt(g.start + 0.01);
@@ -7609,7 +7629,14 @@
           s.textContent = w.w;
           inner.appendChild(s);
           if (wi < g.words.length - 1) inner.appendChild(document.createTextNode(" "));
-          tl.to(s, { color: STYLE === "playful" ? (contrast(S.brand.accent, "#ffffff") >= 3 ? S.brand.accent : "#000000") : S.brand.captionAccent || S.brand.accent, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
+          if (litBehind) {
+            // Only the word being said carries the highlight; it moves on with the next word.
+            s.classList.add("hl");
+            const at = Math.max(g.start, w.start);
+            tl.fromTo(s, { backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: hlColor, color: contrast(hlColor, "#ffffff") >= 3 ? "#ffffff" : "#000000", duration: 0.06, ease: "none", immediateRender: false }, at);
+            const nx = g.words[wi + 1];
+            if (nx) tl.to(s, { backgroundColor: "rgba(0,0,0,0)", color: "#ffffff", duration: 0.06, ease: "none" }, Math.max(at + 0.08, nx.start));
+          } else tl.to(s, { color: litColor, duration: 0.06, ease: "none" }, Math.max(g.start, w.start));
         });
         d.appendChild(inner);
         caps.appendChild(d);
