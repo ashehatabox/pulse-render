@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 
 import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
-import { footageSheet, footageVoices, keepSeconds, normalizeArgs, parseSceneTimes, realWords, sheetLayout } from "../src/footage.js";
+import { footageSheet, footageVoices, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
 
 const hasFfmpeg = (() => {
@@ -368,18 +368,44 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
   execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x568:r=30:d=8", "-f", "lavfi", "-i", "sine=frequency=200:duration=8", "-shortest", "-c:v", "libx264", "-c:a", "aac", join(work, "assets", "media", "f0.mp4")]);
   const { readFile } = await import("node:fs/promises");
   const spec = normalizeSpec(JSON.parse(await readFile(new URL("./fixtures/footage-spec.json", import.meta.url), "utf8")));
+  // What is said in the clip, in clip time: "sourdough" sits on the cut at 2.6 s, mostly after it.
+  const said = [{ w: "Hello", start: 0.1, end: 0.4 }, { w: "sourdough", start: 2.4, end: 2.9 }, { w: "there.", start: 3, end: 3.3 }];
   const cuts = [];
+  const windows = {};
   const r = await prepareAudio({ ...spec, data: { ...spec.data, music: { mood: "none" } }, files: { f0: "assets/media/f0.mp4", f1: "assets/media/f0.mp4" } }, work, {
-    words: async () => [{ w: "Hello", start: 0.1, end: 0.4 }, { w: "there.", start: 0.4, end: 0.8 }],
+    // Whisper on a cut file hears only the words wholly inside it, in the file's own time.
+    words: async (file) => {
+      const [from, seconds] = windows[file];
+      return said.filter((w) => w.start >= from && w.end <= from + seconds).map((w) => ({ ...w, start: w.start - from, end: w.end - from }));
+    },
     cut: async (file, from, seconds, out) => {
       cuts.push([from, seconds]);
+      windows[out] = [from, seconds];
       execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", out]);
     },
   });
-  assert.deepEqual(cuts, [[0, 2.6], [2.6, 4.4], [2, 3]]);
+  // Each beat: the part it plays, then a wider window (1.5 s each side) for whisper.
+  assert.deepEqual(cuts, [[0, 2.6], [0, 4.1], [2.6, 4.4], [1.1, 7.4], [2, 3], [0.5, 6]]);
   assert.equal(r.spec.audio.voice, "footage");
-  assert.equal(r.spec.audio.words.filter((w) => w.w === "Hello").length, 3);
+  const byBeat = (b) => r.spec.audio.words.filter((w) => w.beat === b).map((w) => w.w);
+  assert.deepEqual(byBeat(0), ["Hello"]);
+  assert.deepEqual(byBeat(1), ["sourdough", "there."]);
+  assert.deepEqual(byBeat(2), ["sourdough", "there."]);
   assert.ok(r.mix);
+});
+
+test("footage words: a word on a cut goes whole to the beat that has most of it", () => {
+  assert.deepEqual(listenWindow(0, 2.6), { start: 0, seconds: 4.1, offset: 0 });
+  assert.deepEqual(listenWindow(2.6, 4.4), { start: 1.1, seconds: 7.4, offset: 1.5 });
+  const heard = [{ w: "rye", start: 0.2, end: 0.5 }, { w: "sourdough,", start: 1.3, end: 1.9 }, { w: "and", start: 2, end: 2.2 }, { w: "buns.", start: 5.8, end: 6.3 }];
+  // Beat from 2.6 s for 4.4 s, window from 1.1 s: offset 1.5.
+  assert.deepEqual(sliceWords(heard, 1.5, 4.4), [
+    { w: "sourdough,", start: 0, end: 0.4 },
+    { w: "and", start: 0.5, end: 0.7 },
+  ]);
+  // "buns." has its middle past the beat's end (4.55 > 4.4): it belongs to the next beat.
+  assert.equal(sliceWords(heard, 1.5, 4.4).some((w) => w.w === "buns."), false);
+  assert.deepEqual(sliceWords([], 1, 2), []);
 });
 
 test("footage: a long video for shorts keeps up to 15 minutes, others 3", () => {
@@ -453,4 +479,21 @@ test("footage sheet: screen recordings get frames big enough to read, short clip
   const calls = [];
   await footageSheet("in.mp4", "out.jpg", 48, async (cmd, args) => calls.push(args), 10);
   assert.match(calls[0].join(" "), /scale=560:-2,tile=6x2/);
+});
+
+test("tidyWords: a dash or a lone mark from whisper never shows as a caption word", async () => {
+  const { tidyWords } = await import("../src/audio.js");
+  const heard = [
+    { w: "sourd", start: 2.42, end: 2.98 },
+    { w: "-", start: 2.98, end: 2.98 },
+    { w: "and", start: 3, end: 4.02 },
+    { w: "buns", start: 4.02, end: 4.3 },
+    { w: "?", start: 4.3, end: 4.35 },
+    { w: "…", start: 4.35, end: 4.4 },
+    { w: "नमस्ते", start: 4.4, end: 4.9 },
+    { w: "।", start: 4.9, end: 4.95 },
+  ];
+  assert.deepEqual(tidyWords(heard).map((w) => w.w), ["sourd", "and", "buns?", "नमस्ते।"]);
+  assert.equal(tidyWords(heard)[2].end, 4.35);
+  assert.deepEqual(tidyWords([{ w: "-", start: 0, end: 0 }, { w: "Hi", start: 0, end: 1 }]).map((w) => w.w), ["Hi"]);
 });

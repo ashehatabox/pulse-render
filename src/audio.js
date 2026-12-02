@@ -22,7 +22,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
-import { cutAudio, footageVoices, realWords } from "./footage.js";
+import { cutAudio, footageVoices, listenWindow, realWords, sliceWords } from "./footage.js";
 import { endsClause, endsSentence, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -314,6 +314,27 @@ export function whisperModel(language) {
   return { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }
 
+/**
+ * Whisper sometimes hears a pause as a word of its own ("-", "—", "...") or
+ * splits a comma off. A caption word with no letter or digit is never shown
+ * alone: dashes and dots are dropped, other marks join the word before them.
+ */
+export function tidyWords(words = []) {
+  const out = [];
+  for (const w of words) {
+    const text = String(w?.w ?? "").trim();
+    if (!text) continue;
+    if (/[\p{L}\p{N}]/u.test(text)) {
+      out.push({ ...w, w: text });
+      continue;
+    }
+    if (/^[-–—.…\s]+$/u.test(text) || !out.length) continue;
+    const prev = out[out.length - 1];
+    out[out.length - 1] = { ...prev, w: prev.w + text, end: Math.max(prev.end, Number(w.end) || prev.end) };
+  }
+  return out;
+}
+
 /** The words in a file and the language they were read in (the one given, or the one whisper heard for "auto"). */
 export async function whisperHeard(file, language = "en") {
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
@@ -321,7 +342,7 @@ export async function whisperHeard(file, language = "en") {
   const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true, full: true });
   const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
   const r = JSON.parse(line);
-  return { words: r.words, language: heardLanguage(r.language, language) };
+  return { words: tidyWords(r.words), language: heardLanguage(r.language, language) };
 }
 
 /** The language a clip was read in: what whisper reports, else what was asked, else English. */
@@ -375,8 +396,13 @@ export async function prepareAudio(full, workDir, deps = {}) {
   if (footage.length) {
     for (const f of footage) {
       const file = join(dir, `fa${f.beat}.wav`);
-      await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), f.from, f.seconds, file, runImpl);
-      voices.push({ beat: f.beat, file, at: f.at, seconds: f.seconds, text: null });
+      const clip = join(workDir, full.files[f.media]);
+      await (deps.cut ?? cutAudio)(clip, f.from, f.seconds, file, runImpl);
+      // Whisper hears a little more than the beat plays, so words on a cut aren't read in halves.
+      const win = listenWindow(f.from, f.seconds);
+      const listen = join(dir, `fl${f.beat}.wav`);
+      await (deps.cut ?? cutAudio)(clip, win.start, win.seconds, listen, runImpl);
+      voices.push({ beat: f.beat, file, at: f.at, seconds: f.seconds, text: null, listen: { file: listen, offset: win.offset } });
     }
   } else if (own) {
     const file = join(workDir, full.files[own.id]);
@@ -417,7 +443,9 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const allWords = [];
   for (const v of voices) {
     // Captions in the video's language (a translated video speaks its new language).
-    const heard = footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
+    const heard = v.listen
+      ? sliceWords(realWords(await words(v.listen.file, data.language)), v.listen.offset, v.seconds)
+      : footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
     const placed = v.text ? alignWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
   }
