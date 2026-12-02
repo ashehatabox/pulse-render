@@ -289,4 +289,3 @@ test("screen demo: a step without a focus fills the panel when the recording's s
   // Same shape: nothing to fill.
   assert.equal(panPlan(1000, 560, 1000, 540, 0), null);
 });
-
