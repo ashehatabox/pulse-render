@@ -190,6 +190,31 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.player/);
   assert.match(director, /b\.firework/);
   assert.match(director, /b\.trace/);
+  assert.match(director, /b\.recipe === "dusk"/);
+  assert.match(director, /b\.recipe === "backlight"/);
+  assert.match(director, /b\.recipe === "kaleido"/);
+  assert.match(director, /b\.disco/);
+  assert.match(director, /b\.textFx === "jelly"/);
+  assert.match(director, /b\.fizz/);
+  assert.match(director, /b\.recipe === "popout"/);
+  assert.match(director, /b\.aurora/);
+  assert.match(director, /b\.searchlights/);
+  assert.match(director, /b\.spine/);
+  assert.match(director, /b\.lyrics/);
+  assert.match(director, /b\.speedlines/);
+  assert.match(director, /b\.call/);
+  assert.match(director, /b\.wish/);
+  assert.match(director, /b\.wordsearch/);
+  assert.match(director, /b\.stomp/);
+  assert.match(director, /b\.transition === "flicker"/);
+  assert.match(director, /b\.balance/);
+  assert.match(director, /b\.dropcap/);
+  assert.match(director, /b\.cover/);
+  assert.match(director, /b\.highlights/);
+  assert.match(director, /b\.stretch/);
+  assert.match(director, /b\.haze/);
+  assert.match(director, /b\.addYours/);
+  assert.match(director, /b\.contact/);
 });
 
 test("director template stays deterministic", () => {
