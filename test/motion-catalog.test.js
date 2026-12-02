@@ -240,6 +240,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.transition === "blink"/);
   assert.match(director, /typeof b\.fog === "string"/);
   assert.match(director, /typeof b\.deboss === "string"/);
+  assert.match(director, /b\.transition === "swirl"/);
+  assert.match(director, /data\.pattern === "wishes"/);
+  assert.match(director, /Array\.isArray\(b\.bilingual\)/);
+  assert.match(director, /typeof b\.stencil === "string"/);
+  assert.match(director, /b\.flatlay/);
 });
 
 test("director template stays deterministic", () => {

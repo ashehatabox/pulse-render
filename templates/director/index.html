@@ -1000,6 +1000,17 @@
       .steamfx .stmwisp { position: absolute; border-radius: 50%; }
       .pullfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       .pullfx .pline { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; }
+      /* Run 41: transition.swirl (in #wipes), template.wishes tags, text.bilingual, text.stencil (in #cards), shot.flatlay (in #fx). */
+      .swirlfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .wishtag { position: absolute; z-index: 6; white-space: nowrap; font-family: var(--head); font-style: italic; font-weight: 700; line-height: 1; pointer-events: none; }
+      .wishtag b { font-style: normal; }
+      .bilifx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .bilifx .biline { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; }
+      .bilifx .bilang { display: inline-block; font-family: var(--body); font-weight: 700; font-size: 0.44em; letter-spacing: 0.06em; line-height: 1; padding: 0.2em 0.36em; margin-right: 0.5em; border: 0.08em solid; border-radius: 0.36em; vertical-align: 0.42em; text-shadow: none; background: rgba(16, 11, 8, 0.55); }
+      .flatfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .flatfx .fplate { position: absolute; border-radius: 50%; }
+      .flatfx .fmid { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+      .stencilfx { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; }
       /* Run 40: transition.pinch, transition.blink (the lids in #wipes), shot.bigscreen and text.fog (in #fx), text.deboss (in #cards). */
       .pinchfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
       .blinkfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -2269,6 +2280,9 @@
       const DUMP = data.pattern === "dump";
       // template.stages: "N stages of ..." — a title beat, then one photo per stage on hard cuts with a split-flap stage counter (trend item).
       const STAGES = data.pattern === "stages";
+      // template.wishes: "Genie, I have 4 wishes" — a plain "before" beat, then 2-5 wish beats, each arriving through a
+      // swirl of smoke that puffs into the new picture, its "Wish N" tag popping out of the puff (trend item).
+      const WISH = data.pattern === "wishes";
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
       const COMEBACK = data.pattern === "comeback";
       // template.encore: the same shot is played again 2-4 times on hard cuts, each repeat punched in tighter after a short rewind flick, the stressed word moving and growing (trend item).
@@ -4390,10 +4404,133 @@
           tl.fromTo(w, { filter: "blur(" + (1.4 * u).toFixed(1) + "px) brightness(0.78)" }, { filter: "blur(0px) brightness(1)", duration: 0.75, ease: "power2.out", immediateRender: false }, t0 + 0.06);
           tl.set(w, { filter: "none" }, t0 + 0.83);
         };
+        // transition.swirl: a genie's swirl ("Genie, you have 4 wishes" Reels, Nov 2026, our own code): two ribbons of smoke
+        // (accent and cream, soft glow) spiral up from the bottom edge, widening and then curling into the middle of the
+        // frame (0.5 s), where they burst into a cream-gold puff that boils up and covers the frame (0.24 s); the new picture
+        // is switched in behind it and the puff breaks up outward and thins (0.55 s), the picture settling from a soft
+        // 107%. Works after any shot; the wishes template uses it on every wish.
+        const swirlIn = (b.transition === "swirl" || (WISH && !b.transition)) && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn && !shakeIn && !stutterIn && !flickerIn;
+        const swirl = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const hx = (h) => {
+            const m = /^#?([0-9a-f]{6})$/i.exec(h || "");
+            const n = m ? parseInt(m[1], 16) : 0xd99a4e;
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+          };
+          const mixc = (h1, h2, f, al) => {
+            const p = hx(h1);
+            const q = hx(h2);
+            return "rgba(" + p.map((v, k) => Math.round(v + (q[k] - v) * f)).join(", ") + ", " + al + ")";
+          };
+          const acc = S.brand.accent || "#d99a4e";
+          const ink = S.brand.ink || "#fbf6ec";
+          const cx = 0.5 * W;
+          const cy = (W >= H * 0.9 ? 0.5 : 0.44) * H;
+          const NS = "http://www.w3.org/2000/svg";
+          const host = document.createElement("div");
+          host.className = "swirlfx";
+          const sv = document.createElementNS(NS, "svg");
+          sv.setAttribute("width", String(W));
+          sv.setAttribute("height", String(H));
+          sv.setAttribute("viewBox", "0 0 " + W + " " + H);
+          Object.assign(sv.style, { position: "absolute", left: "0px", top: "0px", width: W + "px", height: H + "px" });
+          host.appendChild(sv);
+          // A ribbon: rises from just below the frame, swings wider and wider, then curls into the puff point.
+          const ribbon = (phase, rMul, turns) => {
+            const pts = [];
+            let len = 0;
+            for (let k = 0; k <= 72; k++) {
+              const s2 = k / 72;
+              const r = W * (0.025 + 0.36 * rMul * Math.sin(Math.PI * Math.pow(s2, 0.8)));
+              const y = H * 1.03 + (cy - H * 1.03) * s2;
+              const x = cx + r * Math.sin(phase + 2 * Math.PI * turns * s2);
+              if (pts.length) len += Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]);
+              pts.push([x, y]);
+            }
+            return { d: "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L"), len };
+          };
+          const defs = document.createElementNS(NS, "defs");
+          const fb = document.createElementNS(NS, "filter");
+          fb.setAttribute("id", "swg" + i);
+          [["x", "-20%"], ["y", "-20%"], ["width", "140%"], ["height", "140%"]].forEach((q) => fb.setAttribute(q[0], q[1]));
+          const gbl = document.createElementNS(NS, "feGaussianBlur");
+          gbl.setAttribute("stdDeviation", (1.6 * u).toFixed(1));
+          fb.appendChild(gbl);
+          defs.appendChild(fb);
+          const fs2 = document.createElementNS(NS, "filter");
+          fs2.setAttribute("id", "sws" + i);
+          [["x", "-20%"], ["y", "-20%"], ["width", "140%"], ["height", "140%"]].forEach((q) => fs2.setAttribute(q[0], q[1]));
+          const gb2 = document.createElementNS(NS, "feGaussianBlur");
+          gb2.setAttribute("stdDeviation", (0.3 * u).toFixed(2));
+          fs2.appendChild(gb2);
+          defs.appendChild(fs2);
+          sv.appendChild(defs);
+          const paths = [];
+          [[0, 1, 1.75, acc, 3.6, 0], [Math.PI * 0.85, 0.8, 1.75, ink, 2.2, 0.07], [Math.PI * 0.4, 0.6, 1.5, acc, 1.4, 0.12]].forEach((q) => {
+            const rb = ribbon(q[0], q[1], q[2]);
+            const glow = document.createElementNS(NS, "path");
+            [["d", rb.d], ["fill", "none"], ["stroke", q[3]], ["stroke-width", (q[4] * 3.6 * u).toFixed(1)], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["opacity", "0.38"], ["filter", "url(#swg" + i + ")"]].forEach((a) => glow.setAttribute(a[0], a[1]));
+            const core = document.createElementNS(NS, "path");
+            [["d", rb.d], ["fill", "none"], ["stroke", q[3]], ["stroke-width", (q[4] * u).toFixed(1)], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["opacity", "0.9"], ["filter", "url(#sws" + i + ")"]].forEach((a) => core.setAttribute(a[0], a[1]));
+            [glow, core].forEach((pp) => {
+              pp.setAttribute("stroke-dasharray", rb.len.toFixed(0) + " " + (rb.len + 10).toFixed(0));
+              pp.setAttribute("stroke-dashoffset", rb.len.toFixed(0));
+              sv.appendChild(pp);
+            });
+            paths.push({ els: [glow, core], len: rb.len, delay: q[5] });
+          });
+          // The puff: overlapping soft blobs round the puff point, plus a flat sheet that seals the frame at its peak.
+          const puffC = mixc(ink, acc, 0.22, 1);
+          const puffD = mixc(ink, acc, 0.4, 1);
+          const sheet = document.createElement("div");
+          Object.assign(sheet.style, { position: "absolute", inset: "0", background: "radial-gradient(ellipse 70% 60% at 50% " + ((cy / H) * 100).toFixed(0) + "%, " + puffC + " 0%, " + puffD + " 100%)" });
+          host.appendChild(sheet);
+          const blobs = [[0, 0, 0.62], [-0.34, -0.2, 0.5], [0.33, -0.17, 0.52], [-0.3, 0.3, 0.56], [0.32, 0.32, 0.54], [0.02, -0.52, 0.55], [0.0, 0.62, 0.6], [-0.5, 0.05, 0.46], [0.5, 0.08, 0.46], [-0.36, -0.7, 0.5], [0.38, -0.66, 0.5], [-0.4, 0.86, 0.55], [0.42, 0.9, 0.55]].map((q, k) => {
+            const d = document.createElement("div");
+            const r = q[2] * W;
+            Object.assign(d.style, { position: "absolute", left: (cx + q[0] * W - r).toFixed(1) + "px", top: (cy + q[1] * W - r).toFixed(1) + "px", width: (2 * r).toFixed(1) + "px", height: (2 * r).toFixed(1) + "px", borderRadius: "50%", background: "radial-gradient(circle at 42% 38%, " + puffC + " 0%, " + puffC + " 46%, " + mixc(ink, acc, 0.32, 0.85) + " 60%, " + mixc(ink, acc, 0.4, 0) + " 72%)" });
+            host.appendChild(d);
+            return { d, q, k };
+          });
+          el("wipes").appendChild(host);
+          gsap.set(host, { opacity: 0 });
+          gsap.set(sheet, { opacity: 0 });
+          blobs.forEach((o) => gsap.set(o.d, { scale: 0.1, opacity: 0, x: -o.q[0] * W * 0.85, y: -o.q[1] * W * 0.85 }));
+          const a = Math.max(mStart + 0.01, t0 - 0.8);
+          const tp = t0 - 0.27;
+          tl.set(host, { opacity: 1 }, a);
+          paths.forEach((pp) => {
+            tl.fromTo(pp.els, { attr: { "stroke-dashoffset": pp.len } }, { attr: { "stroke-dashoffset": 0 }, duration: tp + 0.04 - a - pp.delay, ease: "power1.inOut", immediateRender: false }, a + pp.delay);
+            tl.to(pp.els, { opacity: 0, duration: 0.2, ease: "power1.in" }, tp + 0.02);
+          });
+          tl.fromTo(sv, { y: 0 }, { y: -3 * u, duration: tp + 0.2 - a, ease: "none", immediateRender: false }, a);
+          blobs.forEach((o) => {
+            const d0 = Math.min(1, Math.hypot(o.q[0], o.q[1]));
+            tl.to(o.d, { scale: 1, opacity: 1, x: 0, y: 0, duration: 0.21, ease: "power2.out" }, tp + 0.04 * d0);
+            tl.to(o.d, { scale: 1.9, x: o.q[0] * W * 0.95, y: o.q[1] * W * 0.95 - 4 * u, duration: 0.45 + 0.03 * (o.k % 3), ease: "power2.out" }, t0 + 0.02 + 0.02 * d0);
+            tl.to(o.d, { opacity: 0, duration: 0.3, ease: "power1.out" }, t0 + 0.04 + 0.02 * d0);
+          });
+          tl.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "power1.in", immediateRender: false }, t0 - 0.13);
+          tl.to(sheet, { opacity: 0, duration: 0.16, ease: "power2.out" }, t0 + 0.01);
+          tl.set(host, { opacity: 0, display: "none" }, t0 + 0.75);
+          // The new picture is switched in behind the sealed puff and settles out of it.
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          gsap.set(w, { opacity: 0 });
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, t0 - 0.05);
+          tl.set(w, { opacity: 1 }, t0 - 0.04);
+          tl.fromTo(w, { scale: 1.07, filter: "blur(" + (0.9 * u).toFixed(1) + "px) brightness(1.08)" }, { scale: 1, filter: "blur(0px) brightness(1)", duration: 0.8, ease: "power2.out", immediateRender: false }, t0);
+          tl.set(w, { filter: "none" }, t0 + 0.82);
+        };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
           if (pinchIn) return pinch(node);
           if (blinkIn) return blink(node);
+          if (swirlIn) return swirl(node);
           if (reedIn) return reeded(node);
           if (gooIn) return goo(node);
           if (stutterIn) return stutter(node);
@@ -4435,6 +4572,7 @@
         const fadeIn = (node, blur) => {
           if (pinchIn) return pinch(node);
           if (blinkIn) return blink(node);
+          if (swirlIn) return swirl(node);
           if (reedIn) return reeded(node);
           if (gooIn) return goo(node);
           if (stutterIn) return stutter(node);
@@ -7127,7 +7265,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -13663,6 +13801,391 @@
         tl.to([press, shade], { opacity: 0, duration: 0.45, ease: "power2.in" }, tf);
         tl.set(sv, { display: "none" }, out + 0.02);
       });
+      // template.wishes: each wish beat's tag ("Wish 1" … — the word from data.wishLabel, ≤ 10 characters, default "Wish")
+      // pops out of the swirl's puff in the middle of the frame (0.35 s back.out), holds a moment, then flies up to the
+      // top left under the headline (0.5 s power3.inOut) and stays for the wish; at the next swirl it is pulled back into
+      // the puff (0.25 s ease-in). The last wish's tag is in the accent (the big one). No numbers beyond the wish's place.
+      if (WISH) {
+        const wishBeats = B.map((b, i) => i).filter((i) => i > 0 && i !== endIdx && B[i].start < endAt && (el("bi" + i) || el("bv" + i)));
+        if (wishBeats.length >= 2 && wishBeats.length <= 5) {
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const wide = W >= H * 0.9;
+          const word = (typeof data.wishLabel === "string" && data.wishLabel.trim() ? data.wishLabel.trim() : "Wish").slice(0, 10);
+          const ink = S.brand.ink || "#fbf6ec";
+          const acc = S.brand.accent || "#d99a4e";
+          const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+          const pcx = 0.5 * W;
+          const pcy = (wide ? 0.5 : 0.44) * H;
+          const fs = (wide ? 5.6 : 6.4) * u;
+          const tx = 7 * u;
+          const ty = (wide ? 0.43 : 0.285) * H;
+          wishBeats.forEach((i, n) => {
+            const b = B[i];
+            const last = n === wishBeats.length - 1;
+            const tag = document.createElement("div");
+            tag.className = "wishtag" + (last ? " big" : "");
+            Object.assign(tag.style, { left: tx.toFixed(1) + "px", top: ty.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", padding: (0.3 * fs).toFixed(1) + "px " + (0.62 * fs).toFixed(1) + "px", borderRadius: (0.9 * fs).toFixed(1) + "px", background: last ? acc : ink, color: darker(g, 0.25), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
+            const em = document.createElement("span");
+            em.textContent = word + " ";
+            const num = document.createElement("b");
+            num.textContent = String(n + 1);
+            tag.appendChild(em);
+            tag.appendChild(num);
+            el("cards").appendChild(tag);
+            // Estimated tag size (no measuring at build): ~0.5 em a letter + padding.
+            const tw = (word.length + 2) * 0.52 * fs + 1.24 * fs;
+            const th = 1.6 * fs;
+            const dx = pcx - (tx + tw / 2);
+            const dy = pcy - (ty + th / 2);
+            gsap.set(tag, { opacity: 0, transformOrigin: "50% 50%" });
+            const t0 = b.start;
+            tl.fromTo(tag, { opacity: 0, scale: 0.4, x: dx, y: dy }, { opacity: 1, scale: 1.7, x: dx, y: dy, duration: 0.35, ease: "back.out(1.6)", immediateRender: false }, t0 + 0.03);
+            tl.to(tag, { scale: 1, x: 0, y: 0, duration: 0.5, ease: "power3.inOut" }, t0 + 0.62);
+            const nx = wishBeats[n + 1];
+            if (nx !== undefined) {
+              tl.to(tag, { opacity: 0, scale: 0.5, x: dx * 0.6, y: dy * 0.6, duration: 0.25, ease: "power2.in" }, B[nx].start - 0.3);
+            } else {
+              const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+              tl.to(tag, { opacity: 0, y: -2 * u, duration: 0.3, ease: "power2.in" }, Math.max(t0 + 1.4, out - 0.3));
+            }
+          });
+        }
+      }
+
+      // text.bilingual: b.bilingual = ["<line>", "<line>"] (the same line in two languages, each 1-6 words, <= 26 characters,
+      // the owner's own words in both; optional b.langs = ["EN", "FR"], 2-3 letters each) on a photo beat. Two languages
+      // as equals (the bilingual captions and stacked-language overlays of the editors, Edits' bilingual captions, our own
+      // code): the first line rises out of a mask (0.7 s expo.out), a short accent rule draws under it from the middle, and
+      // the second line slides out from under the rule, smaller and a touch dimmer; once the first is read the two trade
+      // places (0.75 s power2.inOut, passing each other with a small sideways step) — the second grows into the top spot,
+      // the first shrinks under the rule — and the second is read; both leave together (0.35 s, ease-in). Heading font, a
+      // small outlined language code before each line, *word* in the accent. 49-57% height portrait under a headline
+      // (38-46% without), 56-66% square/wide (44-54% without). Needs ≈ 2.0 s + both readings before a dissolve; not with
+      // another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        if (!Array.isArray(b.bilingual) || b.bilingual.length !== 2 || i === endIdx || b.start >= endAt) return;
+        const raw = b.bilingual.map((x) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim() : ""));
+        const plain = raw.map((x) => x.replace(/\*/g, ""));
+        if (plain.some((x) => x.length < 2 || x.length > 26 || x.split(" ").filter(Boolean).length > 6)) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss) return;
+        const langs = Array.isArray(b.langs) && b.langs.length === 2 && b.langs.every((x) => typeof x === "string" && /^[A-Za-z]{2,3}$/.test(x.trim())) ? b.langs.map((x) => x.trim().toUpperCase()) : null;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const at = i === 0 ? 0.3 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const ts = at + 0.9 + reading(plain[0]);
+        if (out - 0.35 - (ts + 0.75) < reading(plain[1])) return;
+        const ys = wide ? (head ? [0.56, 0.66] : [0.44, 0.54]) : head ? [0.49, 0.57] : [0.38, 0.46];
+        const c1 = ys[0] * H;
+        const d = (ys[1] - ys[0]) * H;
+        const SM = 0.7;
+        const host = document.createElement("div");
+        host.className = "bilifx";
+        const ink = S.brand.ink || "#fbf6ec";
+        const acc = S.brand.accent || "#d99a4e";
+        const shade = document.createElement("div");
+        const shH = d + 0.22 * Math.min(W, H);
+        Object.assign(shade.style, { position: "absolute", left: "0px", top: (c1 + d / 2 - shH).toFixed(1) + "px", width: W + "px", height: (2 * shH).toFixed(1) + "px", background: "radial-gradient(ellipse 62% 50% at 50% 50%, rgba(16, 11, 8, 0.56) 0%, rgba(16, 11, 8, 0.24) 55%, rgba(16, 11, 8, 0) 100%)" });
+        host.appendChild(shade);
+        const lines = raw.map((txt, k) => {
+          const n = plain[k].length + (langs ? 3 : 0);
+          const fs = Math.min((wide ? 7.6 : 9) * u, (0.86 * W) / (0.56 * n));
+          const dv = document.createElement("div");
+          dv.className = "biline";
+          Object.assign(dv.style, { top: (c1 - 0.6 * fs).toFixed(1) + "px", height: (1.2 * fs).toFixed(1) + "px", lineHeight: (1.2 * fs).toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: ink, textShadow: "0 " + (0.3 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.6)" });
+          if (langs) {
+            const tg = document.createElement("span");
+            tg.className = "bilang";
+            tg.textContent = langs[k];
+            Object.assign(tg.style, { borderColor: acc, color: acc });
+            dv.appendChild(tg);
+          }
+          const em = (txt.match(/\*([^*]+)\*/) || [])[1] || "";
+          txt.replace(/\*/g, "").split(" ").forEach((w, wi) => {
+            if (wi) dv.appendChild(document.createTextNode(" "));
+            const sp = document.createElement("span");
+            sp.textContent = w;
+            if (em && em.split(" ").includes(w)) sp.style.color = acc;
+            dv.appendChild(sp);
+          });
+          host.appendChild(dv);
+          return dv;
+        });
+        const rule = document.createElement("div");
+        Object.assign(rule.style, { position: "absolute", left: (0.4 * W).toFixed(1) + "px", width: (0.2 * W).toFixed(1) + "px", top: (c1 + 0.56 * d).toFixed(1) + "px", height: Math.max(2, 0.45 * u).toFixed(1) + "px", background: acc, borderRadius: "2px" });
+        host.appendChild(rule);
+        el("cards").appendChild(host);
+        gsap.set(lines, { opacity: 0, transformOrigin: "50% 50%" });
+        gsap.set([shade, rule], { opacity: 0 });
+        tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at - 0.1);
+        tl.fromTo(lines[0], { opacity: 1, y: 0.5 * d, clipPath: "inset(0% 0% 100% 0%)" }, { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "expo.out", immediateRender: false }, at);
+        tl.fromTo(rule, { opacity: 1, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "power3.out", immediateRender: false }, at + 0.3);
+        tl.fromTo(lines[1], { opacity: 0, scale: SM, y: 0.62 * d }, { opacity: 0.82, scale: SM, y: d * 1.02, duration: 0.6, ease: "power2.out", immediateRender: false }, at + 0.5);
+        // They trade places, stepping round each other.
+        tl.to(lines[0], { scale: SM, y: d * 1.02, opacity: 0.82, duration: 0.75, ease: "power2.inOut" }, ts);
+        tl.to(lines[1], { scale: 1, y: 0, opacity: 1, duration: 0.75, ease: "power2.inOut" }, ts);
+        tl.to(lines[0], { x: -3 * u, duration: 0.375, ease: "power1.out" }, ts);
+        tl.to(lines[0], { x: 0, duration: 0.375, ease: "power1.in" }, ts + 0.375);
+        tl.to(lines[1], { x: 3 * u, duration: 0.375, ease: "power1.out" }, ts);
+        tl.to(lines[1], { x: 0, duration: 0.375, ease: "power1.in" }, ts + 0.375);
+        tl.to([lines[0], lines[1], rule], { opacity: 0, duration: 0.35, ease: "power2.in" }, out - 0.35);
+        tl.to(shade, { opacity: 0, duration: 0.35, ease: "power2.in" }, out - 0.3);
+        tl.set(lines[0], { clipPath: "none" }, at + 0.72);
+      });
+
+      // text.stencil: b.stencil = "<line>" (1-2 words, <= 12 characters, the owner's words, shown in capitals: "RYE") on a
+      // photo beat whose product fills the middle (a loaf, a cake, a board). A baker's stencil dusting (bread and cake
+      // stencils dusted with flour or icing sugar, our own code): a dark stencil sheet with the letters cut out (and a
+      // stencil's thin ties across them) slides in at a tilt and settles on the product (0.5 s power3.out, its soft shadow
+      // under it); flour falls onto it in a short seeded shower and builds up white in the holes (0.8 s); the sheet lifts
+      // away (0.45 s power2.in) and leaves the letters in grainy white powder on the product with a few loose specks; held
+      // to be read, the powder fades (0.45 s ease-in). On the product: the focus point's height, kept 44-64% portrait under
+      // a headline (36-64% without), 50-66% square/wide. Needs ≈ 2.3 s + reading before a dissolve (beat ≈ 4 s). Not with
+      // another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        const line = typeof b.stencil === "string" ? b.stencil.replace(/[*]/g, "").replace(/\s+/g, " ").trim().toUpperCase() : "";
+        const nW = line.split(" ").filter(Boolean).length;
+        if (line.length < 2 || line.length > 12 || nW > 2 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const rows = line.length > 7 && nW > 1 ? line.split(" ") : [line];
+        const maxN = Math.max(...rows.map((x) => x.length));
+        const fs = Math.min((wide ? 13 : 16) * u, (0.78 * W) / (0.74 * maxN));
+        const rh = 1.02 * fs;
+        const fy = Number.isFinite(Number(b.focusY)) ? Number(b.focusY) : 0.55;
+        const lo = wide ? 0.5 : head ? 0.44 : 0.36;
+        const hi = wide ? 0.66 : 0.64;
+        const cy = Math.min(hi, Math.max(lo, fy)) * H;
+        const y0 = cy - (rows.length * rh) / 2;
+        const at = i === 0 ? 0.3 : b.start + 0.35;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const lift = at + 1.5;
+        if (out - 0.45 - (lift + 0.45) < reading(line)) return;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const NS = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs, parent) => {
+          const e = document.createElementNS(NS, tag);
+          Object.entries(attrs).forEach((q) => e.setAttribute(q[0], String(q[1])));
+          if (parent) parent.appendChild(e);
+          return e;
+        };
+        const sw = Math.min(0.92 * W, maxN * 0.74 * fs + 12 * u);
+        const sh = rows.length * rh + 9 * u;
+        const sx = (W - sw) / 2;
+        const sy = cy - sh / 2;
+        const sv = mk("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H });
+        sv.setAttribute("class", "stencilfx");
+        Object.assign(sv.style, { width: W + "px", height: H + "px" });
+        const defs = mk("defs", {}, sv);
+        const letters = (parent, fill) => {
+          const gEl = mk("g", { fill }, parent);
+          rows.forEach((txt, k) => {
+            const tx = mk("text", { x: W / 2, y: (y0 + (k + 0.83) * rh).toFixed(1), "text-anchor": "middle", "font-size": fs.toFixed(1) }, gEl);
+            tx.style.fontFamily = "var(--head)";
+            tx.style.fontWeight = "700";
+            tx.style.letterSpacing = "0.06em";
+            tx.textContent = txt;
+          });
+          return gEl;
+        };
+        // The stencil's ties: one thin bridge across each row at the middle of the capitals.
+        const ties = (parent, fill) => rows.forEach((_, k) => mk("rect", { x: sx, y: (y0 + (k + 0.83) * rh - 0.37 * fs - 0.035 * fs).toFixed(1), width: sw, height: (0.07 * fs).toFixed(1), fill }, parent));
+        const mS = mk("mask", { id: "stcm" + i, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, defs);
+        mk("rect", { x: 0, y: 0, width: W, height: H, fill: "white" }, mS);
+        letters(mS, "black");
+        ties(mS, "white");
+        const mP = mk("mask", { id: "stcp" + i, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, defs);
+        mk("rect", { x: 0, y: 0, width: W, height: H, fill: "white" }, mP);
+        ties(mP, "black");
+        const fg = mk("filter", { id: "stcg" + i, x: "-5%", y: "-20%", width: "110%", height: "140%", "color-interpolation-filters": "sRGB" }, defs);
+        mk("feGaussianBlur", { in: "SourceGraphic", stdDeviation: (0.18 * u).toFixed(2), result: "soft" }, fg);
+        mk("feTurbulence", { type: "fractalNoise", baseFrequency: "0.55", numOctaves: 2, seed: 11 + i, result: "nz" }, fg);
+        mk("feColorMatrix", { in: "nz", type: "matrix", values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -0.7", result: "gr" }, fg);
+        mk("feComposite", { in: "gr", in2: "soft", operator: "in", result: "grain" }, fg);
+        const ct = mk("feComponentTransfer", { in: "soft", result: "base" }, fg);
+        mk("feFuncA", { type: "linear", slope: 0.62, intercept: 0 }, ct);
+        const mg = mk("feMerge", {}, fg);
+        mk("feMergeNode", { in: "base" }, mg);
+        mk("feMergeNode", { in: "grain" }, mg);
+        const fb = mk("filter", { id: "stcb" + i, x: "-30%", y: "-50%", width: "160%", height: "200%" }, defs);
+        mk("feGaussianBlur", { stdDeviation: (1.6 * u).toFixed(1) }, fb);
+        // A faint shade so white powder reads on a pale crust.
+        const shade = mk("ellipse", { cx: W / 2, cy: cy.toFixed(1), rx: (0.44 * W).toFixed(1), ry: (0.62 * sh).toFixed(1), fill: "rgba(16, 11, 8, 0.24)", filter: "url(#stcb" + i + ")" }, sv);
+        // Powder (under the sheet, seen through the holes), then loose specks round it.
+        const powder = mk("g", { mask: "url(#stcp" + i + ")" }, sv);
+        const pl = letters(powder, "#fbf8f1");
+        pl.setAttribute("filter", "url(#stcg" + i + ")");
+        let seed = 97 + i * 13;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        };
+        const specks = mk("g", { fill: "#fbf8f1" }, sv);
+        for (let k = 0; k < 14; k++) mk("circle", { cx: (sx + rnd() * sw).toFixed(1), cy: (sy + rnd() * sh).toFixed(1), r: (0.25 + 0.3 * rnd()) * u, opacity: (0.45 + 0.4 * rnd()).toFixed(2) }, specks);
+        // The sheet and its shadow.
+        const sheetG = mk("g", {}, sv);
+        const shadow = mk("rect", { x: sx + 1.2 * u, y: sy + 2 * u, width: sw, height: sh, rx: 2.4 * u, fill: "rgba(0, 0, 0, 0.45)", filter: "url(#stcb" + i + ")" }, sheetG);
+        const sheet = mk("g", { mask: "url(#stcm" + i + ")" }, sheetG);
+        mk("rect", { x: sx, y: sy, width: sw, height: sh, rx: 2.4 * u, fill: darker(g, 0.35), opacity: 0.96 }, sheet);
+        mk("rect", { x: sx + 0.6 * u, y: sy + 0.6 * u, width: sw - 1.2 * u, height: sh - 1.2 * u, rx: 1.9 * u, fill: "none", stroke: rgba(S.brand.ink || "#fbf6ec", 0.18), "stroke-width": Math.max(1.5, 0.3 * u) }, sheet);
+        // The shower: soft flour puffs falling onto the sheet (seeded).
+        const fbl = mk("filter", { id: "stcf" + i, x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+        mk("feGaussianBlur", { stdDeviation: (0.28 * u).toFixed(2) }, fbl);
+        const fall = mk("g", { fill: "#fbf8f1", filter: "url(#stcf" + i + ")" }, sv);
+        const drops = [];
+        for (let k = 0; k < 44; k++) {
+          const c = mk("circle", { cx: (sx + 0.04 * sw + rnd() * 0.92 * sw).toFixed(1), cy: 0, r: ((0.55 + 0.6 * rnd()) * u).toFixed(1) }, fall);
+          drops.push({ c, y1: sy - (6 + 10 * rnd()) * u, y2: sy + (0.15 + 0.7 * rnd()) * sh, t: at + 0.55 + 0.75 * rnd() });
+        }
+        el("cards").appendChild(sv);
+        gsap.set([shade, pl, specks, shadow], { opacity: 0 });
+        gsap.set(sheetG, { opacity: 0 });
+        drops.forEach((o) => gsap.set(o.c, { opacity: 0 }));
+        tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at - 0.05);
+        tl.fromTo(sheetG, { opacity: 1, x: 0.62 * W, y: -0.18 * H, rotation: 9, transformOrigin: "50% 50%" }, { opacity: 1, x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "power3.out", immediateRender: false }, at);
+        tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: false }, at + 0.25);
+        drops.forEach((o) => {
+          tl.fromTo(o.c, { opacity: 0, attr: { cy: o.y1 } }, { opacity: 0.9, attr: { cy: o.y2 }, duration: 0.42, ease: "power1.in", immediateRender: false }, o.t);
+          tl.to(o.c, { opacity: 0, duration: 0.18, ease: "power1.out" }, o.t + 0.4);
+        });
+        tl.fromTo(pl, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.out", immediateRender: false }, at + 0.62);
+        tl.set(specks, { opacity: 1 }, lift - 0.05);
+        tl.to(sheetG, { y: -0.3 * H, x: -0.08 * W, rotation: -7, transformOrigin: "50% 50%", opacity: 0, duration: 0.45, ease: "power2.in" }, lift);
+        const tf = out - 0.45;
+        tl.to([pl, specks], { opacity: 0, duration: 0.45, ease: "power2.in" }, tf);
+        tl.to(shade, { opacity: 0, duration: 0.45, ease: "power2.in" }, tf);
+        tl.set(sv, { display: "none" }, out + 0.02);
+      });
+
+      // shot.flatlay: b.flatlay = true on a photo beat (>= 4.3 s before a dissolve, >= 3.9 s before a hard cut) in a video with
+      // 2+ other photos. A top-down table being laid (the flat-lay "setting the table" edits of food creators, our own code
+      // and drawing): the beat opens on a linen table in the brand ground; the video's other photos slide in from the
+      // frame's edges as round plates with cream rims (0.55 s power3.out, a little turn, 0.22 s apart); this photo is set
+      // down last in the middle as the biggest plate (0.45 s, from slightly above, its shadow tightening) and the others
+      // shuffle a touch outward to make room; after a moment the camera dives into the middle plate: the others slide off,
+      // the rim fades and the plate opens until its photo fills the frame (0.85 s power3.inOut), handing over to the real
+      // photo, which carries on with its shot. Under the headline. Not on grids, split, pip, statement cards, shot.stamp or
+      // kaleido; not with stretch, stomp, cover or another opener (contact, envelope, folder, wheel, train, restore, bag,
+      // bigscreen).
+      B.forEach((b, i) => {
+        if (!b.flatlay || i === endIdx || b.start >= endAt || b.seconds < 3.4) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.contact || b.envelope || b.folder || b.wheel || b.train || b.restore || b.bag || b.bigscreen) return;
+        const others = [];
+        B.forEach((bb, j) => {
+          if (j === i || j === endIdx) return;
+          const im = el("bi" + j);
+          if (!im || others.some((x) => x.s === im.getAttribute("src")) || im.getAttribute("src") === pic.getAttribute("src")) return;
+          others.push({ s: im.getAttribute("src"), pos: im.style.objectPosition || "50% 50%" });
+        });
+        if (others.length < 2) return;
+        const list = others.slice(0, 4);
+        const N = list.length;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const leave = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const p0 = i === 0 ? 0.15 : t0 - 0.12;
+        const land = p0 + N * 0.22 + 0.1;
+        const tz = land + 0.45 + 0.6;
+        if (leave - (tz + 0.85 + 0.3) < 0.2) return;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const ink = S.brand.ink || "#fbf6ec";
+        const host = document.createElement("div");
+        host.className = "flatfx";
+        Object.assign(host.style, { background: "radial-gradient(ellipse 80% 70% at 50% 60%, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.32) 100%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 2px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 6px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0px, rgba(0, 0, 0, 0.05) 2px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 7px), " + darker(g, -0.0) });
+        const spots = wide ? [[0.17, 0.56], [0.83, 0.56], [0.19, 0.87], [0.81, 0.87]] : [[0.225, 0.405], [0.775, 0.43], [0.215, 0.845], [0.785, 0.865]];
+        const pr = (wide ? 0.125 : 0.165) * W;
+        const rimW = 0.16 * pr;
+        const plate = (src, pos, cx, cy, rr, z) => {
+          const d = document.createElement("div");
+          d.className = "fplate";
+          const D = 2 * (rr + rimW);
+          Object.assign(d.style, { left: (cx - D / 2).toFixed(1) + "px", top: (cy - D / 2).toFixed(1) + "px", width: D.toFixed(1) + "px", height: D.toFixed(1) + "px", zIndex: String(z), background: ink, boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (3.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45), inset 0 0 0 " + Math.max(1.5, 0.25 * u).toFixed(1) + "px rgba(0, 0, 0, 0.08)" });
+          if (src) {
+            const im = document.createElement("div");
+            Object.assign(im.style, { position: "absolute", left: rimW.toFixed(1) + "px", top: rimW.toFixed(1) + "px", width: (2 * rr).toFixed(1) + "px", height: (2 * rr).toFixed(1) + "px", borderRadius: "50%", backgroundImage: "url(\"" + src + "\")", backgroundSize: "cover", backgroundPosition: pos, boxShadow: "inset 0 0 " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
+            d.appendChild(im);
+          }
+          host.appendChild(d);
+          return d;
+        };
+        const plates = list.map((o, k) => {
+          const d = plate(o.s, o.pos, spots[k][0] * W, spots[k][1] * H, pr, 2 + k);
+          return { d, sx: spots[k][0] < 0.5 ? -1 : 1, sy: spots[k][1] > 0.7 ? 1 : 0 };
+        });
+        // The middle plate: a full-frame copy of this photo, circle-clipped and shrunk onto the plate, so the dive ends
+        // exactly on the real photo.
+        const mcy = (wide ? 0.69 : 0.63) * H;
+        const mr = (wide ? 0.19 : 0.255) * W;
+        const ring = plate(null, null, W / 2, mcy, mr, 8);
+        const mid = document.createElement("div");
+        mid.className = "fmid";
+        Object.assign(mid.style, { zIndex: "9" });
+        const inner = document.createElement("div");
+        Object.assign(inner.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + pic.getAttribute("src") + "\")", backgroundSize: "cover", backgroundPosition: pic.style.objectPosition || "50% 50%", transform: "scale(1.1)" });
+        mid.appendChild(inner);
+        host.appendChild(mid);
+        el("fx").appendChild(host);
+        const R0 = 0.42 * Math.min(W, H);
+        const s0 = mr / R0;
+        const hd = Math.hypot(W, H) / 2 + 2;
+        const st = { p: 0 };
+        const pose = () => {
+          const q = st.p;
+          const sc = s0 + (1 - s0) * q;
+          // The circle stays inside the copy's box until the copy nearly fills the frame (no square edges), then opens.
+          const Rm = Math.min(W, H) / 2;
+          const R = q < 0.8 ? R0 + (Rm - R0) * (q / 0.8) : Rm + (hd - Rm) * ((q - 0.8) / 0.2);
+          const dy = (mcy - H / 2) * (1 - q);
+          mid.style.transform = "translate(0px, " + dy.toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+          mid.style.clipPath = q >= 0.999 ? "none" : "circle(" + R.toFixed(1) + "px at 50% 50%)";
+          ring.style.transform = "translate(0px, " + (dy - (mcy - H / 2)).toFixed(1) + "px) scale(" + ((R * sc) / mr).toFixed(4) + ")";
+        };
+        pose();
+        if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else {
+          gsap.set(host, { opacity: 0 });
+          tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out", immediateRender: false }, t0 - 0.4);
+        }
+        plates.forEach((o, k) => {
+          const t = p0 + k * 0.22;
+          gsap.set(o.d, { opacity: 0 });
+          tl.fromTo(o.d, { opacity: 1, x: o.sx * 0.55 * W, y: o.sy * 0.2 * H, rotation: o.sx * 24 }, { opacity: 1, x: 0, y: 0, rotation: 0, duration: 0.55, ease: "power3.out", immediateRender: false }, t);
+          tl.to(o.d, { x: o.sx * 2.2 * u, y: (o.sy ? 1.6 : -1.2) * u, duration: 0.3, ease: "power2.out" }, land + 0.05);
+          tl.to(o.d, { x: o.sx * 0.6 * W, y: (o.sy ? 0.25 : -0.12) * H, opacity: 0, duration: 0.5, ease: "power2.in" }, tz);
+        });
+        gsap.set([ring, mid], { opacity: 0 });
+        tl.fromTo([ring, mid], { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out", immediateRender: false }, land);
+        tl.fromTo(st, { p: 0.12 }, { p: 0, duration: 0.45, ease: "power2.out", immediateRender: false, onUpdate: pose }, land);
+        tl.fromTo(ring, { boxShadow: "0 " + (5 * u).toFixed(1) + "px " + (7 * u).toFixed(1) + "px rgba(0, 0, 0, 0.3)" }, { boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (3.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)", duration: 0.45, ease: "power2.out", immediateRender: false }, land);
+        // The dive into the middle plate.
+        tl.to(st, { p: 1, duration: 0.85, ease: "power3.inOut", onUpdate: pose }, tz);
+        tl.to(ring, { opacity: 0, duration: 0.35, ease: "power1.in" }, tz + 0.1);
+        tl.to(host, { opacity: 0, duration: 0.4, ease: "power1.inOut" }, tz + 0.55);
+        tl.set(host, { display: "none" }, tz + 0.97);
+      });
+
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location
       // pin drops onto the photo low on the left (64% height; 66% on square/wide): it falls from above (0.38 s, power2.in)
       // while its ground shadow grows, squashes on landing and settles (back.out), and two accent rings ripple out from the

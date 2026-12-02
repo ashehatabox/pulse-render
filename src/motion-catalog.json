@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 242,
+ "count": 247,
  "items": [
   {
    "id": "shot.macro",
@@ -7240,6 +7240,165 @@
     "readability": 8,
     "brand": 9,
     "originality": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "template.wishes",
+   "name": "Genie wishes",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "text"
+    ]
+   },
+   "use": {
+    "pattern": "wishes",
+    "beats": "a plain 'before' beat with the hook line, then 2–5 photo beats = the wishes, the best last"
+   },
+   "safe": "data.pattern = \"wishes\" (optional data.wishLabel ≤ 10 characters, default \"Wish\"). Beat 0 is the 'before' with the hook in the owner's words (\"Genie, I have four wishes\"); every later photo beat is one wish and arrives through transition.swirl (unless the beat sets its own transition); no brand wipes. On each wish a tag (\"Wish 1\", \"Wish 2\"… — only the wish's place, no other numbers) pops out of the puff in the middle of the frame (0.35 s back.out to 170%), holds, then flies to the top left under the headline (0.5 s power3.inOut, 28.5% height portrait, 43% square/wide) and stays for the wish; at the next swirl it is pulled back into the puff. The last wish's tag is in the accent (the big one). 2–5 wishes, each ≥ 2.2 s (the last ≥ 2.6 s); wishes must be real things the business offers.",
+   "source": "Trend: \"Genie, you have 4 wishes\" Reels (spotted Nov 25–29 2026 in https://chatfuel.com/blog/instagram-reels-trends: a 'before' shot with the four-wish premise on screen, then on the beat four labelled results, Wish 1 to Wish 4, the last being the full result or the best seller) (run 41) — idea only. Our own swirl, tag and code; no audio, text or footage copied.",
+   "differsFrom": "template.stages — stages counts numbered steps with a split-flap tile on hard cuts; wishes opens on a plain 'before' and grants each wish through a smoke swirl and puff, its tag popping out of the puff and flying to the corner, the last one in the accent (unlike template.ranking's board of slots or template.catalog's name chips).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "transition.swirl",
+   "name": "Genie swirl",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "swirl"
+   },
+   "safe": "b.transition = \"swirl\" between any two shots (template.wishes uses it on every wish). Over 0.5 s before the beat three ribbons of smoke (accent, cream, a thin accent one; soft glow) spiral up from the bottom edge, swinging wider and then curling into the puff point (44% height portrait, middle on square/wide); at the top they burst into a cream-gold puff of overlapping soft blobs that boils up and seals the frame by 0.06 s before the beat; the new picture is switched in behind it and the puff breaks up outward and thins (0.3–0.45 s) while the picture settles from a soft 107%. Reads as magic, a wish, a reveal. Once or twice a video outside the wishes template.",
+   "source": "The genie-smoke wish transitions of the \"Genie, you have 4 wishes\" Reels (chatfuel.com/blog/instagram-reels-trends, Nov 25–29 2026) (run 41) — idea only. Code is our own (SVG spiral paths drawn by stroke-dashoffset, CSS radial-gradient puff blobs and a sealing sheet from GSAP).",
+   "differsFrom": "transition.smoke — smoke rises as a churning noise cloud from the bottom edge and drifts off the top; swirl draws three spiral ribbons that curl into one point and burst into a puff that breaks outward over the new picture (unlike transition.twirl, which twists the picture itself, or transition.goo's liquid cover).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.bilingual",
+   "name": "Two languages, trading places",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "bilingual": [
+     "<line>",
+     "<line in the second language>"
+    ],
+    "langs": [
+     "EN",
+     "FR"
+    ]
+   },
+   "safe": "b.bilingual = [\"<line>\", \"<line>\"] — the same line in two languages, both the owner's own words (each 1–6 words, ≤ 26 characters); optional b.langs = [\"EN\", \"FR\"] (2–3 letters each). The first line rises out of a mask (0.7 s expo.out), a short accent rule draws under it from the middle and the second line slides out from under the rule at 70% size and a touch dimmer; once the first is read the two trade places (0.75 s power2.inOut, stepping round each other sideways) — the second grows into the top spot, the first shrinks under the rule — and the second is read; both leave together (0.35 s ease-in). Heading font, a small outlined language code before each line, *word* in the accent, a soft shade behind. 49–57% height portrait under a headline (38–46% without), 56–66% square/wide (44–54% without). Needs ≈ 2.0 s + both readings before a dissolve (≈ 5.6 s beat for two three-word lines). Never machine-translate on screen: both lines come from the owner. Not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Instagram Edits' bilingual captions (https://www.fonearena.com/blog/?p=486573: two-language captions and overlay templates) and the stacked-language Reels of bilingual shops (EN/FR in Canada) (run 41) — idea only. Code is our own (clip-path mask rise, scaleX rule, GSAP swap).",
+   "differsFrom": "text.pull — pull racks focus between two different lines (one blurred behind the other); bilingual shows one line in two languages as equals with language codes and an accent rule and makes them trade places in size and position, no blur (unlike overlay.captions, which follow the voice word by word).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.stencil",
+   "name": "Flour stencil",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "text"
+    ]
+   },
+   "use": {
+    "stencil": "<line>"
+   },
+   "safe": "b.stencil = \"<line>\" (1–2 words, ≤ 12 characters, the owner's words, shown in capitals: \"RYE\") on a photo beat whose product fills the middle (a loaf, a cake, a board). A dark stencil sheet with the letters cut out (and a stencil's thin tie across each row) slides in at a tilt and settles on the product (0.5 s power3.out, a soft shadow under it); a short seeded shower of flour falls onto it and builds up white in the holes (0.8 s); the sheet lifts away (0.45 s power2.in) and leaves the letters in grainy white powder on the product with a few loose specks; held to be read, the powder fades (0.45 s ease-in). On the product: the focus point's height kept 44–64% portrait under a headline (36–64% without), 50–66% square/wide. Needs ≈ 2.3 s + reading before a dissolve (beat ≥ 4.2 s). Only on things that are really dusted (bread, cakes, pastries). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Bakers' stencil-dusting Reels (bread and cake stencils dusted with flour or icing sugar, then lifted to show the pattern) (run 41) — idea only. Code is our own (SVG masks for the cut-out sheet and the ties, feTurbulence grain on the powder letters, seeded falling puffs).",
+   "differsFrom": "overlay.dust — dust sifts a shower of sugar over the photo that settles as an even dusting; stencil lays a cut-out sheet on the product so the powder lands as the owner's word, then lifts the sheet (unlike text.deboss, where letters are pressed into the surface, or text.fog, where they are wiped clear through a layer).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.flatlay",
+   "name": "Flat lay",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "flatlay": true
+   },
+   "safe": "b.flatlay = true on a photo beat (≥ 4.3 s before a dissolve, ≥ 3.9 s before a hard cut) in a video with 2+ other photos (up to 4 are used). The beat opens on a top-down linen table in the brand ground; the other photos slide in from the frame's edges as round plates with cream rims (0.55 s power3.out, a little turn, 0.22 s apart, the first just before the beat); this photo is set down last in the middle as the biggest plate (0.45 s, from slightly above, its shadow tightening) while the others shuffle a touch outward; after a moment the camera dives into the middle plate: the others slide off, the rim fades and the plate opens (0.85 s power3.inOut) into the real photo, which carries on with its shot. Under the headline (plates 31–95% portrait, 43–98% square/wide). Once a video; best for a menu, a box, a weekend line-up. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover or another opener (contact, envelope, folder, wheel, train, restore, bag, bigscreen).",
+   "source": "The flat-lay 'setting the table' edits of food creators (top-down table, dishes slid into frame one by one, then a push into the hero dish) (run 41) — idea only. Code is our own (CSS plates with background-image photos, a circle-clipped full-frame copy shrunk onto the middle plate so the dive ends on the real photo, GSAP).",
+   "differsFrom": "shot.tree — tree hangs the other photos as baubles on a drawn tree with this photo as the star; flatlay lays them as plates on a top-down table, sets this photo down in the middle and dives into it (unlike shot.bag, where prints drop into a bag, or template.recap's grid).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-12-02"
   }
