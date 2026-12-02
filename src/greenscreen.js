@@ -120,6 +120,36 @@ export function sideWindow(box, aspect) {
   return { fx: r(fx), fy: 0, fw: r(fw), fh: 1 };
 }
 
+/**
+ * Something in front of the body (a fruit bowl, a desk) ends the mask at `cut`
+ * (0-1 of the clip's height, from cutout.py). The window then ends there too,
+ * so the mask's soft edge sits on the bottom of the frame and the person
+ * doesn't float: a 3:4 window down to the cut, centred on the person.
+ */
+export function frontWindow(box, aspect, cut) {
+  if (!(cut > 0 && cut < 1) || !(aspect > 0)) return null;
+  const [x0, , x1] = Array.isArray(box) && box.length === 4 ? box.map(Number) : [0, 0, 1, 1];
+  let fh = cut;
+  let fw = (fh * 3) / 4 / aspect;
+  if (fw > 1) {
+    fw = 1;
+    fh = Math.min(cut, (aspect * 4) / 3);
+  }
+  const cx = Number.isFinite(x0) && Number.isFinite(x1) && x1 > x0 ? (x0 + x1) / 2 : 0.5;
+  const r = (n) => Math.round(n * 10000) / 10000;
+  return { fx: r(Math.min(1 - fw, Math.max(0, cx - fw / 2))), fy: r(cut - fh), fw: r(fw), fh: r(fh) };
+}
+
+/** A window that would show below the cut is moved up (or made shorter, keeping 3:4) so it ends there. */
+export function endAt(win, cut, aspect) {
+  if (!win || !(cut > 0 && cut < 1) || win.fy + win.fh <= cut + 0.0001) return win;
+  const r = (n) => Math.round(n * 10000) / 10000;
+  if (win.fh <= cut) return { ...win, fy: r(cut - win.fh) };
+  const fw = Math.min(1, (cut * 3) / 4 / aspect);
+  const fx = Math.min(1 - fw, Math.max(0, win.fx + (win.fw - fw) / 2));
+  return { fx: r(fx), fy: 0, fw: r(fw), fh: r(cut) };
+}
+
 /** Reads the cut-out's JSON line from its output. */
 export function cutoutResult(out) {
   const line = String(out || "").split("\n").reverse().find((l) => l.trim().startsWith("{"));
@@ -159,7 +189,9 @@ export async function makeGreenScreen(plan, files, spec, work, deps = {}) {
   const out = join(work, `${plan.person}-green.mp4`);
   // -X faulthandler: if the segmenter crashes, the log shows where.
   const cut = cutoutResult(await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512", ...extra(null)], { quiet: true }));
-  const win = cut ? personWindow(cut.box, cut.aspect) ?? sideWindow(cut.box, cut.aspect) : null;
+  const front = cut?.cut ?? null;
+  const picked = cut ? personWindow(cut.box, cut.aspect) ?? frontWindow(cut.box, cut.aspect, front) ?? sideWindow(cut.box, cut.aspect) : null;
+  const win = front && picked ? endAt(picked, front, cut.aspect) : picked;
   // A far-away person, or one off to the side: read the clip again inside their window, so the mask
   // is made there (up close for a far-away person); the composite then uses it as is.
   if (win) await runImpl(py, ["-X", "faulthandler", CUTOUT, files[plan.person], mask, model, "512", ...extra(win)], { quiet: true });

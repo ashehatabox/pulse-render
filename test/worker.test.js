@@ -281,3 +281,31 @@ test("screen demo: a step without a focus fills the panel when the recording's s
   // Same shape: nothing to fill.
   assert.equal(panPlan(1000, 560, 1000, 540, 0), null);
 });
+
+test("green-screen: something in front of the body ends the window at the mask's cut (type 12)", async () => {
+  const { frontWindow, endAt, makeGreenScreen } = await import("../src/greenscreen.js");
+  // A seated person close up with a fruit bowl in front: a 3:4 window down to the cut, over the person.
+  const w = frontWindow([0.19, 0, 1, 0.9], 16 / 9, 0.9);
+  assert.equal(w.fy + w.fh, 0.9);
+  assert.ok(Math.abs(w.fw - (0.9 * 0.75) / (16 / 9)) < 1e-4);
+  assert.ok(w.fx + w.fw <= 1 + 1e-9 && w.fx < 0.595 && w.fx + w.fw > 0.595);
+  assert.equal(frontWindow([0.2, 0, 0.8, 1], 16 / 9, null), null);
+  // A tall clip: the window is the clip's width, ending at the cut.
+  const tall = frontWindow([0.2, 0.1, 0.8, 0.9], 9 / 16, 0.85);
+  assert.equal(tall.fw, 1);
+  assert.ok(Math.abs(tall.fy + tall.fh - 0.85) < 1e-4);
+  // A far-away person's window that reaches below the cut moves up; one taller than the cut gets shorter.
+  assert.deepEqual(endAt({ fx: 0.5, fy: 0.4, fw: 0.2, fh: 0.5 }, 0.8, 16 / 9), { fx: 0.5, fy: 0.3, fw: 0.2, fh: 0.5 });
+  const short = endAt({ fx: 0.3, fy: 0, fw: 0.4219, fh: 1 }, 0.8, 16 / 9);
+  assert.equal(short.fh, 0.8);
+  assert.ok(Math.abs(short.fw - 0.3375) < 1e-4 && short.fy === 0);
+  assert.deepEqual(endAt({ fx: 0.5, fy: 0.1, fw: 0.2, fh: 0.5 }, 0.8, 16 / 9), { fx: 0.5, fy: 0.1, fw: 0.2, fh: 0.5 });
+  // The worker reads `cut` from the cut-out and passes the window to the second pass.
+  const calls = [];
+  const run = async (cmd, args) => (calls.push([cmd, args]), cmd === "ffmpeg" ? "" : '{"frames": 30, "person": 1, "box": [0.19, 0, 1, 0.9], "aspect": 1.7778, "cut": 0.9}');
+  const spec = { width: 1080, height: 1920, durationSeconds: 10, brand: { ground: "#2b1d14" } };
+  await makeGreenScreen({ person: "f0", background: "bg", side: "centre" }, { f0: "f0.mp4", bg: "bg.jpg" }, spec, "/w", { run, model: "m.tflite" });
+  const cuts = calls.filter(([cmd]) => cmd !== "ffmpeg");
+  assert.equal(cuts.length, 2);
+  assert.equal(cuts[1][1].at(-1), [w.fx, w.fy, w.fw, w.fh].join(","));
+});
