@@ -2194,6 +2194,8 @@
         if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "custom") return typeof b.code === "string" && b.code ? "custom" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "parallax" && !el("co" + i)) return el("bi" + i) ? "drift" : "statement";
+        // shot.depth arrives as a clip made on the runner (recipe "footage"); a depth beat that wasn't made drifts.
+        if (b.recipe === "depth") return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "split" && !el("bi" + i + "b")) return el("bi" + i) ? "drift" : "statement";
         if (b.recipe && b.recipe !== "end") return (b.recipe === "macro" || b.recipe === "iris" || b.recipe === "parallax" || b.recipe === "split") && !el("bi" + i) && !el("bv" + i) ? "statement" : b.recipe;
         if (el("co" + i)) return "hero";
@@ -6224,7 +6226,7 @@
       // Viewfinder corners draw in on photo shots (not on cut-out or brand-ground shots).
       B.forEach((b, i) => {
         const r = recipeOf(b, i);
-        if (!SP.corners || !["drift", "macro", "iris", "parallax"].includes(r) || b.seconds < 2) return;
+        if (!SP.corners || !(["drift", "macro", "iris", "parallax"].includes(r) || (r === "footage" && b.still)) || b.seconds < 2) return;
         const t0 = b.start + (r === "iris" ? 0.7 : 0.35);
         ["tl", "tr", "bl", "br"].forEach((k, n) => {
           const c = document.createElement("div");
