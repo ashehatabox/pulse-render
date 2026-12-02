@@ -102,6 +102,33 @@ export function footageVoices(beats = [], files = {}, kinds = {}) {
   });
 }
 
+/** Seconds of the clip around a beat that whisper also hears, so a word on the beat's edge is read whole. */
+export const LISTEN_PAD = 1.5;
+
+/** Where to listen for a beat's words: its slice of the clip with LISTEN_PAD on each side (never before 0). */
+export function listenWindow(from, seconds, pad = LISTEN_PAD) {
+  const start = Math.max(0, from - pad);
+  return { start: Number(start.toFixed(3)), seconds: Number((from - start + seconds + pad).toFixed(3)), offset: Number((from - start).toFixed(3)) };
+}
+
+/**
+ * The words heard in a padded listen window, moved onto the beat's own time:
+ * a word belongs to the beat when its middle falls inside the beat, and its
+ * times are kept inside the beat. So "sourdough" on a cut shows whole on the
+ * beat that has most of it, and not as "sourd" + "ough".
+ */
+export function sliceWords(words = [], offset = 0, seconds = 0) {
+  const fix = (n) => Number(n.toFixed(3));
+  return words.flatMap((w) => {
+    const a = w.start - offset;
+    const b = w.end - offset;
+    const mid = (a + b) / 2;
+    if (mid < 0 || mid >= seconds) return [];
+    const start = Math.max(0, a);
+    return [{ ...w, start: fix(start), end: fix(Math.max(start + 0.05, Math.min(seconds, b))) }];
+  });
+}
+
 /** Cuts one beat's sound from its clip into a WAV (48 kHz stereo). */
 export async function cutAudio(file, from, seconds, outFile, runImpl = run) {
   try {
