@@ -22,7 +22,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
-import { cutAudio, footageVoices, listenWindow, realWords, sliceWords } from "./footage.js";
+import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
 import { endsClause, endsSentence, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -158,8 +158,10 @@ export function alignWords(text, heard = [], lineSeconds = 0, language = "") {
  * leftover joins the group before it. Each group stays up at least 0.7 s,
  * never past the next group's start. Languages without spaces (Chinese,
  * Japanese, Thai…) group by characters instead: up to `maxChars` per line.
+ * `cuts` (a Set of beat numbers) marks beats that open with a hard cut to other
+ * footage: a caption never runs across one (words carry their `beat`).
  */
-export function captionGroups(words = [], max = 6, { language = "", maxChars = 14 } = {}) {
+export function captionGroups(words = [], max = 6, { language = "", maxChars = 14, cuts = null } = {}) {
   const byChars = noSpaces(language);
   const size = (g) => (byChars ? [...g.map((w) => w.w).join("")].length : g.length);
   const limit = byChars ? maxChars : max;
@@ -169,27 +171,30 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
     if (cur.length) groups.push(cur);
     cur = [];
   };
+  // Across a hard cut: the word after it opens a new caption.
+  const across = (a, b) => Boolean(cuts && a && b && a.beat !== b.beat && cuts.has(b.beat));
   words.forEach((w, i) => {
-    if (byChars && cur.length && size([...cur, w]) > limit) close();
+    if (cur.length && across(cur.at(-1), w)) close();
+    else if (byChars && cur.length && size([...cur, w]) > limit) close();
     // A long line breaks after a comma rather than leaving a short tail ("パンはどれも、" / "前の晩から始まります。").
     else if (cur.length && endsClause(cur.at(-1).w) && size(cur) >= limit / 2) close();
     cur.push(w);
     // A full line still takes the next word when that word ends the clause, so a verb's last
     // word doesn't open the next caption alone (Hindi "बनाते | हैं," → "… बनाते हैं,").
     const next = words[i + 1]?.w;
-    const tail = !byChars && cur.length === max && !endsSentence(w.w) && !endsClause(w.w) && (endsSentence(next) || endsClause(next) || tailWord(next, language));
+    const tail = !byChars && cur.length === max && !endsSentence(w.w) && !endsClause(w.w) && !across(w, words[i + 1]) && (endsSentence(next) || endsClause(next) || tailWord(next, language));
     if (endsSentence(w.w) || (!byChars && cur.length >= max && !tail)) close();
   });
   close();
   // A helping verb that still opens a caption goes back to the line it finishes.
   for (let i = 1; i < groups.length; i++) {
     const prev = groups[i - 1];
-    if (groups[i].length > 1 && tailWord(groups[i][0].w, language) && !endsSentence(prev.at(-1).w)) prev.push(groups[i].shift());
+    if (groups[i].length > 1 && tailWord(groups[i][0].w, language) && !endsSentence(prev.at(-1).w) && !across(prev.at(-1), groups[i][0])) prev.push(groups[i].shift());
   }
   for (let i = groups.length - 1; i > 0; i--) {
     const prev = groups[i - 1];
     const small = byChars ? size(groups[i]) <= 2 && size([...prev, ...groups[i]]) <= limit + 2 : groups[i].length === 1 && prev.length < max + 2;
-    if (small && !endsSentence(prev.at(-1).w)) {
+    if (small && !endsSentence(prev.at(-1).w) && !across(prev.at(-1), groups[i][0])) {
       prev.push(...groups[i]);
       groups.splice(i, 1);
     }
@@ -469,7 +474,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
     data: { ...data, beats: timed.beats },
     audio: {
       words: allWords,
-      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language }),
+      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null }),
       track: track ? { id: track.id, title: track.title, mood } : null,
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
     },
