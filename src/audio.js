@@ -314,6 +314,27 @@ export function whisperModel(language) {
   return { model: process.env.WHISPER_MULTI_MODEL ?? "base", language: l };
 }
 
+/**
+ * Whisper sometimes hears a pause as a word of its own ("-", "—", "...") or
+ * splits a comma off. A caption word with no letter or digit is never shown
+ * alone: dashes and dots are dropped, other marks join the word before them.
+ */
+export function tidyWords(words = []) {
+  const out = [];
+  for (const w of words) {
+    const text = String(w?.w ?? "").trim();
+    if (!text) continue;
+    if (/[\p{L}\p{N}]/u.test(text)) {
+      out.push({ ...w, w: text });
+      continue;
+    }
+    if (/^[-–—.…\s]+$/u.test(text) || !out.length) continue;
+    const prev = out[out.length - 1];
+    out[out.length - 1] = { ...prev, w: prev.w + text, end: Math.max(prev.end, Number(w.end) || prev.end) };
+  }
+  return out;
+}
+
 /** The words in a file and the language they were read in (the one given, or the one whisper heard for "auto"). */
 export async function whisperHeard(file, language = "en") {
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
@@ -321,7 +342,7 @@ export async function whisperHeard(file, language = "en") {
   const out = await run(py, [join(HERE, "py", "words.py"), file, w.model, w.language], { quiet: true, full: true });
   const line = out.trim().split("\n").filter((l) => l.startsWith("{")).at(-1);
   const r = JSON.parse(line);
-  return { words: r.words, language: heardLanguage(r.language, language) };
+  return { words: tidyWords(r.words), language: heardLanguage(r.language, language) };
 }
 
 /** The language a clip was read in: what whisper reports, else what was asked, else English. */
