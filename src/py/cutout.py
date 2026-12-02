@@ -12,9 +12,14 @@ Apache 2.0), things the person holds or leans on (a railing, a table, a
 magazine) are trimmed below the head: the selfie model counts them as the
 person, the multiclass one doesn't. The head keeps the selfie model's edge,
 because the multiclass one sometimes loses a blurred forehead or hair.
+Something in front of the body that rises from the bottom of the frame (a
+fruit bowl, a desk) can't be trimmed without leaving a hole in the person, so
+when it shows in most frames the mask instead ends just above it, with a soft
+edge: "cut" is that line (0-1 of the clip's height, or null) and the composite
+frames the person down to it.
 Prints JSON: {"frames": n, "person": share of frames with a person in them,
 "box": [x0, y0, x1, y1] where the person is over the clip (0-1, most frames) or
-null, "aspect": the clip's width / height}.
+null, "aspect": the clip's width / height, "cut": see above}.
 """
 import json
 import subprocess
@@ -27,6 +32,66 @@ from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python.vision import ImageSegmenter, ImageSegmenterOptions, RunningMode
 
 MULTI_EVERY = 5
+# A row of the lower body counts as "in front" when the multiclass model calls this share of it not-person.
+FRONT_SHARE = 0.3
+# The thing in front has to rise from the bottom edge, and show in this share of the frames.
+FRONT_FRAMES = 0.5
+# Never end the mask above this height (a cut higher than that would lose the person, not a prop).
+FRONT_HIGHEST = 0.55
+
+
+def front_top(alpha, h):
+    """The top row (0-1) of something in front of the lower body that rises from the frame's bottom, or None.
+    `alpha` is the person after trimming: a row of the lower body where much of the width the body has
+    just above is missing (a hole, a bite out of the bottom) is "in front"."""
+    person = alpha > 0.5
+    ys = np.nonzero(person.any(axis=1))[0]
+    if len(ys) == 0:
+        return None
+    lower = int(ys[0] + 0.5 * (ys[-1] - ys[0]))
+    ref = person[max(ys[0], lower - max(2, int(h * 0.08))):lower]
+    cols = np.nonzero(ref.any(axis=0))[0]
+    if len(cols) < 0.05 * alpha.shape[1]:
+        return None
+    xa, xb = cols[0], cols[-1] + 1
+    cover = person[:, xa:xb].sum(axis=1) / float(xb - xa)
+    front = cover < 1.0 - FRONT_SHARE
+    front[:lower] = False
+    # It has to start in the bottom tenth of the frame; then climb while the rows stay "in front" (small gaps allowed).
+    if not front[int(h * 0.9):].any():
+        return None
+    top = None
+    gap = 0
+    allow = max(2, int(h * 0.03))
+    for y in range(h - 1, lower - 1, -1):
+        if front[y]:
+            top = y
+            gap = 0
+        else:
+            gap += 1
+            if top is not None and gap > allow:
+                break
+    return None if top is None else top / h
+
+
+def end_mask(dst, w, h, cut):
+    """Fades the mask out just above `cut` (0-1) and clears it below, in place."""
+    line = int(round(cut * h))
+    ramp = max(2, int(h * 0.07))
+    col = np.ones(h, dtype=np.float32)
+    col[line:] = 0.0
+    col[max(0, line - ramp):line] = np.linspace(1.0, 0.0, line - max(0, line - ramp), dtype=np.float32)
+    grad = dst + "-end.png"
+    cv2.imwrite(grad, np.repeat((col * 255).astype(np.uint8)[:, None], w, axis=1))
+    tmp = dst + "-end.mp4"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", dst, "-loop", "1", "-i", grad, "-filter_complex",
+         "[0:v]format=gray[a];[1:v]format=gray[b];[a][b]blend=all_mode=multiply:shortest=1,format=yuv420p[v]",
+         "-map", "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-g", "15", tmp],
+        check=True,
+    )
+    subprocess.run(["mv", tmp, dst], check=True)
+    subprocess.run(["rm", "-f", grad], check=True)
 
 
 def probe(path):
@@ -85,6 +150,8 @@ def main():
     grow = np.ones((5, 5), np.uint8)
     rows = np.arange(h, dtype=np.float32)[:, None]
     prev_body = None
+    fronts = []
+    looked = 0
     with ImageSegmenter.create_from_options(options) as seg:
         while True:
             buf = reader.stdout.read(size)
@@ -123,6 +190,10 @@ def main():
                     keep = cv2.dilate(np.clip((body - 0.3) / 0.4, 0.0, 1.0), grow)
                     keep = np.where(rows < head, 1.0, keep)
                     alpha = alpha * keep
+                    looked += 1
+                    top = front_top(alpha, h)
+                    if top is not None:
+                        fronts.append(top)
             # Fade the bottom edge so a cut through a desk or the frame's edge doesn't show.
             alpha[fade_from:] *= fade
             if alpha.mean() > 0.02:
@@ -139,13 +210,22 @@ def main():
     reader.wait()
     if writer.returncode != 0:
         raise SystemExit("ffmpeg couldn't write the mask.")
+    # Something in front of the body in most frames: end the mask just above it rather than cut holes around it.
+    cut = None
+    if looked and len(fronts) >= FRONT_FRAMES * looked:
+        # Above where it usually tops out, with a little room, so its edge doesn't show through the fade.
+        line = float(np.percentile(fronts, 30)) - 0.03
+        if line >= FRONT_HIGHEST:
+            cut = round(line, 4)
+            end_mask(dst, w, h, cut)
+            boxes = [(x0, y0, x1, min(y1, cut)) for x0, y0, x1, y1 in boxes if y0 < cut]
     # Where the person stands over the whole clip, ignoring the odd frame (a raised arm, a glitch).
     box = None
     if boxes:
         b = np.array(boxes)
         box = [round(float(np.percentile(b[:, 0], 5)), 4), round(float(np.percentile(b[:, 1], 5)), 4),
                round(float(np.percentile(b[:, 2], 95)), 4), round(float(np.percentile(b[:, 3], 95)), 4)]
-    print(json.dumps({"frames": frames, "person": round(person / frames, 3) if frames else 0, "box": box, "aspect": round(aspect, 4)}))
+    print(json.dumps({"frames": frames, "person": round(person / frames, 3) if frames else 0, "box": box, "aspect": round(aspect, 4), "cut": cut}))
 
 
 if __name__ == "__main__":
