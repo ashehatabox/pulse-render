@@ -509,6 +509,24 @@ test("jumpBeats: a new clip or a jump in the same clip is a cut; a take that car
   assert.deepEqual([...jumpBeats([])], []);
 });
 
+test("captionGroups: an English line doesn't end on a joining word; it opens the next line", () => {
+  const at = (said, beats = []) => said.split(" ").map((w, i) => ({ w, beat: beats[i] ?? 0, start: i * 0.4, end: i * 0.4 + 0.35 }));
+  const join = (g) => g.map((x) => x.words.map((w) => w.w).join(" "));
+  assert.deepEqual(join(captionGroups(at("Every morning we bake sourdough and seeded rye loaves."))), ["Every morning we bake sourdough", "and seeded rye loaves."]);
+  // Two in a row move together.
+  assert.deepEqual(join(captionGroups(at("Come early on Saturdays because the first trays sell out."))), ["Come early on Saturdays", "because the first trays sell out."]);
+  // "and," ends a phrase, so it stays.
+  assert.deepEqual(join(captionGroups(at("We bake bread every day and, on Fridays, pie."))), ["We bake bread every day and,", "on Fridays, pie."]);
+  // Not before a hard cut: the word stays with what was said before it.
+  const cut = at("Every morning we bake sourdough and seeded loaves.", [0, 0, 0, 0, 0, 0, 1, 1]);
+  assert.deepEqual(join(captionGroups(cut, 6, { cuts: new Set([1]) })), ["Every morning we bake sourdough and", "seeded loaves."]);
+  // Other languages are left as they were.
+  assert.deepEqual(join(captionGroups(at("Cada mañana horneamos pan y the rye loaves."), 6, { language: "es" })), ["Cada mañana horneamos pan y the", "rye loaves."]);
+  assert.deepEqual(join(captionGroups(at("Every morning we bake sourdough and seeded loaves."), 6, { language: "en-US" })), ["Every morning we bake sourdough", "and seeded loaves."]);
+  // A sentence's last word still finishes a full line ("… the rye." stays together).
+  assert.deepEqual(join(captionGroups(at("Every morning we bake the rye."))), ["Every morning we bake the rye."]);
+});
+
 test("captionGroups: a caption never runs across a hard cut, and a word after it isn't pulled back", () => {
   const said = [["Every", 0], ["morning", 0], ["we", 0], ["bake", 0], ["sourdough", 0], ["rye", 1], ["and", 1], ["seeded", 1], ["loaves.", 1]];
   const words = said.map(([w, beat], i) => ({ w, beat, start: i * 0.4, end: i * 0.4 + 0.35 }));

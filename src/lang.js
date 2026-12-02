@@ -65,6 +65,17 @@ export function tailWord(word, language) {
   return !!re && re.test(word ?? "");
 }
 
+/**
+ * English words that join on to what comes next ("and", "the", "because"…):
+ * a full caption line shouldn't end on one, so it opens the next line instead.
+ * Only bare words count; "and," or "the." end a phrase and stay.
+ */
+const JOIN_WORDS = /^["'(\[]?(and|or|but|nor|so|because|the|a|an|to|of|for|with|from|at|into|onto|as|than|if|when|while|our|your|my|their|its)$/i;
+export function joinWord(word, language) {
+  const l = lang(language);
+  return (l === "" || l === "en") && JOIN_WORDS.test(word ?? "");
+}
+
 /** A clause ends on this word (commas, including the CJK ones): a good place to break a long caption. */
 export function endsClause(word) {
   return /[,、，;；:：]["')\]」』）]?$/.test(word ?? "");
