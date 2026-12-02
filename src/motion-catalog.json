@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 216,
+ "count": 217,
  "items": [
   {
    "id": "shot.macro",
@@ -1721,6 +1721,40 @@
     "originality": 8
    },
    "added": "2026-11-28"
+  },
+  {
+   "id": "shot.depth",
+   "name": "3D camera move through the photo",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial",
+     "minimal",
+     "luxe"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "depth",
+    "move": "push | orbit | rise | arc"
+   },
+   "safe": "One of the owner's own photos with real depth (checked at render: a flat photo, a screenshot or a designed slide drifts instead). A depth map (Depth Anything V2 small, free, on the runner) drives a slow camera move made into a silent clip: near things slide over far ones and hide what's behind them, and the camera turns around the subject's depth, so the subject holds still while the room moves. Frame 0 is the photo exactly as a drift shows it; 0.25 s of rest, then one move eased in and out over the whole beat (push: dolly in; orbit: slides around the subject; rise: lifts and leans in; arc: swings the other way and leans in). Beats of 2.5 s or more. Text, transitions and the photo shade work as on any footage beat. Never changes the product: no generated pixels, only the photo's own, moved.",
+   "source": "The '3D photo' / 'Ken Burns 3D' effect (Facebook 3D photos, CapCut 3D Zoom, Apple spatial photos) — idea only. Code is our own (ONNX depth + OpenCV remap with a depth march, encoded with ffmpeg); model Apache-2.0.",
+   "differsFrom": "shot.parallax — parallax lifts one rembg cut-out over the flat photo (two layers, the room moves as one sheet); here every pixel moves by its own depth (the table nearer than the wall, the wall nearer than the window), so the whole scene turns like a real camera move, with no cut-out edge.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-01"
   },
   {
    "id": "shot.behind",
