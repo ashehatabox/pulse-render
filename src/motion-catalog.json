@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 227,
+ "count": 232,
  "items": [
   {
    "id": "shot.macro",
@@ -6783,6 +6783,155 @@
     "readability": 8,
     "brand": 8,
     "originality": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.train",
+   "name": "Train window",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "train": true
+   },
+   "safe": "b.train = true on a photo beat ≥ 3 s. The frame becomes the inside of a carriage: a wall in the brand ground with a rounded window (thin accent edge, a sill, a faint glass reflection) under the headline (portrait window 8-92% across, 30-75% height with a headline, 16-75% without; square/wide 17-83% across, 47-90%); through it a copy of the photo slides past at train speed (a slow linear pan right to left) while blurred dark posts flick across the glass every 1.2 s (0.28 s each) and the view bobs a little. Back-to-back train beats keep one window (placed by the first beat of the run): on each cut the glass blows out to white (0.3 s in, 0.45 s out) and the next photo is outside; no brand wipe between them. After the last train beat the carriage fades (0.35 s, ease-in) before the shot leaves. Best as a run of 2-4 beats of 3.5-4.5 s. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover, contact, envelope, folder, wheel or restore.",
+   "source": "Picsart Daily Trend Drop Vol. 89 \"Dreamcore Station\" (Aug 21, 2026): a locked shot at a train window, the world outside drifts past and each new world arrives in a white-out of the glass — https://picsart.com/blog/dreamcore-station-trend/ (run 38) — idea only. Code and drawing are our own (SVG wall with an even-odd window hole, GSAP pans).",
+   "differsFrom": "shot.gallery — gallery hangs the photo in a frame on a wall and pushes in on it; train puts the viewer in a moving carriage, the photo panning past behind a window with posts flicking by and white-outs between back-to-back photos (unlike drift's pan with no frame, shot.arch's opening arch or transition.blackout's dip).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.restore",
+   "name": "Colour-restore collage",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "restore": true
+   },
+   "safe": "b.restore = true on a photo beat ≥ 4.6 s before a dissolve (the restore and the grow take ~4 s). The beat opens on an accent canvas with a collage: this photo as the big middle tile (the frame's shape) and four smaller tilted tiles around it (the video's other photos, or close crops of this one), all flattened to a darker accent shape; one by one the tiles come back to full colour (0.25 s, a small press, 0.42 s apart), the middle tile last; then the middle tile straightens and grows until the photo fills the frame (0.8 s power3.inOut) and dissolves into the real photo, which carries on. Under the headline (portrait 29-93%, square/wide 45-95%). Best with 3+ other photo beats in the video. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover, contact, envelope, folder, wheel or train.",
+   "source": "Picsart Daily Trend Drop Vol. 96 \"I'm Just a Girl\" (Sept 4, 2026): a collage whose objects are flattened to the canvas colour and restored to full colour one at a time, half a second apart — https://picsart.com/blog/im-just-a-girl-trend/ (run 38) — idea only. Code is our own (tiles with a flat colour layer faded off in turn, GSAP).",
+   "differsFrom": "shot.folder — folder pops photo windows out of a desktop folder; restore starts with the whole collage already laid out but flattened to flat accent shapes and brings each tile back to colour in turn (unlike shot.contact's proof-sheet pick, overlay.highlights' labelled bubbles or shot.intro's freeze-frame colour).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.newspaper",
+   "name": "Spinning front page",
+   "kind": "text",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "newspaper": "<headline>"
+   },
+   "safe": "b.newspaper = \"<headline>\" (2-7 words, 4-40 characters, the owner's words: \"Fresh sourdough every Friday\") on a photo beat with no headline (onScreen empty). The picture dims and a front page spins in from a speck — two full turns down to a slight tilt (1.1 s power3.out, blurred while fast) — with the brand name as the masthead between double rules, the line as a big bold headline (up to three lines, sized to fit), this photo printed under it (a touch of sepia) and grey column rules below (no words, dates, issue numbers or prices); it lands, creeps closer while it's read, then lifts away towards the viewer (0.35 s ease-in) before the shot leaves. Portrait 80% wide around 52% height; square/wide narrower. Needs ≈ 2.4 s + reading before a dissolve (≈ 4.4 s for five words); one sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido; brand names ≤ 26 characters.",
+   "source": "CapCut \"spinning newspaper effect\" and newspaper templates (https://pippit.capcut.com/templates/spinning-newspaper-effect, https://www.capcut.com/explore/newspaper-template), the old-film \"extra, extra\" spin (run 38) — idea only. Code and layout are our own.",
+   "differsFrom": "overlay.cover — cover turns the photo itself into a magazine cover with a masthead dropping in; newspaper spins a whole printed front page in over the dimmed picture, with the photo printed on the page under the owner's headline (unlike text.badge's spinning round badge or text.receipt's printing slip).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.roll",
+   "name": "Rolling letters",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "roll": "<line with one *word*>"
+   },
+   "safe": "b.roll = \"<line>\" (3-24 characters, 1-5 words, the owner's words: \"warm from the *oven*\"; two rows over 13 characters; one *word* in the accent) on a photo beat. The letters roll in from the right one after another like little wheels — each turns one full turn backwards as it travels its own circumference, so it never slides (0.62 s power3.out, 0.055 s apart) — and land upright in the heading font, cream with a dark edge. Holds to be read; then they roll on out to the left, first letter first (0.3 s power2.in, 0.025 s apart). 50-64% height portrait, 56-72% square (a headline can stay). Needs ≈ 1.6 s + 0.08 s per letter + reading before a dissolve (≈ 4.6 s for \"warm from the oven\"); one sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Canva's \"Roll\" text animation preset (https://www.canva.com/features/text-animations/) and Animista's roll-in entrances (https://animista.net/play/entrances/roll-in) (run 38) — idea only. Code is our own (per-letter GSAP x + rotation tied to the letter's circumference).",
+   "differsFrom": "text.domino — domino stands letters up in place off a corner and topples the chain; roll moves each letter across the frame turning like a wheel, in from the right and out to the left (unlike text.letter-drop's fall from above, text.wave's ripple or text.track's spacing).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.knit",
+   "name": "Sweater hem",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "knit": true
+   },
+   "safe": "b.knit = true on a photo beat ≥ 2.4 s. Two knitted bands — rows of little V stitches in cream on a dark ground with a middle row of accent and cream checks, about 8% of the short side tall — knit themselves across the very top and very bottom edges of the frame stitch by stitch (top from the left, bottom from the right; 0.9 s, stepped), breathe gently while the shot runs and unravel away (0.32 s, ease-in) before it leaves. The headline and captions keep their place between the hems. Best for December posts. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with overlay.lights, stomp or cover.",
+   "source": "\"Ugly Christmas sweater\" December Reels formats and CapCut Christmas templates (https://www.capcut.com/template/holiday/christmas) (run 38) — idea only. Drawing and code are our own (SVG stitch paths, stepped clip-path reveal).",
+   "differsFrom": "overlay.lights — lights drapes a garland of bulbs across the top; knit frames the top and bottom edges with flat knitted hems that knit in stitch by stitch (unlike style.festive's snowfall, overlay.ribbon or style.scrapbook's paper strips).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
    },
    "added": "2026-12-02"
   }

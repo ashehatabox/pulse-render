@@ -960,6 +960,30 @@
       .domfx .domrow { position: absolute; left: 0; right: 0; text-align: center; white-space: pre; font-family: var(--head); font-weight: 700; }
       .domfx .doml { display: inline-block; }
       .domfx .domline { position: absolute; border-radius: 999px; }
+      /* Run 38: shot.train, shot.restore (in #fx), text.newspaper, text.roll, overlay.knit (in #cards). */
+      .trainfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .trainfx .trview { position: absolute; overflow: hidden; }
+      .trainfx .trscene { position: absolute; background-size: cover; }
+      .trainfx .trpost { position: absolute; }
+      .trainfx .trglare { position: absolute; inset: 0; }
+      .trainfx .trwhite { position: absolute; inset: 0; background: #fffaf0; }
+      .trainfx .trwall { position: absolute; left: 0; top: 0; overflow: visible; }
+      .restorefx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .restorefx .rsground { position: absolute; inset: 0; }
+      .restorefx .rstile { position: absolute; overflow: hidden; }
+      .restorefx .rsflat { position: absolute; inset: 0; }
+      .newsfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .newsfx .nwshade { position: absolute; inset: 0; background: rgba(14, 10, 8, 0.45); }
+      .newsfx .nwpage { position: absolute; overflow: hidden; }
+      .newsfx .nwrule, .newsfx .nwcol { position: absolute; }
+      .newsfx .nwmast { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; letter-spacing: 0.04em; }
+      .newsfx .nwhead { position: absolute; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; }
+      .newsfx .nwphoto { position: absolute; background-size: cover; }
+      .rollfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .rollfx .rollrow { position: absolute; left: 0; right: 0; text-align: center; white-space: pre; font-family: var(--head); font-weight: 700; }
+      .rollfx .rolll { display: inline-block; }
+      .knitfx { position: absolute; inset: 0; pointer-events: none; }
+      .knitfx .knitband { position: absolute; left: 0; }
       /* Run 35: overlay.highlights, text.stretch, overlay.addyours (in #cards), overlay.haze (filter on the photo + #fx bloom), shot.contact (in #fx). */
       .hlfx { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; }
       .hlfx .hli { position: absolute; }
@@ -6751,7 +6775,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask") return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -11979,6 +12003,537 @@
           tl.to(s, { opacity: 0, duration: 0.08, ease: "power1.in" }, tf + k * 0.03 + 0.14);
         });
         tl.to(lines, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.24, ease: "power2.in" }, out - 0.26);
+      });
+
+      // shot.train: b.train = true on a photo beat (>= 3 s). The "Dreamcore station" window edit (Picsart Daily Trend Drop
+      // Vol. 89, Aug 2026: a locked shot at a train window, the world outside drifts past, and each new world arrives in a
+      // white-out of the window), our own code and drawing: the frame becomes the inside of a carriage — a wall in the brand
+      // ground with a rounded window (thin accent edge, a sill, a faint glass reflection) under the headline; through it the
+      // photo slides past at train speed (a slow pan right to left, linear) while blurred dark posts flick across the glass
+      // now and then (0.28 s each) and the carriage sways a little. Back-to-back train beats keep the same window: the glass
+      // blows out to white on the cut (0.3 s in, 0.45 s out) and the next photo is outside. After the last train beat the
+      // carriage fades (0.35 s, ease-in) before the shot leaves. Not on grids, split, pip, statement cards, shot.stamp or
+      // kaleido; not with stretch, stomp, cover, contact, envelope, folder, wheel or restore.
+      B.forEach((b, i) => {
+        if (!b.train || i === endIdx || b.start >= endAt || b.seconds < 3) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.contact || b.envelope || b.folder || b.wheel || b.restore) return;
+        const okTrain = (j) => {
+          const x = B[j];
+          if (!x || !x.train || j === endIdx || x.start >= endAt || x.seconds < 3 || !el("bi" + j)) return false;
+          const rr = recipeOf(x, j);
+          if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(rr)) return false;
+          return !(x.stretch || x.stomp || x.cover || x.contact || x.envelope || x.folder || x.wheel || x.restore);
+        };
+        const prevT = i > 0 && okTrain(i - 1);
+        const nextT = okTrain(i + 1);
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const end = nextT ? B[i + 1].start : Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.35;
+        // One window for the whole run of train beats: placed as if the first beat of the run had a headline or not.
+        let first = i;
+        while (first > 0 && okTrain(first - 1)) first -= 1;
+        const head = !!String(B[first].onScreen || "").trim() || !!String(b.onScreen || "").trim();
+        const wl = (wide ? 0.17 : 0.08) * W;
+        const wr = W - wl;
+        const wt = head ? (wide ? 0.47 : 0.3) * H : (wide ? 0.14 : 0.16) * H;
+        const wb = (wide ? 0.9 : 0.75) * H;
+        const ww = wr - wl;
+        const wh = wb - wt;
+        const rad = (wide ? 5 : 6) * u;
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const acc = S.brand.accent;
+        const NS = "http://www.w3.org/2000/svg";
+        const host = document.createElement("div");
+        host.className = "trainfx";
+        // The view: a copy of this photo filling the window (its focus kept), panning right to left behind the glass.
+        const view = document.createElement("div");
+        view.className = "trview";
+        Object.assign(view.style, { left: wl.toFixed(1) + "px", top: wt.toFixed(1) + "px", width: ww.toFixed(1) + "px", height: wh.toFixed(1) + "px", borderRadius: rad.toFixed(1) + "px" });
+        const scene = document.createElement("div");
+        scene.className = "trscene";
+        Object.assign(scene.style, { left: "0px", top: "0px", width: ww.toFixed(1) + "px", height: wh.toFixed(1) + "px", backgroundImage: "url(\"" + pic.getAttribute("src") + "\")", backgroundPosition: pic.style.objectPosition || "50% 50%" });
+        view.appendChild(scene);
+        // Posts flicking past the glass (dark, blurred, a slight lean).
+        const posts = [];
+        const pTimes = [];
+        for (let t = t0 + 0.75; t < end - 0.5; t += 1.2) pTimes.push(t);
+        pTimes.forEach(() => {
+          const p = document.createElement("div");
+          p.className = "trpost";
+          Object.assign(p.style, { left: "0px", top: (-0.1 * wh).toFixed(1) + "px", width: (0.13 * ww).toFixed(1) + "px", height: (1.2 * wh).toFixed(1) + "px", background: darker(g, 0.55), opacity: "0.85", filter: "blur(" + (2.4 * u).toFixed(1) + "px)" });
+          view.appendChild(p);
+          posts.push(p);
+        });
+        const glare = document.createElement("div");
+        glare.className = "trglare";
+        glare.style.background = "linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.09) 42%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0) 64%, rgba(255, 255, 255, 0.05) 70%, rgba(255, 255, 255, 0) 76%)";
+        view.appendChild(glare);
+        const white = document.createElement("div");
+        white.className = "trwhite";
+        view.appendChild(white);
+        const whiteIn = document.createElement("div");
+        whiteIn.className = "trwhite";
+        view.appendChild(whiteIn);
+        host.appendChild(view);
+        // The carriage wall with its window hole, an accent edge and a sill.
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("width", W);
+        svg.setAttribute("height", H);
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.classList.add("trwall");
+        const gid = "trg" + i;
+        const defs = document.createElementNS(NS, "defs");
+        defs.innerHTML = "<linearGradient id=\"" + gid + "\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"" + darker(g, 0.3) + "\"/><stop offset=\"0.5\" stop-color=\"" + g + "\"/><stop offset=\"1\" stop-color=\"" + darker(g, 0.4) + "\"/></linearGradient>";
+        svg.appendChild(defs);
+        const rr = (x, y, w, h, q) => "M" + (x + q) + " " + y + "H" + (x + w - q) + "Q" + (x + w) + " " + y + " " + (x + w) + " " + (y + q) + "V" + (y + h - q) + "Q" + (x + w) + " " + (y + h) + " " + (x + w - q) + " " + (y + h) + "H" + (x + q) + "Q" + x + " " + (y + h) + " " + x + " " + (y + h - q) + "V" + (y + q) + "Q" + x + " " + y + " " + (x + q) + " " + y + "Z";
+        const wall = document.createElementNS(NS, "path");
+        wall.setAttribute("d", "M0 0H" + W + "V" + H + "H0Z " + rr(wl, wt, ww, wh, rad));
+        wall.setAttribute("fill-rule", "evenodd");
+        wall.setAttribute("fill", "url(#" + gid + ")");
+        svg.appendChild(wall);
+        const rim = document.createElementNS(NS, "path");
+        rim.setAttribute("d", rr(wl, wt, ww, wh, rad));
+        rim.setAttribute("fill", "none");
+        rim.setAttribute("stroke", acc);
+        rim.setAttribute("stroke-width", (0.55 * u).toFixed(1));
+        svg.appendChild(rim);
+        const inner = document.createElementNS(NS, "path");
+        inner.setAttribute("d", rr(wl + 1.6 * u, wt + 1.6 * u, ww - 3.2 * u, wh - 3.2 * u, Math.max(1, rad - 1.6 * u)));
+        inner.setAttribute("fill", "none");
+        inner.setAttribute("stroke", "rgba(0, 0, 0, 0.35)");
+        inner.setAttribute("stroke-width", (2.4 * u).toFixed(1));
+        inner.setAttribute("filter", "blur(" + (1.2 * u).toFixed(1) + "px)");
+        svg.appendChild(inner);
+        const sill = document.createElementNS(NS, "rect");
+        sill.setAttribute("x", (wl - 2 * u).toFixed(1));
+        sill.setAttribute("y", (wb + 1.4 * u).toFixed(1));
+        sill.setAttribute("width", (ww + 4 * u).toFixed(1));
+        sill.setAttribute("height", (1.6 * u).toFixed(1));
+        sill.setAttribute("rx", (0.8 * u).toFixed(1));
+        sill.setAttribute("fill", darker(acc, 0.35));
+        svg.appendChild(sill);
+        // A lower panel under the sill (a touch lighter, an accent hairline on top), so the wall isn't one flat field.
+        const py = wb + (wide ? 4.5 : 7) * u;
+        if (py < H - 4 * u) {
+          const panel = document.createElementNS(NS, "rect");
+          panel.setAttribute("x", "0");
+          panel.setAttribute("y", py.toFixed(1));
+          panel.setAttribute("width", W);
+          panel.setAttribute("height", (H - py).toFixed(1));
+          panel.setAttribute("fill", rgba(acc, 0.07));
+          svg.appendChild(panel);
+          const hair = document.createElementNS(NS, "rect");
+          hair.setAttribute("x", "0");
+          hair.setAttribute("y", py.toFixed(1));
+          hair.setAttribute("width", W);
+          hair.setAttribute("height", Math.max(1.5, 0.25 * u).toFixed(1));
+          hair.setAttribute("fill", rgba(acc, 0.45));
+          svg.appendChild(hair);
+        }
+        host.appendChild(svg);
+        el("fx").appendChild(host);
+        const dur = Math.max(0.5, end - t0);
+        gsap.set(host, { opacity: 0 });
+        gsap.set(white, { opacity: 0 });
+        gsap.set(whiteIn, { opacity: 0 });
+        gsap.set(posts, { x: 1.15 * ww, skewX: -6 });
+        gsap.set(scene, { x: 0.06 * ww, scale: 1.16 });
+        if (prevT) {
+          // The previous train beat's glass is white on this cut: appear behind white, then the white clears.
+          tl.set(host, { opacity: 1 }, t0);
+          tl.set(whiteIn, { opacity: 1 }, t0);
+          tl.to(whiteIn, { opacity: 0, duration: 0.45, ease: "power2.out" }, t0);
+        } else if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, t0 - 0.45);
+        tl.fromTo(scene, { x: 0.06 * ww, scale: 1.16 }, { x: -0.06 * ww, scale: 1.16, duration: dur + (nextT ? 0 : 0.35), ease: "none", immediateRender: false }, t0);
+        posts.forEach((p, k) => tl.to(p, { x: -0.25 * ww, duration: 0.28, ease: "none" }, pTimes[k]));
+        // A small carriage sway: the view outside bobs a little against the window.
+        for (let t = t0 + 0.2, k = 0; t < end - 0.6; t += 0.9, k += 1) tl.to(scene, { y: (k % 2 ? -0.3 : 0.35) * u, duration: 0.9, ease: "sine.inOut" }, t);
+        if (nextT) {
+          tl.to(white, { opacity: 1, duration: 0.3, ease: "power2.in" }, end - 0.3);
+          tl.set(host, { display: "none" }, end + 0.5);
+        } else {
+          tl.to(host, { opacity: 0, duration: 0.35, ease: "power2.in" }, end);
+          tl.set(host, { display: "none" }, end + 0.4);
+        }
+      });
+
+      // shot.restore: b.restore = true on a photo beat (>= 3.6 s). The "I'm just a girl" collage edit (Picsart Daily Trend
+      // Drop Vol. 96, Sept 2026: a collage of cut-outs flattened to the canvas colour, then each object comes back to full
+      // colour one at a time, half a second apart), our own code and drawing: the beat opens on an accent canvas with a
+      // collage — this photo as the big middle tile and four smaller tiles of the video's other photos (or close crops)
+      // around it, each a little tilted — all flattened to a darker accent shape; one by one the tiles come back to full
+      // colour (0.25 s, a small press, 0.42 s apart), the middle tile last; then the middle tile straightens and grows until
+      // the photo fills the frame (0.8 s power3.inOut) and dissolves into the real photo (0.3 s), which carries on. Under the
+      // headline. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover, contact,
+      // envelope, folder, wheel or train.
+      B.forEach((b, i) => {
+        if (!b.restore || i === endIdx || b.start >= endAt || b.seconds < 3.6) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.contact || b.envelope || b.folder || b.wheel || b.train) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const t0 = i === 0 ? 0 : b.start;
+        const leave = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        if (leave - t0 < 3.3) return;
+        const head = !!String(b.onScreen || "").trim();
+        const topY = head ? (wide ? 0.45 : 0.29) * H : 0.07 * H;
+        const botY = (wide ? 0.95 : 0.93) * H;
+        const midY = (topY + botY) / 2;
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const flat = darker(acc, 0.3);
+        const host = document.createElement("div");
+        host.className = "restorefx";
+        const ground = document.createElement("div");
+        ground.className = "rsground";
+        ground.style.background = "radial-gradient(ellipse at 50% " + ((midY / H) * 100).toFixed(0) + "%, " + rgba(acc, 1) + " 0%, " + darker(acc, 0.3) + " 80%)";
+        host.appendChild(ground);
+        const others = [];
+        B.forEach((bb, j) => {
+          if (j === i || j === endIdx) return;
+          const im = el("bi" + j);
+          if (!im || others.some((x) => x.s === im.getAttribute("src")) || im.getAttribute("src") === pic.getAttribute("src")) return;
+          others.push({ s: im.getAttribute("src"), pos: im.style.objectPosition || "50% 50%" });
+        });
+        const me = { s: pic.getAttribute("src"), pos: pic.style.objectPosition || "50% 50%" };
+        const list = others.slice(0, 4);
+        let crop = 1;
+        while (list.length < 4) list.push({ s: me.s, pos: me.pos, crop: crop++ });
+        // Middle tile keeps the frame's shape so growing fills the frame exactly.
+        const avail = botY - topY;
+        const mh = Math.min((wide ? 0.56 : 0.44) * avail, wide ? 0.34 * H : 0.33 * H);
+        const mw = (mh * W) / H;
+        const sw = (wide ? 0.2 : 0.27) * W;
+        const sh = 0.82 * sw;
+        const dx = mw / 2 + sw * 0.42;
+        const dy = Math.min(avail / 2 - sh / 2 - 0.5 * u, mh / 2 + sh * 0.12);
+        const spots = [[-dx, -dy, -7], [dx, -dy + 0.04 * avail, 6], [-dx + 0.02 * W, dy, 5], [dx - 0.01 * W, dy - 0.02 * avail, -6]];
+        const mk = (p, cx, cy, w, h, rot, z) => {
+          const t = document.createElement("div");
+          t.className = "rstile";
+          Object.assign(t.style, { left: (cx - w / 2).toFixed(1) + "px", top: (cy - h / 2).toFixed(1) + "px", width: w.toFixed(1) + "px", height: h.toFixed(1) + "px", borderRadius: (1.4 * u).toFixed(1) + "px", zIndex: String(z), boxShadow: "0 " + (1 * u).toFixed(1) + "px " + (2.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.28)" });
+          const im = document.createElement("div");
+          Object.assign(im.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + p.s + "\")", backgroundSize: "cover", backgroundPosition: p.pos, transform: p.crop ? "scale(" + (1.45 + 0.3 * p.crop).toFixed(2) + ")" : "scale(1.1)" });
+          t.appendChild(im);
+          const f = document.createElement("div");
+          f.className = "rsflat";
+          f.style.background = flat;
+          f.style.boxShadow = "inset 0 " + (0.3 * u).toFixed(1) + "px 0 rgba(255, 255, 255, 0.18)";
+          t.appendChild(f);
+          host.appendChild(t);
+          gsap.set(t, { rotation: rot });
+          return { t, f, cx, cy, w, h, rot };
+        };
+        const small = list.map((p, k) => mk(p, W / 2 + spots[k][0], midY + spots[k][1], sw, sh, spots[k][2], 1 + k));
+        const big = mk(me, W / 2, midY, mw, mh, -2, 6);
+        el("fx").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        if (i === 0) tl.set(host, { opacity: 1 }, 0);
+        else tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out", immediateRender: false }, t0 - 0.4);
+        const all = small.concat([big]);
+        tl.fromTo(all.map((x) => x.t), { scale: 0.94, y: 1.5 * u }, { scale: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.04, immediateRender: false }, t0);
+        const tr = t0 + 0.6;
+        all.forEach((x, k) => {
+          const at = tr + k * 0.42;
+          tl.to(x.f, { opacity: 0, duration: 0.25, ease: "power2.out" }, at);
+          tl.fromTo(x.t, { scale: 1 }, { scale: 0.96, duration: 0.09, ease: "power2.in", immediateRender: false }, at);
+          tl.to(x.t, { scale: 1, duration: 0.3, ease: "back.out(1.15)" }, at + 0.09);
+        });
+        const tz = tr + (all.length - 1) * 0.42 + 0.55;
+        tl.to(small.map((x) => x.t), { opacity: 0, scale: 0.94, duration: 0.4, ease: "power2.in" }, tz);
+        tl.to(big.t, { x: W / 2 - big.cx, y: H / 2 - big.cy, scale: W / mw, rotation: 0, duration: 0.8, ease: "power3.inOut" }, tz);
+        tl.to(ground, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.5);
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, tz + 0.82);
+        tl.set(host, { display: "none" }, tz + 1.14);
+      });
+
+      // text.newspaper: b.newspaper = "<headline>" (2-7 words, <= 40 characters, the owner's words: "Fresh sourdough every
+      // Friday") on a photo beat with no headline. The spinning front page (CapCut's "spinning newspaper effect" and
+      // newspaper templates, the old-film "extra, extra" spin), our own code and drawing: the picture dims a little and a
+      // front page spins in from a speck — two full turns down to a slight tilt (1.1 s power3.out, blurred while fast) —
+      // with the brand name as the masthead between double rules, the line as a big bold headline, this photo printed
+      // under it (a touch of sepia) and grey column rules below; it lands, holds and creeps closer to be read, then lifts
+      // away towards the viewer (0.35 s ease-in) before the shot leaves. No dates, issue numbers or prices. 22-82% height
+      // portrait, wider and lower on square/wide. Needs ≈ 1.6 s + reading before a dissolve; not with another sticker; not on
+      // grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        const line = typeof b.newspaper === "string" ? b.newspaper.replace(/\s+/g, " ").trim() : "";
+        const nW = line.split(" ").filter(Boolean).length;
+        if (line.length < 4 || line.length > 40 || nW < 2 || nW > 7 || i === endIdx || b.start >= endAt) return;
+        if (String(b.onScreen || "").trim()) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll) return;
+        const mast = String(S.brand.name || "").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
+        if (!mast || mast.length > 26) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const at = i === 0 ? 0.15 : b.start + 0.2;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.35;
+        if (out - (at + 1.1) < reading(line)) return;
+        const pw = wide ? Math.min(0.56 * W, 0.62 * H) : 0.8 * W;
+        const ph = pw * 1.28;
+        const cx = W / 2;
+        const cy = wide ? 0.53 * H : 0.52 * H;
+        const ink = "#2b2420";
+        const host = document.createElement("div");
+        host.className = "newsfx";
+        const shade = document.createElement("div");
+        shade.className = "nwshade";
+        host.appendChild(shade);
+        const page = document.createElement("div");
+        page.className = "nwpage";
+        Object.assign(page.style, { left: (cx - pw / 2).toFixed(1) + "px", top: (cy - ph / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", background: "radial-gradient(ellipse at 50% 40%, #f6f1e6 0%, #ece4d3 100%)", boxShadow: "0 " + (1.6 * u).toFixed(1) + "px " + (5 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)" });
+        const q = pw / 100;
+        const pad = 6 * q;
+        const add = (cls, st, txt) => {
+          const d = document.createElement("div");
+          d.className = cls;
+          Object.assign(d.style, st);
+          if (txt) d.textContent = txt;
+          page.appendChild(d);
+          return d;
+        };
+        const mfs = Math.min(10 * q, (88 * q) / (mast.length * 0.8));
+        let y = 4.5 * q;
+        add("nwrule", { left: pad + "px", right: pad + "px", top: y.toFixed(1) + "px", height: Math.max(2, 0.7 * q).toFixed(1) + "px", background: ink });
+        y += 1.6 * q;
+        add("nwmast", { top: y.toFixed(1) + "px", fontSize: mfs.toFixed(1) + "px", lineHeight: (mfs * 1.15).toFixed(1) + "px", color: ink }, mast);
+        y += mfs * 1.2 + 0.6 * q;
+        add("nwrule", { left: pad + "px", right: pad + "px", top: y.toFixed(1) + "px", height: Math.max(1, 0.3 * q).toFixed(1) + "px", background: ink });
+        add("nwrule", { left: pad + "px", right: pad + "px", top: (y + 1.1 * q).toFixed(1) + "px", height: Math.max(2, 0.7 * q).toFixed(1) + "px", background: ink });
+        y += 4.4 * q;
+        // Headline: up to three lines, sized to fit.
+        const words = line.toUpperCase().split(" ");
+        let hfs = 11.5 * q;
+        const fit = (fs) => {
+          const maxC = Math.floor((100 - 2 * 6) * q / (0.8 * fs));
+          const out2 = [];
+          let cur = "";
+          words.forEach((w) => {
+            if (!cur) cur = w;
+            else if ((cur + " " + w).length <= maxC) cur += " " + w;
+            else {
+              out2.push(cur);
+              cur = w;
+            }
+          });
+          if (cur) out2.push(cur);
+          return out2.some((l) => l.length > maxC) ? null : out2;
+        };
+        let hl = fit(hfs);
+        while ((!hl || hl.length > 3) && hfs > 5 * q) {
+          hfs -= 0.5 * q;
+          hl = fit(hfs);
+        }
+        if (!hl || hl.length > 3) return;
+        const hd = add("nwhead", { left: pad + "px", right: pad + "px", top: y.toFixed(1) + "px", fontSize: hfs.toFixed(1) + "px", lineHeight: (hfs * 1.02).toFixed(1) + "px", color: ink }, "");
+        hl.forEach((l, k) => {
+          if (k) hd.appendChild(document.createElement("br"));
+          hd.appendChild(document.createTextNode(l));
+        });
+        y += hl.length * hfs * 1.02 + 3 * q;
+        const photoH = Math.min(ph - y - 20 * q, 0.62 * pw);
+        add("nwphoto", { left: pad + "px", right: pad + "px", top: y.toFixed(1) + "px", height: photoH.toFixed(1) + "px", backgroundImage: "url(\"" + pic.getAttribute("src") + "\")", backgroundPosition: pic.style.objectPosition || "50% 50%", filter: "sepia(0.22) contrast(1.06)", outline: Math.max(1, 0.3 * q).toFixed(1) + "px solid " + ink }, "");
+        y += photoH + 3.2 * q;
+        // Column rules: three columns of grey lines (no words).
+        const rule1 = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? darker(S.brand.accent, 0.3) : "rgba(43, 36, 32, 0.5)";
+        const colW = (100 - 2 * 6 - 2 * 3) * q / 3;
+        for (let c = 0; c < 3; c++) {
+          for (let k = 0; y + k * 2.6 * q < ph - 5 * q; k++) {
+            const short = (k + c) % 5 === 4;
+            add("nwcol", { left: (pad + c * (colW + 3 * q)).toFixed(1) + "px", width: (colW * (short ? 0.6 : 1)).toFixed(1) + "px", top: (y + k * 2.6 * q).toFixed(1) + "px", height: Math.max(1, 0.9 * q).toFixed(1) + "px", background: k === 0 ? rule1 : "rgba(43, 36, 32, 0.28)" });
+          }
+        }
+        host.appendChild(page);
+        el("cards").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        gsap.set(page, { scale: 0.04, rotation: -720 });
+        tl.set(host, { opacity: 1 }, at);
+        tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, at);
+        tl.fromTo(page, { scale: 0.04, rotation: -720, filter: "blur(" + (1.2 * u).toFixed(1) + "px)" }, { scale: 1, rotation: -3, filter: "blur(0px)", duration: 1.1, ease: "power3.out", immediateRender: false }, at);
+        tl.to(page, { scale: 1.04, duration: Math.max(0.3, out - at - 1.1), ease: "none" }, at + 1.1);
+        tl.to(page, { scale: 1.3, opacity: 0, duration: 0.35, ease: "power2.in" }, out);
+        tl.to(shade, { opacity: 0, duration: 0.35, ease: "power2.in" }, out);
+        tl.set(host, { display: "none" }, out + 0.4);
+      });
+
+      // text.roll: b.roll = "<line>" (1-5 words, <= 24 characters, the owner's words: "warm from the oven") on a photo
+      // beat. Rolling letters (Canva's "Roll" text animation and Animista's roll-in entrances, our own code): the letters
+      // roll in from the right one after another like little wheels — each turns one full turn backwards as it travels
+      // exactly its own circumference, so it never slides (0.62 s power3.out, 0.055 s apart) — and land upright in the
+      // heading font, cream with a dark edge, the emphasis *word* in the accent. It holds to be read; then the letters roll
+      // on out to the left, first letter first (0.3 s power2.in, 0.025 s apart). 50-64% height portrait, 56-72% square/wide
+      // (a headline can stay). Needs ≈ 1.4 s + 0.055 s per letter + reading before a dissolve; not with another sticker;
+      // not on grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        const raw = typeof b.roll === "string" ? b.roll.replace(/\s+/g, " ").trim() : "";
+        const line = raw.replace(/\*/g, "");
+        const nW = line.split(" ").filter(Boolean).length;
+        if (line.length < 3 || line.length > 24 || nW > 5 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        // Emphasis: the one word wrapped in *stars*.
+        const em = (raw.match(/\*([^*\s]+)\*/) || [])[1] || "";
+        let rows = [line];
+        if (line.length > 13) {
+          const mid = line.length / 2;
+          let best = -1;
+          for (let k = 0; k < line.length; k++) if (line[k] === " " && (best < 0 || Math.abs(k - mid) < Math.abs(best - mid))) best = k;
+          if (best < 0) return;
+          rows = [line.slice(0, best), line.slice(best + 1)];
+        }
+        const maxN = Math.max(...rows.map((x) => x.length));
+        const fs = Math.min((wide ? 9.5 : 11.5) * u, (0.84 * W) / (0.62 * maxN));
+        const nL = line.replace(/\s/g, "").length;
+        const stg = 0.055;
+        const at = i === 0 ? 0.25 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const inEnd = at + stg * (nL - 1) + 0.62;
+        const outDur = 0.3 + 0.025 * (nL - 1);
+        if (out - outDur - inEnd < reading(line)) return;
+        const rh = 1.16 * fs;
+        const y0 = (wide ? 0.62 : 0.56) * H - (rows.length * rh) / 2;
+        const host = document.createElement("div");
+        host.className = "rollfx";
+        host.style.filter = "drop-shadow(0px " + (0.35 * u).toFixed(1) + "px " + (1.1 * u).toFixed(1) + "px rgba(0, 0, 0, 0.6))";
+        const edge = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.6) : "rgb(20, 14, 10)";
+        const letters = [];
+        rows.forEach((txt, k) => {
+          const row = document.createElement("div");
+          row.className = "rollrow";
+          Object.assign(row.style, { top: (y0 + k * rh).toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: S.brand.ink || "#fbf6ec", WebkitTextStroke: (0.035 * fs).toFixed(1) + "px " + edge, paintOrder: "stroke fill" });
+          txt.split(" ").forEach((w, wi) => {
+            if (wi) row.appendChild(document.createTextNode(" "));
+            for (const ch of w) {
+              const s = document.createElement("span");
+              s.className = "rolll";
+              s.textContent = ch;
+              if (em && w === em) s.style.color = S.brand.accent;
+              row.appendChild(s);
+              letters.push(s);
+            }
+          });
+          host.appendChild(row);
+        });
+        el("cards").appendChild(host);
+        // One full turn over its own circumference: the letter's "wheel" is about its height.
+        const circ = Math.PI * 0.62 * fs;
+        gsap.set(letters, { opacity: 0, transformOrigin: "50% 58%" });
+        letters.forEach((s, k) => {
+          const t = at + k * stg;
+          tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "power1.out", immediateRender: false }, t);
+          tl.fromTo(s, { x: circ, rotation: 360 }, { x: 0, rotation: 0, duration: 0.62, ease: "power3.out", immediateRender: false }, t);
+        });
+        const tf = out - outDur;
+        letters.forEach((s, k) => {
+          tl.to(s, { x: -circ, rotation: -360, duration: 0.3, ease: "power2.in" }, tf + k * 0.025);
+          tl.to(s, { opacity: 0, duration: 0.12, ease: "power1.in" }, tf + k * 0.025 + 0.18);
+        });
+      });
+
+      // overlay.knit: b.knit = true on a photo beat (>= 2.4 s). A knitted sweater hem (the "ugly Christmas sweater" December
+      // formats and CapCut Christmas templates, our own drawing): two bands of knit stitches — rows of little V stitches in
+      // cream with a middle row of accent and dark checks — knit themselves across the very top and very bottom edges of
+      // the frame stitch by stitch (top from the left, bottom from the right; 0.9 s, stepped), breathe gently while the shot
+      // runs, and unravel away (0.32 s, ease-in) before it leaves. The headline and captions keep their place between the
+      // hems. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with overlay.lights or a whole-video bar.
+      B.forEach((b, i) => {
+        if (!b.knit || i === endIdx || b.start >= endAt || b.seconds < 2.4) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.lights || b.stomp || b.cover) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const at = i === 0 ? 0.2 : b.start + 0.25;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.32;
+        if (out - at < 1.4) return;
+        const NS = "http://www.w3.org/2000/svg";
+        const sw = 3.1 * u;
+        const rowH = 2.25 * u;
+        const cols = Math.ceil(W / sw) + 1;
+        const cream = S.brand.ink || "#fbf6ec";
+        const acc = S.brand.accent;
+        const dark = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.3) : "#2a1d16";
+        const host = document.createElement("div");
+        host.className = "knitfx";
+        const band = (top) => {
+          const h = rowH * 4 + 0.6 * u;
+          const svg = document.createElementNS(NS, "svg");
+          svg.setAttribute("width", W);
+          svg.setAttribute("height", h.toFixed(1));
+          svg.setAttribute("viewBox", "0 0 " + W + " " + h.toFixed(1));
+          svg.classList.add("knitband");
+          svg.style.top = top ? "0px" : (H - h).toFixed(1) + "px";
+          const bg = document.createElementNS(NS, "rect");
+          bg.setAttribute("x", 0);
+          bg.setAttribute("y", 0);
+          bg.setAttribute("width", W);
+          bg.setAttribute("height", h.toFixed(1));
+          bg.setAttribute("fill", dark);
+          svg.appendChild(bg);
+          // Rows (from the outer edge in): cream, accent/cream checks, cream, a lighter rib.
+          const creamHex = /^#[0-9a-f]{6}$/i.test(cream) ? cream : "#fbf6ec";
+          const rowsC = [() => creamHex, (c) => (Math.floor(c / 2) % 2 ? acc : creamHex), () => creamHex, (c) => (c % 2 ? creamHex : rgba(creamHex, 0.7))];
+          const order = top ? [0, 1, 2, 3] : [3, 2, 1, 0];
+          order.forEach((ri, k) => {
+            const y = 0.3 * u + k * rowH;
+            for (let c = 0; c < cols; c++) {
+              const x = c * sw;
+              const col = rowsC[ri](c);
+              const p = document.createElementNS(NS, "path");
+              // A V stitch: two leaning loops meeting at the bottom.
+              const m = x + sw / 2;
+              p.setAttribute("d", "M" + (x + 0.18 * sw).toFixed(1) + " " + (y + 0.12 * rowH).toFixed(1) + "Q" + (x + 0.26 * sw).toFixed(1) + " " + (y + 0.8 * rowH).toFixed(1) + " " + m.toFixed(1) + " " + (y + 0.95 * rowH).toFixed(1) + "Q" + (x + 0.74 * sw).toFixed(1) + " " + (y + 0.8 * rowH).toFixed(1) + " " + (x + 0.82 * sw).toFixed(1) + " " + (y + 0.12 * rowH).toFixed(1));
+              p.setAttribute("fill", "none");
+              p.setAttribute("stroke", col);
+              p.setAttribute("stroke-width", (0.62 * u).toFixed(2));
+              p.setAttribute("stroke-linecap", "round");
+              svg.appendChild(p);
+            }
+          });
+          host.appendChild(svg);
+          return svg;
+        };
+        const topB = band(true);
+        const botB = band(false);
+        el("cards").appendChild(host);
+        host.style.zIndex = "9";
+        const steps = Math.min(cols, 40);
+        gsap.set(host, { opacity: 0 });
+        gsap.set(topB, { clipPath: "inset(0% 100% 0% 0%)", transformOrigin: "50% 0%" });
+        gsap.set(botB, { clipPath: "inset(0% 0% 0% 100%)", transformOrigin: "50% 100%" });
+        tl.set(host, { opacity: 1 }, at);
+        tl.to(topB, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "steps(" + steps + ")" }, at);
+        tl.to(botB, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "steps(" + steps + ")" }, at + 0.1);
+        for (let t = at + 1.1, k = 0; t < out - 0.6; t += 1.1, k += 1) tl.to([topB, botB], { scaleY: k % 2 ? 1 : 1.08, duration: 1.1, ease: "sine.inOut" }, t);
+        tl.to(topB, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.32, ease: "power2.in" }, out);
+        tl.to(botB, { clipPath: "inset(0% 100% 0% 0%)", duration: 0.32, ease: "power2.in" }, out);
+        tl.set(host, { display: "none" }, out + 0.36);
       });
 
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location

@@ -225,6 +225,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.transition === "disintegrate"/);
   assert.match(director, /typeof b\.lightbox === "string"/);
   assert.match(director, /typeof b\.domino === "string"/);
+  assert.match(director, /!b\.train \|\|/);
+  assert.match(director, /!b\.restore \|\|/);
+  assert.match(director, /typeof b\.newspaper === "string"/);
+  assert.match(director, /typeof b\.roll === "string"/);
+  assert.match(director, /!b\.knit \|\|/);
 });
 
 test("director template stays deterministic", () => {
