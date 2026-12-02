@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 201,
+ "count": 206,
  "items": [
   {
    "id": "shot.macro",
@@ -5959,6 +5959,163 @@
     "readability": 8,
     "brand": 9,
     "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.lyrics",
+   "name": "Lyric view",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "lyrics": [
+     "<line>",
+     "<line>"
+    ]
+   },
+   "safe": "b.lyrics = [\"Flour, water, salt\", \"and a little time\"] — 2–4 short lines (≤ 28 characters each) in the owner's own words, never a song's lyrics. Each line needs max(1.3 s, reading(line) + 0.2 s); lines that don't fit are dropped (it skips itself below two): before a dissolve the beat needs ~0.85 s + those + 1.05 s (≈ 4.6 s for two short lines, ≈ 6 s for three). The photo dims in a soft band across the middle (to 74%) and the lines sit stacked in the centre like a music app's lyric view (~36–64% height portrait, 48–78% square/wide): the active line is full size and fills left to right in bright cream over its dim copy (a karaoke sweep, clip-path), the others are smaller (0.82), dimmer and softly blurred; then the stack steps up one line (0.5 s power3.inOut) and the next line fills. In 0.45 s, out 0.4 s (ease-in). Best with no headline on that beat; not with notify, player, spine, calendar, chips, credits, call or wordsearch; not on grids, split, pip, statement cards or shot.stamp.",
+   "source": "CapCut / Edits 'foto lirik' lyric photo templates (\"jj 2 foto lirik\" 1.5M uses, https://www.capcut.com/id-id/explore/viral-trends-2026) and the music-app lyric view they copy (run 33) — idea only: our own lines, never a song's words or audio. Code is our own (DOM line stack, clip-path fill, GSAP).",
+   "differsFrom": "text.credits — credits replace one role + name pair with the next in the same spot like film titles; lyrics show a stack of lines that steps upward one line at a time, the active line big and sweeping from dim to bright while the others sit small and blurred (unlike text.beat's one word per cut, text.highlight's marker behind a word or the captions' spoken word lit).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.speedlines",
+   "name": "Manga focus lines",
+   "kind": "overlay",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "speedlines": true
+   },
+   "safe": "b.speedlines = true on a steady photo shot ≥ 2.2 s (needs 1.3 s between 0.35 s in and the shot leaving) whose focus point sits between 38% and 62% height (it is clamped to 30–70% across, 40–60% down). Thin cream wedges (1.1–3.7 units wide at the frame edge, with a dark under-glow so they show on light photos) rush in from the left and right edges at 1.5× (0.4 s expo.out) and point at the focus point, leaving a clear oval round the product (27 × 20 units portrait); three seeded sets swap every two frames so the lines 'boil' like a hand-drawn comic panel, and the field breathes in a little (scale 1.045, sine). A soft mask keeps them between ~30% and ~70% height (44–84% square/wide). Out 0.3 s (ease-in). Not with overlay.burst; not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "Anime / manga 'speed lines' and 'focus lines' effects and stickers in CapCut and Edits (run 33) — idea only. Code is our own (seeded SVG wedge paths, stepped set swaps, GSAP).",
+   "differsFrom": "overlay.burst — burst shoots one ring of short accent strokes out from the detail that fly off once; speedlines frame the product with many long thin wedges coming in from the edges that stay and boil (swap every two frames) for the whole shot (unlike overlay.rays' soft light shafts or overlay.focus' autofocus brackets).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.call",
+   "name": "Incoming call",
+   "kind": "overlay",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "text"
+    ]
+   },
+   "use": {
+    "call": "<name> | true"
+   },
+   "safe": "b.call = true (the brand name) or \"Your Sunday loaf\" (≤ 24 characters, the owner's words), on a photo beat of 2.6 s + reading(name) before a dissolve (≈ 3.6 s for up to three words; it skips itself on shorter beats). An incoming-call screen rises onto the photo in the middle of the frame (0.5 s in, 0.55 s expo.out): a dark rounded panel in the brand ground (88%) with the beat's own photo in a round avatar (cream rim), three accent rings pulsing out from it (1.35 s each, staggered), the name in the heading font and a small \"calling…\" line, and two round buttons — a muted decline and an accent accept button whose handset wiggles every 1.1 s as it rings. Near the end the accept button is pressed (a dip, back.out, and a flash ring), then the panel sinks and fades (0.32 s, ease-in). Portrait panel 66 × 61 units from 31% height (to ~65%); square/wide 52 × 40 units from 45% (to ~85%). The only template words are \"calling…\"; no numbers. Not with another sticker (notify, player, badge, pin, like, seal, gift tag, calendar, chips, spine, lyrics, wordsearch); not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "The '… is calling' / incoming-call Reels templates (CapCut 2026 packs, e.g. \"2026 is calling\" on https://www.capcut.com/explore/new-templates-2026) (run 33) — idea only; no phone maker's UI copied. Code is our own (DOM panel, inline SVG handset, GSAP).",
+   "differsFrom": "overlay.notify — notify drops a one-line banner from the top with the brand initial and a message; call is a full incoming-call screen in the middle with the photo in a ringing round avatar, pulsing rings and two buttons, one of which wiggles and gets pressed (unlike overlay.player's now-playing card or overlay.like's tap).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "overlay.wish",
+   "name": "Shooting stars",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "wish": true
+   },
+   "safe": "b.wish = true on a photo beat ≥ 2.6 s (needs 1.9 s between 0.3 s in and the shot leaving; best ≥ 3.4 s so both stars fly). The photo dims a little (night blue, darker at the top) and two shooting stars cross the middle of the frame on a shallow diagonal: a white-hot head with a long tapering cream-and-accent tail (56 and 42 units; 0.85 s and 0.7 s, power1.in, the second smaller and up to 1.45 s later), each dropping a trail of small glints that twinkle and fade after it; the second ends in a small four-point sparkle (back.out). Direction alternates by beat. Between ~33% and ~58% height portrait (48–76% square/wide). In 0.4 s, out 0.4 s (ease-in). Not with overlay.rays, disco, fizz, aurora, searchlights or firework; not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "New Year 'make a wish' / shooting-star photo templates and wish effects in CapCut and Edits winter packs (e.g. \"Good by-2026\" on https://www.capcut.com/explore/new-templates-2026) (run 33) — idea only, no stickers used. Code is our own (rotated DOM rails, gradients, seeded glints, GSAP).",
+   "differsFrom": "overlay.trace — trace sends one comet once round the frame's border and leaves a hairline frame; wish sends two shooting stars across the open middle of the picture on a diagonal, leaving glints that twinkle out and a closing sparkle (unlike overlay.firework's rockets bursting into sagging streaks or overlay.sparkle's three stars round the detail).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.wordsearch",
+   "name": "Word search",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "wordsearch": "<WORD>"
+   },
+   "safe": "b.wordsearch = \"sourdough\" (4–9 letters A–Z, the owner's word; shown in capitals) on a photo beat of ~4.3 s before a dissolve (it skips itself on shorter beats). A cream letter grid card (brand ink, 95%) rises onto the photo (0.5 s expo.out): 6 rows of two more columns than the word (8–11) on portrait, 10 × 5 on square/wide, seeded filler letters with the word hidden in one row; the letters pop in on a diagonal ripple (0.35 s back.out, 0.024 s per step), a magnifier ring scans along the hidden row and stretches over the word, an accent capsule draws across it behind (0.55 s power3.inOut), its letters lift and swap to cream while every other letter dims to 32%, and it holds to be read before the card sinks and fades (0.32 s, ease-in). ~34–66% height portrait, 47–85% square/wide. Not with another sticker (notify, player, badge, pin, like, seal, gift tag, calendar, chips, spine, lyrics, call); not on grids, split, pip, statement cards, shot.stamp or shot.kaleido.",
+   "source": "'Find the word' / word-search puzzle posts and Reels (\"the first word you see…\" formats, CapCut puzzle templates) (run 33) — idea only. Code is our own (seeded letter grid, GSAP).",
+   "differsFrom": "text.define — define types a word into a search pill and shows its dictionary card; wordsearch hides the word in a grid of letters and finds it with a scanning ring and a capsule highlight (unlike text.slot's spinning letters, text.highlight's marker under the headline or text.blank's fill-in-the-blank).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
     "trend": 8
    },
    "added": "2026-12-02"
