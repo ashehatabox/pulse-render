@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 217,
+ "count": 222,
  "items": [
   {
    "id": "shot.macro",
@@ -6463,6 +6463,172 @@
     "polish": 9,
     "readability": 8,
     "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "template.routine",
+   "name": "Daily / weekly / monthly tabs",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "routine": [
+     "<label>",
+     "<label>",
+     "<label>"
+    ],
+    "section": "<0..n-1 on each picture beat>"
+   },
+   "safe": "data.routine = [\"Every day\", \"Every week\", \"Every month\"] (2–4 labels of ≤ 12 characters, the owner's words) and b.section = 0, 1, 2 … on the picture beats (left out: the pictures are shared out evenly in order; at least one picture per label). A segmented tab bar sits at the top for the whole video (the brand ground at 85%, labels evenly spaced in the body font, 4.3% of the frame's short side portrait, 3.8% square/wide; the headline moves down as with the time chip); an accent pill marks the section now playing and, when a new section starts, slides to its tab (0.55 s power3.inOut, a small squash on landing) while a clipped copy of the labels turns the label under it dark. Fades in 0.5 s, out 0.3 s before the end card. Any shots, text and cuts underneath. Not with the time chip (text.time-roll), overlay.loading or story films.",
+   "source": "Later's 'Once a day, once a week, once a month' Reels trend (Sep 25, 2026; https://www.later.com/blog/instagram-reels-trends) — a routine split into daily, weekly and monthly parts (run 36) — idea only. Code is our own (DOM tab bar, GSAP x + clip-path).",
+   "differsFrom": "template.stages — stages counts numbered steps with a split-flap numeral that flips on every cut; routine groups several shots under the owner's own named sections on a persistent tab bar whose accent pill slides only when the section changes (unlike overlay.loading's battery bar that climbs on every cut, or overlay.highlights' bubbles picked inside one beat).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.envelope",
+   "name": "Card pulled from an envelope",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "people"
+    ]
+   },
+   "use": {
+    "envelope": true
+   },
+   "safe": "b.envelope = true on a photo beat ≥ 4 s before a dissolve (the reveal takes ~3 s from the beat's start, then the shot carries on). The beat opens in #fx (under the headline) on the brand ground with a paper envelope low in the frame (60% height; 66% under a headline portrait, 70% square/wide): it settles (0.6 s expo.out), the flap swings open over its top edge (0.45 s power2.inOut; its outside face, then the accent liner), this photo is drawn up out of it as a card in the frame's own shape with a cream edge (0.65 s power3.out), the envelope drops away (0.5 s power2.in) while the card grows until it fills the frame (0.9 s power3.inOut) and dissolves into the real photo (0.3 s). The card shows the photo as the shot does (object position, ~1.1× drift scale). Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with text.stretch, shot.stomp, overlay.cover or shot.contact.",
+   "source": "December card-reveal intros in CapCut and Canva templates ('open the card' Christmas templates, e.g. https://www.capcut.com/template/holiday/christmas) (run 36) — idea only. Code is our own (DOM envelope with clip-path shapes, GSAP scaleY flap, clip-path opening, push to full frame).",
+   "differsFrom": "shot.stamp — stamp shrinks the photo onto the front of an envelope as a stamp and postmarks it (sending); envelope opens a paper envelope and pulls the photo out as a card that grows to fill the frame (receiving) (unlike shot.unwrap's torn wrapping paper or shot.contact's push into a proof-sheet frame).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.morph",
+   "name": "Liquid word morph",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "morph": [
+     "<word>",
+     "<word>"
+    ]
+   },
+   "safe": "b.morph = [\"Dough\", \"Bread\"] (two of the owner's words, ≤ 12 characters each) on a photo beat of ≈ 5.3 s before a dissolve (more for longer words: 1.3 s + 0.6 s in + reading(first) + 1.1 s morph + reading(second)). The first word rises in big in the heading font on a soft dark band under the middle of the frame (52–62% portrait, 54–66% square/wide; a headline can stay) and holds; then both words blur and cross over for 1.1 s inside a gooey alpha threshold (an SVG colour matrix), so the letters run together like liquid and pull apart as the second word, an accent hairline draws under it and it holds. Out 0.35 s (ease-in). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "The liquid / morph text animations in CapCut and Edits text presets and the classic 'gooey morphing text' web technique (blur + alpha threshold) (run 36) — idea only. Code is our own (SVG feColorMatrix threshold, GSAP filter + opacity).",
+   "differsFrom": "text.scramble — scramble shuffles one word's letters until they lock; morph melts one whole word into a different word like liquid (unlike text.blur's single blur-in, text.slot's roll through words or transition.melt, which melts the picture, not text).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.curve",
+   "name": "Line on a curve",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "curve": "<line>"
+   },
+   "safe": "b.curve = \"warm from our oven to you\" (4–30 characters, the owner's words) on a photo beat of ≈ 2.6 s + reading(line) before a dissolve (≈ 4.4 s for six words). The line sits on a gentle smile-shaped arc across the lower middle of the photo (54–68% portrait, 58–72% square/wide; a headline can stay) in the heading font, italic, cream with a dark edge and a soft shadow, sized to fit the arc; it writes itself on along the arc from left to right (a mask stroke along the same path, 1–1.4 s power2.inOut) while a thin accent arc draws under it, then the curve rocks slowly (±1.2°) while it's read. Out 0.35 s (ease-in). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Curved-text effects in CapCut and Canva ('Curve' text) used on product Reels (run 36) — idea only. Code is our own (SVG textPath, mask stroke-dashoffset, GSAP).",
+   "differsFrom": "text.circle — circle draws a hand-drawn loop around a headline word; curve sets a whole line of the owner's words along an arc that writes itself on (unlike overlay.marquee's straight scrolling ticker or text.spine's vertical label).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "transition.crumple",
+   "name": "Paper crumple toss",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "crumple"
+   },
+   "safe": "b.transition = \"crumple\" on a photo beat after a plain photo shot (drift, macro, snap, iris, spotlight). Over ~0.88 s before the beat the old picture is crumpled like a sheet of paper: creases run through it (an SVG turbulence that displaces it and lights its folds, both growing over ~0.5 s), it shrinks to a ball (scale 1 → 0.22, corners rounding to a circle with clip-path, ~95° turn, power3.inOut), then the ball is tossed off to the side in a small arc (~0.4 s) with a soft shadow; the new picture is already underneath and settles (0.8 s power2.out). Toss side alternates. Skips itself after other recipes (then the beat's usual cut runs).",
+   "source": "'Paper crumple' / paper-ball transitions in the CapCut and Edits transition packs (run 36) — idea only. Code is our own (SVG feTurbulence + feDisplacementMap + feDiffuseLighting on a wrapper, GSAP scale/clip-path/arc).",
+   "differsFrom": "transition.swing — swing lets the old picture fall flat and rigid off one hinged corner; crumple scrunches it into a creased paper ball and throws it away (unlike transition.melt's downward drips, transition.shatter's shards or template.dump's flicked print).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
     "originality": 9,
     "trend": 8
    },

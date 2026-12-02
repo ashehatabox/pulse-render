@@ -215,6 +215,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.haze/);
   assert.match(director, /b\.addYours/);
   assert.match(director, /b\.contact/);
+  assert.match(director, /Array\.isArray\(data\.routine\)/);
+  assert.match(director, /b\.envelope/);
+  assert.match(director, /Array\.isArray\(b\.morph\)/);
+  assert.match(director, /typeof b\.curve === "string"/);
+  assert.match(director, /b\.transition === "crumple"/);
 });
 
 test("director template stays deterministic", () => {
