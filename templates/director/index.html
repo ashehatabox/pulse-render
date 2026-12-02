@@ -2194,6 +2194,8 @@
         if (b.recipe === "hero" && !el("co" + i)) return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "custom") return typeof b.code === "string" && b.code ? "custom" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "parallax" && !el("co" + i)) return el("bi" + i) ? "drift" : "statement";
+        // shot.depth arrives as a clip made on the runner (recipe "footage"); a depth beat that wasn't made drifts.
+        if (b.recipe === "depth") return el("bv" + i) ? "footage" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "split" && !el("bi" + i + "b")) return el("bi" + i) ? "drift" : "statement";
         if (b.recipe && b.recipe !== "end") return (b.recipe === "macro" || b.recipe === "iris" || b.recipe === "parallax" || b.recipe === "split") && !el("bi" + i) && !el("bv" + i) ? "statement" : b.recipe;
         if (el("co" + i)) return "hero";
