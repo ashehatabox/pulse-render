@@ -2400,6 +2400,10 @@
         });
       };
       let drifts = 0;
+      // The owner's footage: how many parts of the same clip have played in a row (they switch framing).
+      let ownRun = 0;
+      // Right-to-left languages: headlines and captions read from the right.
+      const RTL = /^(ar|he|fa|ur)$/.test(String((S.data && S.data.language) || ""));
       let shadeOn = [];
       let glowOn = [];
       let subcuts = 0;
@@ -4703,6 +4707,30 @@
           tl.to(st, { rotation: -2.3, duration: Math.max(0.3, out - pmAt - 0.65), ease: "sine.inOut" }, pmAt + 0.65);
           tl.to([st, pm], { opacity: 0, y: "-=" + (5 * u).toFixed(1), duration: 0.4, ease: OUT }, out);
           tl.to(gnd, { opacity: 0, duration: 0.45, ease: "power2.inOut" }, out + 0.05);
+        } else if (r === "footage" && vid && !b.still && Number.isFinite(Number(b.from))) {
+          // The owner's own footage (it carries the point in the clip it starts from). Framed on the subject (b.focusX/Y,
+          // found when the clip was prepared), with a slow push-in so nothing is frozen.
+          shadeOn.push([t0, t1]);
+          vid.style.objectPosition = origin;
+          const prevB = B[i - 1];
+          const sameClip = i > 0 && prevB && prevB.media && prevB.media === b.media && !!el("bv" + (i - 1));
+          if (S.data && S.data.punchIn) {
+            // Talking to camera: hard jump cuts that switch between a wide and a close frame on the face.
+            tl.set(vid, { opacity: 1, transformOrigin: fx * 100 + "% 32%" }, mStart);
+            const close = i % 2 === 1;
+            tl.fromTo(vid, { scale: close ? 1.22 : 1.0 }, { scale: close ? 1.25 : 1.03, duration: mLen, ease: "none", immediateRender: false }, mStart);
+          } else if (sameClip) {
+            // The next part of the same clip: a hard cut that switches framing, never a dissolve (dissolving one person
+            // into themselves shows two faces at once).
+            ownRun += 1;
+            const close = ownRun % 2 === 1;
+            tl.set(vid, { opacity: 1, transformOrigin: origin }, t0);
+            tl.fromTo(vid, { scale: close ? 1.12 : 1.02 }, { scale: close ? 1.17 : 1.07, duration: mLen, ease: "none", immediateRender: false }, t0);
+          } else {
+            ownRun = 0;
+            fadeIn(vid, 10);
+            tl.fromTo(vid, { scale: 1.02, transformOrigin: origin }, { scale: 1.08, duration: mLen, ease: "none", immediateRender: false }, mStart);
+          }
         } else if ((r === "drift" || r === "footage") && media) {
           if (pic && b.fit === "contain") pic.classList.add("whole");
           else shadeOn.push([t0, t1]);
@@ -6926,6 +6954,7 @@
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
         c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && baseRecipe(b, i) === "tree") ? " onground" : "");
+        if (RTL) c.dir = "rtl";
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
           k.className = "kicker";
@@ -7777,6 +7806,7 @@
       groups.forEach((g, gi) => {
         const d = document.createElement("div");
         d.className = "cap";
+        if (RTL) d.dir = "rtl";
         const inner = document.createElement("span");
         inner.className = "box";
         g.words.forEach((w, wi) => {
