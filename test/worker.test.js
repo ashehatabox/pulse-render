@@ -281,3 +281,11 @@ test("screen demo: a step without a focus fills the panel when the recording's s
   // Same shape: nothing to fill.
   assert.equal(panPlan(1000, 560, 1000, 540, 0), null);
 });
+
+test("green-screen: the cut-out's left and right edges fade out, so a window through a shoulder ends softly", async () => {
+  const { compositeFilter } = await import("../src/greenscreen.js");
+  for (const win of [null, { fx: 0.3, fy: 0, fw: 0.4219, fh: 1 }]) {
+    const f = compositeFilter(1080, 1920, "centre", "#2b1d14", 12, win);
+    assert.match(f, /format=gray,geq=lum='lum\(X,Y\)\*min\(1,min\(X,W-1-X\)\/\(W\*0\.06\)\)'\[m\]/);
+  }
+});
