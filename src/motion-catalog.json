@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 232,
+ "count": 237,
  "items": [
   {
    "id": "shot.macro",
@@ -6932,6 +6932,161 @@
     "readability": 9,
     "brand": 8,
     "originality": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "shot.bag",
+   "name": "Bag catch",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "bag": true
+   },
+   "safe": "b.bag = true (prints the brand name) or \"<label>\" (≤ 20 characters, printed on the bag) on a photo beat ≥ 4.5 s. The beat opens on the brand ground with a paper shop bag low in the frame (kraft in a light tone of the accent, rope handles, folded rim, the label in the heading font); the video's other photos fall in as small cream-edged prints one after another (0.5 s power2.in, 0.36 s apart, a little turn) and drop out of sight behind the front, the bag giving a small squash on each catch; this photo drops in last and stands tall out of the bag; the bag falls away (0.5 s power2.in) while the print grows to fill the frame (0.85 s power3.inOut) and dissolves into the real photo. Under a headline the prints appear just below it, so they never cross the words. Best with 2+ other photo beats in the video. Not on grids, split, pip, statement cards, shot.stamp or kaleido; not with stretch, stomp, cover or another opener (contact, envelope, folder, wheel, train, restore).",
+   "source": "Picsart Daily Trend Drop Vol. 27 \"Bag Catch Edit\" (May 2026: everyday items drop one by one into a bag held at chest height, a beat apart, shrinking a little on impact) https://picsart.com/blog/wp-json/wp/v2/posts/254243 (run 39) — idea only. Drawing and code are our own (CSS paper bag, GSAP drops).",
+   "differsFrom": "shot.envelope — the envelope opens and one card is drawn up out of it (receiving); the bag catches several prints falling in from above, one by one with a squash, and this photo lands last standing out of it like a loaf (unlike shot.folder's windows popping out of a folder, shot.restore's collage or overlay.fizz's things floating up).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "transition.reeded",
+   "name": "Reeded glass",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "reeded"
+   },
+   "safe": "b.transition = \"reeded\" after a plain photo or clip shot (drift, footage, macro, snap, iris, spotlight). Over ~0.6 s before the beat a pane of vertical glass ribs (about 7% of the short side each) slides over the old picture — each rib shows its own squeezed, mirrored slice — growing stronger (power2.in) with a faint highlight at each rib edge; at the peak the new picture fades in behind the same ribs (0.22 s), which relax back to clear glass (0.95 s power1.out) while the pane keeps drifting the same way. Calm, premium; at most twice a video.",
+   "source": "The fluted / reeded-glass look of 2025-26 design and the editors' glass effects (e.g. CapCut glass-effect templates https://pippit.capcut.com/templates/glass-effect) — idea only. Code is our own (SVG feDisplacementMap with a feImage repeating ramp, map x driven from a proxy).",
+   "differsFrom": "transition.ripple — ripple waves the picture with travelling noise like heat haze; reeded refracts it through straight, regular vertical glass ribs that slide sideways like a pane passing (unlike transition.frost's ice from the corners, transition.blinds' opening slats or the blur dissolve).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "transition.goo",
+   "name": "Goo wipe",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text",
+     "people"
+    ]
+   },
+   "use": {
+    "transition": "goo"
+   },
+   "safe": "b.transition = \"goo\" between any two shots. A body of thick liquid in the brand accent rises from the bottom over the last ~0.45 s before the beat — its top edge a row of bulging blobs that bob at their own pace, fused by a goo filter (blur + alpha threshold), a few droplets leading — covers the frame just before the beat, and carries on up and off the top (0.6 s power2.out) with drops trailing from its gooey lower edge, uncovering the new picture from the bottom up. Playful; once or twice a video.",
+   "source": "The \"liquid\" / goo transitions of the editors (CapCut liquid and fluid transition templates, e.g. https://www.capcut.com/help/capcut-transitions) and the classic metaball technique — idea only. Code is our own (HTML blobs moved by transforms, SVG feGaussianBlur + feColorMatrix goo filter).",
+   "differsFrom": "transition.skew-wipe — the brand wipe slides two straight skewed panels across; goo is one wobbling liquid body with bubbling blob edges and droplets that rises up through the frame (unlike transition.ink, nothing covers the frame there; unlike transition.smoke's soft dark cloud or the bold style's slamming bars).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.steam",
+   "name": "Steam words",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "text"
+    ]
+   },
+   "use": {
+    "steam": "<line>"
+   },
+   "safe": "b.steam = \"<line>\" (1–4 words, ≤ 22 characters, the owner's words: \"good morning\") on a photo beat. A soft shade settles over the text area, a few wisps rise and the line gathers out of them — the letters start as a wavy, blurred haze (an SVG turbulence displacement whose noise keeps rising) and condense into clear cream italic words with a faint glow (1.4 s, power2.out); while read they keep a gentle shimmer; then they loosen and drift up into steam again (0.6 s, ease-in). 30–40% height portrait without a headline, 38–48% under one (42–58% square/wide). Needs ≈ 2.4 s + reading before a dissolve (≈ 4.4 s for two words). Best over warm food and drinks. Not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "CapCut \"Steam into text\" effect (Oct 14, 2026: steam rising from a cup curls together into the words, filmed falling apart and played backwards) https://www.capcut.com/create/steam-into-text-effect (run 39) — idea only. Code is our own (SVG feTurbulence + rising feOffset + feDisplacementMap, CSS blur).",
+   "differsFrom": "overlay.steam — steam wisps rise from the product with no words; text.steam condenses the owner's line out of steam and lets it drift back into steam (unlike text.blur-fade's plain blur-in or text.morph's gooey word swap).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 9
+   },
+   "added": "2026-12-02"
+  },
+  {
+   "id": "text.pull",
+   "name": "Focus pull",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "text"
+    ]
+   },
+   "use": {
+    "pull": [
+     "<line>",
+     "<line>"
+    ]
+   },
+   "safe": "b.pull = [\"<line>\", \"<line>\"] (each 1–5 words, ≤ 22 characters, the owner's words; one *word* in the accent) on a photo beat. The first line lands sharp in front (0.7 s expo.out out of a blur) while the second already waits behind it, smaller, dim and soft; after the first is read the focus pulls (0.75 s power2.inOut) — the first goes soft, dims and sinks back, the second sharpens, brightens and comes forward — and the second is read; both leave together (0.35 s ease-in). A soft shade sits behind both. 46–62% height portrait under a headline (34–50% without), 52–70% square/wide. Needs ≈ 2.1 s + both readings before a dissolve (≈ 5.4 s for two four-word lines). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Rack-focus text presets of the editors and shotcraft's 'rack focus' idea (Apache-2.0) applied to type — idea only. Code is our own (CSS blur/scale/opacity on two lines).",
+   "differsFrom": "shot.rack — rack moves the focus through the photo from the room to the product; text.pull moves it between two lines of words at two depths (unlike text.blur-fade, where one line simply blurs in, or text.morph, where one word turns into another in place).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-12-02"
   }
