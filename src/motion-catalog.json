@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 277,
+ "count": 282,
  "items": [
   {
    "id": "shot.macro",
@@ -8304,6 +8304,152 @@
     "polish": 8,
     "readability": 8,
     "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.sunrise",
+   "name": "First sunrise (the product rises over a horizon)",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "sunrise"
+   },
+   "safe": "b.recipe = \"sunrise\" on a photo beat ≥ 3.4 s (not the first beat) with a product that stands clear of its background (the worker cuts it out and reports its box as b.cutBox; without a cut-out, or on the first beat, it is a drift). The beat opens on a dawn instead of the room: a dark sky in the brand's ground warming towards a horizon line at the product's foot (never below 80%), the brand's darker floor below it. The horizon draws out from the product's middle (0.8 s expo.out) while the product — its own cut-out, clipped at the horizon — rises from behind it to exactly where it stands in the photo (1.7 s expo.out, from 0.25 s), a warm accent glow coming up behind it (1.5 s) and the sky warming as it clears (cross-fade, 1.4 s). Once it has landed (~2 s in) the sky, floor and glow dissolve away (0.7 s) and the real photo is round it, pushing slowly. The headline sits on the dark sky. Best for a New Year opener after a first plain beat; once a video.",
+   "source": "\"First sunrise of the year\" / hello-2027 posts and the New Year opener formats in the year-end template roundups (run 48: https://www.capcut.com/explore/new-templates-2026, https://www.kapwing.com/resources/january-2026-tiktok-trends-for-creators-brands) — idea only, the client's own photo. Code is our own (the cut-out at cover size in a static clip-path at the horizon, GSAP y rise, CSS gradients cross-faded).",
+   "differsFrom": "shot.dusk — dusk grades the whole photo into a lofi evening; sunrise hides the room under a dawn sky and raises the product's own cut-out from behind a drawn horizon until it lands in place and the real photo dissolves in round it (unlike shot.backlight's halo on a still product, shot.popout's product breaking out of a card or shot.liftoff's product lifting off and leaving a hole).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.rosette",
+   "name": "Prize rosette behind the product",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "rosette"
+   },
+   "safe": "b.recipe = \"rosette\" on a photo beat ≥ 3 s with a product that stands clear of its background (the worker cuts it out and reports its box as b.cutBox, which centres the rosette; without a cut-out it is a drift). The photo dissolves in and pushes slowly; ~0.35 s in a pleated ribbon rosette opens from behind the product: an outer ring of 28 pleats (accent and a lighter accent by turns, a fine darker edge, a scalloped rim) turns in and grows from a quarter (1.1 s expo.out), a cream inner ring of 22 pleats turns the other way (1.0 s, 0.12 s later), a deep accent button settles in the middle (0.6 s back.out) and two swallow-tailed tails drop from under it (0.6 s power3.out, kept above 70%). The product's own cut-out stays on top, so the rosette shows round it; its radius is 0.72× the product's longer side (24–47% of the short side). The rings then turn very slowly (8° and −6°) until the shot leaves; the rosette thins out over the headline zone and from 66–72%. Best on square or wide frames or a product with background round it; once a video.",
+   "source": "\"Award-winning\" / best-in-show bake posts (county-fair ribbon rosettes on cakes and loaves) and the opening-flower motion of Shivani's CodePen \"Lotus\" (https://dev.to/alvaromontoro/10-cool-codepen-demos-january-2026-406n) (run 48) — idea only. Code is our own (SVG pleat wedges with quadratic rims, GSAP scale/rotation on the ring groups, a static band mask).",
+   "differsFrom": "shot.backlight — backlight puts a soft glow behind the still product; rosette opens a drawn, pleated prize ribbon with tails behind its cut-out, the rings turning in from opposite sides (unlike shot.contour's outline-shaped rings travelling outward, style.deco's half sunburst behind a text line or text.badge's circular text badge).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.inout",
+   "name": "Ins and Outs card",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "inout": "{ in: [\"<item>\", …], out: [\"<item>\", …] }"
+   },
+   "safe": "b.inout = { in: [\"<item>\", …], out: [\"<item>\", …] } (or [[ins], [outs]]) — 1–3 of each, each ≤ 16 characters and ≤ 3 words, the owner's own words; b.inoutTitles = [in, out] (≤ 8 characters each, default \"IN\" / \"OUT\"); on a photo beat; ≈ 3.8 s for two rows of single words, ≈ 4.6 s for three, before a dissolve (0.75 s + 0.6 s a row + 0.65 s, then reading(headers + items)). A dark two-column card (the brand's ground at 94%, a fine accent border) rises in (0.5 s expo.out); its middle rule draws down and the header rule draws out (0.5 s); the headers land (IN in the accent, OUT dimmed); then row by row, 0.6 s apart, the out item lands on the right and sinks a little as it dims to grey italic (0.35 s) and the in item rises in on the left with a small overshoot (0.45 s back.out) behind a short accent dash. Held to be read, it lifts away (0.3 s ease-in). Portrait: 80% of the width at 50% under a headline (46% without); square/wide: 56% at 60% / 64% at 52%. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "The New Year \"Ins and Outs\" lists that go round every January (\"2025 Ins and Outs\" in Kapwing's January 2026 TikTok trends, https://www.kapwing.com/resources/january-2026-tiktok-trends-for-creators-brands) (run 48) — idea only, the owner's own items. Code is our own (SVG card, GSAP staggered rows).",
+   "differsFrom": "text.poll — poll shows a question with two options and a filling vote bar; inout sorts the owner's items into an IN and an OUT column row by row, the outs sinking grey as the ins rise in (unlike text.checklist's ticks down one list, text.balance's two words weighed on a scale or text.bingo's grid of daubed cells).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.fandeck",
+   "name": "Paint fan deck",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "fandeck": "[\"<item>\", …]"
+   },
+   "safe": "b.fandeck = [\"<item>\", …] — 3–5 of the owner's own words (flavours, loaves, days; each ≤ 14 characters and ≤ 2 words); b.fanPick = the one to pull out (0-based, default the last); on a photo beat; ≈ 1.9 s after it appears plus reading(items), before a dissolve (≈ 3.8 s for four single words). A closed deck of swatch strips — the brand's ground through the accent to cream, a deeper colour chip at each outer end — appears on its brass rivet (0.4 s), then fans open one strip after another (0.75 s back.out(1.2), 0.1 s apart) to a gentle spread (14–17° a step, ±28° for five), each strip carrying one item along it in the body font; the picked strip (on top, a fine accent outline) slides out along its length (0.35 s power3.out). A very slow sway (≤ 0.9°) while it is read, then it lifts away (0.3 s ease-in). Portrait: 82% of the width at 50% under a headline (46% without); square/wide: 52% at 60% / 58% at 52% (best on portrait). Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Mads Stoumann's CodePen \"Color Fan Deck\" in Álvaro Montoro's February 2026 picks (https://dev.to/alvaromontoro/10-cool-codepen-demos-february-2026-59nf) and paint-chip flavour menus (run 48) — idea only. Code is our own (SVG strips rotated about the rivet by transform attributes from proxies).",
+   "differsFrom": "text.chips — chips set the owner's words as pills in a row; fandeck fans swatch strips open from one rivet, each strip carrying an item, and pulls the picked one out along its length (unlike text.accordion's folding strip, text.leader's dotted menu rows or style.deco's sunburst wedges).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.balloon",
+   "name": "Foil letter balloons",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "balloon": "<word>"
+   },
+   "safe": "b.balloon = \"<word>\" — one word of 2–8 letters or digits, the owner's own (\"Cheers\", \"2027\", \"Open\"); on a photo beat; ≈ 0.75 s + 0.12 s a letter + 1.3 s to read after it appears, before a dissolve (≈ 3.6 s for four letters, ≈ 3.9 s for six). Each letter is a puffed foil balloon: the heading font in capitals with a fat rounded outline in a gold gradient of the accent, a dark rim so it reads on pale photos and a fine white highlight. They inflate one after another from flat (0.55 s back.out(1.3), 0.12 s apart, from their foot) while thin cream strings draw down from them to one knot below; a glint runs across the word once (0.9 s) and the letters sway very gently on their strings (≤ 1.4°) while it is read; it lifts away (0.3 s ease-in). Portrait: the word ≤ 84% of the width (letters ≤ 21%) at 46% under a headline (42% without); square/wide: ≤ 56% (letters ≤ 15%) at 58% / 50%. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Gold foil letter balloons (\"CHEERS\", \"2027\") in New Year's Eve party and shop-window Reels (run 48) — idea only, the owner's own word, no balloon maker's design. Code is our own (stacked SVG text with stroked gradients, a userSpaceOnUse glint gradient moved by gradientTransform, strings drawn by stroke-dashoffset, a progress-phased sway).",
+   "differsFrom": "text.jelly — jelly squashes and wobbles flat letters on the beat; balloon inflates puffed metallic letters from flat on strings tied to one knot, with a glint and a gentle sway (unlike overlay.fizz's things floating upward, text.neon's glowing tubes or text.topper's gold sheet on sticks).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
     "originality": 8,
     "trend": 8
    },
