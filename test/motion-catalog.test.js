@@ -270,6 +270,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.transition === "shred"/);
   assert.match(director, /Array\.isArray\(b\.nametag\)/);
   assert.match(director, /Array\.isArray\(b\.shuffle\)/);
+  assert.match(director, /b\.recipe === "contour"/);
+  assert.match(director, /b\.recipe === "teleport"/);
+  assert.match(director, /Array\.isArray\(b\.forecast\)/);
+  assert.match(director, /Array\.isArray\(b\.punchcard\)/);
+  assert.match(director, /Array\.isArray\(b\.bingo\)/);
 });
 
 test("director template stays deterministic", () => {

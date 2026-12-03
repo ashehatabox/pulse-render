@@ -23,11 +23,13 @@ export async function directorCutouts(full, workDir, deps = {}) {
   const sizes = {};
   const failed = new Set();
   const bases = {};
+  const boxes = {};
+  const lifts = {};
   let first = null;
   const beats = [];
   for (const b of full.data?.beats ?? []) {
     // A 2.5D lift: the product cut out of its own photo, whole frame, edges allowed.
-    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout" || b.recipe === "liftoff" || b.recipe === "motif" || b.recipe === "sundial" || b.recipe === "gridline" || b.transition === "subject") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
+    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout" || b.recipe === "liftoff" || b.recipe === "motif" || b.recipe === "sundial" || b.recipe === "gridline" || b.recipe === "contour" || b.recipe === "teleport" || b.transition === "subject") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
       const cid = `lift_${b.media}`.slice(0, 80);
       const rel = `assets/media/${cid}.png`;
       try {
@@ -38,9 +40,14 @@ export async function directorCutouts(full, workDir, deps = {}) {
           files[cid] = rel;
           media.push({ id: cid, kind: "image", name: "lift" });
           if (Number.isFinite(Number(res.cx)) && Number.isFinite(Number(res.bottom))) bases[cid] = [Number(res.cx), Number(res.bottom)];
+          // The cut-out's own size, so the Director can lay the whole cut-out at cover size before the image has loaded.
+          if (Number(res.width) > 0 && Number(res.height) > 0) lifts[cid] = { liftW: Number(res.width), liftH: Number(res.height) };
+          const bx = [res.left, res.top, res.right, res.bottom].map(Number);
+          if (bx.every(Number.isFinite) && bx[2] > bx[0] && bx[3] > bx[1]) boxes[cid] = bx;
         }
         // shot.sundial pivots the product's shadow on the point it stands on (photo-relative).
-        beats.push({ ...b, cutout: cid, lift: true, ...(bases[cid] ? { cutBase: bases[cid] } : {}) });
+        // shot.contour and shot.teleport use the product's box [left, top, right, bottom] (photo-relative).
+        beats.push({ ...b, cutout: cid, lift: true, ...(bases[cid] ? { cutBase: bases[cid] } : {}), ...(boxes[cid] ? { cutBox: boxes[cid] } : {}), ...(lifts[cid] || {}) });
       } catch (e) {
         log(`No 2.5D lift for ${b.media} (${String(e.message || e).slice(0, 120)}); a drift instead.`);
         beats.push({ ...b, recipe: "drift" });
