@@ -255,6 +255,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /typeof b\.accordion === "string"/);
   assert.match(director, /typeof b\.beam === "string"/);
   assert.match(director, /b\.wreath/);
+  assert.match(director, /deco: \{/);
+  assert.match(director, /typeof b\.topper === "string"/);
+  assert.match(director, /Array\.isArray\(b\.leader\)/);
+  assert.match(director, /typeof b\.coupon === "string"/);
+  assert.match(director, /!b\.blower \|\|/);
 });
 
 test("director template stays deterministic", () => {
