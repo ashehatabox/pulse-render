@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 282,
+ "count": 287,
  "items": [
   {
    "id": "shot.macro",
@@ -8450,6 +8450,160 @@
     "polish": 8,
     "readability": 8,
     "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.silhouette",
+   "name": "Guess-the-bake silhouette reveal",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "silhouette"
+   },
+   "safe": "b.recipe = \"silhouette\" on a photo beat ≥ 3.6 s (not the first beat) with a product that stands clear of its background (the worker cuts it out and reports its box as b.cutBox; without a cut-out it is a drift). Pair it with a question headline in the owner's words (\"Guess the bake?\"). The beat opens on a warm backdrop in the brand's accent (a soft light behind where the product stands, darker towards the edges) with the product's exact shape as a flat silhouette in the deep ground colour and a soft floor shadow under it; the shape breathes very slightly (to 103%). ~0.95 s in the colour floods into the shape from its middle outwards (0.6 s power2.inOut) with a short lift of the light, the shape easing back to its true size; then the backdrop dissolves away (0.5 s) and the real photo is there round the product, pushing slowly. It skips the skewed brand wipe. Best on a product with a clear outline (loaves, cakes, a jar).",
+   "source": "\"Guess what's in the oven\" / guess-the-product silhouette reveals in food and small-shop Reels (a dark shape first, then the real thing) — idea only, recreated with the client's own photo and the brand's colours. Code is our own (a flat colour div with a static CSS mask of the cut-out, a growing circle clip on the real cut-out from one proxy, a cross-fade to the photo).",
+   "differsFrom": "shot.sunrise — sunrise raises the product's cut-out from behind a horizon under a dawn sky; silhouette holds the product still in its place as a flat dark shape on an accent backdrop and floods its colour in from the middle (unlike shot.liftoff's product-shaped hole, shot.backlight's halo behind the real product or shot.negative's film-negative grade).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.comet",
+   "name": "Light trail round the product",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "comet"
+   },
+   "safe": "b.recipe = \"comet\" on a photo beat ≥ 3.4 s with a product that stands clear of its background (the worker cuts it out and reports its box as b.cutBox, which centres the ring; without a cut-out it is a drift). The photo dissolves in and pushes slowly; ~0.3 s in a small bright comet — a warm-white head with a tapering accent tail and a soft glow — runs twice round the product on a flat, slightly tilted ellipse (2.4 s, power1.inOut), passing behind the product across the top (its own cut-out covers that half) and in front of it across the bottom; as it finishes it leaves a fine ring round the product that stays faintly while the shot holds. The trail thins out over the headline zone and the caption band. Best on square/wide frames or a product with room round it.",
+   "source": "The glowing light-ring / light-trail product shots in current Reels ads and CapCut light-trail effects (a streak of light orbiting a product) — idea only, our own drawing in the brand's accent with the client's own photo. Code is our own (one SVG path round the ellipse three times with stacked stroke-dash tails, a head placed by arc length, two clip halves behind and in front of the cut-out).",
+   "differsFrom": "shot.gridline — gridline sends straight graphic lines behind the product; comet runs a glowing light trail round it on an ellipse that passes behind it at the top and in front of it at the bottom, then leaves a faint ring (unlike shot.rosette's drawn badge opening behind it, shot.contour's product-shaped rings or overlay.trace's light running round the frame's border).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "transition.bite",
+   "name": "Three bites",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "bite"
+   },
+   "safe": "b.transition = \"bite\" on a photo or clip beat with a picture before it (any shot); best for food. Over the last ~0.8 s before the beat three bite marks snap out of the old picture one after another (≈ 0.26 s apart, each 0.14 s power4.out): a round bite with a scalloped row of seven tooth marks along its edge — the first from one side, the second from the other, the third a big one that takes most of the frame — each with a thin toasted crust edge in a deep tint of the accent, and the new picture shows through the bitten area; a last gulp from the middle clears what is left on the beat. At most twice a video.",
+   "source": "The take-a-bite cut in food Reels (a bite into the food carries the cut to the next shot; food transition templates such as https://www.capcut.com/explore/food-transition) — idea only, our own drawing. Code is our own (CSS clip-path path() built from unions of circles, a slightly larger copy in the crust colour under it).",
+   "differsFrom": "transition.burn — burn spreads one irregular glowing hole from a point inside the frame; bite takes three discrete round bites with scalloped tooth marks in from the frame's edges on a quick rhythm, with a toasted crust edge (unlike transition.circle's clean circle wipe or transition.disintegrate's grains blowing away).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.recipecard",
+   "name": "Handwritten recipe card",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "recipecard": [
+     "<title>",
+     "<line>",
+     "<line>"
+    ]
+   },
+   "safe": "b.recipecard = \"<title>\" or [\"<title>\", \"<line>\", …] — the owner's own title (≤ 24 characters) and up to 3 short lines (≤ 28 characters each; 2 on square/wide), e.g. [\"Grandma's cookies\", \"Brown butter\", \"Every Friday\"]; on a photo beat; needs ≈ 0.6 s + the writing (≈ 0.03 s a character, 0.1 s between rows) + max(1.2 s, reading less half the writing) before the shot leaves (≈ 4.6 s for a title and two short lines before a dissolve). A cream index card with an accent rule under the title and faint ruled lines slides up into place with a small tilt (0.6 s power3.out), a strip of accent tape at its top; the title (heading font, italic, deep accent) and each line (body font, italic) write themselves in left to right; it sits still while read and drops away (0.3 s ease-in). Portrait: 84% wide, top at 29% under a headline (24% without); square/wide: 58%, top at 43% (33%; best without a headline on square). One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Family recipe cards in holiday baking Reels — young cooks sharing grandma's handwritten recipe box (AP, Oct 27 2025: https://twt-assets.washtimes.com/news/2025/oct/27/young-cooks-tiktok-videos-win-grandmas-dusty-old-recipe-box) — idea only, our own card in the brand's colours with only the owner's words, no recipe or numbers of its own. Code is our own (one SVG card, a clip rect per row whose width grows from a proxy, textLength to fit long rows).",
+   "differsFrom": "text.receipt — receipt prints lines out of a slot on a torn thermal strip; recipecard slides a ruled index card into place and writes a title and lines in by hand, one row after another (unlike text.leader's dot-leader menu rows, text.checklist's ticks or text.nametag's slapped badge).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.breadtag",
+   "name": "Bread-bag clip tag",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "breadtag": [
+     "<line>",
+     "<line>"
+    ]
+   },
+   "safe": "b.breadtag = \"<word>\" or [\"<line>\", \"<line>\"] — one or two of the owner's own short lines (≤ 12 characters each, shown in capitals: \"Fresh\", [\"Baked\", \"Friday\"]); never a date or number unless the owner gives it; on a photo beat; needs ≈ 1.1 s + 0.32 s a line + max(1.1 s, reading) before the shot leaves (≈ 2.9 s for two words before a dissolve). The little plastic clip that closes a bread bag, in the brand's accent: a rounded square with a V-shaped slot cut in from its top edge into a round hole (real see-through cut-outs), a dark rim and a plastic sheen. It slides in from the side turning (0.5 s power3.out), snaps shut as it lands (a quick squeeze), the words print onto it line by line like a bag printer's ink (0.24 s a line), it wobbles very slightly while read and slides back out (0.3 s ease-in). Portrait: 34% wide at 68% across, top at 30% under a headline (25% without); square/wide: 24% wide at 64%, top at 47% (36%). One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "The plastic bread-bag clip (bread tag) of every bakery loaf, used as a playful label in bakery Reels and packaging posts (run 49 seasonal / bakery formats) — idea only, our own drawing with the owner's own words; no maker's design. Code is our own (an SVG mask for the slot and hole, a clip rect sweeping each printed line in, a progress-phased wobble).",
+   "differsFrom": "text.nametag — nametag slaps a flat peel-and-stick badge on and writes a line in; breadtag slides in a small plastic clip with a slot and hole cut through it that snaps shut and gets the words printed on it (unlike text.gifttag's paper tag swinging on a string or overlay.tag's flat corner chip).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
     "originality": 8,
     "trend": 8
    },
