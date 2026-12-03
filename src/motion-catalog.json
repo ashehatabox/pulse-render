@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 307,
+ "count": 312,
  "items": [
   {
    "id": "shot.macro",
@@ -9227,6 +9227,182 @@
     "readability": 9,
     "brand": 9,
     "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.stats",
+   "name": "Activity recap stats card",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "stats": [
+     "<title>",
+     [
+      "<label>",
+      "<value>"
+     ],
+     [
+      "<label>",
+      "<value>"
+     ]
+    ]
+   },
+   "safe": "b.stats = [\"<title>\", [\"<label>\", \"<value>\"], …] (title 2–22 characters, 2–3 pairs, labels 2–10 characters, values 1–8, the owner's own words and figures: [\"Saturday bake\", [\"Loaves\", \"48\"], [\"Proof\", \"36 h\"]]) on a photo beat; needs ≈ 1.3 s + 0.16 s a stat + max(1.2 s, reading of the whole card − 0.6 s) before the shot leaves (≈ 3.9 s for a two-word title and two stats, ≈ 5 s for three stats of two words each, before a dissolve). A dark activity card in the brand's ground (fine ink rim) rises in (0.5 s expo.out) with an accent dot and the owner's title in the heading font; a route line draws itself across the card's map strip (accent over a dark under-stroke, a cream start dot and a pen dot riding the end, 0.8 s); then the stats pop into their tiles one by one (value in the heading font, label in small spaced capitals; 0.4 s back.out). Holds while read, sinks away (0.3 s ease-in). Centred at 50% height on portrait (59% square/wide), 84% of the width (62%). Values and labels only from the plan — no numbers, distances or times of its own. One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: the 'Strava stats' Reels trend (Dec 2 2026: a workout-recap layout whose running numbers are swapped for work numbers, a title styled like a workout name; ramd.am Instagram trends, https://www.ramd.am/blog/trends-instagram) (run 54) — idea only. Our own card, our own fixed route wiggle (SVG stroke-dashoffset + a pen dot from getPointAtLength); no app's logo, layout, map or icons.",
+   "differsFrom": "text.forecast — forecast is a weather-app card with a sky icon and one line; stats is an activity recap with a route line drawing across a map strip and two or three owner figures popping into tiles (unlike text.post's feed card, overlay.loading's progress bar or text.punchcard's holes).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.goldstar",
+   "name": "Gold star chart",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "goldstar": [
+     "<item>",
+     "<item>",
+     "<item>"
+    ]
+   },
+   "safe": "b.goldstar = [\"<item>\", …] (3–5 items on portrait, 3–4 on square/wide, each 2–12 characters, the owner's own words), optional b.goldTitle (2–24 characters, the owner's); needs ≈ 1.3 s + 0.32 s a star after the first + max(1.2 s, reading of title and items − 0.32 s a star after the first) before the shot leaves (≈ 4.7 s for a three-word title and three two-word items, ≈ 4.4 s for five items without a title, ≈ 5.2 s for a title and four items on square, before a dissolve). The title comes up on a soft dark band; then gold stars made from the brand's accent (a lighter top, the accent, a darker rim, a gloss streak) are stuck on one by one like reward stickers — each drops in large and tilted and presses flat (0.38 s back.out, settling at its own small fixed tilt), a glint twinkles on its tip and the item comes up on a small cream label under it. One row of three or four (2 + 2 or 3 + 2 on portrait). Holds while read, fades (0.3 s ease-in). Between 36% and 66% height on portrait (46–72% square/wide). No numbers or grades of its own. One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: the 'Gold Star Behavior' Reels/carousel trend (Aug 24 2026: a photo with a title, a subtitle and three to six gold star graphics, each with a habit under it; ramd.am Instagram trends August 2026, https://www.ramd.am/blog/trends-instagram-aug-2026) (run 54) — idea only. Our own SVG stars in the brand's accent, our own labels and timing.",
+   "differsFrom": "text.badge — badge spins one round seal with a line; goldstar sticks several reward stars on one by one, each pressing flat with a glint and naming one of the owner's habits (unlike overlay.sparkle's twinkling stars on a detail, text.punchcard's punched holes or text.bingo's marked grid).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.pie",
+   "name": "Pie chart of words",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "pie": [
+     "<slice>",
+     "<slice>",
+     "<slice>"
+    ]
+   },
+   "safe": "b.pie = [\"<slice>\", …] (2–4 slices, each 2–14 characters, the owner's own words, the biggest share first), optional b.pieTitle (2–24 characters); needs ≈ 1.1 s + 0.5 s a slice + max(1.2 s, reading of title and slices − 0.5 s a slice after the first) before the shot leaves (≈ 4.6 s for three short slices without a title, ≈ 4.9 s with a four-word title, before a dissolve). A round chart with a cream rim rises in on the left (0.4 s back.out); its slices sweep in clockwise one after another (0.45 s each), each in its own shade of the brand (accent, deep accent, cream-accent, ground tint), while a legend row with the slice's colour chip and the owner's word slides in on the right; then the biggest slice eases out of the pie a little and its chip pulses. Slice sizes follow the order (a half / a third / a fifth …) and show no percentages. Title (heading font, ink, a dark rim) above. Centred at 52% height on portrait (60% square/wide). One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: the 'pie chart of…' meme of Reels and carousels (\"what's in our croissant\", \"how I spend my morning\"; a long-running text-led format) (run 54) — idea only. Our own SVG chart (each slice a dashed thick stroke grown from a proxy), HTML legend; no one's layout or text.",
+   "differsFrom": "template.ranking — ranking orders items as a countdown of shots; pie shares one picture between the owner's words as slices of a round chart that sweep in with a legend (unlike text.venn's overlap, text.balance's scale, text.poll's pick or the clock transition's pie-shaped wipe).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.flowchart",
+   "name": "Every-road flowchart",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "flowchart": [
+     "<question>",
+     "<answer>"
+    ]
+   },
+   "safe": "b.flowchart = [\"<question>\", \"<answer>\"] (question 4–28 characters, answer 2–16, the owner's own words), optional b.flowWays = [\"<left>\", \"<right>\"] (each 1–8 characters, default \"No\" / \"Yes\"); needs ≈ 2 s + max(1.2 s, reading of question and answer − 0.5 s) before the shot leaves (≈ 4.3 s for a five-word question and a one-word answer before a dissolve). The question pops in on a wide decision diamond (the brand's ground, a fine ink rim; 0.45 s back.out); two lines draw out of its left and right points at once (ink over a dark under-stroke, 0.75 s), each labelled on a small pill, turn inward and meet in the middle; an arrowhead lands and the answer pops in on an accent box with a flash (0.42 s back.out) — either way, the same answer. Holds while read, fades (0.3 s ease-in). Between 35% and 68% height on portrait (46–73% square/wide). Words only from the plan, no numbers. One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: the 'every road leads to…' flowchart meme of Reels and carousels (a yes/no decision chart whose branches all end on the same answer) (run 54) — idea only. Our own SVG diamond and lines (stroke-dashoffset from a proxy), HTML labels.",
+   "differsFrom": "text.ask — ask poses a question in a speech bubble and answers it; flowchart draws a decision diamond whose two branches both run into the same answer box (unlike text.timeline's linear steps, text.poll's two options side by side or overlay.arrow's single doodle).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.iceberg",
+   "name": "Iceberg layers",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "iceberg": [
+     "<the tip>",
+     "<deeper>",
+     "<deeper>"
+    ]
+   },
+   "safe": "b.iceberg = [\"<the tip>\", \"<deeper>\", …] (3–4 layers on portrait, 3 on square/wide, each 2–20 characters, the owner's own words from what everyone sees down to what only the baker knows); needs ≈ 1.2 s + 0.5 s a layer below the tip + max(1.2 s, reading of all layers − 0.5 s a layer after the second) before the shot leaves (≈ 4.7 s for three layers of eight words, ≈ 5.7 s for four layers of twelve words, before a dissolve). A fine ink waterline draws across the frame and the water under it darkens (the brand's ground, deeper further down); a small cream ice tip rises out of the water (0.5 s expo.out) with the first word popping on an accent pill above it; below, the berg's body shows faintly and fills in band by band downward — each band a deeper ice tone — while its word slides in (0.4 s, 0.5 s apart). A soft light glides once along the waterline. Holds while read, fades (0.3 s ease-in). Waterline at 46% height on portrait (52% square/wide), the berg to 72% (73%). Words only from the plan, no numbers. One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: the iceberg meme of Reels and carousels (\"the bakery iceberg\": what everyone sees on top, the deep cuts underwater) (run 54) — idea only. Our own SVG berg (a clipPath body with band fills), HTML words; no one's drawing or text.",
+   "differsFrom": "text.timeline — timeline grows a spine through steps in time; iceberg splits the owner's words above and below a waterline and fills a berg's body band by band from what everyone sees to what only the baker knows (unlike text.linedrop's dropping lines, shot.sunrise's horizon rise or text.leader's dotted rows).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
     "trend": 8
    },
    "added": "2026-12-03"

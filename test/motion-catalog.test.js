@@ -305,6 +305,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /!Array\.isArray\(b\.linedrop\)/);
   assert.match(director, /data\.thread === true/);
   assert.match(director, /b\.recipe === "steady"/);
+  assert.match(director, /!Array\.isArray\(b\.stats\)/);
+  assert.match(director, /!Array\.isArray\(b\.goldstar\)/);
+  assert.match(director, /!Array\.isArray\(b\.pie\)/);
+  assert.match(director, /!Array\.isArray\(b\.flowchart\)/);
+  assert.match(director, /!Array\.isArray\(b\.iceberg\)/);
 });
 
 test("director template stays deterministic", () => {
