@@ -300,6 +300,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.link === undefined/);
   assert.match(director, /b\.thought === undefined/);
   assert.match(director, /b\.bell === undefined/);
+  assert.match(director, /!Array\.isArray\(b\.venn\)/);
+  assert.match(director, /!Array\.isArray\(b\.timeline\)/);
+  assert.match(director, /!Array\.isArray\(b\.linedrop\)/);
+  assert.match(director, /data\.thread === true/);
+  assert.match(director, /b\.recipe === "steady"/);
 });
 
 test("director template stays deterministic", () => {
