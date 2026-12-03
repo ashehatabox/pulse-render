@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 297,
+ "count": 302,
  "items": [
   {
    "id": "shot.macro",
@@ -8597,7 +8597,7 @@
      "<line>"
     ]
    },
-   "safe": "b.breadtag = \"<word>\" or [\"<line>\", \"<line>\"] — one or two of the owner's own short lines (≤ 12 characters each, shown in capitals: \"Fresh\", [\"Baked\", \"Friday\"]); never a date or number unless the owner gives it; on a photo beat; needs ≈ 1.1 s + 0.32 s a line + max(1.1 s, reading) before the shot leaves (≈ 2.9 s for two words before a dissolve). The little plastic clip that closes a bread bag, in the brand's accent: a rounded square with a V-shaped slot cut in from its top edge into a round hole (real see-through cut-outs), a dark rim and a plastic sheen. It slides in from the side turning (0.5 s power3.out), snaps shut as it lands (a quick squeeze), the words print onto it line by line like a bag printer's ink (0.24 s a line), it wobbles very slightly while read and slides back out (0.3 s ease-in). Portrait: 34% wide at 68% across, top at 30% under a headline (25% without); square/wide: 24% wide at 64%, top at 47% (36%). One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "safe": "b.breadtag = \"<word>\" or [\"<line>\", \"<line>\"] — one or two of the owner's own short lines (≤ 12 characters each, shown in capitals: \"Fresh\", [\"Baked\", \"Friday\"]); never a date or number unless the owner gives it; on a photo beat; needs ≈ 1.1 s + 0.32 s a line + max(1.1 s, reading) before the shot leaves (≈ 3.7 s for two words, ≈ 3.4 s for one, before a dissolve; corrected in audit 13). The little plastic clip that closes a bread bag, in the brand's accent: a rounded square with a V-shaped slot cut in from its top edge into a round hole (real see-through cut-outs), a dark rim and a plastic sheen. It slides in from the side turning (0.5 s power3.out), snaps shut as it lands (a quick squeeze), the words print onto it line by line like a bag printer's ink (0.24 s a line), it wobbles very slightly while read and slides back out (0.3 s ease-in). Portrait: 34% wide at 68% across, top at 30% under a headline (25% without); square/wide: 24% wide at 64%, top at 47% (36%). One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
    "source": "The plastic bread-bag clip (bread tag) of every bakery loaf, used as a playful label in bakery Reels and packaging posts (run 49 seasonal / bakery formats) — idea only, our own drawing with the owner's own words; no maker's design. Code is our own (an SVG mask for the slot and hole, a clip rect sweeping each printed line in, a progress-phased wobble).",
    "differsFrom": "text.nametag — nametag slaps a flat peel-and-stick badge on and writes a line in; breadtag slides in a small plastic clip with a slot and hole cut through it that snaps shut and gets the words printed on it (unlike text.gifttag's paper tag swinging on a string or overlay.tag's flat corner chip).",
    "scores": {
@@ -8914,6 +8914,157 @@
     "polish": 8,
     "readability": 9,
     "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "template.colorwalk",
+   "name": "Colour walk (swatch chip + quick finds)",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "pattern": "colorwalk",
+    "walk": "<the owner's colour word>"
+   },
+   "safe": "data.pattern = \"colorwalk\", data.walk = \"<colour word>\" (2–12 characters, the owner's own: \"Golden\", \"Cinnamon\"), optional data.walkLabel (≤ 18 characters, default \"Today's colour\") and data.walkColor (#rrggbb, default the brand's accent); 3+ photo beats, the first ≥ 2.6 s (the opener needs ≈ 0.8 s + 1.2 s mid-frame + 0.55 s before the second picture), the rest short (1.2–2 s) of things in that colour. On the first picture a big round swatch of the colour pops in mid-frame (0.5 s back.out) with a cream ring, the label above and the colour word under it on a soft dark patch; ~0.55 s before the second picture the words fade and the swatch flies into a small chip at the top left (0.5 s power3.inOut) that stays for the whole video beside the word. Every later picture cuts in hard on its beat (no brand wipes) and the chip's dot answers with a pulse (1.35×) and a ring running out from it (0.5 s). Headlines move down under the chip (has-time). Not with the time chip, the loading bar, a routine bar or story films.",
+   "source": "Trend: the 'colour walk' Reels format (\"Let's go on a color walk — today's color is …\", 8–12 clips of matching objects under 2 s each, ambient track, no narration; Vaizle's Instagram Reel trends, featured format Aug 2026, https://insights.vaizle.com/instagram-reel-trends/) (run 52) — idea only. Our own swatch, chip and cut rhythm in the brand's colours; the colour word is the owner's.",
+   "differsFrom": "template.twist — twist mutes a calm first beat and slams the colour back in with punch-in cuts; colorwalk opens on a colour swatch that flies into a persistent colour chip, and each plain hard cut is answered by the chip's pulse and ring (unlike overlay.series' part label, template.stories' progress bars or overlay.loading's battery bar, it names one colour the shots share).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.bell",
+   "name": "Service bell ding",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "bell": "<the owner's line>"
+   },
+   "safe": "b.bell = \"<line>\" (3–28 characters, the owner's own: \"Order's up\", \"Fresh batch ready\") on a photo beat; needs ≈ 1.05 s + max(1.1 s, reading) before the shot leaves (≈ 3.1 s for three words before a dissolve). The brass service bell of a bakery counter as a sticker: a domed bell in the brand's accent (a gold gradient, a white highlight, a dark rim) on a dark base plate with its plunger on top, at the left of a soft dark band, the owner's line in the heading font (ink with a dark rim) beside it. The bell pops in (0.4 s back.out); ~0.45 s later the plunger is struck (down 0.06 s, back 0.3 s back.out), the dome gives a short damped shiver (≤ 3°), three sound arcs ring out above it one after another (stroke drawn, then faded) and the line rises in beside it (0.45 s expo.out); a softer second ring follows 0.5 s later. It holds while read and fades (0.3 s). At 60% height on portrait (64% square/wide), the band ≤ 86% of the width (66%). Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Queue (text: bakery objects) — the service bell on a bakery or café counter, rung when an order or a batch is ready (run 52; it replaced overlay.drizzle, dropped in review). Code is our own (SVG bell with a gradient dome, the shiver set as a transform attribute from a proxy, sound arcs drawn by stroke-dashoffset).",
+   "differsFrom": "overlay.notify — notify slides a phone banner down with a line; bell rings a drawn counter bell whose sound arcs announce the owner's line beside it (unlike text.typewriter's typing, overlay.like's tap heart or text.fortune's message pulled from an object).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.tentcard",
+   "name": "Counter tent card",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "tentcard": [
+     "<item>",
+     "<line>"
+    ]
+   },
+   "safe": "b.tentcard = \"<item>\" or [\"<item>\", \"<line>\"] (item 2–16 characters, line ≤ 22 characters, the owner's own: [\"Seeded rye\", \"Baked this morning\"]) on a photo beat; needs ≈ 0.8 s + max(1.1 s, reading) before the shot leaves (≈ 3.3 s for two words and a three-word line before a dissolve, ≈ 2.9 s for an item alone). A folded cream tent card (the brand's ink) stands at the lower left of the photo: the back panel's top edge shows above the fold, the item in the heading font (deep ground colour) over a short accent rule, the line in the body font, italic, a soft contact shadow under its foot. It stands up from its foot (scaleY with the skew of a card being unfolded, 0.6 s back.out), settles with a tiny damped rock (≤ 1.2°), holds while read and folds back down (0.3 s ease-in). Portrait: 50% of the width from 7% across, foot at 66%; square/wide: 36% from 6%, foot at 68%. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Queue (text: bakery objects) — the folded tent cards that name each tray in a bakery case (run 52). Code is our own (HTML card, scaleY/skew stand-up from its foot, a damped rock from a proxy).",
+   "differsFrom": "text.topper — topper plants the owner's word on sticks in the product; tentcard stands a folded name card on the counter beside it, rising from its foot (unlike text.gifttag's tag on a string, text.nametag's stick-on badge, text.leader's dotted menu rows or text.recipecard's index card).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.link",
+   "name": "Link sticker with a tap",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "link": "<the owner's label>"
+   },
+   "safe": "b.link = \"<label>\" (3–26 characters, the owner's own words: \"Order for Saturday\", \"See this week's bakes\") on a photo beat; needs ≈ 1.2 s + max(1 s, reading − 0.3 s) before the shot leaves (≈ 3.2 s for three or four words before a dissolve). A rounded pill in the brand's ink with a soft shadow: a round accent badge holding a two-loop chain icon, the label in the body font, bold, and a small arrow at the end. It pops in from 0.6 (0.45 s back.out) while the chain's loops draw (0.45 s); ~0.7 s in a tap lands on it — the pill presses in (0.94, 0.1 s) and springs back (0.4 s back.out), a soft ring runs out from the tap point inside the pill and the arrow nudges forward. It holds and drops away (0.3 s). Centred at 61% height on portrait (64% square/wide), ≤ 84% of the width (64%). No app's logo and no address of its own. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: links inside Reels — Instagram's Edits added in-video links for creators (Jan 2026, https://www.socialmediatoday.com/news/edits-gets-ig-links-weekly-ideas-and-new-video-effects-features/809644/) and link stickers became the everyday 'tap here' CTA (run 52) — idea only. Our own pill, icon and tap in the brand's colours; no platform UI.",
+   "differsFrom": "text.chips — chips set the owner's words as passive pills in a row; link is one call-to-action pill with a chain icon that gets tapped (press, ring, arrow nudge) (unlike text.poll's two-option pick, overlay.like's heart burst or text.post's feed card).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.thought",
+   "name": "Thought bubble from the product",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "thought": "<the owner's line>"
+   },
+   "safe": "b.thought = \"<line>\" (4–40 characters, ≤ 8 words, the owner's own: \"Is it Saturday yet?\", \"Pick me\") on a photo beat; needs ≈ 1.05 s + max(1.1 s, reading) before the shot leaves (≈ 3.3 s for four words before a dissolve). Three small cream dots rise one after another from the product (the focus point, or the top of its cut-out box when the worker reports one) to a puffy thought cloud that puffs out lobe by lobe (0.03 s apart, back.out) with a fine dark outline round the whole cloud; the line comes up inside it in the body font, italic (one or two balanced lines). The cloud floats very gently (≤ 0.6 units) while read, then cloud and dots shrink away (0.3 s). The cloud sits up and to the side of the product, its middle at 38% height on portrait (44% square/wide), clear of the headline zone and the edges. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "The 'POV: what the loaf is thinking' Reels (the product given an inner voice) and the comic thought bubble (run 52) — idea only. Our own SVG cloud (lobes drawn outline-under-fill so only the outer edge shows) and seeded lobe sizes.",
+   "differsFrom": "text.ask — ask shows a viewer's question as a speech bubble with a tail and stamps an answer; thought gives the product its own thought in a puffy cloud reached by rising dots (unlike text.chat's message bubbles, text.post's feed card or overlay.callout's pointer label).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
     "originality": 8
    },
    "added": "2026-12-03"
