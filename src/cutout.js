@@ -22,11 +22,12 @@ export async function directorCutouts(full, workDir, deps = {}) {
   const made = {};
   const sizes = {};
   const failed = new Set();
+  const bases = {};
   let first = null;
   const beats = [];
   for (const b of full.data?.beats ?? []) {
     // A 2.5D lift: the product cut out of its own photo, whole frame, edges allowed.
-    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout" || b.recipe === "liftoff" || b.recipe === "motif" || b.transition === "subject") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
+    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout" || b.recipe === "liftoff" || b.recipe === "motif" || b.recipe === "sundial" || b.recipe === "gridline" || b.transition === "subject") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
       const cid = `lift_${b.media}`.slice(0, 80);
       const rel = `assets/media/${cid}.png`;
       try {
@@ -36,8 +37,10 @@ export async function directorCutouts(full, workDir, deps = {}) {
           if (!res.ok || res.cover > 0.75 || res.cover < 0.02) throw new Error(res.error || "no clear subject");
           files[cid] = rel;
           media.push({ id: cid, kind: "image", name: "lift" });
+          if (Number.isFinite(Number(res.cx)) && Number.isFinite(Number(res.bottom))) bases[cid] = [Number(res.cx), Number(res.bottom)];
         }
-        beats.push({ ...b, cutout: cid, lift: true });
+        // shot.sundial pivots the product's shadow on the point it stands on (photo-relative).
+        beats.push({ ...b, cutout: cid, lift: true, ...(bases[cid] ? { cutBase: bases[cid] } : {}) });
       } catch (e) {
         log(`No 2.5D lift for ${b.media} (${String(e.message || e).slice(0, 120)}); a drift instead.`);
         beats.push({ ...b, recipe: "drift" });

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 267,
+ "count": 272,
  "items": [
   {
    "id": "shot.macro",
@@ -7987,6 +7987,161 @@
    "differsFrom": "transition.zoom-through — zoom-through rushes the old picture at the camera; subject flies the new photo's product (its cut-out) in over the old picture first, then opens the rest of the new photo round it in a circle from the product (unlike transition.circle's plain circle wipe, transition.whip's whole-picture swing or transition.bounce's drop).",
    "scores": {
     "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.sundial",
+   "name": "Sundial shadow (the day passing)",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "sundial"
+   },
+   "safe": "b.recipe = \"sundial\" on a photo beat ≥ 3.2 s with a product that stands clear of its background (the worker cuts it out of the photo and reports the point it stands on as b.cutBase; without a cut-out it is a drift). The photo dissolves in and pushes slowly; ~0.45 s in (0.4 s on the first beat) the product's own shadow appears on the surface behind it — its cut-out turned black, softened (blur 0.8 unit), flattened and set in multiply at 50% — pivoting on the point it stands on, and swings across like a sundial's (skew −58° → 58°, sine.inOut over the rest of the shot), long at both ends and short at noon; a soft band of warm light slides across the frame the other way and the picture warms from a cool morning wash to a golden afternoon one (two soft-light washes cross-faded). The product stays on top (its cut-out laid exactly over the photo). ~0.4 s before the shot leaves the shadow and light fade (0.35 s ease-in). A headline can stay. One clear product with its base in the picture; not on footage.",
+   "source": "Golden-hour product 'shadow play' and sunlight time-lapse edits (the moving-shadow product Reels; parked idea from run 45, now with the worker's base point) — idea only, the client's own product photo. Code is our own (rembg cut-out from the worker, product_cutout.py now also reports the subject's lowest point, a black blurred copy of the cut-out skewed about it, GSAP).",
+   "differsFrom": "shot.dusk — dusk dims the whole picture into evening with a sky gradient and lit windows; sundial keeps the light on and swings the product's own cast shadow round the point it stands on from morning to afternoon (unlike shot.backlight's halo behind the product, overlay.shadows' window-light pattern or shot.reflect's mirrored copy).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.gridline",
+   "name": "Lines behind the product",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "gridline"
+   },
+   "safe": "b.recipe = \"gridline\" on a photo beat ≥ 3 s with a product that stands clear of its background (the worker cuts it out; without a cut-out it is a drift). The photo dissolves in and pushes; ~0.5 s in thin lines in the brand ink draw across the frame one after another (0.55 s power3.out, 0.12 s apart) — two upright and two across, all inside the band between the headline zone and the caption band (30–69% portrait, 46–69% square/wide) — then a thicker accent diagonal shoots through the product's middle within the same band (0.6 s expo.out, −52° portrait, −36° square/wide); every line runs behind the product (its cut-out sits on top), so the product stands in front of the drawing. ~0.45 s before the shot leaves the lines retract the way they came (0.3 s ease-in, staggered). The product's middle comes from the focus point. Reads best when some background shows round the product (a product filling the whole band hides most lines). A headline can stay.",
+   "source": "Picsart's 'grid line edit' trend (https://picsart.com/blog/grid-line-edit-trend/, Aug 2026: thin lines across a photo, one passing behind the subject's cut-out) — recreated as a motion piece in brand colours with the client's product (run 46). Code is our own (rembg cut-out from the worker over GSAP scaleX lines).",
+   "differsFrom": "shot.behind — behind sets one word between the room and the subject; gridline draws a set of thin brand lines and an accent diagonal across the whole frame that all pass behind the product (unlike style.tech's fixed grid and crosshairs over everything, overlay.measure's dimension line or overlay.callout's pointer).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "transition.shred",
+   "name": "Shredder drop",
+   "kind": "transition",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "shred"
+   },
+   "safe": "b.transition = \"shred\" on a photo beat (not the first) whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, catalog/story cuts); otherwise the normal cut. Over ~0.9 s before the beat the old picture is cut into upright strips (9 portrait, 11 square, 14 wide) that part a little (0.6 unit apart, 0.22 s, thin slits of the new picture show), then drop out of the frame one after another in a fixed scattered order (seeded by the beat; 0.38 s spread), each tipping 1.5–3.5° as it falls (power2.in, all gone on the beat), each with a soft shadow (the top/bottom shade stays over them). The new picture is already there underneath and settles (scale 1.05 → 1, 0.8 s). No brand wipe on that cut. At most twice a video.",
+   "source": "Paper / shredded transitions in CapCut's paper transition packs (https://pippit.capcut.com/templates/paper-cut-transition, paper-cut and torn-paper transition templates; run 46) — idea only. Code is our own (copies of the old picture clipped to columns that follow its drift through a proxy tween; GSAP).",
+   "differsFrom": "transition.melt — melt drips the old picture down in uneven liquid columns (a displacement); shred cuts it into crisp paper strips that part and fall away one by one with shadows (unlike transition.blinds' slats turning open in place, transition.glitch's sideways slices or transition.crumple's paper ball).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.nametag",
+   "name": "Peel-and-stick name badge",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "nametag": [
+     "<band>",
+     "<line>"
+    ]
+   },
+   "safe": "b.nametag = [\"<band>\", \"<line>\"] (band ≤ 14 characters, shown in capitals on the accent band — the owner's word, e.g. \"Hello\"; line 2–22 characters, ≤ 4 words, the owner's own words: \"December bakes\") or just \"<line>\" (a plain accent band), on a photo beat; ≈ 2.2 s before a dissolve and ≈ 1.5 s + reading (band and line) (≈ 3.6 s for three words). A peel-and-stick name badge in the brand's colours — a cream card with rounded corners, an accent band at the top with the band word, a ruled line and an accent hem — is slapped onto the photo from a bigger, tilted pose (scale 1.28 → 1, −11° → −4°, 0.4 s power3.out) with a small squash, its bottom-right corner still curled up as a dog-ear that presses flat (0.35 s); the line is written onto the panel left to right (0.6 s, heading font, italic, dark). Held to be read, the corner peels up again (0.25 s) and the badge is pulled off up and away (0.3 s ease-in). Centred at 47% portrait under a headline (42% without), 60% square/wide (50% without). Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "The 'Hello December' templates in CapCut's December collection (https://www.capcut.com/template/calendar/december, run 46) — idea only: a greeting on a name badge. Our own drawing in the brand's colours, no maker's design, the owner's own words; no numbers of its own. Code is our own (one SVG: a clipPath and a flap path for the dog-ear set from one proxy, a clip rect writing the line in).",
+   "differsFrom": "text.cassette — cassette writes the line onto a tape's label with turning reels; nametag slaps a peel-and-stick badge onto the photo whose curled corner presses flat and peels up again as it is pulled off (unlike text.gifttag's tag swinging on a string, text.badge's spinning round badge or text.coupon's card cut out with scissors).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.shuffle",
+   "name": "Letter shuffle (one word into another)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "shuffle": [
+     "<word>",
+     "<word>"
+    ]
+   },
+   "safe": "b.shuffle = [\"<word>\", \"<word>\"] (two of the owner's words, 2–10 characters each, different: \"Baked\" → \"Bread\", \"Flour\" → \"Loaf\") on a photo beat of ≈ 0.95 s + reading(first) + 1.25 s + reading(second) + 0.65 s before a dissolve (≈ 4.9 s for two single words; more for longer travel). The first word rises in letter by letter (0.6 s expo.out, 0.05 s apart) in big spaced capitals (heading font, bold, even cells) on a soft dark band under the middle of the frame (59% portrait, 61% square/wide; a headline can stay) and holds to be read; then every letter the two words share travels to its place in the second word along a small arc (up and down by turns, 0.75 s power2.inOut, 0.05 s apart), the letters the second word doesn't need drop out and fade (0.35 s ease-in) and the missing ones drop in from above (0.45 s back.out(1.4)). The second word holds to be read, then fades up and away (0.3 s ease-in). Works best when the words share letters. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "CodePen 'FLIP text' (Steve Gardner, picked in https://dev.to/alvaromontoro/10-cool-codepen-demos-may-2026-42ni: letters detach and reattach to turn one word into another) and the anagram word-swap Reels hooks — idea only (run 46). Code is our own (even letter cells, a nearest-match pairing, one proxy moving each letter's <g> on its own delay).",
+   "differsFrom": "text.morph — morph melts one whole word into another like liquid (a gooey blur); shuffle keeps every letter solid and moves the shared ones to their new places along arcs while the others drop out and in (unlike text.scramble's letters changing in place, text.slot's roll through words or text.roll's letters rolling in).",
+   "scores": {
+    "polish": 9,
     "readability": 9,
     "brand": 8,
     "originality": 8,

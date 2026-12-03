@@ -265,6 +265,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.recipe === "liftoff"/);
   assert.match(director, /b\.recipe === "motif"/);
   assert.match(director, /b\.transition === "subject"/);
+  assert.match(director, /b\.recipe === "sundial"/);
+  assert.match(director, /b\.recipe === "gridline"/);
+  assert.match(director, /b\.transition === "shred"/);
+  assert.match(director, /Array\.isArray\(b\.nametag\)/);
+  assert.match(director, /Array\.isArray\(b\.shuffle\)/);
 });
 
 test("director template stays deterministic", () => {
