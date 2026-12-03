@@ -3,13 +3,14 @@ name: Test and sample renders
 # To save GitHub Actions minutes (the free plan has 2,000 a month):
 # - Every push to a pull request runs only the quick tests (about a minute).
 # - The full run (end-to-end tests and the sample renders, 15-25 minutes) runs
-#   when a pull request is opened ready or marked "Ready for review", when the
-#   "render-samples" label is added, or by hand (Run workflow).
+#   only when asked for: add the "render-samples" label to the pull request, or
+#   start it by hand (Actions > Run workflow). Opening a pull request does not
+#   start it. Real customer videos use render.yml and are not affected.
 # - A new push cancels the run still going for the same branch.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 permissions:
@@ -41,11 +42,7 @@ jobs:
     # Full run only when asked for (see the top of this file).
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.draft == false && (
-        github.event.action == 'opened' ||
-        github.event.action == 'reopened' ||
-        github.event.action == 'ready_for_review' ||
-        (github.event.action == 'labeled' && github.event.label.name == 'render-samples')))
+      (github.event.action == 'labeled' && github.event.label.name == 'render-samples')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
