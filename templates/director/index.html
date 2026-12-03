@@ -1000,6 +1000,8 @@
       .steamfx .stmwisp { position: absolute; border-radius: 50%; }
       .pullfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       .pullfx .pline { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--head); font-weight: 700; }
+      /* Run 50: shot.jiggle + shot.drop (in the photo's layer), template.twist, text.glitter + text.bake (in #cards). */
+      .glitterfx, .bakefx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       /* Run 49: shot.silhouette + shot.comet (in the photo's layer), transition.bite, text.recipecard + text.breadtag (in #cards). */
       .silback, .silgrp, .cometfx { position: absolute; inset: 0; pointer-events: none; }
       .silshadow { position: absolute; pointer-events: none; border-radius: 50%; }
@@ -2361,6 +2363,7 @@
       // template.wishes: "Genie, I have 4 wishes" — a plain "before" beat, then 2-5 wish beats, each arriving through a
       // swirl of smoke that puffs into the new picture, its "Wish N" tag popping out of the puff (trend item).
       const WISH = data.pattern === "wishes";
+      const TWIST = data.pattern === "twist";
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
       const COMEBACK = data.pattern === "comeback";
       // template.encore: the same shot is played again 2-4 times on hard cuts, each repeat punched in tighter after a short rewind flick, the stressed word moving and growing (trend item).
@@ -2463,6 +2466,8 @@
         if (b.recipe === "rosette") return el("bi" + i) && el("co" + i) && b.seconds >= 3 ? "rosette" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "silhouette") return el("bi" + i) && el("co" + i) && i !== 0 && b.seconds >= 3.6 ? "silhouette" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "comet") return el("bi" + i) && el("co" + i) && b.seconds >= 3.4 ? "comet" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "jiggle") return el("bi" + i) && el("co" + i) && b.seconds >= 2.6 ? "jiggle" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "drop") return el("bi" + i) && el("co" + i) && i !== 0 && b.seconds >= 3 ? "drop" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "kaleido") return el("bi" + i) && b.seconds >= 2.8 ? "kaleido" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "stamp") return el("bi" + i) && b.seconds >= 3.2 ? "stamp" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "reflect") return el("bi" + i) && b.seconds >= 2.6 ? "reflect" : el("bi" + i) ? "drift" : "statement";
@@ -2583,6 +2588,21 @@
         const media = pic || vid;
         const mStart = startOf(media, t0);
         const mLen = lenOf(media, b.seconds);
+        // template.twist: the first beat is the calm — the picture muted (colour down to ~45%, a touch soft and flat) and
+        // drifting slowly; on the second beat the twist lands through an impact shake (unless that beat sets its own
+        // transition) and the colour slams back in over-rich (saturation 1.45, contrast 1.1) settling to normal (0.8 s).
+        if (TWIST && media && (i === 0 || i === 1)) {
+          const gw = document.createElement("div");
+          gw.className = "layer";
+          media.parentNode.insertBefore(gw, media);
+          gw.appendChild(media);
+          if (i === 0) gsap.set(gw, { filter: "saturate(0.45) contrast(0.92) brightness(0.97)" });
+          else {
+            gsap.set(gw, { filter: "saturate(1.45) contrast(1.1) brightness(1.05)" });
+            tl.fromTo(gw, { filter: "saturate(1.45) contrast(1.1) brightness(1.05)" }, { filter: "saturate(1) contrast(1) brightness(1)", duration: 0.8, ease: "power2.out", immediateRender: false }, t0 + 0.05);
+            tl.set(gw, { filter: "none" }, t0 + 0.9);
+          }
+        }
         // transition.zoom-through: the old photo rushes toward the camera, the new one lands out of the rush.
         // It moves in depth (z), not scale, so it stacks on top of any drift or pull-back.
         const prevMedia = i > 0 ? el("bi" + (i - 1)) || el("bv" + (i - 1)) : null;
@@ -4215,7 +4235,7 @@
         // shakes like a camera taking a knock: x, y and a little roll from damped sines (fixed, no randomness) that die out
         // in ~0.6 s, with a motion blur that clears as it settles; the old picture smears for the last 0.1 s. Scaled up with
         // the shake so no ground ever shows; works after any shot; at most twice a video.
-        const shakeIn = b.transition === "shake" && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn;
+        const shakeIn = (b.transition === "shake" || (TWIST && i === 1 && !b.transition)) && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn;
         const shake = (node) => {
           const dir = whips % 2 ? -1 : 1;
           whips += 1;
@@ -5039,8 +5059,30 @@
           tl.set(wrap, { clipPath: "none" }, t0 + 0.02);
           tl.set(crust, { opacity: 0 }, t0 + 0.02);
         };
+        // template.twist: the calm, then the twist (the "Exploding Trees" / "before everything changed" Reels of Jan 2026:
+        // a deliberately quiet hold, then the cut that changes everything; our own code). On every beat after the twist
+        // (the third onwards, unless the beat sets its own transition) the new picture cuts in hard on the beat with a
+        // short punch-in (1.07 → 1, 0.35 s expo.out) and a faint one-frame flash.
+        const twistIn = TWIST && i >= 2 && !b.transition && !first && prevMedia && media && !blackIn && !whipIn && !zoomIn;
+        const twistcut = (node) => {
+          const w = document.createElement("div");
+          w.className = "layer";
+          node.parentNode.insertBefore(w, node);
+          w.appendChild(node);
+          w.style.transformOrigin = fx * 100 + "% " + fy * 100 + "%";
+          gsap.set(w, { opacity: 0 });
+          tl.set(node, { opacity: 1, filter: "blur(0px)" }, t0 - 0.02);
+          tl.set(w, { opacity: 1 }, t0);
+          tl.fromTo(w, { scale: 1.07 }, { scale: 1, duration: 0.35, ease: "expo.out", immediateRender: false }, t0);
+          const hit = document.createElement("div");
+          hit.className = "wipe";
+          Object.assign(hit.style, { background: "#ffffff", top: "0", bottom: "0", left: "0", width: "100%", zIndex: "9", opacity: "0" });
+          el("wipes").appendChild(hit);
+          tl.fromTo(hit, { opacity: 0.22 }, { opacity: 0, duration: 0.1, ease: "power1.out", immediateRender: false }, t0);
+        };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (twistIn) return twistcut(node);
           if (biteIn) return bite(node);
           if (subjIn) return subject(node);
           if (drapeIn) return drape(node);
@@ -5088,6 +5130,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (twistIn) return twistcut(node);
           if (biteIn) return bite(node);
           if (subjIn) return subject(node);
           if (drapeIn) return drape(node);
@@ -6197,6 +6240,195 @@
           tl.to(rings, { opacity: 0, duration: 0.4, ease: "power1.in" }, off);
           // The product and the trail leave together with the picture.
           tl.set([back.host, front.host, pc], { opacity: 0 }, t1 + 0.02);
+        } else if (r === "jiggle" && pic && cut) {
+          // shot.jiggle: the product jiggles like jelly (the "jiggly cheesecake" wobble that food and bakery Reels love,
+          // recreated with the client's own photo, our own code). The photo dissolves in and pushes slowly; ~0.45 s in the
+          // product — its own cut-out, laid exactly over the photo — gets a poke and wobbles on the point it stands on:
+          // it bulges wide, then tall, then wide again, each swing smaller (a damped spring, 3.1 swings a second, ~1.5 s),
+          // and ~1.75 s later a second, smaller poke. It never shrinks below its true size, so the photo's own product
+          // never shows round it. A faint soft shadow under it breathes with the bulges. Needs a cut-out (made from the
+          // photo; b.cutBase from the worker is the point it stands on); photo beats >= 2.6 s (3.8 s for both pokes).
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const iw = b.liftW || cut.naturalWidth || W;
+          const ih = b.liftH || cut.naturalHeight || H;
+          const kc = Math.max(W / iw, H / ih);
+          const L0 = (W - iw * kc) / 2;
+          const T0 = (H - ih * kc) / 2;
+          const CW = iw * kc;
+          const CH = ih * kc;
+          const pc = document.createElement("div");
+          pc.className = "cutfull";
+          Object.assign(pc.style, { left: L0.toFixed(1) + "px", top: T0.toFixed(1) + "px", width: CW.toFixed(1) + "px", height: CH.toFixed(1) + "px", backgroundImage: 'url("' + cut.getAttribute("src") + '")' });
+          const cb = Array.isArray(b.cutBase) && b.cutBase.length === 2 && b.cutBase.every((v) => Number.isFinite(Number(v))) ? b.cutBase.map(Number) : [fx, Math.min(0.94, fy + 0.22)];
+          const bx = Array.isArray(b.cutBox) && b.cutBox.length === 4 && b.cutBox.every((v) => Number.isFinite(Number(v))) ? b.cutBox.map(Number) : [cb[0] - 0.25, cb[1] - 0.4, cb[0] + 0.25, cb[1]];
+          const w = document.createElement("div");
+          w.className = "layer";
+          pic.parentNode.insertBefore(w, pic);
+          w.appendChild(pic);
+          // A soft contact shadow under the product that spreads when it bulges wide.
+          const sh = document.createElement("div");
+          sh.className = "silshadow";
+          const bxw = Math.max(0.2 * W, (bx[2] - bx[0]) * CW);
+          const sw2 = 0.95 * bxw;
+          const shh = 0.11 * bxw;
+          const bxx = L0 + cb[0] * CW;
+          const bxy = T0 + cb[1] * CH;
+          Object.assign(sh.style, { left: (bxx - sw2 / 2).toFixed(1) + "px", top: (bxy - shh * 0.55).toFixed(1) + "px", width: sw2.toFixed(1) + "px", height: shh.toFixed(1) + "px", background: "radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.16) 45%, rgba(0, 0, 0, 0) 72%)" });
+          w.appendChild(sh);
+          w.appendChild(pc);
+          const po = (cb[0] * 100).toFixed(2) + "% " + (cb[1] * 100).toFixed(2) + "%";
+          gsap.set(pc, { opacity: 0, transformOrigin: po });
+          gsap.set(sh, { opacity: 0, transformOrigin: "50% 50%" });
+          gsap.set(w, { transformOrigin: origin });
+          tl.fromTo(w, { scale: 1.04 }, { scale: 1.09, duration: Math.max(0.5, t1 - mStart), ease: "none" }, mStart);
+          const a = first ? 0.5 : t0 + 0.45;
+          const end = Math.min(t1, leaveAt(i) + 0.3) - 0.25;
+          const pokes = [[a, 0.13, 1.5]];
+          if (a + 1.75 + 1.1 <= end) pokes.push([a + 1.75, 0.075, Math.min(1.3, end - (a + 1.75))]);
+          // A damped spring: s(t) = sin(2 pi f t) e^(-k t). Positive swings bulge it wide, negative ones tall; both scales
+          // stay >= 1 so the cut-out always covers the product in the photo. At progress 0 and 1 the pose is exactly 1.
+          const pose = (amp, D, p) => {
+            if (p <= 0 || p >= 1) {
+              gsap.set(pc, { scaleX: 1, scaleY: 1 });
+              gsap.set(sh, { scaleX: 1, opacity: 0 });
+              return;
+            }
+            const t = p * D;
+            const s = Math.sin(2 * Math.PI * 3.1 * t) * Math.exp(-2.7 * t) * (1 - p * p);
+            const sx = 1 + amp * Math.max(0, s) + 0.18 * amp * Math.max(0, -s);
+            const sy = 1 + 1.3 * amp * Math.max(0, -s) + 0.12 * amp * Math.max(0, s);
+            gsap.set(pc, { scaleX: sx, scaleY: sy });
+            gsap.set(sh, { scaleX: 1 + 2.2 * (sx - 1), opacity: Math.min(1, 0.55 + 6 * Math.abs(s) * amp) });
+          };
+          tl.set(pc, { opacity: 1 }, a - 0.02);
+          pokes.forEach(([st, amp, D]) => {
+            const pr = { p: 0 };
+            tl.fromTo(pr, { p: 0 }, { p: 1, duration: D, ease: "none", immediateRender: false, onUpdate: () => pose(amp, D, pr.p) }, st);
+          });
+          const last = pokes[pokes.length - 1];
+          tl.set(pc, { opacity: 0 }, last[0] + last[2] + 0.05);
+          tl.set(sh, { opacity: 0 }, last[0] + last[2] + 0.05);
+        } else if (r === "drop" && pic && cut) {
+          // shot.drop: the product drops in and lands (the "doll drop" / drop-in edits of Reels templates, recreated with
+          // the client's own product, our own code). The beat opens on the brand's own studio: a soft pool of light on the
+          // deep ground colour with a slightly lighter floor below the line the product stands on. The product — its own
+          // cut-out — falls in from above the frame (0.5 s, gravity ease) while its shadow on the floor grows from a faint
+          // speck; it lands with a squash on the point it stands on (8% wide, 0.08 s), springs up a touch tall and settles
+          // (0.5 s), the frame gives a small jolt, a puff of flour-pale dust rolls out from its foot both ways and a thin
+          // ring runs out across the floor. ~0.85 s after the landing the studio dissolves away (0.5 s) and the real photo
+          // is round the product, pushing slowly. Needs a cut-out (b.cutBox / b.cutBase from the worker); photo beats >= 3 s,
+          // not the first beat. It skips the skewed brand wipe.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+          const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+          const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
+          const mixc = (h1, h2, f) => "rgb(" + hx(h1).map((v, q) => Math.round(v + (hx(h2)[q] - v) * f)).join(", ") + ")";
+          const rgba = (h, a2) => "rgba(" + hx(h).join(", ") + ", " + a2 + ")";
+          const mixa = (h1, h2, f, a2) => "rgba(" + hx(h1).map((v, q) => Math.round(v + (hx(h2)[q] - v) * f)).join(", ") + ", " + a2 + ")";
+          const iw = b.liftW || cut.naturalWidth || W;
+          const ih = b.liftH || cut.naturalHeight || H;
+          const kc = Math.max(W / iw, H / ih);
+          const L0 = (W - iw * kc) / 2;
+          const T0 = (H - ih * kc) / 2;
+          const CW = iw * kc;
+          const CH = ih * kc;
+          const pc = document.createElement("div");
+          pc.className = "cutfull";
+          Object.assign(pc.style, { left: L0.toFixed(1) + "px", top: T0.toFixed(1) + "px", width: CW.toFixed(1) + "px", height: CH.toFixed(1) + "px", backgroundImage: 'url("' + cut.getAttribute("src") + '")' });
+          const bx = Array.isArray(b.cutBox) && b.cutBox.length === 4 && b.cutBox.every((v) => Number.isFinite(Number(v))) ? b.cutBox.map(Number) : [fx - 0.25, fy - 0.2, fx + 0.25, Math.min(0.94, fy + 0.22)];
+          const cb = Array.isArray(b.cutBase) && b.cutBase.length === 2 && b.cutBase.every((v) => Number.isFinite(Number(v))) ? b.cutBase.map(Number) : [(bx[0] + bx[2]) / 2, bx[3]];
+          const fcx = L0 + cb[0] * CW;
+          const fb = Math.min(0.9 * H, T0 + cb[1] * CH);
+          const ftop = T0 + bx[1] * CH;
+          const fw = Math.max(0.25 * W, Math.min(1.1 * W, (bx[2] - bx[0]) * CW));
+          const w = document.createElement("div");
+          w.className = "layer";
+          pic.parentNode.insertBefore(w, pic);
+          w.appendChild(pic);
+          // The photo itself waits under the studio (so the product never shows twice).
+          const pw = document.createElement("div");
+          pw.className = "layer";
+          w.insertBefore(pw, pic);
+          pw.appendChild(pic);
+          const back = document.createElement("div");
+          back.className = "silback";
+          const lx = (Math.min(0.85 * W, Math.max(0.15 * W, fcx)) / W * 100).toFixed(1);
+          const ly = (Math.min(0.75 * H, Math.max(0.3 * H, fb - 0.4 * fw)) / H * 100).toFixed(1);
+          const fl = (fb / H * 100).toFixed(1);
+          back.style.background = "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) " + fl + "%, " + rgba(ink, 0.07) + " " + fl + "%, " + rgba(ink, 0.02) + " 100%), radial-gradient(ellipse 70% 48% at " + lx + "% " + ly + "%, " + mixc(g, "#fff2dc", 0.3) + " 0%, " + mixc(g, "#fff2dc", 0.12) + " 40%, " + g + " 72%, " + darker(g, 0.35) + " 100%)";
+          w.appendChild(back);
+          const sh = document.createElement("div");
+          sh.className = "silshadow";
+          const sw2 = 1.05 * fw;
+          const shh = 0.13 * fw;
+          Object.assign(sh.style, { left: (fcx - sw2 / 2).toFixed(1) + "px", top: (fb - shh * 0.55).toFixed(1) + "px", width: sw2.toFixed(1) + "px", height: shh.toFixed(1) + "px", background: "radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0) 72%)" });
+          w.appendChild(sh);
+          // A thin ring that runs out across the floor from the foot, and the dust puffs.
+          const ring = document.createElement("div");
+          ring.className = "silshadow";
+          const rw = 1.1 * fw;
+          const rh = 0.2 * fw;
+          Object.assign(ring.style, { left: (fcx - rw / 2).toFixed(1) + "px", top: (fb - rh / 2).toFixed(1) + "px", width: rw.toFixed(1) + "px", height: rh.toFixed(1) + "px", border: Math.max(2, 0.35 * u).toFixed(1) + "px solid " + rgba(ink, 0.55), boxSizing: "border-box" });
+          w.appendChild(ring);
+          const puffs = [];
+          let seed = 7 + i * 13;
+          const rnd = () => {
+            seed = (seed * 16807) % 2147483647;
+            return (seed % 10000) / 10000;
+          };
+          for (let k = 0; k < 10; k++) {
+            const d = document.createElement("div");
+            d.className = "silshadow";
+            const side = k % 2 ? -1 : 1;
+            const sz = (0.13 + 0.09 * rnd()) * fw;
+            const x0 = fcx + side * (0.18 + 0.28 * rnd()) * fw;
+            Object.assign(d.style, { left: (x0 - sz / 2).toFixed(1) + "px", top: (fb - sz * 0.62).toFixed(1) + "px", width: sz.toFixed(1) + "px", height: sz.toFixed(1) + "px", background: "radial-gradient(circle at 50% 50%, " + mixa(ink, g, 0.12, 0.75) + " 0%, " + rgba(ink, 0.3) + " 45%, " + rgba(ink, 0) + " 70%)" });
+            w.appendChild(d);
+            puffs.push([d, side, (0.22 + 0.3 * rnd()) * fw, (0.05 + 0.12 * rnd()) * fw, 0.55 + 0.35 * rnd()]);
+          }
+          w.appendChild(pc);
+          const studio = [back, sh];
+          gsap.set(w, { transformOrigin: origin });
+          gsap.set(pc, { opacity: 0, transformOrigin: (cb[0] * 100).toFixed(2) + "% " + (cb[1] * 100).toFixed(2) + "%" });
+          gsap.set(studio, { opacity: 0 });
+          gsap.set(pw, { opacity: 0 });
+          gsap.set(ring, { opacity: 0, scale: 0.35 });
+          puffs.forEach(([d]) => gsap.set(d, { opacity: 0 }));
+          const a = t0 + 0.3;
+          const land = a + 0.5;
+          const reveal = land + 0.85;
+          tl.fromTo(w, { scale: 1.02 }, { scale: 1.07, duration: Math.max(0.5, t1 - mStart), ease: "none" }, mStart);
+          tl.fromTo(back, { opacity: 0 }, { opacity: 1, duration: Math.max(0.3, t0 - mStart), ease: "power1.inOut", immediateRender: false }, mStart);
+          // The fall: from just above the frame to where it stands, gravity ease, the shadow growing under it.
+          const y0 = -(fb + 0.04 * H);
+          tl.set(pc, { opacity: 1 }, a - 0.02);
+          tl.fromTo(pc, { y: y0, scaleX: 0.96, scaleY: 1.06 }, { y: 0, scaleX: 0.96, scaleY: 1.06, duration: 0.5, ease: "power2.in", immediateRender: false }, a);
+          tl.fromTo(sh, { opacity: 0.12, scaleX: 0.35 }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.in", immediateRender: false }, a);
+          // The landing: squash on its foot, spring a touch tall, settle.
+          tl.to(pc, { scaleX: 1.08, scaleY: 0.9, duration: 0.08, ease: "power2.out" }, land);
+          tl.to(pc, { scaleX: 0.98, scaleY: 1.04, duration: 0.14, ease: "sine.inOut" }, land + 0.08);
+          tl.to(pc, { scaleX: 1, scaleY: 1, duration: 0.3, ease: "back.out(2)" }, land + 0.22);
+          tl.to(sh, { scaleX: 1.12, duration: 0.08, ease: "power2.out" }, land);
+          tl.to(sh, { scaleX: 1, duration: 0.4, ease: "power2.out" }, land + 0.08);
+          tl.fromTo(w, { y: 0 }, { y: 0.6 * u, duration: 0.06, ease: "power1.out", yoyo: true, repeat: 1, immediateRender: false }, land);
+          tl.fromTo(ring, { opacity: 0.85, scale: 0.35 }, { opacity: 0, scale: 1.7, duration: 0.6, ease: "power2.out", immediateRender: false }, land);
+          puffs.forEach(([d, side, dx, dy, D]) => {
+            tl.fromTo(d, { opacity: 0.9, x: 0, y: 0, scale: 0.45 }, { opacity: 0, x: side * dx, y: -dy, scale: 1.5, duration: D, ease: "power2.out", immediateRender: false }, land + 0.01);
+          });
+          // The studio dissolves away; the real photo is round the product (its cut-out matches it exactly at rest).
+          tl.set(pw, { opacity: 1 }, reveal);
+          tl.to(studio, { opacity: 0, duration: 0.5, ease: "power1.inOut" }, reveal + 0.02);
+          tl.set([back, sh, ring], { display: "none" }, reveal + 0.6);
+          puffs.forEach(([d]) => tl.set(d, { display: "none" }, reveal + 0.6));
+          tl.set(pc, { opacity: 0 }, reveal + 0.6);
         } else if (r === "contour" && pic && cut) {
           // shot.contour: contour lines that ripple out from the product's own shape (the repeated outline / "line
           // shadow" look of current CodePen CSS demos, as a motion piece). The photo dissolves in and pushes slowly; ~0.5 s
@@ -8718,7 +8950,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite") return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || TWIST) return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -12428,7 +12660,7 @@
         const pic = el("bi" + i);
         if (!pic) return;
         const r = recipeOf(b, i);
-        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet"].includes(r)) return;
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet", "jiggle", "drop"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -12933,7 +13165,7 @@
         const pic = el("bi" + i);
         if (!pic) return;
         const r = recipeOf(b, i);
-        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet"].includes(r)) return;
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet", "jiggle", "drop"].includes(r)) return;
         if (b.stomp) return;
         const W = S.width;
         const H = S.height;
@@ -16042,7 +16274,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16162,7 +16394,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16297,7 +16529,7 @@
         const r = recipeOf(b, i);
         if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "velcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "crop"].includes(r)) return;
         if (b.lights || b.knit || b.snowflakes || b.ribbon || b.stomp || b.cover || b.shadows || b.rays) return;
-        if (b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.blower || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.blower || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16457,7 +16689,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16570,7 +16802,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16657,7 +16889,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16719,7 +16951,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16829,7 +17061,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.coupon || b.receipt || b.credits || b.checklist || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.coupon || b.receipt || b.credits || b.checklist || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -16925,7 +17157,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17180,7 +17412,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17295,7 +17527,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17403,7 +17635,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const wide = W >= H * 0.9;
@@ -17519,7 +17751,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17675,7 +17907,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const N = Math.max(4, Math.min(8, Math.round(Number(b.punches) || 6)));
         const W = S.width;
         const H = S.height;
@@ -17789,7 +18021,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17907,7 +18139,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.fandeck || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18014,7 +18246,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.balloon || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18119,7 +18351,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.recipecard || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.recipecard || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18235,7 +18467,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.breadtag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.breadtag || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18346,7 +18578,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.glitter || b.bake) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18431,6 +18663,259 @@
         const wb = { p: 0 };
         tl.fromTo(wb, { p: 0 }, { p: 1, duration: hold, ease: "none", immediateRender: false, onUpdate: () => gsap.set(tag, { rotation: -9 + 1.1 * Math.sin(2 * Math.PI * wb.p * (hold / 2.6)) }) }, land + 0.25);
         tl.to(tag, { x: side * 0.5 * W, duration: 0.3, ease: "power2.in" }, out - 0.3);
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.3);
+        tl.set(host, { display: "none" }, out + 0.02);
+      });
+      // text.glitter: b.glitter = "<word or short line>" (≤ 14 characters, the owner's own: "Cheers", "Happy 2027" — a
+      // year only when the owner gives it). Glitter lettering (Instagram's New Year glitter text font in Stories, Dec 2025,
+      // and the glitter title presets of the Edits / CapCut New Year packs; our own drawing in the brand's colours): big
+      // heading-font letters filled with fine glitter — a deep accent base under three layers of tiny cream, white and pale
+      // accent flecks that twinkle by turns — with a dark rim and a soft shadow so it reads on any photo. The line sweeps
+      // on from left to right behind a bright four-point star that rides the edge (0.65 s), a few star glints pop on the
+      // letters while it is read, and it fades out (0.3 s ease-in). Centred, 84% of the width at most on portrait (72% on
+      // square/wide), at 50% height under a headline (44% without; square/wide 60% / 50%). Needs ≈ 0.95 s + max(1.1 s,
+      // reading) before the shot leaves (≈ 2.8 s for a word before a dissolve). Not with another sticker, a receipt or the
+      // now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        if (b.glitter === undefined || b.glitter === null) return;
+        const txt = String(b.glitter || "").replace(/[*]/g, "").trim();
+        if (!txt || txt.length > 14 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.bake) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const at = i === 0 ? 0.3 : b.start + 0.25;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const on = at + 0.65;
+        if (out - 0.3 - on < Math.max(1.1, reading(txt))) return;
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
+        const mixc = (h1, h2, f) => "rgb(" + hx(h1).map((v, q) => Math.round(v + (hx(h2)[q] - v) * f)).join(", ") + ")";
+        // Size: Libre Caslon bold ≈ 0.72 em a character (mixed case), forced to the estimate with textLength.
+        const maxW = (wide ? 0.72 : 0.84) * W;
+        const fs = Math.min((wide ? 0.15 : 0.17) * W, maxW / (0.72 * txt.length));
+        const tw = Math.min(maxW, 0.72 * txt.length * fs);
+        const bw = tw + 0.6 * fs;
+        const bh = 1.5 * fs;
+        const cy = (wide ? (head ? 0.6 : 0.5) : head ? 0.5 : 0.44) * H;
+        const NS = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs, parent) => {
+          const e = document.createElementNS(NS, tag);
+          Object.keys(attrs).forEach((q) => e.setAttribute(q, String(attrs[q])));
+          if (parent) parent.appendChild(e);
+          return e;
+        };
+        const host = document.createElement("div");
+        host.className = "glitterfx";
+        const box = document.createElement("div");
+        Object.assign(box.style, { position: "absolute", left: ((W - bw) / 2).toFixed(1) + "px", top: (cy - bh / 2).toFixed(1) + "px", width: bw.toFixed(1) + "px", height: bh.toFixed(1) + "px", filter: "drop-shadow(0 " + (0.5 * u).toFixed(1) + "px " + (1.1 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55))" });
+        host.appendChild(box);
+        const sv = mk("svg", { width: bw.toFixed(1), height: bh.toFixed(1), viewBox: "0 0 " + bw.toFixed(1) + " " + bh.toFixed(1) });
+        sv.style.overflow = "visible";
+        box.appendChild(sv);
+        const defs = mk("defs", {}, sv);
+        let seed = 11 + i * 29;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed % 10000) / 10000;
+        };
+        // Three fleck patterns, each its own scatter (seeded), tiled across the letters.
+        const cell = Math.max(8, 0.2 * fs);
+        const fl = Math.max(0.9, 0.011 * fs);
+        const cols = ["#ffffff", mixc(acc, "#ffffff", 0.55), mixc(acc, "#fff4d8", 0.82)];
+        const pats = cols.map((c, k) => {
+          const pid = "glp" + i + "_" + k;
+          const p = mk("pattern", { id: pid, patternUnits: "userSpaceOnUse", width: cell.toFixed(1), height: cell.toFixed(1), patternTransform: "rotate(" + (k * 23) + ")" }, defs);
+          for (let q = 0; q < 14; q++) {
+            const rr = fl * (0.6 + 0.9 * rnd());
+            mk("circle", { cx: (rnd() * cell).toFixed(1), cy: (rnd() * cell).toFixed(1), r: rr.toFixed(2), fill: c }, p);
+          }
+          return pid;
+        });
+        const gid = "glg" + i;
+        const gr = mk("linearGradient", { id: gid, x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+        [[0, mixc(acc, "#ffffff", 0.18)], [0.55, acc], [1, darker(acc, 0.32)]].forEach(([o, c]) => mk("stop", { offset: o, "stop-color": c }, gr));
+        const cid = "glc" + i;
+        const cp = mk("clipPath", { id: cid, clipPathUnits: "userSpaceOnUse" }, defs);
+        const cr = mk("rect", { x: -0.2 * fs, y: -0.5 * fs, width: 0, height: (bh + fs).toFixed(1) }, cp);
+        const grp = mk("g", { "clip-path": "url(#" + cid + ")" }, sv);
+        const x0 = (bw - tw) / 2;
+        const by = 0.5 * bh + 0.34 * fs;
+        const word = (attrs) => {
+          const t = mk("text", Object.assign({ x: x0.toFixed(1), y: by.toFixed(1), "font-size": fs.toFixed(1), "font-weight": "700", textLength: tw.toFixed(1), lengthAdjust: "spacingAndGlyphs" }, attrs), grp);
+          t.style.fontFamily = "var(--head)";
+          t.textContent = txt;
+          return t;
+        };
+        word({ fill: "none", stroke: darker(g, 0.35), "stroke-width": (0.14 * fs).toFixed(1), "stroke-linejoin": "round", "paint-order": "stroke" });
+        word({ fill: "url(#" + gid + ")" });
+        const layers = pats.map((pid) => word({ fill: "url(#" + pid + ")" }));
+        // Glints: four-point stars at seeded spots on the letters, plus the one that rides the sweep's edge.
+        const star = (s, parent) => {
+          const d = "M0 " + (-s).toFixed(1) + " Q" + (0.16 * s).toFixed(1) + " " + (-0.16 * s).toFixed(1) + " " + s.toFixed(1) + " 0 Q" + (0.16 * s).toFixed(1) + " " + (0.16 * s).toFixed(1) + " 0 " + s.toFixed(1) + " Q" + (-0.16 * s).toFixed(1) + " " + (0.16 * s).toFixed(1) + " " + (-s).toFixed(1) + " 0 Q" + (-0.16 * s).toFixed(1) + " " + (-0.16 * s).toFixed(1) + " 0 " + (-s).toFixed(1) + " Z";
+          const gg = mk("g", {}, parent);
+          mk("path", { d, fill: "#fffaf0", style: "filter: drop-shadow(0 0 " + (0.12 * s).toFixed(1) + "px #ffffff)" }, gg);
+          return gg;
+        };
+        const rider = star(0.42 * fs, sv);
+        const glints = [];
+        for (let q = 0; q < 4; q++) {
+          const gx = x0 + (0.12 + 0.76 * ((q + 0.5 * rnd()) / 4)) * tw;
+          const gy = by - (0.25 + 0.4 * rnd()) * fs;
+          const gs = star((0.2 + 0.1 * rnd()) * fs, sv);
+          glints.push([gs, gx, gy]);
+        }
+        el("cards").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        glints.forEach(([gs, gx, gy]) => gsap.set(gs, { x: gx, y: gy, scale: 0, rotation: 0, transformOrigin: "50% 50%" }));
+        gsap.set(rider, { x: x0, y: by - 0.36 * fs, scale: 0, transformOrigin: "50% 50%" });
+        tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, at);
+        // The sweep: the clip rect grows left to right, the rider star on its edge.
+        const sw = { v: 0 };
+        const sweep = () => {
+          const xx = x0 - 0.1 * fs + sw.v * (tw + 0.3 * fs);
+          cr.setAttribute("width", Math.max(0, xx + 0.2 * fs).toFixed(1));
+          gsap.set(rider, { x: xx });
+        };
+        sweep();
+        tl.fromTo(sw, { v: 0 }, { v: 1, duration: 0.65, ease: "power2.inOut", immediateRender: false, onUpdate: sweep }, at);
+        tl.fromTo(rider, { scale: 0, rotation: 0 }, { scale: 1, rotation: 45, duration: 0.2, ease: "back.out(2)", immediateRender: false }, at);
+        tl.to(rider, { scale: 0, rotation: 90, duration: 0.22, ease: "power2.in" }, on - 0.05);
+        // The twinkle: the three fleck layers trade brightness by turns (phase from the tween's progress, starting even).
+        const hold = Math.max(0.5, out - at);
+        const tk = { p: 0 };
+        tl.fromTo(tk, { p: 0 }, { p: 1, duration: hold, ease: "none", immediateRender: false, onUpdate: () => {
+          layers.forEach((ly, k) => ly.setAttribute("opacity", (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (tk.p * hold * 2.2 + k / 3)))).toFixed(3)));
+        } }, at);
+        glints.forEach(([gs], q) => {
+          const st = on + 0.1 + q * 0.38;
+          if (st + 0.5 > out - 0.3) return;
+          tl.fromTo(gs, { scale: 0, rotation: 0 }, { scale: 1, rotation: 45, duration: 0.22, ease: "back.out(2)", immediateRender: false }, st);
+          tl.to(gs, { scale: 0, rotation: 90, duration: 0.24, ease: "power2.in" }, st + 0.24);
+        });
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.3);
+        tl.set(host, { display: "none" }, out + 0.02);
+      });
+      // text.bake: b.bake = "<word>" (≤ 12 characters, the owner's own: "Fresh", "Saturday"). The word bakes (the
+      // into-the-oven / out-of-the-oven reveals of bakery Reels, recreated as lettering; our own drawing in the brand's
+      // colours): it arrives as pale raw dough — puffy rounded letters in a soft cream with a light flour speckle, a dark
+      // rim and a soft shadow — sliding up into place (0.4 s power3.out); then a warm oven glow comes up behind it and it
+      // bakes: the edges brown first (a crust rim fades in, 0.6 s) while the letters proof up (a touch taller, 1.04, and
+      // back) and the golden-brown face fades in from the rim inwards (1.1 s) with darker baked speckles and a glossy
+      // light top; the glow sinks back. It holds while it is read and fades out (0.3 s ease-in). Centred,
+      // up to 80% of the width on portrait (58% on square/wide), at 50% height under a headline (44% without; square/
+      // wide 60% / 50%). Needs ≈ 2.1 s and ≥ max(1.1 s, reading) after the first browning before the shot leaves (≈ 3.5 s
+      // for one word before a dissolve). Not with another sticker, a receipt or the now-playing card; not on grids,
+      // split, pip, statement cards, shot.stamp or kaleido.
+      B.forEach((b, i) => {
+        if (b.bake === undefined || b.bake === null) return;
+        const txt = String(b.bake || "").replace(/[*]/g, "").trim();
+        if (!txt || txt.length > 12 || i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const head = !!String(b.onScreen || "").trim();
+        const at = i === 0 ? 0.3 : b.start + 0.25;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const bk = at + 0.5;
+        const done = bk + 1.4;
+        if (out - 0.3 < done + 0.4 || out - 0.3 - (bk + 0.7) < Math.max(1.1, reading(txt))) return;
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
+        const mixc = (h1, h2, f) => "rgb(" + hx(h1).map((v, q) => Math.round(v + (hx(h2)[q] - v) * f)).join(", ") + ")";
+        const mixa = (h1, h2, f, a2) => "rgba(" + hx(h1).map((v, q) => Math.round(v + (hx(h2)[q] - v) * f)).join(", ") + ", " + a2 + ")";
+        // Lora bold ≈ 0.62 em a character; forced to the estimate with textLength.
+        const maxW = (wide ? 0.58 : 0.8) * W;
+        const fs = Math.min((wide ? 0.15 : 0.2) * W, maxW / (0.62 * txt.length));
+        const tw = Math.min(maxW, 0.62 * txt.length * fs);
+        const bw = tw + 0.8 * fs;
+        const bh = 1.6 * fs;
+        const cy = (wide ? (head ? 0.6 : 0.5) : head ? 0.5 : 0.44) * H;
+        const NS = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs, parent) => {
+          const e = document.createElementNS(NS, tag);
+          Object.keys(attrs).forEach((q) => e.setAttribute(q, String(attrs[q])));
+          if (parent) parent.appendChild(e);
+          return e;
+        };
+        const host = document.createElement("div");
+        host.className = "bakefx";
+        // The oven glow behind the word.
+        const glow = document.createElement("div");
+        Object.assign(glow.style, { position: "absolute", left: ((W - 1.5 * bw) / 2).toFixed(1) + "px", top: (cy - 1.1 * bh).toFixed(1) + "px", width: (1.5 * bw).toFixed(1) + "px", height: (2.2 * bh).toFixed(1) + "px", background: "radial-gradient(ellipse at 50% 50%, " + mixa(acc, "#ffb347", 0.35, 0.62) + " 0%, " + mixa(acc, "#ff8a3c", 0.25, 0.28) + " 40%, rgba(0, 0, 0, 0) 70%)", zIndex: "1" });
+        host.appendChild(glow);
+        const box = document.createElement("div");
+        Object.assign(box.style, { position: "absolute", left: ((W - bw) / 2).toFixed(1) + "px", top: (cy - bh / 2).toFixed(1) + "px", width: bw.toFixed(1) + "px", height: bh.toFixed(1) + "px", zIndex: "2", filter: "drop-shadow(0 " + (0.6 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5))" });
+        host.appendChild(box);
+        const sv = mk("svg", { width: bw.toFixed(1), height: bh.toFixed(1), viewBox: "0 0 " + bw.toFixed(1) + " " + bh.toFixed(1) });
+        sv.style.overflow = "visible";
+        box.appendChild(sv);
+        const defs = mk("defs", {}, sv);
+        let seed = 5 + i * 31;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed % 10000) / 10000;
+        };
+        const speck = (pid, cols, n, size) => {
+          const cell = Math.max(10, 0.42 * fs);
+          const p = mk("pattern", { id: pid, patternUnits: "userSpaceOnUse", width: cell.toFixed(1), height: cell.toFixed(1) }, defs);
+          for (let q = 0; q < n; q++) mk("ellipse", { cx: (rnd() * cell).toFixed(1), cy: (rnd() * cell).toFixed(1), rx: (size * (0.6 + 0.8 * rnd())).toFixed(2), ry: (size * (0.4 + 0.5 * rnd())).toFixed(2), fill: cols[q % cols.length] }, p);
+          return pid;
+        };
+        const dough = mixc(ink, acc, 0.1);
+        const flour = speck("bkf" + i, [mixa(ink, "#ffffff", 0.6, 0.85), mixa(acc, g, 0.2, 0.25)], 5, Math.max(0.8, 0.022 * fs));
+        const seeds = speck("bks" + i, [darker(acc, 0.62), mixc(acc, "#fff1d6", 0.5), darker(acc, 0.45)], 6, Math.max(0.9, 0.026 * fs));
+        const gid = "bkg" + i;
+        const gr = mk("linearGradient", { id: gid, x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+        [[0, mixc(acc, "#fff1d6", 0.18)], [0.45, darker(acc, 0.08)], [1, darker(acc, 0.42)]].forEach(([o, c]) => mk("stop", { offset: o, "stop-color": c }, gr));
+        const grp = mk("g", {}, sv);
+        const x0 = (bw - tw) / 2;
+        const by = 0.5 * bh + 0.34 * fs;
+        const word = (attrs, parent) => {
+          const t = mk("text", Object.assign({ x: x0.toFixed(1), y: by.toFixed(1), "font-size": fs.toFixed(1), "font-weight": "700", textLength: tw.toFixed(1), lengthAdjust: "spacingAndGlyphs", "stroke-linejoin": "round", "paint-order": "stroke" }, attrs), parent || grp);
+          t.style.fontFamily = "var(--body)";
+          t.textContent = txt;
+          return t;
+        };
+        const sw = (0.11 * fs).toFixed(1);
+        // Raw dough: a dark rim, the pale puffy face (fill + a same-colour stroke rounds the letters), flour on top.
+        word({ fill: "none", stroke: darker(g, 0.3), "stroke-width": (0.2 * fs).toFixed(1) });
+        const raw = mk("g", {}, grp);
+        word({ fill: dough, stroke: dough, "stroke-width": sw }, raw);
+        word({ fill: "url(#" + flour + ")" }, raw);
+        // Baked: a crust rim first, then the golden face with baked speckles, lighter along the top.
+        const crust = word({ fill: "none", stroke: darker(acc, 0.5), "stroke-width": sw });
+        const baked = mk("g", {}, grp);
+        word({ fill: "url(#" + gid + ")", stroke: darker(acc, 0.48), "stroke-width": sw }, baked);
+        word({ fill: "url(#" + seeds + ")" }, baked);
+        el("cards").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        gsap.set(glow, { opacity: 0, scale: 0.8, transformOrigin: "50% 50%" });
+        gsap.set(crust, { opacity: 0 });
+        gsap.set(baked, { opacity: 0 });
+        gsap.set(box, { transformOrigin: "50% 80%" });
+        tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out", immediateRender: false }, at);
+        tl.fromTo(box, { y: 4 * u, scaleY: 0.96 }, { y: 0, scaleY: 1, duration: 0.4, ease: "power3.out", immediateRender: false }, at);
+        // The bake: glow up, crust first, the face browning, a proof rise and back, glow down.
+        tl.fromTo(glow, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, bk);
+        tl.fromTo(crust, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.in", immediateRender: false }, bk + 0.1);
+        tl.fromTo(baked, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: "power1.inOut", immediateRender: false }, bk + 0.3);
+        tl.fromTo(box, { scaleY: 1, scaleX: 1 }, { scaleY: 1.045, scaleX: 1.012, duration: 0.7, ease: "sine.inOut", immediateRender: false }, bk + 0.1);
+        tl.to(box, { scaleY: 1, scaleX: 1, duration: 0.55, ease: "power2.inOut" }, bk + 0.8);
+        tl.to(glow, { opacity: 0.25, scale: 1.05, duration: 0.7, ease: "power1.inOut" }, done - 0.3);
         tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.3);
         tl.set(host, { display: "none" }, out + 0.02);
       });
