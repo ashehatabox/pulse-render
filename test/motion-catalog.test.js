@@ -290,6 +290,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /data\.pattern === "twist"/);
   assert.match(director, /b\.glitter === undefined/);
   assert.match(director, /b\.bake === undefined/);
+  assert.match(director, /b\.transition === "portal"/);
+  assert.match(director, /b\.recipe === "inside"/);
+  assert.match(director, /b\.floor === undefined/);
+  assert.match(director, /b\.post === undefined/);
+  assert.match(director, /b\.footnote === undefined/);
 });
 
 test("director template stays deterministic", () => {

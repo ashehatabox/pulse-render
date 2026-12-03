@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 292,
+ "count": 297,
  "items": [
   {
    "id": "shot.macro",
@@ -8757,6 +8757,164 @@
     "brand": 9,
     "originality": 9,
     "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "transition.portal",
+   "name": "Portal (the next photo opens out of its product's shape)",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "transition": "portal"
+   },
+   "safe": "b.transition = \"portal\" on a drift shot (not the first beat) whose photo has a product that stands clear of its background (the worker cuts it out and reports its box as b.cutBox; without a cut-out it is the normal cut). About 0.8 s before the beat the new product's exact silhouette appears over the old picture as a window onto the new photo — it grows into place from 55% (0.3 s expo.out) with a thin soft accent rim — holds a moment, then grows from the product's middle until it fills the frame (0.42 s power2.in), the rim thinning away; the real photo takes over on the beat. The window rides the photo's drift, so the product lands where it is. Best when the product has background round it (square/wide, or a smaller product on 9:16); on 9:16 a loaf that fills the width makes the window large from the start. At most twice a video.",
+   "source": "Trend: the object/subject mask transitions of CapCut and Edits templates, where the next clip is seen first through the subject's outline and then takes the frame (CapCut mask-transition templates https://www.capcut.com/fr-fr/explore/effets-de-transition-de-masque/7512773357890242561, mask tricks https://recapio.com/digest/capcut-tutorial-5-creative-editing-tricks-using-masks-by-deny-king) (run 51) — idea only, rebuilt on the client's own photos. Code is our own (a static CSS mask of the cut-out on a wrapper that scales from the product's centre, with an inner wrapper scaled by the inverse from the same proxy so the photo copy stays put; it rides the drift like transition.subject's cut-out).",
+   "differsFrom": "shot.iris — iris opens a circle on the brand ground; portal opens the next photo through the new product's own silhouette, growing from the product until it covers the frame (unlike transition.subject, where the product's cut-out flies in first and a circle opens round it, shot.wordmask's photo seen through letters, or shot.contour's product-shaped rings).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "shot.inside",
+   "name": "What's inside (a second photo in the product's shape)",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "inside",
+    "media2": "<the inside photo: crumb, filling, kitchen>"
+   },
+   "safe": "b.recipe = \"inside\" with b.media2 on a photo beat ≥ 3.4 s whose product stands clear of its background (the worker cuts it out and reports b.cutBox; without a cut-out or media2 it is a drift). The photo dissolves in and pushes slowly; ~0.55 s in the product's exact silhouette fills with the second photo (the crumb inside the loaf, the filling, the kitchen it came from), opening from the product's middle (a circle over the shape, 0.6 s power2.inOut) with a thin accent outline round the shape, while the inside picture drifts slowly; it holds ~1.5 s, then dissolves away (0.5 s) and the real product is there again. Pair it with a headline like \"What's inside\". Best with a crumb/cut photo of the same product. A headline can stay; once a video.",
+   "source": "The 'what's inside' cut-open moments of food and bakery Reels and the double-exposure silhouette look (a second picture inside the subject's outline) of poster and Canva templates (run 51) — idea only, rebuilt with the client's own two photos. Code is our own (a static CSS mask of the cut-out filled with media2, revealed by a circle clip-path from a proxy, outlined by four 0-blur drop-shadows on a wrapper).",
+   "differsFrom": "shot.break-open — break-open splits the product photo along a seam onto the inside photo; inside never breaks anything: the second photo appears inside the product's own outline while the room stays, then fades back (unlike transition.double's whole-frame ghost, shot.silhouette's flat colour shape or transition.portal, which grows the shape to cover the frame).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.floor",
+   "name": "Word lying on the table (perspective)",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "floor": "<word>"
+   },
+   "safe": "b.floor = \"<word>\" (≤ 12 characters, the owner's own: \"Sourdough\", \"Fresh\"; shown in capitals) on a photo beat; needs ≈ 1.5 s + reading after it starts (≈ 2.9 s for one word before a dissolve). Big heading-font capitals in the brand's ink with a dark rim and an accent rule lie flat on the table in front of the product on a plane tilted away from the viewer (66°, the far edge narrower), over a soft dark patch; it rolls out from the far edge towards the viewer (0.75 s expo.out), a warm sheen slides once along the letters, it holds still while read and fades (0.3 s). Centred, up to 86% of the width on portrait (66% on square/wide), near edge at 67% height (above the captions). Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: CapCut's \"3D lyrics\" / ground-plane title templates (\"SPEEDUP | 3d Lyrics\", 323.9K uses on CapCut's trending-effect page https://www.capcut.com/explore/trending-effect?page=2, Dec 3 2026), where the words sit on the floor of the shot in perspective (run 51) — idea only. Our own lettering in the brand's colours (a static CSS perspective plane, revealed by an inset clip-path, sheen by a moving SVG gradientTransform).",
+   "differsFrom": "text.beam — beam projects light letters upright onto the wall behind; floor lays solid capitals flat on the table in perspective and unrolls them towards the viewer (unlike shot.behind's word between room and product, text.deboss's word pressed into the product or text.banner's ribbon).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.post",
+   "name": "Text post card over the picture",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "post": "<the owner's line, 8–90 characters>"
+   },
+   "safe": "b.post = \"<line>\" (8–90 characters, ≤ 16 words, the owner's own words; ≤ 60 characters on square/wide under a headline) on a photo beat; needs ≈ 1.2 s + 0.05 s a word + reading before the shot leaves (≈ 4.3 s for seven words before a dissolve). A rounded card in the brand's ink with a soft shadow: a round accent badge with the brand's initial, the brand's name in bold and a small \"now\", the line in the body font and a thin rule with a small heart outline. It drops in with a tiny overshoot (0.45 s back.out), the words come up in place one after another (0.05 s apart), the heart fills with the accent with a small pop; it holds and lifts away (0.3 s). Without a headline at the top (14% on portrait, 10% on square/wide); under a headline from 29% (44%). 84% of the width on portrait (64% on square/wide). Our own card — no app's logo, handle, counts or buttons. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: the 'text post over the video' Reels format — a short post card pinned at the top while footage plays under it (https://feature.theinformation.com/articles/why-static-video-memes-are-all-over-instagram, https://www.influencers-time.com/text-meme-overlays-on-x-why-polish-loses-to-native-posts/) (run 51) — idea only. Our own card in the brand's colours and fonts; no platform UI, logos or numbers.",
+   "differsFrom": "text.chat — chat stacks message bubbles like a conversation; post is one feed-style card with the brand's badge and name whose words come up in place, ending in a heart fill (unlike overlay.notify's phone banner, overlay.like's big heart burst or text.lyrics' lyric view).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "text.footnote",
+   "name": "Footnote (asterisk + fine print)",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "footnote": [
+     "<line>",
+     "<note>"
+    ]
+   },
+   "safe": "b.footnote = [\"<line>\", \"<note>\"] (line 2–16 characters, note 4–34 characters, the owner's own: [\"Fresh muffins\", \"out of the oven at 7\"]) on a photo beat; needs ≈ 1.6 s + reading of both before the shot leaves (≈ 4.6 s for two words and a five-word note before a dissolve). The line comes up mid-frame in the heading font (ink with a dark rim) and an accent asterisk spins onto its end with a pop; then a short accent rule draws in lower down, like the rule over a page's footnotes, and the note writes in under it from the left starting with its own asterisk, on a soft dark band, while the first asterisk gives an answering pulse. Line at 46% height under a headline (40% without; square/wide 58% / 46%), note from 8% of the width at 60% height (square/wide 70% / 66%). Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Queue (text: copy devices from print ads) — the asterisk-and-fine-print device of print ads and menus, turned into a playful reveal (run 51). Code is our own (SVG text with forced widths so the asterisk's place is known, a clip-rect writing reveal).",
+   "differsFrom": "text.pull — pull shows two lines with the focus moving from one to the other; footnote ties a small note to the line with an asterisk and a footnote rule, written in like fine print (unlike text.leader's dotted item-detail rows, text.bilingual's two languages or text.underline's line under a word).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
    },
    "added": "2026-12-03"
   }
