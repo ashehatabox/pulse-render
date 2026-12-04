@@ -310,6 +310,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /!Array\.isArray\(b\.pie\)/);
   assert.match(director, /!Array\.isArray\(b\.flowchart\)/);
   assert.match(director, /!Array\.isArray\(b\.iceberg\)/);
+  assert.match(director, /!Array\.isArray\(b\.acrostic\)/);
+  assert.match(director, /b\.transition === "lattice"/);
+  assert.match(director, /data\.pattern === "chain"/);
+  assert.match(director, /b\.recipe === "scale"/);
+  assert.match(director, /gingham: \{/);
 });
 
 test("director template stays deterministic", () => {

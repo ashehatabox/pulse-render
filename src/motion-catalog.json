@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 312,
+ "count": 317,
  "items": [
   {
    "id": "shot.macro",
@@ -9406,6 +9406,161 @@
     "trend": 8
    },
    "added": "2026-12-03"
+  },
+  {
+   "id": "text.acrostic",
+   "name": "Secret wishlist (acrostic)",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "acrostic": [
+     "Fresh [b]read",
+     "M[o]rning oven",
+     "…"
+    ],
+    "acrosticTitle": "<title>"
+   },
+   "safe": "b.acrostic = [\"<line>\", …] (3–6 lines on portrait, 3–4 on square/wide, each 2–20 characters; one letter per line marked with square brackets, \"Fresh [b]read\" — without brackets the first letter counts; the marked letters, read top to bottom, spell the owner's hidden word), b.acrosticTitle = \"<title>\" (optional, 2–24 characters). A cream paper list settles mid-frame (centred at 50% on portrait, ≈ 31–69%; 60% on square/wide, ≈ 44–76%), the lines write in one by one (0.3 s apart), then an accent dot pops behind each marked capital top to bottom, the rest of each line dims and the hidden word pops onto a ground-dark pill under the list. Guard: the list must stay up max(2.35 s, reading of all its words − 0.3 s a line beyond the first) after the last line is in, and the word 1 s after its pill. Beat ≈ 3.95 s + 0.3 s a line before a dissolve when the words are short (4.85 s for three lines, 5.15 s for four, 5.75 s for six; give 0.2 s more; tested 5.4 s with four lines + title, 5.6 s with five, 5.0 s with three on square as the last beat); a beat of 14 words in four lines needs ≈ 5.6 s. Count the words: long lines need a longer beat. Words only from the plan, no numbers of its own. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "Trend: \"The secret wishlist\" (ramd.am Instagram trends, Dec 16 2025, https://www.ramd.am/blog/trends-instagram-december-2025 — a wishlist whose odd capital letters, read top to bottom, spell a hidden message; a recurring December format) (run 55) — idea only. Our own paper list, accent dots and word pill; no one's text, sound or layout.",
+   "differsFrom": "text.wordsearch — wordsearch hides a word in a grid of random letters and finds it with a scanning ring; acrostic hides the word in the owner's own list, one capital per line, lights those capitals top to bottom and spells the word on a pill (unlike text.checklist's ticks down a list, text.linedrop's dropping lines or text.recipecard's handwritten card).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "transition.lattice",
+   "name": "Lattice weave",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "transition": "lattice"
+   },
+   "safe": "b.transition = \"lattice\" on a photo beat (not the first) after any shot with a picture. Over the last ~0.95 s before the beat strips of the new photo slide in across the old one from alternate sides (every other row: 5 strips on portrait, 4 on square/wide; 0.4 s power3.out), then columns of it drop in from above and below (5 on portrait, 6 on square/wide), each passing over one row strip and under the next, so the frame becomes a woven lattice; every strip casts a soft ground-coloured shadow and has a fine toasted edge (a deep tint of the accent). The weave closes on the beat, the shadows fade (0.18 s) and the real photo takes over. Skips the skewed brand wipe. Best between two calm photos; at most one or two per video.",
+   "source": "The woven / strip transitions of the CapCut and Edits transition packs, made from a bakery's own lattice pie crust (run 55; evergreen editor transition family, no roundup entry this week) — idea only. Code is our own (copies of the new photo clipped to strips, static clip-path insets, transforms only; shadow on each strip's wrapper).",
+   "differsFrom": "transition.tiles — tiles open the new picture through small squares appearing in a scattered order; lattice slides it in as long strips from alternating sides that weave over and under each other like a pie crust (unlike transition.blinds' slats turning in place, transition.shred's falling strips or transition.grid's camera move).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "template.chain",
+   "name": "Photo inside the photo (zoom chain)",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "chain"
+   },
+   "safe": "data.pattern = \"chain\"; 3+ photo beats of 2–3 s (each needs the 1 s before its cut). At every cut after the first beat (unless the beat sets its own transition) the new photo lands as a small cream-bordered print on the old picture a little under the middle (40% of the width on portrait at 58% height, 34% at 60% on square/wide; it drops in tilted and settles, 0.35 s back.out), holds ~0.15 s, then the camera dives into it (0.5 s power3.in, the print turning straight) until its photo fills the frame exactly and the real photo takes over on the beat. The old beat keeps its own drift inside the dive. Keep headlines short on the beats before a cut (the print sits under the headline zone). Skips the skewed brand wipe. Photos only on both sides of each cut (a clip or a statement card cuts normally).",
+   "source": "Trend: the \"photo inside the photo\" / infinite-zoom templates of CapCut and Pippit (https://pippit.capcut.com/templates/infinite-zoom, https://www.capcut.com/explore/zoom-in-zoom-out-animation: the next picture is held up inside the shot and the camera zooms into it) (run 55) — idea only. Code is our own (a camera layer wrapped round the old beat's own layers, a cream print with a background copy of the new photo, one transform tween).",
+   "differsFrom": "shot.droste — droste zooms forever into copies of the same photo on one beat; chain dives at every cut into the NEXT photo, first seen as a print lying on the last one (unlike transition.grid's pull-back to a feed grid, transition.zoom-through's rush or shot.polaroid's developing print).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "shot.scale",
+   "name": "On the scale (weigh-in)",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "scale"
+   },
+   "safe": "b.recipe = \"scale\" on a photo beat ≥ 3.4 s, not the first, with a cut-out (the worker makes it; cutBase / cutBox from the worker; without one it is a drift). The beat opens on the brand's studio with a cream kitchen scale under the product's spot (a pan at the product's foot, a stem, a housing and a round dial with ticks only — no figures — the dial shrinking to fit under a product that stands low, never below 7% of the width, cropped at the frame's foot if needed); the product's cut-out drops onto the pan (0.45 s) with a small squash, the pan dips on a damped spring (ζ 0.75) and the accent needle swings past its mark and settles (ζ 0.72, ≈ 1 s); ~1.1 s after the landing the studio and scale dissolve (0.55 s) and the real photo is round the product. Best with clean cut-outs (seeded_hero, boule_hero, batard_hero). Skips the skewed brand wipe.",
+   "source": "The kitchen-scale weigh-in moments of bakery and food Reels (\"what one loaf weighs\", dough portioning on a scale) (run 55) — idea only; our own drawn scale with no numbers. Code is our own (SVG scale, sampled damped-spring poses set from proxy tweens, the cut-out from the worker).",
+   "differsFrom": "shot.drop — drop lands the product on a bare studio floor with dust puffs and a ring; scale lands it on a drawn kitchen scale whose pan dips under the weight on a spring while the needle swings round and settles on its mark (unlike shot.jiggle's wobble on the photo or overlay.measure's size line).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "style.gingham",
+   "name": "Gingham picnic",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text",
+     "place"
+    ]
+   },
+   "use": {
+    "style": "gingham"
+   },
+   "safe": "data.style = \"gingham\". Every photo line sits on a cream label (the brand's ink colour, dark ground-coloured text, the stressed word in a deep accent) laid over a gingham cloth woven from the accent over cream, tilted ±4° and peeking out round the label (mostly at the bottom right); the cloth slides in from a steeper tilt (0.7 s expo.out), the label lands on it, a running stitch is sewn along the label's foot left to right (0.8 s, clip-path) and the words unfold open from a crease (scaleY from 6%, 0.55 s expo.out, 0.08 s apart). The kicker is a deep-accent italic. Dissolves, a whisper of grain, no wipes. Statement cards keep the normal look.",
+   "source": "Trend: gingham / picnic-core is a 2026 Instagram aesthetic (https://lbb.in/all/gingham-fashion-trend/ \"Gingham is having a major moment in 2026\"; https://www.purewow.com/fashion/picnic-core-aesthetic) and a bake-sale classic; Canva / CapCut gingham template packs (run 55) — idea only. Code is our own (CSS gradients for the check, a label and a cloth behind the card, a dashed stitch revealed by clip-path).",
+   "differsFrom": "style.pastel — pastel sets the line on a frosted rounded cream panel and floats the words up; gingham sets it on a cream label laid over a tilted accent gingham cloth, sews a running stitch along its foot and unfolds the words from a crease (unlike style.scrapbook's taped paper strips, style.chalk's slate or overlay.knit's sweater bands at the frame's edges).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
   }
  ]
 }
