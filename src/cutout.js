@@ -29,7 +29,7 @@ export async function directorCutouts(full, workDir, deps = {}) {
   const beats = [];
   for (const b of full.data?.beats ?? []) {
     // A 2.5D lift: the product cut out of its own photo, whole frame, edges allowed.
-    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout" || b.recipe === "liftoff" || b.recipe === "motif" || b.recipe === "sundial" || b.recipe === "gridline" || b.recipe === "contour" || b.recipe === "teleport" || b.recipe === "sunrise" || b.recipe === "rosette" || b.recipe === "silhouette" || b.recipe === "comet" || b.recipe === "jiggle" || b.recipe === "drop" || b.recipe === "inside" || b.recipe === "steady" || b.recipe === "scale" || b.transition === "subject" || b.transition === "portal") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
+    if (b && (b.recipe === "parallax" || b.recipe === "rack" || b.recipe === "dolly" || b.recipe === "intro" || b.recipe === "backlight" || b.recipe === "popout" || b.recipe === "liftoff" || b.recipe === "motif" || b.recipe === "sundial" || b.recipe === "gridline" || b.recipe === "contour" || b.recipe === "teleport" || b.recipe === "sunrise" || b.recipe === "rosette" || b.recipe === "silhouette" || b.recipe === "comet" || b.recipe === "jiggle" || b.recipe === "drop" || b.recipe === "inside" || b.recipe === "steady" || b.recipe === "scale" || b.recipe === "tower" || b.transition === "subject" || b.transition === "portal") && !b.cutout && b.media && kinds[b.media] === "image" && files[b.media]) {
       const cid = `lift_${b.media}`.slice(0, 80);
       const rel = `assets/media/${cid}.png`;
       try {
@@ -122,6 +122,34 @@ export async function directorCutouts(full, workDir, deps = {}) {
     }
     first = first ?? id;
     beats.push({ ...b, cutout: id, ...sizes[id] });
+  }
+  // transition.match: the product's box in the new photo and in the photo before it (photo-relative), so the cut can
+  // carry one product onto the other. Only the boxes are used (no cut-out picture); a photo that can't be read keeps
+  // the plain dissolve.
+  const boxCache = {};
+  const boxOf = async (mid) => {
+    if (!mid || kinds[mid] !== "image" || !files[mid]) return null;
+    if (mid in boxCache) return boxCache[mid];
+    boxCache[mid] = null;
+    try {
+      const out = await runImpl(py, [SCRIPT, join(workDir, files[mid]), join(workDir, `assets/media/box_${mid}.png`.slice(0, 120)), "800", "full"], { quiet: true, full: true });
+      const res = JSON.parse(String(out).trim().split("\n").pop() || "{}");
+      const bx = [res.left, res.top, res.right, res.bottom].map(Number);
+      if (res.ok && res.cover <= 0.75 && res.cover >= 0.02 && bx.every(Number.isFinite) && bx[2] > bx[0] && bx[3] > bx[1] && Number(res.width) > 0 && Number(res.height) > 0) {
+        boxCache[mid] = { box: bx.map((v) => Math.round(v * 1000) / 1000), w: Number(res.width), h: Number(res.height) };
+      }
+    } catch (e) {
+      log(`No match box for ${mid} (${String(e.message || e).slice(0, 120)}); a dissolve instead.`);
+    }
+    return boxCache[mid];
+  };
+  for (let k = 1; k < beats.length; k++) {
+    const b = beats[k];
+    const p = beats[k - 1];
+    if (!b || b.transition !== "match" || !b.media || !p || !p.media) continue;
+    const nb = await boxOf(b.media);
+    const ob = nb ? await boxOf(p.media) : null;
+    if (nb && ob) beats[k] = { ...b, matchBox: nb.box, matchSize: [nb.w, nb.h], matchFrom: ob.box, matchFromSize: [ob.w, ob.h] };
   }
   const data = { ...full.data, beats };
   if (data.endCutout === "auto") {

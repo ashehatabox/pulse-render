@@ -320,6 +320,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /!Array\.isArray\(b\.quadrant\)/);
   assert.match(director, /!Array\.isArray\(b\.pyramid\)/);
   assert.match(director, /data\.refrainWord/);
+  assert.match(director, /data\.pattern !== "rewind"/);
+  assert.match(director, /b\.transition === "match"/);
+  assert.match(director, /!Array\.isArray\(b\.bars\)/);
+  assert.match(director, /b\.recipe === "tower"/);
+  assert.match(director, /enamel: \{/);
 });
 
 test("director template stays deterministic", () => {

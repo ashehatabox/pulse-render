@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 322,
+ "count": 327,
  "items": [
   {
    "id": "shot.macro",
@@ -9731,6 +9731,161 @@
     "brand": 9,
     "originality": 8,
     "trend": 9
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "template.rewind",
+   "name": "Fast pass, rewind, then the tour",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place"
+    ]
+   },
+   "use": {
+    "pattern": "rewind"
+   },
+   "safe": "data.pattern = \"rewind\". The first photo beat carries the hook (the owner's line, e.g. \"Wait… where is this from?\") and needs ≈ 0.75 s + 0.39 s a later photo + 0.15 s + 0.6 s before the shot leaves (≈ 4.1 s for four later photos before a dissolve; with less room fewer photos are used, at least two, up to six). ~0.75 s in, every later photo flashes by on hard cuts (0.3 s each, punched in 1.12 → 1 and settling) over the first photo, under its card; then a rewind badge (two accent chevrons on a dark pill, right side at 33% on portrait / 47% square) pops in and the same photos flick back in reverse (0.09 s each, skewed ±3°, smeared, three thin light tracking lines jumping across) until the first photo is back; the badge leaves (0.25 s). The later beats then play one by one at their own pace with their own cards (the \"where it's from\"). Words only from the plan; no numbers of its own.",
+   "source": "Trend: \"Wait this looks so cool, where is it from?\" (https://www.ramd.am/blog/trends-instagram-may-2026, May 11 2026: fast product clips, then the video loops back through each clip to reveal what and where it is) — idea only, no footage, audio or text of theirs; rebuilt with the client's own photos. Code is our own (background-image frames in a layer over the first photo, tl.set hard cuts, seeded tracking lines).",
+   "differsFrom": "template.recap — recap runs each moment once at ~1 s with a big date word and ends on a grid of prints; rewind previews every photo in a fast pass inside the first beat, plays it backwards like a tape (chevron badge, smear, tracking lines) and only then tours the photos at their own pace (unlike template.peek's band glimpses, template.catalog's even lineup or template.encore's same-shot repeats with a rewind jolt).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "transition.match",
+   "name": "Object match cut",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "transition": "match"
+   },
+   "safe": "b.transition = \"match\" on a photo beat after a photo beat, both showing a product that stands clear of its background (the worker reads each product's box, b.matchBox / b.matchFrom; without both it is a dissolve). Over the last ~0.6–0.8 s before the beat (from the new picture's own start) the camera carries the old picture so its product grows or shrinks onto the place and size of the new product (scale clamped 0.45–2.4, power2.inOut), while the new photo starts framed the other way round, its product over the old one, eases to its own framing and dissolves in through the middle of the move (55% of it): the product seems to stay put while the scene changes. Best between two photos of similar products (two loaves, two cakes); works on every size. It skips the skewed brand wipe.",
+   "source": "The object \"match cut\" transitions of CapCut / Edits templates and food Reels (one object lands exactly on the next shot's object, e.g. https://www.capcut.com/explore/transition-trends — names and use counts as trend evidence) — idea only. Code is our own: rembg boxes from the worker (src/cutout.js, boxes only), a camera layer round the old beat (as template.chain) and an inverse-framed layer round the new picture.",
+   "differsFrom": "transition.subject — subject flies the new product's cut-out in over the old picture and opens the rest round it; match moves no cut-out at all: both whole pictures are re-framed so the old product lands on the new one's place and size and they dissolve into each other mid-move (unlike transition.zoom-through's rush into the same point, template.chain's dive into a print or transition.portal's silhouette window).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "text.bars",
+   "name": "Time-split bar chart",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "bars": [
+     [
+      "<label>",
+      "<weight 1–10>"
+     ]
+    ],
+    "barsTitle": "<title>"
+   },
+   "safe": "b.bars = [[\"<label>\", <weight>], …] (2–4 rows, each label 2–16 characters, the owner's own; the weight 1–10 is relative and never shown) and optional b.barsTitle (≤ 26 characters: \"How a loaf spends its day\"). Needs ≈ 1.8 s with a title (1.55 s without) + 0.35 s a row after the first + max(1.2 s, reading of the title and labels − 0.35 s a row after the first) from the beat's start to the shot leaving (≈ 4.7 s for a four-word title and three one-word labels, ≈ 5.2 s for a six-word title, before a dissolve). A dark rounded panel opens (0.4 s; 86% wide centred at 60% on portrait, 64% wide on square/wide), the title fades up in the brand italic and accent, then each bar grows from the left under its label (0.6 s power3.out, 0.35 s apart) — cream bars on a faint track, the longest in the accent, overshooting a touch and pulsing once. No numbers, axis or percentages. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "source": "The \"how I actually spend my time\" bar-chart meme Reels and carousels (one bar comically longer than the rest) — queue item (more meme diagrams: bar chart), idea only. Code is our own: scaleX bars from a left origin in #cards, a dark panel, no figures.",
+   "differsFrom": "text.pie — pie shows the owner's words as slices of one round chart; bars stacks labelled horizontal bars that grow one after another, the longest in the accent with an overshoot (unlike text.stats' figures card, overlay.loading's single progress bar or template.ranking's board).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "shot.tower",
+   "name": "Stack it up",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "tower",
+    "tower": "1–3 copies (default 2)"
+   },
+   "safe": "b.recipe = \"tower\" on a photo beat ≥ 3.2 s with a product that stands clear of its background (the worker cuts it out and reports b.cutBox / b.cutBase; without a cut-out it is a drift); b.tower = 1–3 copies (default 2). The photo dissolves in and pushes slowly; ~0.5 s in (0.55 s on the first beat) smaller copies of the product — its own cut-out, each 78% of the one under it — drop one after another onto the top of the real one (0.42 s gravity ease, 0.55 s apart), each landing with a squash on its foot (7% wide, 0.08 s), a little spring and a small jolt of the frame, nesting 15% into the one below and casting a soft shadow on it. The stack holds and leaves with the shot. The tower never rises above 30% of the frame when the beat has a headline (10% without): fewer copies are used when it would, none when even one won't fit. Best on a round loaf, a bun or a cookie with room above it; square or wide frames fit more copies.",
+   "source": "The bakery and cookie-shop \"how high can we stack it\" / stack-challenge Reels (loaves, cookies or pancakes piled into a tower) — idea only, recreated with the client's own product. Code is our own: whole-frame cut-out copies (.cutfull) scaled about the product's foot inside the photo's layer, squash/spring tweens, deterministic.",
+   "differsFrom": "shot.drop — drop brings the one product in onto a studio floor and then reveals the room; tower keeps the real photo and stacks shrinking copies of the product on top of it, one landing after another (unlike shot.motif's repeated pattern, shot.jiggle's wobble in place or shot.bag's things falling into a container).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "style.enamel",
+   "name": "Enamel sign",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "style": "enamel"
+   },
+   "safe": "data.style = \"enamel\". Every photo line sits on a deep caramel enamel plate made from the accent (top-lit gradient, a darker edge, a cream rim line inset, four rivets in the corners, a chipped corner showing grey iron under the glaze — bottom right, bottom left on odd beats), cream words with the stress in a light accent and an uppercase spaced kicker; the plate settles in (0.45 s expo.out), the rivets are driven in one after another (back.out, 0.08 s apart) and a gloss band sweeps across once (1.1 s); the words are glazed in from the top down (a clip opening downwards, 0.55 s, 0.09 s apart). Dissolves (no brand wipe), a whisper of grain. The card is 9:16 ≈ 4–12% for two lines.",
+   "source": "Queue (style packs round a bakery material: enamel tin sign) — old enamel bakery and shop signs, a recurring vintage-bakery aesthetic on Instagram and in Canva/CapCut text templates — idea only. Code is our own: CSS gradients, clip-path chip, a translated gloss band inside the plate's overflow.",
+   "differsFrom": "style.gingham — gingham lays a cream label on a tilted check cloth and unfolds the words from a crease; enamel puts dark glazed metal under cream words, rivets driven in, a chipped corner and one gloss sweep, the words glazed in top-down (unlike style.luxe's double hairline, style.deco's stepped corners and sunburst, style.chalk's slate or style.retro's stripes).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
    },
    "added": "2026-12-04"
   }
