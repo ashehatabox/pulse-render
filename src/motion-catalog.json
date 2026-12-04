@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 332,
+ "count": 337,
  "items": [
   {
    "id": "shot.macro",
@@ -10040,6 +10040,165 @@
    "safe": "data.style = \"kraft\". Every photo line sits on a panel of brown kraft paper (fibres, a soft fold crease, left or right by turns) tied with baker's twine striped in the brand's accent and cream — one strand down the right edge, one along the foot, wrapping past the panel's edges, a bow where they cross; dark brown words with the stress in a deep accent and an uppercase spaced kicker. The paper settles in (0.5 s expo.out from a 1.2° tilt), the twine is pulled tight (each strand drawn from one end, 0.45 s) and the bow pops (back.out); the words are tossed onto the paper one by one — each on a short arc from its own scattered spot (a fixed pattern of offsets and tilts) landing straight with a small overshoot (0.6 s back.out, 0.08 s apart). Dissolves (no brand wipe), a whisper of grain. The card is 9:16 ≈ 4–13% for two lines.",
    "source": "Queue (style packs round a bakery material: kraft-paper bakery box) — kraft boxes and bags tied with striped baker's twine, a recurring bakery-packaging aesthetic on Instagram and in Canva/CapCut text templates — idea only. Code is our own: CSS gradients for the paper and twine, an SVG bow, clip-path draws.",
    "differsFrom": "style.gingham — gingham lays a cream label on a tilted check cloth with a running stitch and unfolds the words from a crease; kraft puts the words on brown fibre paper tied with striped twine and a bow, the words tossed in on little arcs (unlike style.scrapbook's paper strips slapped down, style.enamel's metal plate glazed in, style.zine's photocopy labels or style.watercolour's wash).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "shot.conveyor",
+   "name": "Production line",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product"
+    ]
+   },
+   "use": {
+    "recipe": "conveyor",
+    "conveyor": "1–3 copies (default 2)"
+   },
+   "safe": "b.recipe = \"conveyor\" on a photo beat ≥ 4.2 s with a product that stands clear of its background (the worker cuts it out and reports b.cutBox; without a cut-out it is a drift); b.conveyor = 1–3 copies (default 2, fewer when the beat is short: one copy ≈ 5 s, two ≈ 5.5 s, before a dissolve, to also bring the room back). ~0.5 s in (0.6 s on the first beat) the room sinks into a brand-ground studio plate, a belt (dark band, cream top edge, slats) rises in under the product's foot and the product steps down to belt size (about half the width on portrait, 40% on square/wide; foot fixed); the belt runs (power2.inOut, 0.8 s + 0.5 s a copy) carrying the product off to the left while identical copies — its own cut-out — ride in, each leaning back as the belt pulls and forward as it stops (a damped lean, ζ 0.75); the last copy stops where the product stood and grows back to full size, then the belt sinks and the room returns before the shot leaves. Headline is fine (top 30% stays clear). Best on loaves, cakes, boxes; works on every size.",
+   "source": "Trend: the bakery and factory \"how it's made\" production-line Reels (loaves, cookies or boxes gliding past on a conveyor one after another — a staple satisfying-video format on Instagram and TikTok) and the conveyor/belt product templates in CapCut and Pippit baking template lists (https://www.pippit.ai/templates/baking-transition-camera-trend) — idea only, no footage; rebuilt with the client's own product cut-out. Code is our own: whole-frame cut-out copies (.cutfull) in one train layer moved by x, scaled about their own foot point, a repeating-gradient slat strip moved with the train, the lean a closed-form damped oscillator set from a proxy.",
+   "differsFrom": "shot.slice — slice cuts the product's own cut-out into parting bands on a studio plate; conveyor keeps the product whole and moves it: it shrinks onto a running belt, rides off and identical copies ride in after it until one stops in its place (unlike shot.motif's static pattern of copies, shot.tower's copies dropping onto it, shot.drop's single landing or transition.subject's next product flying in).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "shot.captcha",
+   "name": "Select all squares",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "captcha",
+    "captcha": "<word> | [prompt, word]",
+    "captchaPick": "[0–8…] (default 3, 4, 5)"
+   },
+   "safe": "b.recipe = \"captcha\" on a photo beat ≥ 4.4 s, b.captcha = \"<word>\" (2–16 characters, the owner's own: \"sourdough\", \"cookies\") or [\"<prompt>\", \"<word>\"] (prompt ≤ 32 characters; default \"Select all squares with\"); b.captchaPick = tile numbers 0–8 row by row (up to six; default the middle row 3, 4, 5 — pick the tiles the product really fills). Keep onScreen empty (the header is the beat's text) and no sticker on this beat. ~0.45 s in (0.55 s on the first beat) the photo dims and a cream card rises in: a deep-accent header (small prompt, the word big), the frame's middle square of the same photo cut into a 3 × 3 grid of tiles, and a round tick button; after the header has been read the chosen tiles tick one by one (0.24 s apart: the tile shrinks inside its square, an accent tick pops on its corner), the button presses, holds, and the card falls away as the photo comes back before the shot leaves. Needs ≈ 0.95 s + max(0.6 s, reading of the header − 0.5 s) + 0.24 s a tick + 1.1 s from the beat's start to the shot leaving (≈ 4.5 s for three ticks, ≈ 5 s for five, under a five-word header, before a dissolve); otherwise it is a plain drift. Card: grid 76% of the width from 20% of the height on portrait (to ≈ 85%); grid 54% of the height, centred a little low, on square/wide.",
+   "source": "Trend: the \"I'm not a robot\" / \"select all squares with…\" picture-check meme Reels and carousels (a nine-square grid of one photo with the squares holding the thing ticked; a recurring meme format, used by food and product accounts as \"select all squares with sourdough\") — idea only, our own card in the brand's colours and fonts, not any real verification widget's look, no logos. Code is our own: each tile a clipped window holding a full-frame copy of the photo (background-position = the photo's object-position, scaled down from a 0 0 origin) so the grid keeps the frame's own crop; ticks and button are inline SVG; scale/opacity tweens only.",
+   "differsFrom": "shot.puzzle — puzzle cuts the photo into jigsaw pieces that assemble into it; captcha shows the photo as a 3 × 3 grid of tiles on a card under a question and ticks the tiles that hold the product (unlike text.bingo's grid of words, shot.contact's pick of one photo out of many, text.poll's two options or transition.tiles' tiled cut).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "template.shapes",
+   "name": "Shape-shifting frame",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "shapes",
+    "shapes": "[circle|arch|scallop|rounded|pill|oval…] (optional)"
+   },
+   "safe": "data.pattern = \"shapes\" on 2+ photo beats of ≥ 1.6 s (2–3 s reads best); optional data.shapes = a list of circle, arch, scallop, rounded, pill, oval (in order; the default runs through all six and repeats). The first photo opens full frame and closes (0.35 s, 0.8 s power3.inOut) into the first shape, the brand ground showing round it with a thin cream hairline tracing the edge; at every later photo cut the frame morphs into the next shape (0.7 s, starting ≈ 0.38 s before the beat) while the pictures dissolve inside it; before the end card it opens out to full frame again. Shape middle at 54% (53% square/wide), up to 88% of the width and 64% of the height; the headline sits over it as usual. Cuts are dissolves (the skewed brand wipe is skipped). Not with template.collect, chain or other whole-video cut patterns, or beats with their own transition that moves the old picture.",
+   "source": "Trend: the shape-frame photo templates of Instagram Edits, CapCut and Canva (each photo in a different cut-out frame — circle, arch, scalloped edge, pill — the frame changing shape as the photos change; Edits template collections and CapCut \"shape\" photo templates, e.g. https://www.pippit.ai/templates/trending-food-reels-template-2026) — idea only. Code is our own: every shape is a 72-point outline from one middle (radii found by bisection on each shape's inside test), so a morph interpolates one radius list; one proxy tween per cut sets a polygon clip-path on an unscaled wrapper round each beat's stack and the points of an SVG hairline in #fx.",
+   "differsFrom": "shot.arch — arch frames one photo in a fixed arch; shapes keeps one frame across the whole video and morphs it into a new shape at every cut (circle → arch → scallop → rounded → pill → oval) while the photos dissolve inside (unlike shot.iris's opening circle, transition.circle's circle wipe or template.colorwalk's colour chips).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "transition.spot",
+   "name": "Spotlight hop",
+   "kind": "transition",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "spot"
+   },
+   "safe": "b.transition = \"spot\" on a photo beat after a photo beat; uses both beats' focusX/focusY (set them on the product). Over the ~0.95 s before the beat the lights go down round the old photo's focus (0.3 s: near black with one soft pool of light ≈ 30% of the short side), the pool glides to the new photo's focus (0.6 s power2.inOut) while the new picture has cross-faded in under it (0.4 s, as the old one leaves), and on the beat the lights come back up as the pool opens out (0.45 s power2.out). Needs the old beat ≥ 1.6 s.",
+   "source": "CapCut / Edits \"spotlight\" transitions and the stage-light reveal of menu and product Reels (\"and now…\" — the room goes dark and a light finds the next dish) — idea only, our own code: one big dark sheet with a soft round hole (a static radial-gradient) in #fx, moved by x/y and scaled; the new picture by opacity.",
+   "differsFrom": "shot.spotlight — spotlight darkens one photo round its detail for the length of a shot; spot carries the cut: the pool of light travels from the old photo's subject to the new photo's subject while the picture changes under it (unlike transition.blackout's dip to black, transition.circle's growing circle or transition.flicker's lights switching).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-04"
+  },
+  {
+   "id": "text.cycle",
+   "name": "Never-ending loop",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "cycle": [
+     "<step>",
+     "<step>",
+     "<step>"
+    ],
+    "cycleTitle": "<title>"
+   },
+   "safe": "b.cycle = [\"Bake\", \"Sell out\", \"Miss it\", \"Bake again\"] (3–4 steps, each 2–14 characters, the owner's own words in the order they go round), optional b.cycleTitle (≤ 26 characters) on a photo beat; ≈ 1.1 s + 0.45 s a step after the first + max(1.2 s, reading of the title and all steps − 0.45 s a step after the first) + 0.3 s from the beat's start to the shot leaving (≈ 4.7 s for four one-word steps, no title; ≈ 5.2 s with a three-word title, before a dissolve; tested 5.4 s for a title + seven words, 4.6 s for three one-word steps on square). On a dark rounded panel the title settles, the steps pop in round a ring from the top, clockwise, each followed by an accent arrow arc drawn to the next; the last arrow closes the loop to the first, which pulses; a cream dot runs once round the ring and each step lifts as it passes; holds, fades. Ring centred at 58% on portrait (radius 29% of the width), 62% on square/wide (18% of the height). Words only from the plan; no numbers of its own. Not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp, shot.captcha or kaleido.",
+   "source": "Trend: the \"circle of life\" / never-ending-loop meme diagrams of Reels and carousels (steps on a ring joined by arrows, the last leading back to the first: \"bake → sell out → miss it → bake again\") — idea only, our own drawing. Code is our own: one SVG with arc paths drawn by stroke-dashoffset from proxies, chevron heads along the tangent, a dot moved round the ring from a proxy (cx/cy attributes), pill steps by scale/opacity.",
+   "differsFrom": "text.flowchart — flowchart branches from a question into one answer; cycle has no start or end: steps sit on a ring and the arrows lead back round to the first, a dot running the loop (unlike text.timeline's steps along a line, text.pie's slices or text.venn's overlapping circles).",
    "scores": {
     "polish": 8,
     "readability": 9,

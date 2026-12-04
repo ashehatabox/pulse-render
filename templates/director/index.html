@@ -1057,6 +1057,23 @@
       .flagcloth .flagkick, .flagcloth .flagline { white-space: nowrap; }
       .flagkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
       .flagline { font-family: var(--head); font-weight: 700; }
+      /* Run 59: shot.conveyor (in the photo's layer), shot.captcha (card in #cards), template.shapes (#fx outline), transition.spot (#fx sheet), text.cycle (in #cards). */
+      .captchafx, .cyclefx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .captchacard { position: absolute; overflow: hidden; }
+      .captchahead { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+      .captchaprompt, .captchaword { white-space: nowrap; line-height: 1.15; }
+      .captchaprompt { font-family: var(--body); font-weight: 600; opacity: 0.9; }
+      .captchaword { font-family: var(--head); font-weight: 700; }
+      .captchatile { position: absolute; overflow: hidden; }
+      .captchapic { position: absolute; background-size: cover; background-repeat: no-repeat; transform-origin: 0 0; }
+      .captchatick { position: absolute; }
+      .captchatick svg, .cyclefx svg { display: block; width: 100%; height: 100%; overflow: visible; }
+      .spotsheet { position: absolute; z-index: 4; pointer-events: none; }
+      .shapesline { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+      .shapesline svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .cyclepanel { position: absolute; box-sizing: border-box; }
+      .cyclenode { position: absolute; box-sizing: border-box; white-space: nowrap; text-align: center; font-family: var(--body); font-weight: 700; }
+      .cycletitle { position: absolute; white-space: nowrap; text-align: center; font-family: var(--head); font-style: italic; font-weight: 700; }
       /* Run 56: text.clocks + overlay.tasting + text.quadrant + text.pyramid + template.refrain (in #cards). */
       .clocksfx, .tastefx, .quadfx, .pyrfx, .refrainfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       .clockpanel { position: absolute; box-sizing: border-box; overflow: hidden; }
@@ -2513,6 +2530,8 @@
       const CHAIN = data.pattern === "chain";
       // template.collect: every cut tucks the last photo into a rail of thumbnails on the left that fills up across the video (trend item).
       const COLLECT = data.pattern === "collect";
+      // template.shapes: one frame that changes shape at every photo cut (trend item).
+      const SHAPES = data.pattern === "shapes";
       const COLLECTED = [];
       let collectHost = null;
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
@@ -2623,6 +2642,8 @@
         if (b.recipe === "scale") return el("bi" + i) && el("co" + i) && i !== 0 && b.seconds >= 3.4 ? "scale" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "tower") return el("bi" + i) && el("co" + i) && b.seconds >= 3.2 ? "tower" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "slice") return el("bi" + i) && el("co" + i) && b.seconds >= 4.2 ? "slice" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "conveyor") return el("bi" + i) && el("co" + i) && b.seconds >= 4.2 ? "conveyor" : el("bi" + i) ? "drift" : "statement";
+        if (b.recipe === "captcha") return el("bi" + i) && b.seconds >= 4.4 ? "captcha" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "inside") return el("bi" + i) && el("co" + i) && el("bi" + i + "b") && b.seconds >= 3.4 ? "inside" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "kaleido") return el("bi" + i) && b.seconds >= 2.8 ? "kaleido" : el("bi" + i) ? "drift" : "statement";
         if (b.recipe === "stamp") return el("bi" + i) && b.seconds >= 3.2 ? "stamp" : el("bi" + i) ? "drift" : "statement";
@@ -5617,8 +5638,40 @@
             });
           }
         };
+        // transition.spot: a spotlight hop (CapCut / Edits "spotlight" transitions and the stage-light reveal of menu
+        // and product Reels — idea only, our own code). Over the ~0.95 s before the beat the lights go down round the old
+        // photo's subject (0.3 s): the frame sinks to near black except one soft pool of light on its focus point; the pool
+        // then glides (0.6 s power2.inOut) to where the new photo's subject will be, the new picture cross-fading in under
+        // it as the old one leaves (0.4 s), and on the beat the lights come back up (0.45 s power2.out) as the pool opens out. The pool
+        // is one big dark sheet with a soft round hole, moved and scaled by transforms only. b.transition = "spot" on a
+        // photo beat after a photo; uses both beats' focusX/focusY.
+        const spotIn = b.transition === "spot" && !first && prevMedia && pic && !blackIn && !whipIn && !zoomIn;
+        const spot = (node) => {
+          const W = S.width;
+          const H = S.height;
+          const m = Math.min(W, H);
+          const pb = B[i - 1];
+          const ox = (Number.isFinite(pb.focusX) ? pb.focusX : 0.5) * W;
+          const oy = (Number.isFinite(pb.focusY) ? pb.focusY : 0.5) * H;
+          const nx = fx * W;
+          const ny = fy * H;
+          const R = 0.3 * m;
+          const SW = 3 * Math.max(W, H);
+          const sheet = document.createElement("div");
+          sheet.className = "spotsheet";
+          Object.assign(sheet.style, { left: (-SW / 2).toFixed(1) + "px", top: (-SW / 2).toFixed(1) + "px", width: SW.toFixed(1) + "px", height: SW.toFixed(1) + "px", background: "radial-gradient(circle " + R.toFixed(1) + "px at 50% 50%, rgba(8, 5, 3, 0) 0%, rgba(8, 5, 3, 0) 52%, rgba(8, 5, 3, 0.55) 78%, rgba(8, 5, 3, 0.93) 100%)" });
+          el("fx").appendChild(sheet);
+          gsap.set(sheet, { opacity: 0, x: ox, y: oy, scale: 1.6, transformOrigin: "50% 50%" });
+          const a = Math.max(mStart + 0.05, t0 - 0.95);
+          tl.fromTo(sheet, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, a);
+          tl.fromTo(sheet, { x: ox, y: oy }, { x: nx, y: ny, duration: 0.6, ease: "power2.inOut", immediateRender: false }, a + 0.3);
+          tl.fromTo(node, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.inOut", immediateRender: false }, a + 0.12);
+          tl.to(sheet, { opacity: 0, scale: 2.4, duration: 0.45, ease: "power2.out" }, Math.max(a + 0.9, t0));
+          tl.set(sheet, { display: "none" }, Math.max(a + 0.9, t0) + 0.5);
+        };
         // Hard-cut recipes (process, loop, reveal) take the blackout dip on their own cut.
         const hardIn = (node) => {
+          if (spotIn) return spot(node);
           if (collectIn) return collect(node);
           if (matchIn) return match(node);
           if (latticeIn) return lattice(node);
@@ -5673,6 +5726,7 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          if (spotIn) return spot(node);
           if (collectIn) return collect(node);
           if (matchIn) return match(node);
           if (latticeIn) return lattice(node);
@@ -7497,6 +7551,270 @@
             slices.forEach((sw) => tl.set(sw, { opacity: 0 }, cl + 0.84));
           }
           slices.concat(knives, [plate]).forEach((q) => tl.set(q, { display: "none" }, t1 + 0.05));
+        } else if (r === "conveyor" && pic && cut) {
+          // shot.conveyor: the product rides a production line (the bakery and factory "how it's made" conveyor Reels —
+          // loaves, cookies or boxes gliding past one after another — recreated with the client's own product; our own code).
+          // The photo dissolves in and pushes slowly; ~0.5 s in (0.6 s on the first beat) the room round the product sinks
+          // into a dark studio plate in the brand ground (0.5 s), a belt rises in under the product's foot (dark band, a cream
+          // top edge, slats) and the product steps down to belt size (about half the frame's width; its foot stays put). The
+          // belt runs (power2.inOut, 0.8 s + 0.5 s a copy): the product rides off to the left and 1–3 identical copies — its
+          // own cut-out — ride in after it, the slats running with them, each copy leaning back as the belt pulls and forward
+          // as it stops (a damped lean); the last copy stops where the product stood and grows back to full size. With time
+          // to spare the belt sinks and the room comes back before the shot leaves. b.conveyor = 1–3 copies (default 2; fewer
+          // when the beat is short). Needs a cut-out (b.cutBox from the worker); photo beats >= 4.2 s.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+          const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+          const iw = b.liftW || cut.naturalWidth || W;
+          const ih = b.liftH || cut.naturalHeight || H;
+          const kc = Math.max(W / iw, H / ih);
+          const L0 = (W - iw * kc) / 2;
+          const T0 = (H - ih * kc) / 2;
+          const CW = iw * kc;
+          const CH = ih * kc;
+          const bx = Array.isArray(b.cutBox) && b.cutBox.length === 4 && b.cutBox.every((v) => Number.isFinite(Number(v))) ? b.cutBox.map(Number) : [fx - 0.28, fy - 0.2, fx + 0.28, Math.min(0.94, fy + 0.22)];
+          // The box's padding (6% of its longer side on each edge) comes off.
+          const pX = (0.06 / 1.12) * (bx[2] - bx[0]);
+          const pY = (0.06 / 1.12) * (bx[3] - bx[1]);
+          const fL = L0 + (bx[0] + pX) * CW;
+          const fR = L0 + (bx[2] - pX) * CW;
+          const fT = T0 + (bx[1] + pY) * CH;
+          const fB = Math.min(0.97 * H, T0 + (bx[3] - pY) * CH);
+          const pw = fR - fL;
+          const cxp = (fL + fR) / 2;
+          // On the belt the products ride smaller (about half the frame's width at most), a gap between them.
+          const sc = Math.min(1, ((W >= H * 0.9) ? 0.4 : 0.52) * W / pw);
+          const pitch = sc * pw + 0.13 * W;
+          const a = i === 0 ? 0.6 : t0 + 0.5;
+          const out = Math.min(t1, leaveAt(i) + 0.3);
+          const m0 = a + 0.68;
+          const room = out - m0 - 1.9;
+          const want = Math.max(1, Math.min(3, Math.round(Number(b.conveyor) || 2)));
+          const K = Math.max(1, Math.min(want, Math.floor((room - 0.8) / 0.5)));
+          const dm = 0.8 + 0.5 * K;
+          const m1 = m0 + dm;
+          const w = document.createElement("div");
+          w.className = "layer slicefx";
+          pic.parentNode.insertBefore(w, pic);
+          w.appendChild(pic);
+          gsap.set(w, { transformOrigin: origin });
+          tl.fromTo(w, { scale: 1.02 }, { scale: 1.05, duration: Math.max(0.5, t1 - mStart), ease: "none" }, mStart);
+          const plate = document.createElement("div");
+          plate.className = "sliceplate";
+          plate.style.background = "radial-gradient(ellipse at 50% " + (((fT + fB) / 2 / H) * 100).toFixed(1) + "%, " + darker(g, -0.28) + " 0%, " + g + " 55%, " + darker(g, 0.4) + " 100%)";
+          w.appendChild(plate);
+          gsap.set(plate, { opacity: 0 });
+          // The belt: its top edge a hair above the product's foot, so the product sits on it.
+          const bh = Math.max(4.2 * u, 0.045 * H);
+          const btop = fB - 0.035 * (fB - fT);
+          const belt = document.createElement("div");
+          Object.assign(belt.style, { position: "absolute", left: (-0.02 * W).toFixed(1) + "px", width: (1.04 * W).toFixed(1) + "px", top: btop.toFixed(1) + "px", height: bh.toFixed(1) + "px", overflow: "hidden", background: "linear-gradient(180deg, " + darker(g, 0.25) + ", " + darker(g, 0.62) + ")", borderTop: Math.max(2, 0.35 * u).toFixed(1) + "px solid " + rgba(ink, 0.55), boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (3 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55)" });
+          const period = Math.max(16, 3.2 * u);
+          const slats = document.createElement("div");
+          Object.assign(slats.style, { position: "absolute", left: "0", top: "0", bottom: "0", width: (1.1 * W + K * pitch + 2 * period).toFixed(1) + "px", background: "repeating-linear-gradient(90deg, " + rgba(ink, 0.16) + " 0px, " + rgba(ink, 0.16) + " " + Math.max(2, 0.3 * u).toFixed(1) + "px, rgba(0, 0, 0, 0) " + Math.max(2, 0.3 * u).toFixed(1) + "px, rgba(0, 0, 0, 0) " + period.toFixed(1) + "px)" });
+          belt.appendChild(slats);
+          const lip = document.createElement("div");
+          Object.assign(lip.style, { position: "absolute", left: "0", right: "0", top: "0", height: (0.9 * u).toFixed(1) + "px", background: "linear-gradient(180deg, " + rgba(ink, 0.22) + ", " + rgba(ink, 0) + ")" });
+          belt.appendChild(lip);
+          w.appendChild(belt);
+          gsap.set(belt, { opacity: 0 });
+          // The line: the product (item 0, where it stands) and K copies behind it on the right; the train runs left.
+          const train = document.createElement("div");
+          train.className = "layer";
+          w.appendChild(train);
+          const fo = (cxp - L0).toFixed(1) + "px " + (fB - T0).toFixed(1) + "px";
+          const items = [];
+          for (let k = 0; k <= K; k++) {
+            const hw = document.createElement("div");
+            hw.className = "layer";
+            hw.style.filter = "drop-shadow(0px " + (0.8 * u).toFixed(1) + "px " + (1.3 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55))";
+            const pc = document.createElement("div");
+            pc.className = "cutfull";
+            Object.assign(pc.style, { left: (L0 + k * pitch).toFixed(1) + "px", top: T0.toFixed(1) + "px", width: CW.toFixed(1) + "px", height: CH.toFixed(1) + "px", backgroundImage: 'url("' + cut.getAttribute("src") + '")' });
+            hw.appendChild(pc);
+            train.appendChild(hw);
+            gsap.set(hw, { opacity: 0 });
+            gsap.set(pc, { transformOrigin: fo, scale: k ? sc : 1 });
+            items.push([hw, pc]);
+          }
+          tl.fromTo(plate, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.inOut", immediateRender: false }, a);
+          tl.set(items[0][0], { opacity: 1 }, a - 0.02);
+          items.slice(1).forEach(([hw]) => tl.fromTo(hw, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out", immediateRender: false }, a + 0.1));
+          // The product steps down to belt size (its foot stays on the belt), the last copy grows back after the stop.
+          if (sc < 1) {
+            tl.fromTo(items[0][1], { scale: 1 }, { scale: sc, duration: 0.5, ease: "power3.inOut", immediateRender: false }, a + 0.15);
+            tl.fromTo(items[K][1], { scale: sc }, { scale: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false }, m1 + 0.3);
+          }
+          tl.fromTo(belt, { opacity: 0, y: 2.5 * u }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, a + 0.12);
+          const travel = K * pitch;
+          tl.fromTo(train, { x: 0 }, { x: -travel, duration: dm, ease: "power2.inOut", immediateRender: false }, m0);
+          tl.fromTo(slats, { x: 0 }, { x: -travel, duration: dm, ease: "power2.inOut", immediateRender: false }, m0);
+          // The lean: back as the belt pulls, forward as it stops, then a damped settle (closed form, ζ = 0.75).
+          const lean = { p: 0 };
+          const pcs = items.map((q) => q[1]);
+          tl.fromTo(pcs, { rotation: 0 }, { rotation: 1.6, duration: 0.42, ease: "power2.out", immediateRender: false }, m0);
+          tl.to(pcs, { rotation: 0, duration: 0.5, ease: "sine.inOut" }, m0 + 0.42);
+          tl.fromTo(lean, { p: 0 }, { p: 1, duration: 0.9, ease: "none", immediateRender: false, onUpdate: () => {
+            const p = lean.p;
+            const z = 0.75;
+            const wn = 15;
+            const tt = p * 0.9;
+            const wd = wn * Math.sqrt(1 - z * z);
+            const v = p >= 1 ? 0 : -7.6 * Math.exp(-z * wn * tt) * Math.sin(wd * tt);
+            gsap.set(pcs, { rotation: v });
+          } }, m1 - 0.12);
+          if (out - m1 >= 1.9) {
+            const cl = out - 0.78;
+            tl.to(belt, { opacity: 0, y: 2.5 * u, duration: 0.4, ease: "power2.in" }, cl);
+            items.forEach(([hw]) => tl.to(hw, { filter: "drop-shadow(0px 0px 0px rgba(0, 0, 0, 0))", duration: 0.3, ease: "power1.out" }, cl + 0.1));
+            tl.to(plate, { opacity: 0, duration: 0.45, ease: "power1.inOut" }, cl + 0.2);
+            items.forEach(([hw]) => tl.set(hw, { opacity: 0 }, cl + 0.68));
+          }
+          items.map((q) => q[0]).concat([plate, belt]).forEach((q) => tl.set(q, { display: "none" }, t1 + 0.05));
+        } else if (r === "captcha" && pic) {
+          // shot.captcha: "Select all squares with …" (the "I'm not a robot" picture-check meme Reels — a nine-square grid
+          // of one photo, the squares with the thing ticked — recreated as our own card in the brand colours; our own code).
+          // The photo dissolves in and pushes slowly; ~0.45 s in (0.55 s on the first beat) it dims and a cream card rises
+          // in (0.5 s power3.out): a header in the deep accent with a small "Select all squares with" and the owner's word
+          // big under it, then the frame's middle square of the same photo cut into a 3 × 3 grid of tiles with thin gaps,
+          // and a round tick button under it. After the header has been read, the chosen tiles are ticked one by one (0.24 s
+          // apart): each shrinks a little inside its square (back.out) and a round accent tick pops on its corner. The button
+          // presses (0.25 s), holds, and the card falls away (0.35 s ease-in) as the photo brightens back before the shot
+          // leaves. b.captcha = "<word>" (2–16 characters, the owner's: "sourdough") or ["<prompt>", "<word>"] to change the
+          // small line; b.captchaPick = tile numbers 0–8 (row by row; default the middle row 3, 4, 5). No headline on this
+          // beat (the header is its text). Needs ≈ 0.95 s + max(0.6 s, reading of the header − 0.5 s) + 0.24 s a tick + 1.1 s from
+          // the beat's start to the shot leaving (≈ 4.5 s for three ticks, ≈ 5 s for five, under a five-word header, before
+          // a dissolve); photo beats >= 4.4 s. Not with a sticker.
+          shadeOn.push([t0, t1]);
+          fadeIn(pic, 14);
+          const W = S.width;
+          const H = S.height;
+          const u = Math.min(W, H) / 100;
+          const wide = W >= H * 0.9;
+          const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+          const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+          const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+          const cap = Array.isArray(b.captcha) ? b.captcha.map((q) => String(q || "").replace(/[*]/g, "").replace(/\s+/g, " ").trim()) : ["Select all squares with", String(b.captcha || "").replace(/[*]/g, "").replace(/\s+/g, " ").trim()];
+          const prompt = (cap.length === 2 ? cap[0] : "Select all squares with").slice(0, 32);
+          const word = cap.length === 2 ? cap[1] : cap[0];
+          const picks = (Array.isArray(b.captchaPick) ? b.captchaPick.map(Number).filter((q) => Number.isInteger(q) && q >= 0 && q <= 8) : [3, 4, 5]).filter((q, k, arr) => arr.indexOf(q) === k).slice(0, 6);
+          const w = document.createElement("div");
+          w.className = "layer";
+          pic.parentNode.insertBefore(w, pic);
+          w.appendChild(pic);
+          gsap.set(w, { transformOrigin: origin });
+          tl.fromTo(w, { scale: 1.02 }, { scale: 1.06, duration: Math.max(0.5, t1 - mStart), ease: "none" }, mStart);
+          const a = i === 0 ? 0.55 : t0 + 0.45;
+          const out = Math.min(t1, leaveAt(i) + 0.3);
+          const tick0 = a + 0.5 + Math.max(0.6, 0.5 + Math.max(0, (prompt + " " + word).split(/\s+/).filter(Boolean).length - 3) * 0.25);
+          const press = tick0 + 0.24 * picks.length + 0.15;
+          if (word.length >= 2 && word.length <= 16 && picks.length && out - 0.4 - (press + 0.25) >= 0.3) {
+            // The card: header, grid (the frame's middle square of this photo), a button row.
+            const G = wide ? 0.54 * H : 0.76 * W;
+            const hh = 0.24 * G;
+            const fh = 0.15 * G;
+            const pad = 0.035 * G;
+            const cw = G + 2 * pad;
+            const ch = pad + hh + pad + G + fh;
+            const top = wide ? 0.5 * H - ch / 2 + 0.04 * H : 0.2 * H;
+            const left = W / 2 - cw / 2;
+            const dim = document.createElement("div");
+            Object.assign(dim.style, { position: "absolute", inset: "0", background: rgba(g, 0.62) });
+            w.appendChild(dim);
+            gsap.set(dim, { opacity: 0 });
+            const host = document.createElement("div");
+            host.className = "captchafx";
+            const card = document.createElement("div");
+            card.className = "captchacard";
+            Object.assign(card.style, { left: left.toFixed(1) + "px", top: top.toFixed(1) + "px", width: cw.toFixed(1) + "px", height: ch.toFixed(1) + "px", borderRadius: (1.4 * u).toFixed(1) + "px", background: ink, boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55)" });
+            const head = document.createElement("div");
+            head.className = "captchahead";
+            const fsS = Math.min(0.076 * G, (0.88 * G) / (0.5 * prompt.length));
+            const fsW = Math.min(0.13 * G, (0.88 * G) / (0.6 * word.length));
+            Object.assign(head.style, { left: pad.toFixed(1) + "px", top: pad.toFixed(1) + "px", width: G.toFixed(1) + "px", height: hh.toFixed(1) + "px", borderRadius: (0.8 * u).toFixed(1) + "px", background: darker(acc, 0.32), color: ink, padding: "0 " + (0.06 * G).toFixed(1) + "px" });
+            const l1 = document.createElement("div");
+            l1.className = "captchaprompt";
+            l1.style.fontSize = fsS.toFixed(1) + "px";
+            l1.textContent = prompt;
+            const l2 = document.createElement("div");
+            l2.className = "captchaword";
+            l2.style.fontSize = fsW.toFixed(1) + "px";
+            l2.textContent = word;
+            head.appendChild(l1);
+            head.appendChild(l2);
+            card.appendChild(head);
+            // The photo's middle square (round the focus), drawn into the grid at the scale of the grid.
+            const side = Math.min(W, H);
+            const cx0 = Math.max(0, Math.min(W - side, fx * W - side / 2));
+            const cy0 = Math.max(0, Math.min(H - side, fy * H - side / 2));
+            const s = G / side;
+            const gp = Math.max(3, 0.014 * G);
+            const cell = G / 3;
+            const gx = pad;
+            const gy = pad + hh + pad;
+            const src = pic.getAttribute("src");
+            const pos = getComputedStyle(pic).objectPosition || "50% 50%";
+            const tiles = [];
+            for (let k = 0; k < 9; k++) {
+              const rr = Math.floor(k / 3);
+              const cc = k % 3;
+              const wx = cc * cell + gp / 2;
+              const wy = rr * cell + gp / 2;
+              const tw = document.createElement("div");
+              tw.className = "captchatile";
+              Object.assign(tw.style, { left: (gx + wx).toFixed(1) + "px", top: (gy + wy).toFixed(1) + "px", width: (cell - gp).toFixed(1) + "px", height: (cell - gp).toFixed(1) + "px" });
+              const inner = document.createElement("div");
+              inner.className = "captchapic";
+              Object.assign(inner.style, { left: (-(cx0 * s) - wx).toFixed(1) + "px", top: (-(cy0 * s) - wy).toFixed(1) + "px", width: W + "px", height: H + "px", backgroundImage: 'url("' + src + '")', backgroundPosition: pos, transform: "scale(" + s.toFixed(4) + ")" });
+              tw.appendChild(inner);
+              card.appendChild(tw);
+              tiles.push(tw);
+            }
+            // Ticks: an accent disc with a cream check, on the tile's top-left corner.
+            const tr = 0.075 * G;
+            const ticks = picks.map((k) => {
+              const rr = Math.floor(k / 3);
+              const cc = k % 3;
+              const tk = document.createElement("div");
+              tk.className = "captchatick";
+              Object.assign(tk.style, { left: (gx + cc * cell + 0.03 * G).toFixed(1) + "px", top: (gy + rr * cell + 0.03 * G).toFixed(1) + "px", width: (2 * tr).toFixed(1) + "px", height: (2 * tr).toFixed(1) + "px" });
+              tk.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="' + darker(acc, 0.12) + '" stroke="' + ink + '" stroke-width="3"/><path d="M11.5 20.5 L17.5 26.5 L29 14" fill="none" stroke="' + ink + '" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+              card.appendChild(tk);
+              gsap.set(tk, { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" });
+              return [tiles[k], tk];
+            });
+            // The button: a round accent disc with a check, bottom right.
+            const br = 0.55 * fh;
+            const btn = document.createElement("div");
+            btn.className = "captchatick";
+            Object.assign(btn.style, { left: (cw - pad - br).toFixed(1) + "px", top: (gy + G + (fh - br) / 2).toFixed(1) + "px", width: br.toFixed(1) + "px", height: br.toFixed(1) + "px" });
+            btn.innerHTML = '<svg viewBox="0 0 40 40"><rect x="1" y="5" width="38" height="30" rx="8" fill="' + darker(acc, 0.32) + '"/><path d="M12 20.5 L17.5 26 L28.5 15" fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            card.appendChild(btn);
+            const rule = document.createElement("div");
+            Object.assign(rule.style, { position: "absolute", left: pad.toFixed(1) + "px", width: G.toFixed(1) + "px", top: (gy + G + 0.12 * fh).toFixed(1) + "px", height: Math.max(1, 0.18 * u).toFixed(1) + "px", background: rgba(g, 0.18) });
+            card.appendChild(rule);
+            host.appendChild(card);
+            el("cards").appendChild(host);
+            gsap.set(card, { opacity: 0, transformOrigin: "50% 60%" });
+            tl.fromTo(dim, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.inOut", immediateRender: false }, a);
+            tl.fromTo(card, { opacity: 0, y: 4 * u, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out", immediateRender: false }, a);
+            ticks.forEach(([tw, tk], j) => {
+              const d = tick0 + 0.24 * j;
+              tl.fromTo(tw, { scale: 1 }, { scale: 0.86, duration: 0.24, ease: "back.out(1.6)", immediateRender: false }, d);
+              tl.fromTo(tk, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(2)", immediateRender: false }, d + 0.02);
+            });
+            tl.fromTo(btn, { scale: 1 }, { scale: 0.88, duration: 0.09, ease: "power2.out", immediateRender: false }, press);
+            tl.to(btn, { scale: 1, duration: 0.22, ease: "back.out(2)" }, press + 0.09);
+            tl.fromTo(btn, { filter: "brightness(1)" }, { filter: "brightness(1.35)", duration: 0.12, ease: "power2.out", immediateRender: false }, press);
+            tl.to(btn, { filter: "brightness(1)", duration: 0.3, ease: "power1.inOut" }, press + 0.12);
+            tl.to(card, { opacity: 0, y: 3 * u, scale: 0.97, duration: 0.35, ease: "power2.in" }, out - 0.4);
+            tl.to(dim, { opacity: 0, duration: 0.4, ease: "power1.inOut" }, out - 0.4);
+            tl.set(host, { display: "none" }, out + 0.02);
+          }
         } else if (r === "contour" && pic && cut) {
           // shot.contour: contour lines that ripple out from the product's own shape (the repeated outline / "line
           // shadow" look of current CodePen CSS demos, as a motion piece). The photo dissolves in and pushes slowly; ~0.5 s
@@ -10019,7 +10337,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "match" || TWIST || WALK || CHAIN || COLLECT) return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || TWIST || WALK || CHAIN || COLLECT || SHAPES) return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -13963,7 +14281,7 @@
         const pic = el("bi" + i);
         if (!pic) return;
         const r = recipeOf(b, i);
-        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet", "jiggle", "drop", "inside", "steady", "scale", "tower", "slice"].includes(r)) return;
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet", "jiggle", "drop", "inside", "steady", "scale", "tower", "slice", "conveyor", "captcha"].includes(r)) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -14468,7 +14786,7 @@
         const pic = el("bi" + i);
         if (!pic) return;
         const r = recipeOf(b, i);
-        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet", "jiggle", "drop", "inside", "steady", "scale", "tower", "slice"].includes(r)) return;
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "popout", "backlight", "dolly", "intro", "parallax", "liftoff", "motif", "sundial", "gridline", "contour", "teleport", "sunrise", "rosette", "silhouette", "comet", "jiggle", "drop", "inside", "steady", "scale", "tower", "slice", "conveyor", "captcha"].includes(r)) return;
         if (b.stomp) return;
         const W = S.width;
         const H = S.height;
@@ -17577,7 +17895,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17697,7 +18015,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17832,7 +18150,7 @@
         const r = recipeOf(b, i);
         if (!el("bi" + i) || !["drift", "macro", "snap", "reveal", "catcut", "storycut", "velcut", "loopcut", "pingpay", "spotlight", "peekopen", "quotecut", "stagecut", "upcut", "encorecut", "mirror", "crop"].includes(r)) return;
         if (b.lights || b.knit || b.snowflakes || b.ribbon || b.stomp || b.cover || b.shadows || b.rays) return;
-        if (b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.blower || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.blower || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -17992,7 +18310,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18105,7 +18423,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.beam || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18192,7 +18510,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.topper || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18254,7 +18572,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.leader || b.coupon || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18364,7 +18682,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.coupon || b.receipt || b.credits || b.checklist || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.coupon || b.receipt || b.credits || b.checklist || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18460,7 +18778,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18715,7 +19033,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18830,7 +19148,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -18938,7 +19256,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const wide = W >= H * 0.9;
@@ -19054,7 +19372,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19210,7 +19528,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const N = Math.max(4, Math.min(8, Math.round(Number(b.punches) || 6)));
         const W = S.width;
         const H = S.height;
@@ -19324,7 +19642,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19442,7 +19760,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19549,7 +19867,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19654,7 +19972,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19770,7 +20088,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19881,7 +20199,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -19986,7 +20304,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20123,7 +20441,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20239,7 +20557,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20336,7 +20654,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const u = Math.min(W, H) / 100;
         const at = i === 0 ? 0.3 : b.start + 0.25;
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
@@ -20437,7 +20755,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20536,7 +20854,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20615,7 +20933,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20709,7 +21027,7 @@
         if (!pic && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20841,7 +21159,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -20943,7 +21261,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -21068,7 +21386,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const u = Math.min(W, H) / 100;
         const at = i === 0 ? 0.4 : b.start + 0.3;
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
@@ -21164,7 +21482,7 @@
         if (!pic) return;
         const r = recipeOf(b, i);
         if (!["drift", "macro", "snap", "iris", "spotlight"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const u = Math.min(W, H) / 100;
         const at = i === 0 ? 0.4 : b.start + 0.3;
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
@@ -21256,7 +21574,7 @@
           if (i === endIdx || b.start >= endAt) { yIn = null; return; }
           const r = recipeOf(b, i);
           if ((!el("bi" + i) && !el("bv" + i)) || b.seconds < 1.6 || ["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) { yIn = null; return; }
-          if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.receipt || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) { yIn = null; return; }
+          if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.receipt || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) { yIn = null; return; }
           const y0 = yIn === null ? lv[lvl % lv.length] * H : yIn;
           lvl += 1;
           const y1 = lv[lvl % lv.length] * H;
@@ -21334,7 +21652,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -21493,7 +21811,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const u = Math.min(W, H) / 100;
         const n = items.length;
         const at = i === 0 ? 0.4 : b.start + 0.3;
@@ -21620,7 +21938,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -21761,7 +22079,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -21910,7 +22228,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const u = Math.min(W, H) / 100;
         const n = ly.length;
         const at = i === 0 ? 0.4 : b.start + 0.3;
@@ -22043,7 +22361,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.clocks || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const word = parts.map((p) => p[1].toUpperCase()).join("");
         const n = parts.length;
         const at = i === 0 ? 0.4 : b.start + 0.3;
@@ -22187,7 +22505,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.tasting || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -22313,7 +22631,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.quadrant || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -22445,7 +22763,7 @@
         if (!pic && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.pyramid || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.pyramid || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -22560,7 +22878,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -22632,6 +22950,135 @@
         tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.3);
         tl.set(host, { display: "none" }, out + 0.02);
       });
+      // template.shapes: data.pattern = "shapes" (optional data.shapes = a list of circle | arch | scallop | rounded |
+      // pill | oval, in order; the default runs through all six). The shape-shifting frame of current Edits and CapCut photo
+      // templates (each photo in a different cut-out frame — a circle, an arch, a scalloped tin, a pill — the frame
+      // morphing as the photos change), recreated as our own: the first photo opens full frame, then (0.35 s, 0.8 s
+      // power3.inOut) the frame closes round it into the first shape, the brand ground and its glow showing outside with a
+      // thin cream hairline tracing the edge; at every later photo cut the outline morphs into the next shape across the cut
+      // (0.7 s, centred a little before the beat) while the pictures dissolve inside it, so one frame keeps changing shape
+      // all through the video; before the end card it opens back out to the full frame. Every shape is one 72-point outline
+      // around the same middle, so each morph is one smooth change of radius (no jumps). Middle at 54% (53% on square/wide),
+      // up to 88% of the width and 64% of the height. The headline sits over it as usual. Cuts are dissolves (the skewed
+      // brand wipe is skipped). Photo beats >= 1.6 s; no numbers or words of its own.
+      (() => {
+        if (!SHAPES) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const stop = endIdx >= 0 ? endIdx : B.length;
+        const beats = [];
+        for (let i = 0; i < stop; i++) {
+          const m = el("bi" + i) || el("bv" + i);
+          if (!m || B[i].start >= endAt || B[i].seconds < 1.6) continue;
+          let anc = m;
+          while (anc.parentNode && anc.parentNode.id !== "root") anc = anc.parentNode;
+          if (!anc.parentNode) continue;
+          // The frame clips an unscaled wrapper round the beat's whole stack (the stack's own push stays inside it).
+          const wr = document.createElement("div");
+          wr.className = "layer shapeswrap";
+          const zOf = (q) => Math.max(Number(q.getAttribute("data-track-index")) || 0, parseInt(getComputedStyle(q).zIndex, 10) || 0);
+          wr.style.zIndex = String(zOf(anc));
+          anc.parentNode.insertBefore(wr, anc);
+          wr.appendChild(anc);
+          beats.push({ i, anc: wr });
+        }
+        if (beats.length < 2) return;
+        const cx = W / 2;
+        const cy = (wide ? 0.53 : 0.54) * H;
+        const hw = (wide ? 0.42 : 0.44) * W;
+        const hh = (wide ? 0.42 : 0.32) * H;
+        const m0 = Math.min(hw, hh);
+        const NAMES = ["circle", "arch", "scallop", "rounded", "pill", "oval"];
+        const list = (Array.isArray(data.shapes) ? data.shapes.map((q) => String(q || "").trim().toLowerCase()).filter((q) => NAMES.includes(q)) : []);
+        const order = list.length ? list : NAMES;
+        // Inside tests, relative to the middle (dx right, dy down).
+        const inside = {
+          circle: (dx, dy) => Math.hypot(dx, dy) <= m0,
+          arch: (dx, dy) => {
+            const a = Math.min(hw * 0.86, 0.66 * hh);
+            const yc = -hh + a;
+            if (Math.abs(dx) > a || dy > hh) return false;
+            return dy >= yc || Math.hypot(dx, dy - yc) <= a;
+          },
+          scallop: (dx, dy) => {
+            const th = Math.atan2(dy, dx);
+            return Math.hypot(dx, dy) <= 0.94 * m0 * (1 + 0.055 * Math.cos(12 * th));
+          },
+          rounded: (dx, dy) => {
+            const a = hw * 0.94;
+            const bb = Math.min(hh, a * 1.2);
+            const c = 0.2 * a;
+            const qx = Math.abs(dx) - (a - c);
+            const qy = Math.abs(dy) - (bb - c);
+            if (qx > c || qy > c) return false;
+            if (qx > 0 && qy > 0) return Math.hypot(qx, qy) <= c;
+            return true;
+          },
+          pill: (dx, dy) => {
+            const a = Math.min(0.7 * hw, 0.62 * hh);
+            const e = hh - a;
+            if (Math.abs(dx) > a) return false;
+            if (Math.abs(dy) <= e) return true;
+            return Math.hypot(dx, Math.abs(dy) - e) <= a;
+          },
+          oval: (dx, dy) => (dx * dx) / (hw * hw) + (dy * dy) / (0.62 * hw * 0.62 * hw) <= 1,
+        };
+        const N = 72;
+        const ray = (fn, th) => {
+          let lo = 0;
+          let hi = 2 * Math.max(hw, hh);
+          for (let k = 0; k < 32; k++) {
+            const mid = (lo + hi) / 2;
+            if (fn(mid * Math.cos(th), mid * Math.sin(th))) lo = mid;
+            else hi = mid;
+          }
+          return lo;
+        };
+        const full = new Array(N).fill(1.6 * Math.max(W, H));
+        const radii = (name) => Array.from({ length: N }, (_, k) => ray(inside[name], -Math.PI / 2 + (2 * Math.PI * k) / N));
+        const seq = [full].concat(beats.map((q, j) => radii(order[j % order.length])), [full]);
+        const ang = Array.from({ length: N }, (_, k) => -Math.PI / 2 + (2 * Math.PI * k) / N);
+        const poly = (rs, add) => ang.map((th, k) => [cx + (rs[k] + add) * Math.cos(th), cy + (rs[k] + add) * Math.sin(th)]);
+        // The hairline (in #fx, over the pictures, under the cards).
+        const NS = "http://www.w3.org/2000/svg";
+        const host = document.createElement("div");
+        host.className = "shapesline";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("width", W);
+        svg.setAttribute("height", H);
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.style.filter = "drop-shadow(0px " + (0.5 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45))";
+        const line = document.createElementNS(NS, "polygon");
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", ink);
+        line.setAttribute("stroke-opacity", "0.85");
+        line.setAttribute("stroke-width", Math.max(2, 0.42 * u).toFixed(1));
+        line.setAttribute("stroke-linejoin", "round");
+        svg.appendChild(line);
+        host.appendChild(svg);
+        el("fx").appendChild(host);
+        const gap = 1.1 * u;
+        const apply = (v) => {
+          const j = Math.max(0, Math.min(seq.length - 1, Math.floor(v)));
+          const f = Math.max(0, Math.min(1, v - j));
+          const A = seq[j];
+          const Bs = seq[Math.min(seq.length - 1, j + 1)];
+          const rs = A.map((r0, k) => r0 + (Bs[k] - r0) * f);
+          const pts = poly(rs, 0);
+          const cp = "polygon(" + pts.map((p) => p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px").join(", ") + ")";
+          beats.forEach((q) => { q.anc.style.clipPath = cp; });
+          line.setAttribute("points", poly(rs, gap).map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
+        };
+        apply(0);
+        const pr = { v: 0 };
+        const go = (to, at, d) => tl.fromTo(pr, { v: to - 1 }, { v: to, duration: d, ease: "power3.inOut", immediateRender: false, onUpdate: () => apply(pr.v) }, at);
+        go(1, beats[0].i === 0 ? 0.35 : B[beats[0].i].start + 0.35, 0.8);
+        beats.slice(1).forEach((q, j) => go(j + 2, Math.max(B[q.i].start - 0.38, B[q.i - 1] ? B[q.i - 1].start + 1.2 : 0), 0.7));
+        go(beats.length + 1, Math.max(B[beats[beats.length - 1].i].start + 1.1, endAt - 0.5), 0.6);
+      })();
       // template.refrain: data.refrainWord = "<word>" (2–14 characters, the owner's own: "fresh", "hallelujah", "every
       // time") and b.refrain = "<line>" on two or more photo beats in a row (each 2–30 characters, the owner's own lines that
       // all end with that word: "Warm crust", "Saturday mornings", "The first slice"). The "… hallelujah" photo-dump Reels
@@ -22660,7 +23107,7 @@
           if (!el("bi" + i) && !el("bv" + i)) return null;
           const r = recipeOf(b, i);
           if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return null;
-          if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.bars || b.graph || b.flag) return null;
+          if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.pyramid || b.bars || b.graph || b.flag || b.cycle) return null;
           const at = i === 0 ? 0.4 : b.start + 0.25;
           const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
           if (out - 0.3 - (at + 0.45) < Math.max(1, reading(line + " " + word))) return null;
@@ -22849,7 +23296,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.pyramid || b.graph || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.pyramid || b.graph || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -22953,7 +23400,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.pyramid || b.flag) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.pyramid || b.flag || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -23173,7 +23620,7 @@
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
-        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.pyramid || b.graph) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.pyramid || b.graph || b.cycle) return;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
@@ -23274,6 +23721,186 @@
         tl.to(words, { opacity: 0, duration: 0.15, ease: "power2.in" }, out - 0.62);
         tl.to(cloth, { scaleX: 0, duration: 0.3, ease: "power2.in" }, out - 0.55);
         tl.to(pole, { y: 0.08 * H, opacity: 0, duration: 0.25, ease: "power2.in" }, out - 0.3);
+        tl.set(host, { display: "none" }, out + 0.02);
+      });
+      // text.cycle: b.cycle = ["<step>", "<step>", "<step>"(, "<step>")] (3–4 steps, each 2–14 characters, the owner's own
+      // words in the order they go round: ["Bake", "Sell out", "Miss it", "Bake again"]), optional b.cycleTitle (<= 26
+      // characters: "The weekend loop"). The "circle of life" / never-ending-loop meme diagram (steps on a ring joined by
+      // arrows, the last one leading back to the first) of Reels and carousels, recreated as our own: on a dark rounded
+      // panel the title settles in, then the steps pop in round a ring one by one from the top, clockwise (0.45 s apart,
+      // back.out), each followed by an accent arrow arc drawn on to the next step (stroke, 0.35 s) — the last arrow closes
+      // the loop back to the first, which answers with a pulse; then a small accent dot runs once round the ring (1.1 s)
+      // and every step lifts as the dot reaches it. Holds, fades (0.3 s ease-in). Ring centred at 58% on portrait (radius
+      // 29% of the width), 62% on square/wide (18% of the height). Needs ≈ 1.1 s + 0.45 s a step after the first +
+      // max(1.2 s, reading of the title and all steps − 0.45 s a step after the first) + 0.3 s from the beat's start to the
+      // shot leaving (≈ 4.7 s for four one-word steps and no title, ≈ 5.2 s with a three-word title, before a dissolve).
+      // Words only from the plan, no numbers of its own. Not with another sticker, a receipt or the now-playing card; not on
+      // grids, split, pip, statement cards, shot.stamp, shot.captcha or kaleido.
+      B.forEach((b, i) => {
+        if (!Array.isArray(b.cycle)) return;
+        const steps = b.cycle.map((q) => String(q || "").replace(/[*]/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
+        if (steps.length < 3 || steps.length > 4 || steps.length !== b.cycle.length || steps.some((q) => q.length < 2 || q.length > 14)) return;
+        const title = typeof b.cycleTitle === "string" ? b.cycleTitle.replace(/[*]/g, "").replace(/\s+/g, " ").trim().slice(0, 26) : "";
+        if (i === endIdx || b.start >= endAt) return;
+        if (!el("bi" + i) && !el("bv" + i)) return;
+        const r = recipeOf(b, i);
+        if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido", "captcha"].includes(r)) return;
+        if (b.stretch || b.stomp || b.cover || b.spine || b.notify || b.player || b.call || b.lyrics || b.wordsearch || b.balance || b.dropcap || b.calendar || b.chips || b.addYours || b.highlights || b.morph || b.curve || b.lightbox || b.domino || b.roll || b.newspaper || b.steam || b.pull || b.fog || b.deboss || b.bilingual || b.stencil || b.banner || b.fortune || b.slate || b.accordion || b.beam || b.topper || b.leader || b.coupon || b.receipt || b.cassette || b.nametag || b.shuffle || b.forecast || b.punchcard || b.bingo || b.inout || b.fandeck || b.balloon || b.recipecard || b.breadtag || b.glitter || b.bake || b.floor || b.post || b.footnote || b.tentcard || b.link || b.thought || b.bell || b.venn || b.timeline || b.linedrop || b.stats || b.goldstar || b.pie || b.flowchart || b.iceberg || b.acrostic || b.clocks || b.tasting || b.quadrant || b.refrain || b.bars || b.graph || b.flag || b.pyramid) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const n = steps.length;
+        const at = i === 0 ? 0.4 : b.start + 0.3;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const nodeAt = (j) => at + (title ? 0.55 : 0.35) + 0.45 * j;
+        const lastIn = nodeAt(n - 1) + 0.45;
+        if (out - 0.3 - lastIn < Math.max(1.2, reading((title + " " + steps.join(" ")).trim()) - 0.45 * (n - 1))) return;
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const cx = W / 2;
+        const cy = (wide ? 0.62 : 0.58) * H;
+        const Rr = wide ? 0.18 * H : 0.29 * W;
+        const maxPw = wide ? 0.3 * W : 0.38 * W;
+        const fs = Math.min(wide ? 3.9 * u : 4.4 * u, ...steps.map((q) => maxPw / (0.6 * q.length + 1.5)));
+        const ph = 1.9 * fs;
+        const pwOf = (q) => 0.6 * q.length * fs + 1.5 * fs;
+        const ang = steps.map((q, j) => -Math.PI / 2 + (2 * Math.PI * j) / n);
+        const pos = ang.map((a) => [cx + Rr * Math.cos(a), cy + Rr * Math.sin(a)]);
+        const tfs = Math.min(wide ? 4 * u : 5 * u, (0.8 * W) / (0.5 * Math.max(1, title.length)));
+        const yTop = cy - Rr - ph / 2 - (title ? 1.6 * tfs + 1.2 * u : 2.4 * u);
+        const yBot = cy + Rr + ph / 2 + 2.4 * u;
+        const xL = Math.min(...pos.map((p, j) => p[0] - pwOf(steps[j]) / 2)) - 3 * u;
+        const xR = Math.max(...pos.map((p, j) => p[0] + pwOf(steps[j]) / 2)) + 3 * u;
+        const pL = Math.max(1.5 * u, Math.min(xL, cx - (wide ? 0.29 : 0.36) * W));
+        const pR = Math.min(W - 1.5 * u, Math.max(xR, cx + (wide ? 0.29 : 0.36) * W));
+        const host = document.createElement("div");
+        host.className = "cyclefx";
+        const panel = document.createElement("div");
+        panel.className = "cyclepanel";
+        Object.assign(panel.style, { left: pL.toFixed(1) + "px", top: yTop.toFixed(1) + "px", width: (pR - pL).toFixed(1) + "px", height: (yBot - yTop).toFixed(1) + "px", borderRadius: (2.4 * u).toFixed(1) + "px", background: rgba(g, 0.8), boxShadow: "0 " + (0.8 * u).toFixed(1) + "px " + (3 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
+        host.appendChild(panel);
+        let tEl = null;
+        if (title) {
+          tEl = document.createElement("div");
+          tEl.className = "cycletitle";
+          Object.assign(tEl.style, { left: "0", width: W + "px", top: (yTop + 1.2 * u).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.3 * tfs).toFixed(1) + "px", color: ink });
+          tEl.textContent = title;
+          host.appendChild(tEl);
+        }
+        // Arrows and the loop dot, in one SVG under the steps.
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("width", W);
+        svg.setAttribute("height", H);
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        Object.assign(svg.style, { position: "absolute", left: "0", top: "0", width: W + "px", height: H + "px" });
+        host.appendChild(svg);
+        const sw = Math.max(3, 0.55 * u);
+        const ring = document.createElementNS(NS, "circle");
+        ring.setAttribute("cx", cx.toFixed(1));
+        ring.setAttribute("cy", cy.toFixed(1));
+        ring.setAttribute("r", Rr.toFixed(1));
+        ring.setAttribute("fill", "none");
+        ring.setAttribute("stroke", rgba(ink, 0.12));
+        ring.setAttribute("stroke-width", sw.toFixed(1));
+        ring.setAttribute("stroke-dasharray", (0.2 * u).toFixed(1) + " " + (1.6 * u).toFixed(1));
+        ring.setAttribute("stroke-linecap", "round");
+        svg.appendChild(ring);
+        // Each arc leaves step j just clear of its pill and stops just clear of the next one.
+        const clear = (j) => {
+          const a = ang[j];
+          const sup = (pwOf(steps[j]) / 2) * Math.abs(Math.sin(a)) + (ph / 2) * Math.abs(Math.cos(a));
+          return Math.asin(Math.min(0.92, (sup + 1.6 * u) / Rr));
+        };
+        const arrows = steps.map((q, j) => {
+          const k = (j + 1) % n;
+          const a0 = ang[j] + clear(j);
+          const a1 = ang[j] + (2 * Math.PI) / n - clear(k);
+          const p0 = [cx + Rr * Math.cos(a0), cy + Rr * Math.sin(a0)];
+          const p1 = [cx + Rr * Math.cos(a1), cy + Rr * Math.sin(a1)];
+          const path = document.createElementNS(NS, "path");
+          path.setAttribute("d", "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + " A" + Rr.toFixed(1) + " " + Rr.toFixed(1) + " 0 0 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1));
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", acc);
+          path.setAttribute("stroke-width", sw.toFixed(1));
+          path.setAttribute("stroke-linecap", "round");
+          svg.appendChild(path);
+          const len = Math.max(1, Rr * (a1 - a0));
+          path.setAttribute("stroke-dasharray", len.toFixed(1) + " " + (len + 10).toFixed(1));
+          path.setAttribute("stroke-dashoffset", len.toFixed(1));
+          // The head: a small filled chevron along the tangent at the end.
+          const tx = -Math.sin(a1);
+          const ty = Math.cos(a1);
+          const hl = 2.4 * u;
+          const hwd = 1.5 * u;
+          const bxp = p1[0] - tx * hl;
+          const byp = p1[1] - ty * hl;
+          const head = document.createElementNS(NS, "path");
+          head.setAttribute("d", "M" + (p1[0] + tx * 0.4 * u).toFixed(1) + " " + (p1[1] + ty * 0.4 * u).toFixed(1) + " L" + (bxp - ty * hwd).toFixed(1) + " " + (byp + tx * hwd).toFixed(1) + " L" + (bxp + ty * hwd).toFixed(1) + " " + (byp - tx * hwd).toFixed(1) + " Z");
+          head.setAttribute("fill", acc);
+          svg.appendChild(head);
+          gsap.set(head, { opacity: 0 });
+          return { path, head, len };
+        });
+        const dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("r", (1.7 * u).toFixed(1));
+        dot.setAttribute("fill", ink);
+        dot.setAttribute("cx", pos[0][0].toFixed(1));
+        dot.setAttribute("cy", pos[0][1].toFixed(1));
+        dot.style.filter = "drop-shadow(0px 0px " + (1.2 * u).toFixed(1) + "px " + rgba(acc, 0.9) + ")";
+        svg.appendChild(dot);
+        gsap.set(dot, { opacity: 0 });
+        const nodes = steps.map((q, j) => {
+          const nd = document.createElement("div");
+          nd.className = "cyclenode";
+          const pw = pwOf(q);
+          Object.assign(nd.style, { left: (pos[j][0] - pw / 2).toFixed(1) + "px", top: (pos[j][1] - ph / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", lineHeight: ph.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", borderRadius: (ph / 2).toFixed(1) + "px", background: j === 0 ? acc : ink, color: darker(g, 0.15), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+          nd.textContent = q;
+          host.appendChild(nd);
+          gsap.set(nd, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
+          return nd;
+        });
+        el("cards").appendChild(host);
+        gsap.set(host, { opacity: 0 });
+        tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: false }, at);
+        if (tEl) tl.fromTo(tEl, { opacity: 0, y: 1.5 * u }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, at + 0.08);
+        nodes.forEach((nd, j) => {
+          const d = nodeAt(j);
+          tl.fromTo(nd, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.8)", immediateRender: false }, d);
+          const ar = arrows[j];
+          const pr = { p: 0 };
+          tl.fromTo(pr, { p: 0 }, { p: 1, duration: 0.35, ease: "power2.inOut", immediateRender: false, onUpdate: () => ar.path.setAttribute("stroke-dashoffset", (ar.len * (1 - pr.p)).toFixed(1)) }, d + 0.2);
+          tl.fromTo(ar.head, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power1.out", immediateRender: false }, d + 0.5);
+        });
+        // The loop closes: the first step answers.
+        const closeAt = nodeAt(n - 1) + 0.55;
+        tl.to(nodes[0], { scale: 1.14, duration: 0.14, ease: "power2.out" }, closeAt);
+        tl.to(nodes[0], { scale: 1, duration: 0.3, ease: "back.out(2)" }, closeAt + 0.14);
+        // The dot runs once round the ring, clockwise from the top; each step lifts as it passes.
+        const run = Math.min(1.1, Math.max(0, out - 0.4 - (closeAt + 0.5)));
+        if (run >= 0.7) {
+          const d0 = closeAt + 0.5;
+          const dp = { p: 0 };
+          tl.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power1.out", immediateRender: false }, d0 - 0.1);
+          tl.fromTo(dp, { p: 0 }, { p: 1, duration: run, ease: "power1.inOut", immediateRender: false, onUpdate: () => {
+            const a = -Math.PI / 2 + 2 * Math.PI * dp.p;
+            dot.setAttribute("cx", (cx + Rr * Math.cos(a)).toFixed(1));
+            dot.setAttribute("cy", (cy + Rr * Math.sin(a)).toFixed(1));
+          } }, d0);
+          tl.to(dot, { opacity: 0, duration: 0.2, ease: "power1.in" }, d0 + run - 0.05);
+          // power1.inOut: progress p at time f solves p = f < .5 ? 2f² : 1 − 2(1−f)²; step j sits at p = j/n.
+          nodes.forEach((nd, j) => {
+            if (j === 0) return;
+            const p = j / n;
+            const f = p < 0.5 ? Math.sqrt(p / 2) : 1 - Math.sqrt((1 - p) / 2);
+            const t = d0 + f * run;
+            tl.to(nd, { y: -0.8 * u, duration: 0.12, ease: "power2.out" }, t - 0.06);
+            tl.to(nd, { y: 0, duration: 0.24, ease: "power2.inOut" }, t + 0.06);
+          });
+        }
+        tl.to(host, { opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.3);
         tl.set(host, { display: "none" }, out + 0.02);
       });
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location

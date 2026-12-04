@@ -330,6 +330,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /!Array\.isArray\(b\.graph\)/);
   assert.match(director, /b\.flag === undefined/);
   assert.match(director, /kraft: \{/);
+  assert.match(director, /b\.recipe === "conveyor"/);
+  assert.match(director, /b\.recipe === "captcha"/);
+  assert.match(director, /data\.pattern === "shapes"/);
+  assert.match(director, /b\.transition === "spot"/);
+  assert.match(director, /!Array\.isArray\(b\.cycle\)/);
 });
 
 test("director template stays deterministic", () => {
