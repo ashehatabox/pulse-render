@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
-import { endsClause, endsSentence, lang, noSpaces, splitWords, tailWord } from "./lang.js";
+import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -160,6 +160,8 @@ export function alignWords(text, heard = [], lineSeconds = 0, language = "") {
  * Japanese, Thai…) group by characters instead: up to `maxChars` per line.
  * `cuts` (a Set of beat numbers) marks beats that open with a hard cut to other
  * footage: a caption never runs across one (words carry their `beat`).
+ * In English a full line never ends on a joining word ("and", "the"…): it opens
+ * the next line instead.
  */
 export function captionGroups(words = [], max = 6, { language = "", maxChars = 14, cuts = null } = {}) {
   const byChars = noSpaces(language);
@@ -183,7 +185,15 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
     // word doesn't open the next caption alone (Hindi "बनाते | हैं," → "… बनाते हैं,").
     const next = words[i + 1]?.w;
     const tail = !byChars && cur.length === max && !endsSentence(w.w) && !endsClause(w.w) && !across(w, words[i + 1]) && (endsSentence(next) || endsClause(next) || tailWord(next, language));
-    if (endsSentence(w.w) || (!byChars && cur.length >= max && !tail)) close();
+    if (endsSentence(w.w)) close();
+    else if (!byChars && cur.length >= max && !tail) {
+      // English: a full line doesn't end on a joining word ("… rye and" / "… because the");
+      // up to two of them open the next line, unless a cut comes right after.
+      const carry = [];
+      while (carry.length < 2 && cur.length > 3 && joinWord(cur.at(-1).w, language) && words[i + 1] && !across(cur.at(-1), words[i + 1])) carry.unshift(cur.pop());
+      close();
+      cur = carry;
+    }
   });
   close();
   // A helping verb that still opens a caption goes back to the line it finishes.
