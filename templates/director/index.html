@@ -1095,6 +1095,38 @@
       .tsline { position: absolute; top: 0; bottom: 0; }
       .dlsun { position: absolute; z-index: 6; }
       .dltint { position: absolute; inset: 0; z-index: 6; }
+      /* Run 60: template.tally + template.hop (in #cards), style.doily + style.tile + style.marble (panel under the line). */
+      .tallyfx, .hopfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+      .tallyplaque { position: absolute; box-sizing: border-box; transform-origin: 100% 50%; }
+      .tallyplaque svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .tallylabel { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font-family: var(--body); font-weight: 700; text-transform: uppercase; }
+      .hopsticker { position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; text-align: center; white-space: nowrap; font-family: var(--head); font-style: italic; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+      .style-doily .card:not(.solo) { padding: calc(var(--unit) * 5.4) calc(var(--unit) * 6.6) calc(var(--unit) * 5.6); }
+      .style-marble .card:not(.solo) { padding: calc(var(--unit) * 3.8) calc(var(--unit) * 6.4) calc(var(--unit) * 4.2) calc(var(--unit) * 8); }
+      .style-doily .card:not(.solo) .head { color: var(--dy-ink); text-shadow: none; font-size: calc(var(--unit) * 8.4); }
+      .style-marble .card:not(.solo) .head { color: var(--mb-ink); text-shadow: none; font-size: calc(var(--unit) * 8.8); }
+      .style-doily .card:not(.solo) .head em { color: var(--dy-em); }
+      .style-marble .card:not(.solo) .head em { color: var(--mb-em); }
+      .style-doily .card:not(.solo) .head em .ul { background: var(--dy-em); }
+      .style-marble .card:not(.solo) .head em .ul { background: var(--mb-em); }
+      .style-doily .card:not(.solo) .head em.stk .stko { color: var(--dy-ink); }
+      .style-marble .card:not(.solo) .head em.stk .stko { color: var(--mb-ink); }
+      .style-doily .card:not(.solo) .kicker { color: var(--dy-em); text-shadow: none; letter-spacing: 0.18em; text-transform: uppercase; font-size: calc(var(--unit) * 3.2); font-weight: 700; opacity: 1; }
+      .style-marble .card:not(.solo) .kicker { color: var(--mb-em); text-shadow: none; letter-spacing: 0.2em; text-transform: uppercase; font-size: calc(var(--unit) * 3.2); font-weight: 700; opacity: 1; }
+      .dypanel { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+      .dypanel-doily { filter: drop-shadow(0 calc(var(--unit) * 0.7) calc(var(--unit) * 1.4) rgba(0, 0, 0, 0.4)); }
+      .dylace { position: absolute; inset: 0; background-color: var(--dy-paper); background-image: radial-gradient(circle at 18% 22%, rgba(130, 96, 52, 0.12), rgba(130, 96, 52, 0) 46%), linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(130, 96, 52, 0.08)); -webkit-mask-image: radial-gradient(circle at 50% 0%, transparent calc(var(--unit) * 0.92), #000 calc(var(--unit) * 1)), radial-gradient(circle at 50% 100%, transparent calc(var(--unit) * 0.92), #000 calc(var(--unit) * 1)); mask-image: radial-gradient(circle at 50% 0%, transparent calc(var(--unit) * 0.92), #000 calc(var(--unit) * 1)), radial-gradient(circle at 50% 100%, transparent calc(var(--unit) * 0.92), #000 calc(var(--unit) * 1)); -webkit-mask-size: calc(var(--unit) * 2.6) 51%, calc(var(--unit) * 2.6) 51%; mask-size: calc(var(--unit) * 2.6) 51%, calc(var(--unit) * 2.6) 51%; -webkit-mask-position: left top, left bottom; mask-position: left top, left bottom; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; }
+      .dyperf { position: absolute; left: calc(var(--unit) * 1.4); right: calc(var(--unit) * 1.4); height: calc(var(--unit) * 0.9); background-image: radial-gradient(circle at 50% 50%, var(--dy-hole) 0, var(--dy-hole) calc(var(--unit) * 0.27), rgba(0, 0, 0, 0) calc(var(--unit) * 0.33)); background-size: calc(var(--unit) * 1.3) 100%; background-repeat: repeat-x; }
+      .dyperf-t { top: calc(var(--unit) * 2.1); }
+      .dyperf-b { bottom: calc(var(--unit) * 2.1); }
+      .dypanel-marble { box-shadow: 0 calc(var(--unit) * 0.9) calc(var(--unit) * 2.6) rgba(0, 0, 0, 0.45); border-radius: calc(var(--unit) * 0.3); }
+      .dyslab { position: absolute; inset: 0; border-radius: calc(var(--unit) * 0.3); background-color: var(--mb-slab); background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 38%, rgba(120, 112, 104, 0.1) 100%); overflow: hidden; }
+      .dyvein { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 100% 100%; }
+      .dybrass { position: absolute; left: calc(var(--unit) * 2.4); top: 0; bottom: 0; width: calc(var(--unit) * 0.9); background: linear-gradient(90deg, var(--mb-brass-hi), var(--mb-brass) 55%, var(--mb-brass-lo)); transform-origin: 50% 0%; }
+      .dyhair { position: absolute; left: calc(var(--unit) * 4.2); right: calc(var(--unit) * 1.8); height: calc(var(--unit) * 0.16); background: var(--mb-brass); opacity: 0.85; }
+      .dyhair-t { top: calc(var(--unit) * 1.5); }
+      .dyhair-b { bottom: calc(var(--unit) * 1.5); }
       /* Run 56: text.clocks + overlay.tasting + text.quadrant + text.pyramid + template.refrain (in #cards). */
       .clocksfx, .tastefx, .quadfx, .pyrfx, .refrainfx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
       .clockpanel { position: absolute; box-sizing: border-box; overflow: hidden; }
@@ -2396,6 +2428,17 @@
       set("--kr-ink", lum(S.brand.ground) < 0.06 ? darker(S.brand.ground, 0.15) : "#2a1b10");
       set("--kr-em", darker(S.brand.accent, 0.52));
       set("--kr-twine", darker(S.brand.accent, 0.18));
+      // style.doily / style.marble (run 60): bakery materials behind the line.
+      set("--dy-paper", "#f6eddc");
+      set("--dy-ink", lum(S.brand.ground) < 0.06 ? darker(S.brand.ground, 0.1) : "#2c1f14");
+      set("--dy-em", darker(S.brand.accent, 0.5));
+      set("--dy-hole", "rgba(90, 62, 30, 0.5)");
+      set("--mb-slab", "#f1eee8");
+      set("--mb-ink", "#272220");
+      set("--mb-em", darker(S.brand.accent, 0.5));
+      set("--mb-brass", S.brand.accent);
+      set("--mb-brass-hi", darker(S.brand.accent, -0.35));
+      set("--mb-brass-lo", darker(S.brand.accent, 0.35));
       // style.enamel: a deep caramel enamel plate made from the accent, a cream rim and cream words, the stress in a light accent.
       set("--en-plate", darker(S.brand.accent, 0.6));
       set("--en-plate-hi", darker(S.brand.accent, 0.5));
@@ -2490,6 +2533,12 @@
         // cross); the twine is pulled tight on arrival and the bow pops; the words are tossed onto the paper one by one from
         // scattered little arcs and land straight. Dissolves, a whisper of grain.
         kraft: { wipes: "none", every: 0, corners: false, grain: 0.03, letterbox: false, wordIn: "toss", ease: "expo.out", kraft: true },
+        // style.doily: a lace-paper band, scalloped top and bottom, with a row of pin-prick holes along each edge. It opens
+        // from its middle, the words bloom up from small. Dissolves, a whisper of grain.
+        doily: { wipes: "none", every: 0, corners: false, grain: 0.03, letterbox: false, wordIn: "bloom", ease: "expo.out", doily: true },
+        // style.marble: a white marble slab with grey veining and a brass strip down its left edge and brass hairlines top and
+        // bottom; the slab slides in, the brass is drawn down, the words slide in from the left. Dissolves, a whisper of grain.
+        marble: { wipes: "none", every: 0, corners: false, grain: 0.03, letterbox: false, wordIn: "slide", ease: "expo.out", marble: true },
         // style.tile: a glazed tile sign (the hand-painted tile walls of old bakeries, cafés and pastry shops); every photo
         // line sits on a panel of glossy cream tiles — a border of tiles painted in the brand's accent (corner motifs that
         // meet as rings, a dot in each middle) round plain glazed tiles under the words; the words are uncovered as blank
@@ -10962,6 +11011,41 @@
             });
           }
         }
+        // style.doily / style.marble: the material panel under the line.
+        if ((SP.doily || SP.marble) && !solo) {
+          const uu = Math.min(S.width, S.height) / 100;
+          const dp = document.createElement("div");
+          dp.className = "dypanel dypanel-" + STYLE;
+          if (SP.doily) {
+            const lace = document.createElement("div");
+            lace.className = "dylace";
+            dp.appendChild(lace);
+            ["t", "b"].forEach((q) => {
+              const pf = document.createElement("div");
+              pf.className = "dyperf dyperf-" + q;
+              lace.appendChild(pf);
+            });
+          }
+          if (SP.marble) {
+            const slab = document.createElement("div");
+            slab.className = "dyslab";
+            const vs = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" preserveAspectRatio="none"><g fill="none" stroke-linecap="round"><path d="M-5 30 C 40 10, 70 70, 120 48 S 200 20, 250 62 S 290 40, 305 56" stroke="rgba(100,94,88,0.34)" stroke-width="1.5"/><path d="M-5 96 C 50 80, 90 118, 150 92 S 230 70, 305 100" stroke="rgba(100,94,88,0.26)" stroke-width="1.1"/><path d="M60 -5 C 70 30, 50 55, 90 80 S 110 110, 104 125" stroke="rgba(100,94,88,0.22)" stroke-width="0.9"/><path d="M210 -5 C 200 25, 240 40, 228 70 S 250 105, 262 125" stroke="rgba(100,94,88,0.2)" stroke-width="0.8"/><path d="M-5 30 C 40 10, 70 70, 120 48 S 200 20, 250 62 S 290 40, 305 56" stroke="rgba(255,255,255,0.7)" stroke-width="3.4" opacity="0.5" transform="translate(0 2)"/></g></svg>';
+            const vn = document.createElement("div");
+            vn.className = "dyvein";
+            vn.style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(vs) + '")';
+            slab.appendChild(vn);
+            ["t", "b"].forEach((q) => {
+              const hl = document.createElement("div");
+              hl.className = "dyhair dyhair-" + q;
+              slab.appendChild(hl);
+            });
+            const br = document.createElement("div");
+            br.className = "dybrass";
+            slab.appendChild(br);
+            dp.appendChild(slab);
+          }
+          c.insertBefore(dp, c.firstChild);
+        }
         // style.deco: a half sunburst fan behind the line (dark and accent wedges fading out at the rim), opened with the
         // words from the line's foot; it gives the white words a backing on bright photos.
         if (SP.deco && !solo) {
@@ -11314,6 +11398,7 @@
           else if (SP.wordIn === "chalk") tl.fromTo(words, { yPercent: 0, clipPath: "inset(-30% 100% -30% -4%)" }, { clipPath: "inset(-30% -6% -30% -4%)", duration: 0.42, ease: "steps(7)", stagger: 0.2 }, w0);
           else if (SP.wordIn === "unfold") tl.fromTo(words, { yPercent: 0, scaleY: 0.06, opacity: 0, transformOrigin: "50% 55%" }, { scaleY: 1, opacity: 1, duration: 0.55, ease: "expo.out", stagger: 0.08 }, w0);
           else if (SP.wordIn === "glaze") tl.fromTo(words, { yPercent: 0, y: -6, clipPath: "inset(-20% -6% 100% -6%)" }, { y: 0, clipPath: "inset(-20% -6% -20% -6%)", duration: 0.55, ease: "power3.out", stagger: 0.09 }, w0);
+          else if (SP.wordIn === "bloom") tl.fromTo(words, { yPercent: 0, scale: 0.55, opacity: 0, transformOrigin: "50% 62%" }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)", stagger: 0.08 }, w0);
           else if (SP.wordIn === "toss") {
             // style.kraft: the words are tossed onto the paper — each comes in on a short arc from its own scattered spot
             // (a fixed pattern of offsets and tilts) and lands straight with a small overshoot; the masks open meanwhile.
@@ -11467,6 +11552,16 @@
             // The blank cover tiles come in with the panel (they are part of it until they lift).
             const cvs = c.querySelectorAll(".tlcover");
             if (cvs.length) tl.fromTo(cvs, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: false }, at);
+          }
+          if ((SP.doily || SP.marble) && !solo) {
+            // The material settles: lace opens from its middle, the marble slab slides in and the brass is drawn down.
+            const dpn = c.querySelector(".dypanel");
+            const uu = Math.min(S.width, S.height) / 100;
+            if (dpn && SP.doily) tl.fromTo(dpn.querySelector(".dylace"), { clipPath: "inset(0% 50% 0% 50%)", opacity: 0 }, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.6, ease: "power3.out", immediateRender: false }, at);
+            if (dpn && SP.marble) {
+              tl.fromTo(dpn, { opacity: 0, x: -5 * uu }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out", immediateRender: false }, at);
+              tl.fromTo(dpn.querySelector(".dybrass"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut", immediateRender: false }, at + 0.3);
+            }
           }
           if (SP.retro && !solo) tl.fromTo(c.querySelectorAll(".retrostripes i"), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 }, at);
           if (SP.pastel && !solo && !c.classList.contains("center") && !c.classList.contains("center-top")) tl.fromTo(c, { y: 18, scale: 0.97 }, { y: 0, scale: 1, duration: 0.75, ease: "sine.out", immediateRender: false }, at);
@@ -23435,6 +23530,173 @@
           tl.to(pill, { opacity: 0, scale: 0.9, duration: 0.3, ease: "power2.in" }, last.out - 0.3);
           tl.set(host, { display: "none" }, last.out + 0.02);
         });
+      })();
+      // template.tally: data.pattern = "tally" (optional data.tallyLabel = a word of the owner's, 2–14 characters: "batches").
+      // The "5 stages" / "everything I did this year" counting Reels, recreated as our own: a small dark plaque sits on the
+      // right edge of the frame and every photo beat scratches ONE chalk stroke onto it as the beat lands — four upright
+      // strokes, the fifth a slash across them (then the next group starts beside the first, up to ten beats in two groups).
+      // Each stroke is drawn on by stroke-dashoffset (0.24 s power2.out, the slash 0.34 s) with a small pulse of the plaque;
+      // the plaque arrives with the first stroke and leaves before the end card. It carries no digits: marks only, plus the
+      // owner's optional label. Centred at 43% of the height on portrait (58% on square/wide), on the right edge. Needs 2+
+      // photo beats of ≥ 1.2 s; beats 11+ add nothing. Keep mid-frame panels (graph, bars, quadrant) off these beats. Not
+      // with template.collect (its rail is on the left, so both fit but crowd) or a time chip.
+      (() => {
+        if (data.pattern !== "tally") return;
+        const label = typeof data.tallyLabel === "string" ? data.tallyLabel.replace(/[*]/g, "").replace(/\s+/g, " ").trim() : "";
+        const lab = label.length >= 2 && label.length <= 14 ? label : "";
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const marks = [];
+        B.forEach((b, i) => {
+          if (i === endIdx || b.start >= endAt || b.seconds < 1.2) return;
+          if (!el("bi" + i) && !el("bv" + i)) return;
+          if (marks.length < 10) marks.push({ i, at: i === 0 ? 0.9 : b.start + 0.5 });
+        });
+        if (marks.length < 2) return;
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const nG = Math.ceil(marks.length / 5);
+        const sp = 3.5 * u;
+        const gh = 13 * u;
+        const gw = 4 * sp + 1.4 * u;
+        const gap = 4.4 * u;
+        const pad = 3.4 * u;
+        const labH = lab ? 5 * u : 0;
+        const pw = nG * gw + (nG - 1) * gap + 2 * pad;
+        const ph = gh + 2 * pad + labH;
+        const cy = (wide ? 0.58 : 0.43) * H;
+        const host = document.createElement("div");
+        host.className = "tallyfx";
+        const pl = document.createElement("div");
+        pl.className = "tallyplaque";
+        Object.assign(pl.style, { left: (W - 4.4 * u - pw).toFixed(1) + "px", top: (cy - ph / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", borderRadius: (1.8 * u).toFixed(1) + "px", background: rgba(g, 0.66), border: Math.max(1, 0.18 * u).toFixed(1) + "px solid " + rgba(ink, 0.28), boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (2.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+        const NS = "http://www.w3.org/2000/svg";
+        const sv = document.createElementNS(NS, "svg");
+        sv.setAttribute("width", pw.toFixed(1));
+        sv.setAttribute("height", ph.toFixed(1));
+        sv.setAttribute("viewBox", "0 0 " + pw.toFixed(1) + " " + ph.toFixed(1));
+        pl.appendChild(sv);
+        if (lab) {
+          const lb = document.createElement("div");
+          lb.className = "tallylabel";
+          Object.assign(lb.style, { bottom: (pad * 0.55).toFixed(1) + "px", fontSize: (3.0 * u).toFixed(1) + "px", letterSpacing: "0.16em", color: rgba(ink, 0.85) });
+          lb.textContent = lab;
+          pl.appendChild(lb);
+        }
+        host.appendChild(pl);
+        el("cards").appendChild(host);
+        const paths = marks.map((mk, k) => {
+          const gi = Math.floor(k / 5);
+          const m = k % 5;
+          const gx = pad + gi * (gw + gap) + 0.7 * u;
+          const y0 = pad + 0.6 * u;
+          const p = document.createElementNS(NS, "path");
+          let d;
+          if (m < 4) {
+            const x = gx + m * sp;
+            const lean = [0.25, -0.2, 0.3, -0.25][m] * u;
+            d = "M" + x.toFixed(1) + " " + y0.toFixed(1) + " Q" + (x + lean * 2.2).toFixed(1) + " " + (y0 + gh * 0.5).toFixed(1) + " " + (x + lean).toFixed(1) + " " + (y0 + gh - 1.2 * u).toFixed(1);
+          } else d = "M" + (gx - 1.1 * u).toFixed(1) + " " + (y0 + gh * 0.74).toFixed(1) + " L" + (gx + 3 * sp + 1.2 * u).toFixed(1) + " " + (y0 + gh * 0.2).toFixed(1);
+          p.setAttribute("d", d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", m === 4 ? acc : ink);
+          p.setAttribute("stroke-width", (1.35 * u).toFixed(2));
+          p.setAttribute("stroke-linecap", "round");
+          sv.appendChild(p);
+          return p;
+        });
+        gsap.set(host, { opacity: 1 });
+        gsap.set(pl, { opacity: 0 });
+        tl.fromTo(pl, { opacity: 0, scale: 0.9, x: 2 * u }, { opacity: 1, scale: 1, x: 0, duration: 0.35, ease: "expo.out", immediateRender: false }, marks[0].at - 0.5);
+        marks.forEach((mk, k) => {
+          const p = paths[k];
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len.toFixed(1) + " " + (len + 4).toFixed(1);
+          p.style.strokeDashoffset = len.toFixed(1);
+          gsap.set(p, { opacity: 0 });
+          const slash = k % 5 === 4;
+          tl.set(p, { opacity: 1 }, mk.at);
+          tl.fromTo(p, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: slash ? 0.34 : 0.24, ease: "power2.out", immediateRender: false }, mk.at);
+          tl.to(pl, { scale: slash ? 1.1 : 1.05, duration: 0.12, ease: "power2.out" }, mk.at + 0.12);
+          tl.to(pl, { scale: 1, duration: 0.35, ease: "power2.out" }, mk.at + 0.26);
+        });
+        const out = Math.min(endAt - 0.35, D - 0.4);
+        tl.to(pl, { opacity: 0, scale: 0.94, duration: 0.3, ease: "power2.in" }, out);
+        tl.set(host, { display: "none" }, out + 0.32);
+      })();
+      // template.hop: data.pattern = "hop" + data.hopWord = "<the owner's word>" (2–14 characters: "Fresh", "Today's bake"). The
+      // "sticker on every clip" Reels (one badge slapped onto the product in each shot), recreated as our own: a round accent
+      // sticker with a cream dashed ring carries the word; it lands on the first photo's product with a slap (scale 1.7 → 1,
+      // 0.32 s power4.out) and then HOPS to the next photo's product across every cut — leaving 0.3 s before the beat, a short
+      // arc (x power2.inOut over 0.62 s, the rise 0.26 s power2.out, the fall 0.36 s power2.in), a squash on landing (0.08 s
+      // out, 0.3 s back.out) — resting a little up and to the right of each beat's focusX/focusY. The sticker's resting place
+      // is kept between 30% (44% on square) and 70% of the height, 20–80% across. Photo beats of ≥ 1.4 s; it leaves before
+      // the end card. Words only from the plan, no numbers of its own. Not with a headline sticker on the same spot.
+      (() => {
+        if (data.pattern !== "hop") return;
+        const word = typeof data.hopWord === "string" ? data.hopWord.replace(/[*]/g, "").replace(/\s+/g, " ").trim() : "";
+        if (word.length < 2 || word.length > 14) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const wide = W >= H * 0.9;
+        const DD = (wide ? 19 : 22) * u;
+        const R = DD / 2;
+        const clampv = (v, a, b) => Math.max(a, Math.min(b, v));
+        const stops = [];
+        B.forEach((b, i) => {
+          if (i === endIdx || b.start >= endAt || b.seconds < 1.4) return;
+          if (!el("bi" + i) && !el("bv" + i)) return;
+          const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+          const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+          stops.push({ i, start: b.start, x: clampv(fx * W + 7 * u, 0.2 * W + R, 0.8 * W - R), y: clampv(fy * H - 6 * u, (wide ? 0.44 : 0.3) * H + R + 1.5 * u, 0.7 * H - R) });
+        });
+        if (stops.length < 2) return;
+        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const host = document.createElement("div");
+        host.className = "hopfx";
+        const st = document.createElement("div");
+        st.className = "hopsticker";
+        const parts = word.split(" ");
+        const lines = parts.length > 1 && word.length > 7 ? [parts.slice(0, Math.ceil(parts.length / 2)).join(" "), parts.slice(Math.ceil(parts.length / 2)).join(" ")] : [word];
+        const maxL = Math.max(...lines.map((s) => s.length));
+        const fs = Math.min((0.8 * DD) / (0.62 * maxL), 0.27 * DD);
+        Object.assign(st.style, { width: DD.toFixed(1) + "px", height: DD.toFixed(1) + "px", background: acc, color: darker(g, 0.2), fontSize: fs.toFixed(1) + "px", lineHeight: "1.08", boxShadow: "0 " + (0.7 * u).toFixed(1) + "px " + (2.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5), inset 0 0 0 " + (0.55 * u).toFixed(1) + "px " + rgba(ink, 0.9) });
+        const ring = document.createElement("div");
+        Object.assign(ring.style, { position: "absolute", left: (0.9 * u).toFixed(1) + "px", top: (0.9 * u).toFixed(1) + "px", right: (0.9 * u).toFixed(1) + "px", bottom: (0.9 * u).toFixed(1) + "px", borderRadius: "50%", border: (0.3 * u).toFixed(2) + "px dashed " + rgba(g, 0.55) });
+        st.appendChild(ring);
+        lines.forEach((s) => {
+          const d = document.createElement("div");
+          d.textContent = s;
+          st.appendChild(d);
+        });
+        host.appendChild(st);
+        el("cards").appendChild(host);
+        const x0 = stops[0].x - R;
+        const y0 = stops[0].y - R;
+        gsap.set(st, { x: x0, y: y0, opacity: 0, rotation: -8 });
+        const t0 = stops[0].i === 0 ? 0.9 : stops[0].start + 0.5;
+        tl.fromTo(st, { opacity: 0, scale: 1.7, rotation: -26 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.32, ease: "power4.out", immediateRender: false }, t0);
+        for (let k = 1; k < stops.length; k++) {
+          const a = stops[k - 1];
+          const s2 = stops[k];
+          const hs = s2.start - 0.3;
+          const peak = Math.min(a.y, s2.y) - R - 3.2 * u;
+          tl.to(st, { x: s2.x - R, duration: 0.62, ease: "power2.inOut" }, hs);
+          tl.to(st, { y: peak, duration: 0.26, ease: "power2.out" }, hs);
+          tl.to(st, { y: s2.y - R, duration: 0.36, ease: "power2.in" }, hs + 0.26);
+          tl.to(st, { rotation: k % 2 ? 7 : -9, duration: 0.62, ease: "power1.inOut" }, hs);
+          tl.to(st, { scaleX: 1.12, scaleY: 0.88, duration: 0.08, ease: "power2.out" }, hs + 0.62);
+          tl.to(st, { scaleX: 1, scaleY: 1, duration: 0.3, ease: "back.out(2.2)" }, hs + 0.7);
+        }
+        const out = Math.min(endAt - 0.35, D - 0.4);
+        tl.to(st, { opacity: 0, scale: 0.6, duration: 0.3, ease: "power2.in" }, out);
+        tl.set(host, { display: "none" }, out + 0.32);
       })();
       // template.rewind: data.pattern = "rewind". The "Wait, this looks so cool — where is it from?" Reels (ramd.am, May
       // 2026: a fast pass of short clips, then the video loops back through each one slowly to say what it is and where it's

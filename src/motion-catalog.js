@@ -2136,6 +2136,35 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
     added: "2026-12-07",
   }),
+  // Run 61 — 2026-12-07
+  base("template.tally", "Tally marks", "template", "lively", ["playful", "editorial"], ["product", "detail"], {"pattern": "tally", "tallyLabel": "<word> (optional, 2\u201314 chars)"}, {
+    safe: "data.pattern = \"tally\" on 3+ photo beats of \u2265 1.2 s (up to 10 marks); optional data.tallyLabel = 2\u201314 characters (\"batches\", \"loaves\"; no digits needed). A dark plaque with a hairline edge sits on the right edge (about 43% down on portrait, 58% on square), outside the headline's top 30% and the caption band; at every photo cut one chalk stroke is drawn on it (SVG stroke-dashoffset, 0.24 s power2.out) and the plaque pulses once; the fifth stroke is the diagonal slash in the accent (0.34 s) and a second group starts beside it. The plaque leaves before the end card (min(last beat end \u2212 0.35 s, duration \u2212 0.4 s)). Strokes are counted, not read, so the tally never shows a digit. Not with other whole-video cut patterns (collect, chain, stages).",
+    source: "Trend: counting and sticker-per-clip Edits/Reels formats (a running tally or a sticker that rides through every clip of a Reel; weekly roundups from later.com and newengen.com, Dec 2026) \u2014 idea only, own code. Code is our own: one inline SVG per group, paths drawn by stroke-dashoffset, plaque and pulse by transform/opacity only.",
+    differsFrom: "template.collect \u2014 collect fills a shelf of cut-out items as photos pass; tally keeps every photo as it is and just chalks one stroke per cut on a small plaque, the fifth struck through in the accent (unlike text.counter's rolling number, template.stages' labelled steps or template.refrain's repeated line).",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-07",
+  }),
+  base("template.hop", "Hopping sticker", "template", "lively", ["playful", "bold"], ["product", "detail"], {"pattern": "hop", "hopWord": "<word> (2\u201314 chars)"}, {
+    safe: "data.pattern = \"hop\" with data.hopWord = 2\u201314 characters (\"Fresh today\" breaks onto two lines) on 2+ photo beats of \u2265 1.4 s. One round accent sticker (dashed inner ring, cream edge, 22% of the width on portrait, 19% on square/wide) slaps onto the first photo's focus point, then hops to each later photo's focus point, leaving 0.3 s before the cut (x power2.inOut 0.62 s, rise 0.26 s then fall 0.36 s, a squash on landing, a small tilt). It stays between 30% (44% on square) and 70% of the height and 20\u201380% across, so the headline band and captions stay clear. Leaves with the last photo. Not with other whole-video cut patterns or a per-beat sticker.",
+    source: "Trend: counting and sticker-per-clip Edits/Reels formats (a running tally or a sticker that rides through every clip of a Reel; weekly roundups from later.com and newengen.com, Dec 2026) \u2014 idea only, own code. Code is our own: one transform-only element moved by timeline tweens, positions from each beat's focus point.",
+    differsFrom: "text.nametag \u2014 nametag peels a badge onto one beat and holds it there; hop is one sticker that travels across every cut of the video, landing on each photo's subject (unlike shot.sticker's per-beat stick-on, template.collect's gathered items or overlay.cursor's pointer).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-07",
+  }),
+  base("style.doily", "Lace doily", "style", "calm", ["editorial", "playful"], ["product", "place", "text"], {"style": "doily"}, {
+    safe: "data.style = \"doily\". Every photo line sits on a cream lace-paper band: scalloped top and bottom edges, a row of pin-prick perforations, a soft shadow; dark brown words with the stress in a deep accent and a small spaced kicker. The band opens from its middle (clip-path, 0.5 s expo.out) and the words bloom in one by one (scale .55 \u2192 1 back.out, 0.08 s stagger). Headline stays in the top 30%; keep lines to ~ 4\u20135 words.",
+    source: "Queue (style packs round a bakery material: lace paper doily under a cake) \u2014 doily and patisserie-paper looks on Instagram and in Canva text templates \u2014 idea only. Code is our own: CSS masks for the scallops, radial-gradient perforations.",
+    differsFrom: "style.kraft \u2014 kraft is brown fibre paper tied with striped twine, words tossed on; doily is pale scalloped lace paper with pin-prick holes, words blooming in (unlike style.gingham's check cloth, style.enamel's metal plate or style.scrapbook's torn strips).",
+    scores: { polish: 8, readability: 9, brand: 9, originality: 8, trend: 8 },
+    added: "2026-12-07",
+  }),
+  base("style.marble", "Marble slab", "style", "calm", ["editorial", "cinematic"], ["product", "place", "text"], {"style": "marble"}, {
+    safe: "data.style = \"marble\". Every photo line sits on a pale marble slab (soft grey veins, an SVG data-URI) with a brass strip down its left edge and two brass hairlines; dark words, deep-accent stress, spaced kicker. The slab slides in 5u from the left while the brass strip draws down (scaleY), the words slide up in turn. Veins are faint so words stay readable; headline stays in the top 30%.",
+    source: "Queue (style packs round a bakery material: marble pastry slab with brass) \u2014 marble-and-brass patisserie counters, a staple luxe-bakery look on Instagram \u2014 idea only. Code is our own: SVG vein data-URI, CSS gradients.",
+    differsFrom: "style.luxe \u2014 luxe is a hairline frame and slow unveil over the photo; marble is a solid veined stone card with a brass edge that slides in (unlike style.kraft's paper, style.enamel's metal plate or style.tile's glazed tiles).",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, trend: 8 },
+    added: "2026-12-07",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

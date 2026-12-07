@@ -340,6 +340,10 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /!Array\.isArray\(b\.mindmap\)/);
   assert.match(director, /b\.recipe === "timeslice"/);
   assert.match(director, /data\.pattern !== "daylight"/);
+  assert.match(director, /data\.pattern = "tally"/);
+  assert.match(director, /data\.pattern = "hop"/);
+  assert.match(director, /doily: \{/);
+  assert.match(director, /marble: \{/);
 });
 
 test("director template stays deterministic", () => {

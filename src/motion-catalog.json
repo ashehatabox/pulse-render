@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 342,
+ "count": 346,
  "items": [
   {
    "id": "shot.macro",
@@ -10364,6 +10364,130 @@
    "safe": "data.pattern = \"daylight\" on 3+ photo beats (1.8–4 s each reads best). The whole video is one day: every photo is graded by where it sits in the video — dawn (soft and cool, a blue-pink wash) → morning (clear) → noon (bright, crisp) → golden hour (warm, rich, an orange wash) → dusk (dimmer, a violet wash) — the grade moving on continuously through each shot and across the cuts (one proxy from 0 to the end card sets a filter on every beat's wrapper and the washes' opacities), while a soft warm sun glow travels over the frame along an arc: low on the left at dawn, above the top at noon, low on the right at dusk, its strength following the hour. Everything stops at the end card. Cuts as usual. Not with the other whole-video cut patterns; no words or numbers of its own.",
    "source": "Trend: the \"a day at my desk\" / day-in-the-life Reels cut in order from the start of the day to its end (https://www.ramd.am/blog/trends-instagram-november-2026, 24 Nov 2026) — idea only, recreated as the light of one day running across the client's photos. Code is our own: each beat's top stack wrapped in a .layer whose filter string is set from one proxy, three fixed colour washes and one big static radial-gradient sun sheet in #fx moved by x/y, all by opacity/transform/filter.",
    "differsFrom": "shot.dusk — dusk is one shot falling from day to dusk; daylight spans the whole video: the light keeps moving from dawn through noon and golden hour to dusk across every cut, a sun glow travelling over the frame (unlike shot.timeslice's hours side by side in one frame, shot.sundial's cast shadow or template.colorwalk's colour theme).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "template.tally",
+   "name": "Tally marks",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "tally",
+    "tallyLabel": "<word> (optional, 2–14 chars)"
+   },
+   "safe": "data.pattern = \"tally\" on 3+ photo beats of ≥ 1.2 s (up to 10 marks); optional data.tallyLabel = 2–14 characters (\"batches\", \"loaves\"; no digits needed). A dark plaque with a hairline edge sits on the right edge (about 43% down on portrait, 58% on square), outside the headline's top 30% and the caption band; at every photo cut one chalk stroke is drawn on it (SVG stroke-dashoffset, 0.24 s power2.out) and the plaque pulses once; the fifth stroke is the diagonal slash in the accent (0.34 s) and a second group starts beside it. The plaque leaves before the end card (min(last beat end − 0.35 s, duration − 0.4 s)). Strokes are counted, not read, so the tally never shows a digit. Not with other whole-video cut patterns (collect, chain, stages).",
+   "source": "Trend: counting and sticker-per-clip Edits/Reels formats (a running tally or a sticker that rides through every clip of a Reel; weekly roundups from later.com and newengen.com, Dec 2026) — idea only, own code. Code is our own: one inline SVG per group, paths drawn by stroke-dashoffset, plaque and pulse by transform/opacity only.",
+   "differsFrom": "template.collect — collect fills a shelf of cut-out items as photos pass; tally keeps every photo as it is and just chalks one stroke per cut on a small plaque, the fifth struck through in the accent (unlike text.counter's rolling number, template.stages' labelled steps or template.refrain's repeated line).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "template.hop",
+   "name": "Hopping sticker",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "hop",
+    "hopWord": "<word> (2–14 chars)"
+   },
+   "safe": "data.pattern = \"hop\" with data.hopWord = 2–14 characters (\"Fresh today\" breaks onto two lines) on 2+ photo beats of ≥ 1.4 s. One round accent sticker (dashed inner ring, cream edge, 22% of the width on portrait, 19% on square/wide) slaps onto the first photo's focus point, then hops to each later photo's focus point, leaving 0.3 s before the cut (x power2.inOut 0.62 s, rise 0.26 s then fall 0.36 s, a squash on landing, a small tilt). It stays between 30% (44% on square) and 70% of the height and 20–80% across, so the headline band and captions stay clear. Leaves with the last photo. Not with other whole-video cut patterns or a per-beat sticker.",
+   "source": "Trend: counting and sticker-per-clip Edits/Reels formats (a running tally or a sticker that rides through every clip of a Reel; weekly roundups from later.com and newengen.com, Dec 2026) — idea only, own code. Code is our own: one transform-only element moved by timeline tweens, positions from each beat's focus point.",
+   "differsFrom": "text.nametag — nametag peels a badge onto one beat and holds it there; hop is one sticker that travels across every cut of the video, landing on each photo's subject (unlike shot.sticker's per-beat stick-on, template.collect's gathered items or overlay.cursor's pointer).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "style.doily",
+   "name": "Lace doily",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "style": "doily"
+   },
+   "safe": "data.style = \"doily\". Every photo line sits on a cream lace-paper band: scalloped top and bottom edges, a row of pin-prick perforations, a soft shadow; dark brown words with the stress in a deep accent and a small spaced kicker. The band opens from its middle (clip-path, 0.5 s expo.out) and the words bloom in one by one (scale .55 → 1 back.out, 0.08 s stagger). Headline stays in the top 30%; keep lines to ~ 4–5 words.",
+   "source": "Queue (style packs round a bakery material: lace paper doily under a cake) — doily and patisserie-paper looks on Instagram and in Canva text templates — idea only. Code is our own: CSS masks for the scallops, radial-gradient perforations.",
+   "differsFrom": "style.kraft — kraft is brown fibre paper tied with striped twine, words tossed on; doily is pale scalloped lace paper with pin-prick holes, words blooming in (unlike style.gingham's check cloth, style.enamel's metal plate or style.scrapbook's torn strips).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "style.marble",
+   "name": "Marble slab",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "style": "marble"
+   },
+   "safe": "data.style = \"marble\". Every photo line sits on a pale marble slab (soft grey veins, an SVG data-URI) with a brass strip down its left edge and two brass hairlines; dark words, deep-accent stress, spaced kicker. The slab slides in 5u from the left while the brass strip draws down (scaleY), the words slide up in turn. Veins are faint so words stay readable; headline stays in the top 30%.",
+   "source": "Queue (style packs round a bakery material: marble pastry slab with brass) — marble-and-brass patisserie counters, a staple luxe-bakery look on Instagram — idea only. Code is our own: SVG vein data-URI, CSS gradients.",
+   "differsFrom": "style.luxe — luxe is a hairline frame and slow unveil over the photo; marble is a solid veined stone card with a brass edge that slides in (unlike style.kraft's paper, style.enamel's metal plate or style.tile's glazed tiles).",
    "scores": {
     "polish": 8,
     "readability": 9,
