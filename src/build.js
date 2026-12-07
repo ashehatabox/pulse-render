@@ -129,7 +129,8 @@ export function cutouts(spec, lead = 0.2) {
   const ok = (id) => id && files[id] && kinds[id] === "image";
   const out = beats.map((b, i) => {
     if (!b || !ok(b.cutout)) return "";
-    const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : lead));
+    // transition.subject flies the product in before the cut, so its cut-out starts earlier.
+    const start = Math.max(0, Number(b.start) - (i === 0 ? 0 : b.transition === "subject" ? 0.8 : lead));
     const len = Math.max(0.1, Number(b.start) + Number(b.seconds) - start);
     return `<img id="co${i}" class="cut${b.lift ? " lift" : ""} clip" src="${files[b.cutout]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${30 + i}" />`;
   });

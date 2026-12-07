@@ -74,6 +74,11 @@ def main():
         "edge": round(edge, 3),
         "cx": round(float((x0 + x1) / 2 / W), 3),
         "cy": round(float((y0 + y1) / 2 / H), 3),
+        # The subject's lowest point (0..1 of the photo height), where it stands (shot.sundial's shadow pivots there).
+        "bottom": round(float(y1 / H), 3),
+        # Its left and right edges (0..1 of the photo width): with top/bottom, the product's box (shot.contour, shot.teleport).
+        "left": round(float(x0 / W), 3),
+        "right": round(float(x1 / W), 3),
     }))
 
 
