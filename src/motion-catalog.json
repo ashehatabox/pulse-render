@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 346,
+ "count": 351,
  "items": [
   {
    "id": "shot.macro",
@@ -10488,6 +10488,165 @@
    "safe": "data.style = \"marble\". Every photo line sits on a pale marble slab (soft grey veins, an SVG data-URI) with a brass strip down its left edge and two brass hairlines; dark words, deep-accent stress, spaced kicker. The slab slides in 5u from the left while the brass strip draws down (scaleY), the words slide up in turn. Veins are faint so words stay readable; headline stays in the top 30%.",
    "source": "Queue (style packs round a bakery material: marble pastry slab with brass) — marble-and-brass patisserie counters, a staple luxe-bakery look on Instagram — idea only. Code is our own: SVG vein data-URI, CSS gradients.",
    "differsFrom": "style.luxe — luxe is a hairline frame and slow unveil over the photo; marble is a solid veined stone card with a brass edge that slides in (unlike style.kraft's paper, style.enamel's metal plate or style.tile's glazed tiles).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "shot.tinynote",
+   "name": "Zoom in to read",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "tinynote",
+    "tinynote": "<line> (3–40 chars)",
+    "noteXY": "[x, y] (optional)"
+   },
+   "safe": "b.recipe = \"tinynote\" + b.tinynote = 3–40 characters of the owner's own words on a photo beat ≥ 3.8 s; optional b.noteXY = [x, y] (fractions of the frame; kept 22–78% across, 36–64% down; default a little right of and above the focus point). A tiny cream paper note with a strip of accent tape pops onto the photo (0.32 s back.out, −4°) about 1.3% of the frame high, sits 0.5 s, then the camera dives ≈ 5.5× onto it (1.05 s power3.inOut) until it fills the middle (50% down on portrait, 52% on square/wide) and straightens; the photo behind goes soft (blur 1.6 px) and a touch darker. Needs ≈ 3.5 s + reading of the line from the beat's start before a dissolve (≈ 5 s for a five-word line); shorter beats get a plain push. No headline on this beat (the note is its text), no sticker.",
+   "source": "Trend: later.com Instagram Reels trends — \"Zoom in to get a sign\" (Mar 20 2026: viewers zoom in to read a hidden message) and \"Small text zoom\" (Oct 30 2026) (https://www.later.com/blog/instagram-reels-trends) — idea only, own code. Code is our own: the note lives in the photo's own wrapper so one transform (scale + x/y from a 0 0 origin) carries both; blur/brightness on an inner wrapper; text-wrap balance for the note.",
+   "differsFrom": "overlay.loupe — loupe shows a magnifier lens over part of the photo; tinynote moves the whole camera into a note too small to read until it fills the frame (unlike shot.droste's endless zoom into the same photo, transition.zoom-through's rush into the next one or text.footnote's fine print under a line).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "shot.palette",
+   "name": "Colour palette",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "palette",
+    "palette": "3–5 or [[x, y], …] (optional)"
+   },
+   "safe": "b.recipe = \"palette\" on a photo beat ≥ 3.4 s; b.palette = 3–5 (how many colours, default 4, picked round the focus point) or [[x, y], …] (3–5 points as fractions of the frame; kept 10–90% across, 33–55% down on portrait, 22–46% on square/wide). A cream card with dashed empty slots rises at 60–70% of the height (54–66% square/wide); 0.3 s apart a cream ring pings on each point and a disc of the photo's own colour there (a blurred close crop of the same photo) flies down into its slot (0.5 s power3.inOut, growing, back.out landing); an accent rule draws under the row when the last lands; the card leaves (0.35 s ease-in) before the shot. No words. A headline can sit on this beat on portrait. Needs ≈ 3.45 s + 0.3 s a colour after the first from the beat's start before a dissolve (≈ 4.4 s for four).",
+   "source": "Trend: \"colour palette from my photo\" posts and Reels (aesthetic palette cards pulled from a picture, Instagram/Pinterest and CapCut palette templates) — idea only, own code. Code is our own: each swatch is the frame's cover background scaled 8× round its point inside a blurred, clipped disc, moved by x/y and scale only.",
+   "differsFrom": "template.colorwalk — colorwalk names one colour word on a chip and walks it across cuts; palette samples several colours off ONE photo and lines them up on a palette card (unlike overlay.tasting's utensil labels, overlay.loupe's magnifier or text.fandeck's swatch strips with words).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "shot.notes",
+   "name": "Notes round the print",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "people",
+     "text"
+    ]
+   },
+   "use": {
+    "recipe": "notes",
+    "notes": "[\"<note>\", …] (2–4, 2–24 chars each)"
+   },
+   "safe": "b.recipe = \"notes\" + b.notes = 2–4 of the owner's short notes (2–24 characters each) on a photo beat ≥ 3.8 s. The photo shrinks from full-frame into a 4:5 print (0.9 s power3.inOut, clip-path inset + scale, ends tilted −2°) on a cream mat over a soft brand-ground plate; the notes pop in round it 0.45 s apart (alternating sides, italic body font, 4.9% of the width on portrait, 4.2% square/wide), each followed by a hand-drawn accent arrow curving in to the print. Portrait: print 35–69% of the height, a one-line headline fits above; square/wide: print 25–75%, keep onScreen empty. Notes and arrows fade before the shot leaves. Needs ≈ 1.3 s + 0.45 s a note + max(0.9 s, reading of all notes − 0.45 s a note after the first) + 1.35 s before a dissolve (≈ 4.9 s for three short notes). No sticker.",
+   "source": "Trend: \"Reasons to follow / unfollow me\" photo formats — one photo, a big title, short notes scattered round it (ramd.am monthly Instagram trend lists, https://www.ramd.am/blog/trends-instagram-november-2026) — idea only, own code. Code is our own: clip-path inset string from a proxy, transforms on the photo's wrapper, SVG arrows by stroke-dashoffset.",
+   "differsFrom": "overlay.callout — callout pins one label to a detail of the full-frame photo; notes shrinks the photo into a matted print and scatters several handwritten notes round it with arrows (unlike shot.polaroid's single print drop, overlay.tasting's utensil labels or text.chips' pills in a row).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "template.spell",
+   "name": "Spell it out",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "pattern": "spell",
+    "spellWord": "<word> (3–9 letters/digits)"
+   },
+   "safe": "data.pattern = \"spell\" + data.spellWord = 3–9 letters or digits (shown in capitals) on 2+ photo beats of ≥ 1.2 s. A row of blank tiles (one per letter, a small dash on each) sits across the lower middle (63% down on portrait, 62% on square/wide, up to 82% of the width); every photo beat turns over ONE tile 0.45 s after it lands — a cream face with the letter pops up (0.36 s back.out). The finished word pulses once and an accent rule draws under it, and it stays ≥ 1.2 s before the end card: if the photos run out or the last beat is short (< 2.4 s), the remaining letters land together a little earlier, 0.14 s apart. No words or digits of its own. Not with another whole-video pattern or a mid-frame sticker.",
+   "source": "Trend: hidden-message Reels in the December 2026 Instagram trend roundups (text or sequencing that hides a message viewers have to watch for; https://blog.mean.ceo/instagram-trends-december-2026/) — idea only, own code. Code is our own: tiles and faces by transform/opacity, one host in #cards.",
+   "differsFrom": "template.tally — tally chalks one stroke per cut onto a plaque; spell turns over one lettered tile per cut until the owner's word is spelled out (unlike text.acrostic's marked letters in a list on one beat, text.blank's fill-in-the-blank sticker or text.wordsearch's grid).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "template.crescendo",
+   "name": "Growing line",
+   "kind": "template",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "pattern": "crescendo",
+    "crescendo": "<line> (2–7 words, ≤ 34 chars)"
+   },
+   "safe": "data.pattern = \"crescendo\" + data.crescendo = 2–7 words, ≤ 34 characters (one *word* may be marked). The same line sits mid-frame (50% down on portrait, 55% on square/wide) on consecutive photo beats (≥ 1.2 s, empty onScreen, from the first such beat, up to six steps); it starts small (≈ 2.7% of the frame high) and steps up in size on every cut (0.42 s back.out) until it fills ≈ 84% of the width on the last, where the marked word turns the accent; a soft dark glow behind it grows with it. Needs 3+ steps and the last step's beat ≥ 1 s + 0.25 s a word beyond three + 0.8 s. Leaves before the end card or the next headline. Words only from the plan. Not with another whole-video pattern.",
+   "source": "Trend: later.com Instagram Reels trends — \"Small text zoom\" (Oct 30 2026: small on-screen text that builds emphasis; https://www.later.com/blog/instagram-reels-trends) — idea only, own code. Code is our own: one text block rendered at its final size and scaled by transform per cut.",
+   "differsFrom": "template.encore — encore repeats a line while the stress moves word to word; crescendo keeps the line and grows it step by step at each cut until it fills the frame (unlike template.refrain's pinned closing word, text.stretch's one stretched word or text.punch's single punch-in).",
    "scores": {
     "polish": 8,
     "readability": 9,

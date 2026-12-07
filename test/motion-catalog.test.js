@@ -344,6 +344,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /data\.pattern = "hop"/);
   assert.match(director, /doily: \{/);
   assert.match(director, /marble: \{/);
+  assert.match(director, /b\.recipe === "tinynote"/);
+  assert.match(director, /b\.recipe === "palette"/);
+  assert.match(director, /b\.recipe === "notes"/);
+  assert.match(director, /data\.pattern !== "spell"/);
+  assert.match(director, /data\.pattern !== "crescendo"/);
 });
 
 test("director template stays deterministic", () => {
