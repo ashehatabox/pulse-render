@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 337,
+ "count": 342,
  "items": [
   {
    "id": "shot.macro",
@@ -10207,6 +10207,171 @@
     "trend": 8
    },
    "added": "2026-12-04"
+  },
+  {
+   "id": "style.tile",
+   "name": "Glazed tile sign",
+   "kind": "style",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "place",
+     "product"
+    ]
+   },
+   "use": {
+    "style": "tile"
+   },
+   "safe": "data.style = \"tile\". Every photo line sits on a panel of glossy cream tiles: a border of tiles painted from the brand's accent (a quarter motif in each tile corner, so the motifs meet as rings where four tiles touch, a dot in every middle, an inset painted edge) round plain glazed tiles under the words, a painted frame line between them; words in a deep brown made from the accent, the stress in a deeper accent, the kicker in spaced capitals. On arrival the panel settles (0.45 s expo.out) with blank cover tiles sitting over every word; then the words are uncovered tile by tile — the covers lift off one by one in a fixed scattered order (seeded by the beat; 0.3 s power2.in, tipping and shrinking away; about 0.85 s for the whole line). The first beat's line is up from the first frame (no covers). Panel left-aligned from 5 units, padding ≈ 7.5 units round the words (≈ 4–21% of the height on 9:16 for a kicker and two lines). Dissolves, a whisper of grain. No words of its own.",
+   "source": "Aesthetic: the hand-painted tile walls of old bakeries, cafés and pastry shops (Portuguese azulejo and patisserie tiling, a recurring café/bakery interior trend: https://interiordesign.net/projects/portuguese-bakery-bombom-by-studiobom-design/, https://www.trendhunter.com/trends/pastis-de-belm) — idea only, our own pattern. Code is our own: the panel is CSS gradients only (grout lines, four corner radial-gradients and a middle dot per tile, a sheen), the covers a CSS grid inside each word mask; the lift is scale/rotation/opacity tweens in a seeded order.",
+   "differsFrom": "style.enamel — enamel is one metal plate with rivets, a chip and a gloss sweep, its words glazed in from the top; tile is a wall of glazed ceramic tiles with painted corner motifs round plain tiles, its words uncovered as blank tiles lift off them one by one (unlike style.kraft's paper and twine, style.gingham's cloth label, style.deco's sunburst or transition.tiles' tiled cut between pictures).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "text.control",
+   "name": "In my control circle",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "control": {
+     "in": [
+      "<item>"
+     ],
+     "out": [
+      "<item>",
+      "<item>"
+     ],
+     "label": "<label>"
+    }
+   },
+   "safe": "b.control = { in: [\"My dough\", \"My oven\"], out: [\"The weather\", \"Monday\", \"Traffic\"], label: \"In my control\" } (1–3 items inside, 2–4 outside, inside 2–14 characters, outside 2–16, the owner's own words; the label ≤ 20 characters, optional) on a photo beat. A dark rounded panel; a cream circle is drawn round (0.6 s), the label settles inside its top in accent italics, the inside items drop in through the rim one by one (accent pills, 0.35 s apart, back.out), then the outside items fly in from the panel's edges toward the circle, touch the rim (a short accent arc flashes where they touch) and bounce back out to their places (outlined cream pills, back.out). Holds, fades (0.3 s ease-in). Portrait: circle centred at 57% (radius 22% of the width), outside items on the diagonals (panel ≈ 38–75%); square/wide: centred at 62% (radius 16% of the height), outside items in two columns left and right. Needs ≈ 0.6 s (+0.15 s with a label) + 0.35 s an inside item after the first + 0.5 s + 0.38 s an outside item after the first + 0.85 s + max(1.2 s, reading of all the words − 0.3 s an item after the first) + 0.3 s from the beat's start to the shot leaving (≈ 6.3 s for a three-word label, two inside and three outside items of two words or fewer, before a dissolve; tested 6.4 s). Keep onScreen empty on square. Words only from the plan, no numbers of its own; not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp, shot.captcha or kaleido.",
+   "source": "Trend: the \"in / out of my control\" circle Reels (https://www.ramd.am/blog/trends-instagram-november-2026, 16 Nov 2026: everyday B-roll with a circle labelled as the things you control, the controllable things inside it and the uncontrollable ones outside) — idea only, our own drawing in the brand's colours. Code is our own: one SVG circle drawn by stroke-dashoffset from a proxy, accent rim arcs flashed by opacity, pills moved by x/y tweens (a power2.in approach to the rim, a back.out bounce back).",
+   "differsFrom": "text.venn — venn overlaps two round fields with a shared word in the middle; control draws one circle and sorts words by it: the inside items drop in through the rim and stay, the outside items bounce off the rim and stay out (unlike text.inout's two columns, text.cycle's ring of steps or text.quadrant's two axes).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 9
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "text.mindmap",
+   "name": "Mind map",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "mindmap": [
+     "<middle>",
+     "<branch>",
+     "<branch>",
+     "<branch>"
+    ]
+   },
+   "safe": "b.mindmap = [\"Sourdough\", \"Flour\", \"Water\", \"Salt\", \"Time\"] (the middle word, then 3–5 branches; each 2–14 characters, the owner's own words) on a photo beat. A dark rounded panel; the middle word pops up in an accent bubble, then branches grow out of it one by one (gentle curved cream strokes drawn from the middle outward by stroke-dashoffset, 0.35 s, 0.42 s apart, fixed angles round the middle that alternate sides) and each branch's word pops up at its tip in a cream bubble (back.out); once all are out an accent spark runs out along every branch together (0.6 s) and each word nods as it arrives. Holds, fades (0.3 s ease-in). Centred at 58% on portrait (tips on an ellipse 33% of the width × 17% of the height), 62% on square/wide. Needs ≈ 0.45 s + 0.42 s a branch after the first + 1.6 s + max(1.2 s, reading of all the words − 0.3 s a branch after the first) + 0.3 s from the beat's start to the shot leaving (≈ 5.8 s for a middle word and four one-word branches, before a dissolve; tested 6 s). Words only from the plan, no numbers of its own; not with another sticker, a receipt or the now-playing card; not on grids, split, pip, statement cards, shot.stamp, shot.captcha or kaleido.",
+   "source": "Format: the mind-map / brainstorm diagrams of carousels and Reels (\"everything that goes into…\": one idea in the middle, thoughts branching out round it) — idea only, our own drawing. Code is our own: one SVG with quadratic branch paths drawn by stroke-dashoffset from proxies, sparks moved with getPointAtLength from one proxy, HTML bubbles popped by scale.",
+   "differsFrom": "text.flowchart — flowchart runs from a question through a decision into one answer; mindmap diverges from one middle word into branches all round it, a spark running out along every branch at once (unlike text.cycle's ring that loops back, text.venn's overlapping circles or overlay.tasting's labels on points of the photo).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "shot.timeslice",
+   "name": "Time-slice day",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "timeslice"
+   },
+   "safe": "b.recipe = \"timeslice\" on a photo beat ≥ 3.6 s (else a drift). The photo dissolves in and pushes slowly; ~0.5 s in (0.6 s on the first beat) upright bands of the same photo come down one by one from left to right (top-down clip, 0.5 s power3.out, 0.16 s apart), each graded to a time of day — dawn (soft and cool, a blue-pink cast), morning (clear), noon (bright and crisp), golden hour (warm, rich), dusk (dim, blue-violet), plus night on square/wide (six bands; five on portrait) — with a fine cream hairline growing down between them. They hold, then fade back to the photo as it was (0.45 s ease-in) before the shot leaves (needs ≥ 1.5 s between the last band and the shot leaving, else it stays a drift; ≈ 3.8 s before a dissolve, 4.4 s reads best). All bands are the same photo at the same push, so the picture stays whole across them. No words of its own.",
+   "source": "Format: time-slice photography and its photo-edit versions (one scene cut into upright bands, each from a different hour, dawn to dusk across the frame) — idea only, recreated as a grade on the client's own photo. Code is our own: each band is a div with the photo as its background (the photo's own object-position), a static filter and a static tint (multiply/screen) inside a static clip-path; the reveal is a clip-path inset tween, the hairlines scaleY.",
+   "differsFrom": "shot.dusk — dusk turns the whole photo from day to dusk over time; timeslice shows the whole day at once, side by side: the photo split into upright bands that each hold a different hour (unlike template.daylight's one day across a whole video, transition.blinds' or transition.shred's strips between pictures, or style.retro's grade).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-07"
+  },
+  {
+   "id": "template.daylight",
+   "name": "One day, start to dusk",
+   "kind": "template",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "product",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "daylight"
+   },
+   "safe": "data.pattern = \"daylight\" on 3+ photo beats (1.8–4 s each reads best). The whole video is one day: every photo is graded by where it sits in the video — dawn (soft and cool, a blue-pink wash) → morning (clear) → noon (bright, crisp) → golden hour (warm, rich, an orange wash) → dusk (dimmer, a violet wash) — the grade moving on continuously through each shot and across the cuts (one proxy from 0 to the end card sets a filter on every beat's wrapper and the washes' opacities), while a soft warm sun glow travels over the frame along an arc: low on the left at dawn, above the top at noon, low on the right at dusk, its strength following the hour. Everything stops at the end card. Cuts as usual. Not with the other whole-video cut patterns; no words or numbers of its own.",
+   "source": "Trend: the \"a day at my desk\" / day-in-the-life Reels cut in order from the start of the day to its end (https://www.ramd.am/blog/trends-instagram-november-2026, 24 Nov 2026) — idea only, recreated as the light of one day running across the client's photos. Code is our own: each beat's top stack wrapped in a .layer whose filter string is set from one proxy, three fixed colour washes and one big static radial-gradient sun sheet in #fx moved by x/y, all by opacity/transform/filter.",
+   "differsFrom": "shot.dusk — dusk is one shot falling from day to dusk; daylight spans the whole video: the light keeps moving from dawn through noon and golden hour to dusk across every cut, a sun glow travelling over the frame (unlike shot.timeslice's hours side by side in one frame, shot.sundial's cast shadow or template.colorwalk's colour theme).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-07"
   }
  ]
 }
