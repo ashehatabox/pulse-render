@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 401,
+ "count": 406,
  "items": [
   {
    "id": "shot.macro",
@@ -12170,6 +12170,155 @@
     "polish": 8,
     "readability": 8,
     "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.juggle",
+   "name": "Juggling cascade",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "juggle"
+   },
+   "safe": "b.recipe = \"juggle\" on a photo beat ≥ 4.0 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a small round round its focus point with an accent ring (0.55 s power3.inOut) and drops into the left hand of a three-ball cascade on the brand ground; two more rounds (the video's other photos — zoomed crops of this photo when there are too few) are already in the air and two cream arcs mark the hands. The rounds cross on arcs for two full cycles (a throw every 0.28 s, alternating hands, each round dipping as it is carried across a hand), then the photo's round is thrown high to the middle (0.5 s power2.out) while the other two drop away, stops at the top and opens from there into the full photo (0.55 s power3.inOut). No words. Needs ≈ 3.95 s from the beat's start to the shot leaving (≈ 4.6 s before a dissolve; + 0.15 s on the first beat). The cascade sits at ≈ 36–69% of the height on portrait (a one-line headline fits), ≈ 38–78% on square/wide (keep onScreen empty). Not with a sticker. Tested 4.75 s portrait (boule_hero) and 4.75 s square (cookie_hero), before a dissolve.",
+   "source": "Three-ball juggling cascade Reels (\"juggling the week\", \"watch me juggle the menu\") (run 73) — idea only, no performer, hands or footage. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo (class servecut) inside a full-frame mover (close / open) and an inner mover whose x/y come from one juggling clock; the cascade is a closed-form function of time per ball (thrown from the inner point of one hand, two beats in the air on a parabola to the outer point of the other, one beat carried on a shallow dip to that hand's inner point; ball j runs j beats ahead, so the hands alternate every beat); the other rounds are CSS circles with the video's other photos as backgrounds, set from the same clock; the hand marks are two stroked quadratic SVG paths.",
+   "differsFrom": "shot.cradle — cradle swings the photo's round on a string in a row of hanging balls that knock each other; juggle throws three FREE rounds on crossing parabolas in a cascade and ends with one high throw to the middle (unlike shot.shell's shuffled bowls on a table and shot.coin's single toss that flips the photo)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.screensaver",
+   "name": "Corner hit",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "screensaver"
+   },
+   "safe": "b.recipe = \"screensaver\" on a photo beat ≥ 3.7 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point (0.55 s power3.inOut) while a thin cream screen outline appears round the middle of the frame on the brand ground; the round glides in a straight line at a steady speed (1.8 s), bouncing off the edges with a small squash, its ring switching between accent, cream and light accent at every bounce like the old screensaver; the path is worked out so that after two to four bounces it lands exactly in a corner — a bigger squash, a flash and short accent rays from the corner — and the round opens from there into the full photo (0.55 s power3.inOut). No words, no logo. Needs ≈ 3.7 s from the beat's start to the shot leaving (≈ 4.35 s before a dissolve; + 0.15 s on the first beat). The screen spans ≈ 34–68% of the height on portrait (a one-line headline fits), ≈ 32–70% on square/wide (keep onScreen empty). Not with a sticker. Tested 4.4 s portrait (muffins_hero) and 4.4 s square (boule_hero), before a dissolve.",
+   "source": "The bouncing screensaver logo / \"wait for it… it hit the corner\" meme Reels (run 73) — idea only, never a real logo, brand or disc mark. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside a full-frame mover (close / open) and an inner mover; the glide is a straight line in an unfolded box folded back into the real one with a triangle wave (x and y separately), and the target is a corner image (mX + LX·qx, mY + LY·qy) picked at build for two to four bounces at a lively speed, so the round always ends exactly in a corner; bounce times come from the levels crossed; the ring colour is a hard switch between three stacked rings (tl.set opacity), the squash is a scaleX/scaleY tween about the round's centre, the rays are SVG lines drawn by stroke-dashoffset.",
+   "differsFrom": "shot.pegdrop — pegdrop drops the round down a board of pegs under gravity into a slot; screensaver glides it in straight lines at a steady speed inside a screen outline, bouncing off the walls until it lands exactly in a corner (unlike transition.bounce's single landing squash and shot.slingshot's launch toward the viewer)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.vortex",
+   "name": "Spiral funnel",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "vortex"
+   },
+   "safe": "b.recipe = \"vortex\" on a photo beat ≥ 3.9 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point with an accent ring (0.55 s power3.inOut) and settles on the rim of a wide bowl seen from above (faint cream rings fading darker toward a dark hole, on the brand ground); it rolls round the bowl in a tightening ellipse, faster as it nears the middle and a little smaller with depth, turning as it rolls (≈ 2½ turns in 1.9 s), drops into the hole (0.2 s, a small accent ripple), and the full photo rises out of the hole, growing and opening (0.6 s power3.out) while the bowl fades. No words. Needs ≈ 3.85 s from the beat's start to the shot leaving (≈ 4.5 s before a dissolve; + 0.15 s on the first beat). The bowl sits at ≈ 42–64% of the height on portrait (a one-line headline fits), ≈ 44–76% on square/wide (keep onScreen empty). Not with a sticker. Tested 4.6 s portrait (cookie_detail) and 4.6 s square (muffins_hero), before a dissolve.",
+   "source": "Spiral coin funnel / \"wishing-well funnel\" satisfying Reels (run 73) — idea only, no footage, sound or brand. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside a full-frame mover (close / open) and an orbit wrapper whose transformOrigin is the focus point; one clock sets the orbit wrapper's x/y (an ellipse of ratio 0.42 whose radius shrinks as (1 − p)^1.15 and whose angle grows as p^1.55, so it speeds up toward the middle), its scale (depth) and its rotation (the roll, ending upright); the bowl is one CSS ellipse with a repeating-radial-gradient of faint rings over a radial shade and a cream rim; the drop is a scale tween to 0.06 at the hole and the rise a scale/translate tween back with the clip radius.",
+   "differsFrom": "text.funnel — text.funnel drops worded chips straight down into a drawn side-on funnel and shows a result word at the spout; vortex rolls the PHOTO's round round and round a bowl seen from above in a tightening, speeding spiral until it drops into the hole and the photo rises out of it (unlike shot.pegdrop's straight fall through pegs and shot.spintop's spin in place)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.billiards",
+   "name": "Break shot",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "billiards"
+   },
+   "safe": "b.recipe = \"billiards\" on a photo beat ≥ 3.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point with an accent ring (0.55 s power3.inOut) and becomes the cue ball at the near end of a table seen from above (a felt panel a little lighter than the brand ground inside a cream rail, a faint spot and line); a triangle of three more rounds (the video's other photos — zoomed crops of this photo when there are too few) sits at the far end. A plain cream cue with an accent tip slides in under the cue ball, draws back and strikes; the cue ball runs up the table and stops dead on the rack (a small accent flash), and the rack breaks: the front round runs to the far rail (a flash) and comes back a little, the other two run off at angles, turning and slowing. The cue ball rolls on a touch and opens from there into the full photo (0.55 s power3.inOut). No words, no numbers on the balls. Needs ≈ 3.3 s from the beat's start to the shot leaving (≈ 3.95 s before a dissolve; + 0.15 s on the first beat). The table spans ≈ 33–71% of the height on portrait (a one-line headline fits), ≈ 32–80% on square/wide (keep onScreen empty). Not with a sticker. Tested 4.4 s portrait (batard_hero) and 4.3 s square (cookie_detail), before a dissolve.",
+   "source": "Pool break-shot / \"satisfying break\" Reels (run 73) — idea only, no table brand, numbered balls or footage. Code is our own: the cue ball is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside a full-frame mover moved by x/y tweens in sequence (close, strike with power1.in, stop dead, a short follow, open); the rack rounds are CSS circles with the video's other photos as backgrounds moved by x/y/rotation tweens (power3.out = rolling friction; the front round's run to the rail is linear, its rebound power2.out); the table is one CSS box with an inset box-shadow rail; the cue is a CSS bar with a gradient tip inside a static inset clip at the cushion, moved by y; the flashes are radial-gradient discs scaled and faded.",
+   "differsFrom": "shot.cradle — cradle passes a knock through a row of hanging balls in one line; billiards strikes the photo's round with a cue into a triangle of rounds on a table seen from above and breaks them apart in different directions (unlike shot.slingshot's launch toward the viewer and shot.pegdrop's fall under gravity)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.gears",
+   "name": "Gear train",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "gears": [
+     "<word>",
+     "<word>",
+     "<word>"
+    ]
+   },
+   "safe": "b.gears = [\"Flour\", \"Water\", \"Time\"] (2–4 of the owner's own words, ≤ 12 characters each, in order: what drives what). On a soft dark shade the gears drop into a row across the middle of the frame one after another (0.45 s back.out, 0.4 s apart; cream gears, big and small in turn, with round lightening holes; the last one in the accent), each word pops up in a cream pill beside its gear (below and above in turn; the last pill with an accent ring), and the whole train turns — the teeth really mesh: every gear turns the other way at the speed its size gives it. The pills never move while they are read. It holds, then leaves with a short dip (0.3 s ease-in). No numbers or words of its own. The train sits at ≈ 40–64% of the height on portrait (a one- or two-line headline fits), ≈ 46–76% on square/wide (keep onScreen empty). Needs ≈ 0.45 s + 0.4 s a gear + 0.55 s + max(1.2 s, reading of all words) + 0.35 s from the beat's start to the shot leaving (≈ 3.35 s for three one-word gears, ≈ 4.0 s before a dissolve; + 0.4 s a gear and 0.25 s a word beyond three). Not with another sticker; not on the recipes that skip stickers. Tested 4.4 s portrait (seeded_hero, three words, one-line headline) before the end card and 4.8 s square (batard_detail, four words, onScreen empty) before the end card.",
+   "source": "\"How it works\" / \"what makes it tick\" gear-train explainer posts and carousels (run 73) — idea only. Code is our own: each gear is an SVG path built at build (N teeth as trapezoids on a shared circular pitch, so big gears have 20 teeth and small ones 14 and they mesh), with round lightening holes, in a group whose transform attribute is set from one clock; gear k + 1 turns by 180 − 180/N(k+1) − (N(k)/N(k+1))·angle(k) degrees, so a tooth of one gear always meets a gap of the next; the hub and axle stay still; each gear box drops in by y (back.out), the pills are measured once at build and only scale/fade in.",
+   "differsFrom": "text.cycle — cycle sets steps round a ring with arrows leading back to the first and a dot running the loop; gears puts the owner's words beside a row of meshing gears that drive each other, each turning the other way at its own speed (unlike text.chord's pairing ribbons across a ring and text.flowchart's branches into one answer)",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
     "originality": 8
    },
    "added": "2026-12-08"
