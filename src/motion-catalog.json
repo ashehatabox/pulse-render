@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 391,
+ "count": 396,
  "items": [
   {
    "id": "shot.macro",
@@ -11870,6 +11870,156 @@
     "readability": 9,
     "brand": 8,
     "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.spintop",
+   "name": "Spinning top",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "spintop"
+   },
+   "safe": "b.recipe = \"spintop\" on a photo beat ≥ 4.1 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point with an accent ring (0.55 s power3.inOut) and moves to the middle of the brand ground, where it tips back into the disc of a top (the round flattens to an ellipse, 0.35 s) standing on a drawn wooden body in the accent with a cream band and a knob; the photo spins on the disc (seven turns, power2.out, a light blur while fast) while the top wobbles round its point more and more as it slows (precession); it is caught: it hops up, turns to face us as a round again and lands exactly upright, then opens back into the full photo (0.55 s power3.inOut). No words. Needs ≈ 4.05 s from the beat's start to the shot leaving (≈ 4.7 s before a dissolve; + 0.15 s on the first beat). The top sits at ≈ 37–70% of the height on portrait (a one-line headline fits), ≈ 30–80% on square/wide (keep onScreen empty). Pick a photo whose focus point holds the product (a round product reads best). Not with a sticker. Tested run 71: 4.9 s portrait (cookie_detail) before a dissolve and 4.8 s square (boule_hero).",
+   "source": "Spinning-top / \"spin it and see\" toy Reels and the Hanukkah-week top-spinning clips (run 71) — idea only. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside the photo's own wrapper; nested full-frame wrappers: a mover (x/y, and a precession wobble set from a proxy's onUpdate as rotation about the top's point, 0 at progress 0), a flat wrapper (scaleY 0.4 = the disc seen from above) and a spin wrapper (rotation, seven turns ending upright); the body is an SVG path with a linear gradient drawn in the mover's own space; the blur is a filter tween; the shadow scales by scaleX.",
+   "differsFrom": "shot.coin — coin TOSSES the photo as a coin flipping end over end and landing; spintop stands it as the DISC of a top that spins on its point, the photo turning on the disc while the top wobbles more and more as it slows, then is caught upright (unlike shot.turntable's steady plate turn, transition.spin's blurred cut or shot.jackbox's spring).",
+   "scores": {
+    "polish": 9,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.cradle",
+   "name": "Newton's cradle",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "cradle"
+   },
+   "safe": "b.recipe = \"cradle\" on a photo beat ≥ 4.2 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a small round round its focus point with an accent ring (0.55 s power3.inOut) and becomes the RIGHT ball of a five-ball cradle on the brand ground (a cream bar, strings, four more rounds showing the video's other photos — zoomed crops of this photo when there are too few); the left ball is lifted and let go (sine easing like a pendulum), the knock goes through the still middle balls (a small flash at each knock) and swings the photo's ball out; it swings back, knocks the left ball out once more, and on its last swing out the photo's round opens from there into the full photo (0.55 s power3.inOut). No words. Needs ≈ 4.15 s from the beat's start to the shot leaving (≈ 4.8 s before a dissolve; + 0.15 s on the first beat). The cradle sits at ≈ 38–58% of the height on portrait (a one-line headline fits), ≈ 35–74% on square/wide (keep onScreen empty). Not with a sticker. Tested run 71: 4.6 s portrait (batard_hero) before the end card and 5.1 s square as the first beat (muffins_hero) before a dissolve.",
+   "source": "Newton's cradle desk-toy \"click-clack\" / satisfying-loop Reels (run 71) — idea only. Code is our own: each ball is a full-frame pivot div turned by rotation about its point on the bar (transformOrigin in frame pixels), with its string as an SVG line inside the pivot; the other balls are background copies of the video's other photos (shot.mind's fallback to zoomed crops); the photo's ball is a circle() clip-path string from a proxy radius on a cover-sized copy inside a mover (x/y) inside its pivot; swings are sine.out / sine.in tweens meeting exactly at each knock; flashes are radial-gradient dots by opacity/scale.",
+   "differsFrom": "shot.pegdrop — pegdrop drops the photo's round through a peg board under gravity; cradle hangs it as the last ball of a Newton's cradle and passes MOMENTUM through a row of the video's other photos, the knock swinging it out on its string before it opens (unlike transition.swing's picture falling off a hinge or text.gifttag's hanging tag).",
+   "scores": {
+    "polish": 9,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.chord",
+   "name": "Pairings wheel",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "chord": [
+     "<word>",
+     "<its partner>",
+     "<word>",
+     "<its partner>"
+    ]
+   },
+   "safe": "b.chord = [\"Sourdough\", \"Butter\", \"Rye\", \"Mustard\", \"Brioche\", \"Jam\"] (4, 6 or 8 words of ≤ 12 characters, the owner's own, read as PAIRS: 1st goes with 2nd, 3rd with 4th, …). On a soft dark shade a thin cream ring draws itself round the middle of the frame (0.45 s); the words pop onto it as cream pills one after another (0.3 s back.out, 0.07 s apart; partners never side by side); then pair by pair a curved ribbon draws across the ring from one word to its partner (0.4 s power2.inOut, 0.45 s apart; accent, cream and light-accent ribbons) and both pills get a ring in the ribbon's colour; it holds and leaves with a short dip (0.3 s ease-in). No numbers or labels of its own. Needs ≈ 0.85 s + 0.07 s a word + 0.45 s a pair + max(1.2 s, 0.6 × reading of all words) + 0.35 s from the beat's start to the shot leaving (≈ 4.15 s for six one-word entries, ≈ 4.8 s before a dissolve; four words ≈ 3.55 s / 4.2 s). The wheel sits at ≈ 33–67% of the height on portrait (keep the headline to one or two lines), ≈ 38–78% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested run 71: six words on 4.9 s portrait (muffins_hero, one-line headline) and four words on 4.8 s square (cookie_styled), both before a dissolve.",
+   "source": "Chord-diagram / \"what goes with what\" food-pairing posts and carousels (run 71) — idea only. Code is our own: an SVG ring drawn by stroke-dashoffset; pills measured once at build (offsetWidth) and kept inside the frame; each pair's ribbon one quadratic SVG path from slot to slot (pulled slightly toward the middle) drawn by stroke-dashoffset; slot layouts per count so partners sit apart and the ribbons cross; halos by opacity.",
+   "differsFrom": "text.cycle — cycle puts steps on a ring with arrows leading round and back to the start; chord puts the owner's words on a ring as PAIRS and draws a ribbon ACROSS the ring from each word to its partner, so the pairings cross in the middle (unlike text.mindmap's branches from one middle word, text.venn's overlap or text.sankey's ribbons merging into one word).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.imprint",
+   "name": "Rolling-pin imprint",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "imprint": "<line>"
+   },
+   "safe": "b.imprint = \"<line>\" (3–18 characters, ≤ 3 words, the owner's own: \"Baked today\", \"Made by hand\"). A sheet of pale dough (a light mix of the ink and the accent, with flour flecks) settles in under the headline; a wooden rolling pin stands at its left edge and rolls across it (power1.inOut, 0.9 s + 0.03 s a character; the grain turns as it rolls), and the owner's line appears pressed into the dough right behind it, as if printed by the pin; the pin rolls off (0.3 s ease-in) and the line holds; everything leaves with a short dip (0.3 s ease-in). No words of its own. Needs ≈ 1.8 s + 0.03 s a character + max(1.2 s, reading) + 0.35 s from the beat's start to the shot leaving (≈ 3.7 s for \"Baked today\", ≈ 4.35 s before a dissolve). The dough sits at ≈ 46–58% of the height on portrait (keep the headline to one or two lines), ≈ 54–70% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested run 71: \"Baked today\" on 4.4 s portrait (batard_detail) and \"Made by hand\" on 4.4 s square (cookie_detail), both before a dissolve.",
+   "source": "Embossed / patterned rolling-pin bakery Reels (\"rolling our name into the dough\") (run 71) — idea only. Code is our own: the dough is a CSS panel with radial-gradient flecks; the line is fitted once at build and pressed in with two text-shadows; one proxy drives the pin's x, the grain strip's x inside the clipped barrel and the line's inset() clip-path from the right, so the words appear exactly behind the pin; the sheet's settle is scaleX/scaleY.",
+   "differsFrom": "text.deboss — deboss presses the owner's words into the PICTURE in place, the photo showing through sunken letters; imprint lays a sheet of DOUGH over the photo and a rolling pin rolls across it, printing the line into the dough left to right as it passes (unlike text.fog's finger-wiped glass, text.stencil's powder or text.typewriter's keystrokes).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "overlay.spirograph",
+   "name": "Spirograph flourish",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "spirograph": true
+   },
+   "safe": "b.spirograph = true on a steady photo shot ≥ 3.7 s with the focus between 35% and 70% of the height and 25–75% across. Round the product at the focus point a faint cream ring gear fades in with a small toothed wheel inside it; the wheel rolls round the inside of the ring (turning as it rolls) and its accent pen draws an eight-lobed rosette (a hypotrochoid, 2.2 s sine.inOut, the line drawn exactly where the pen is, over a soft dark under-line so it reads on a bright photo); the ring and wheel fade away (0.35 s) and the flourish stays round the product, turning very slowly, until it fades out (0.4 s ease-in) before the shot leaves. No words. Needs ≈ 3.65 s from the beat's start to the shot leaving (≈ 4.3 s before a dissolve). Under the words; one light overlay per beat. Tested run 71: 4.5 s portrait (boule_hero) before a dissolve and 4.2 s square (muffins_hero) before the end card.",
+   "source": "Spirograph gear-drawing \"satisfying\" Reels and toy-drawing loops (run 71) — idea only. Code is our own: the hypotrochoid (ring 8, wheel 3, pen 2, closing after three trips) sampled once at build with its cumulative length, so one proxy sets the stroke-dashoffset of the line and its under-line AND the wheel's transform attribute (translate + rotate) from the same sample; the ring's teeth are a dashed SVG circle; the slow turn is a rotation of the overlay's box about the focus point.",
+   "differsFrom": "overlay.trace — trace sends a comet round the FRAME's border drawing a hairline; spirograph draws an eight-lobed rosette ROUND THE PRODUCT with a visible toothed wheel rolling inside a ring gear, the pen leaving the line exactly where it is (unlike text.circle's hand-drawn loop round a word or overlay.sparkler's free light writing).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
    },
    "added": "2026-12-08"
   }
