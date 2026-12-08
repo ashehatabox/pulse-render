@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 366,
+ "count": 371,
  "items": [
   {
    "id": "shot.macro",
@@ -11103,6 +11103,155 @@
     "readability": 9,
     "brand": 9,
     "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "transition.rings",
+   "name": "Safe-dial rings",
+   "kind": "transition",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "transition": "rings"
+   },
+   "safe": "b.transition = \"rings\" on a photo beat whose previous beat is a plain photo shot (drift, macro, snap, iris, spotlight, catalog/story cut); otherwise the usual dissolve. Over ~0.95 s before the beat the old picture is cut into five concentric rings (stacked discs of the old picture clipped to circles, smaller on top) with thin accent seams drawn on round them; the rings turn by turns clockwise and anticlockwise, the inner ones further (up to ~64°, first 58% of the time, power2.inOut) so the picture shears into a dial and the new picture peeks in at the frame edges; then from the outside in each ring swells a touch and fades (power2.in, 0.07 s apart) and the new picture, already underneath, settles (0.8 s power2.out). No words. Skips the brand wipe. Tested 9:16 and 1:1. At most twice a video.",
+   "source": "Circular-split / rotating-ring transitions in CapCut and Instagram Edits transition packs and combination-lock dial reveals (run 66) — idea only. Code is our own: five full-frame copies of the old picture with static circle() clip-paths stacked smallest on top (so each shows as a ring), following the old picture's drift frame by frame like transition.shred / pleat (catchUp), one proxy writing each ring's rotate/scale transform and opacity; the seams are SVG circles drawn on by stroke-dashoffset.",
+   "differsFrom": "transition.twirl — twirl distorts the whole picture into one smooth vortex; rings cuts the old picture into discrete concentric rings that turn in ALTERNATING directions like a safe dial, with drawn seams, and peel away outer ring first (unlike transition.clock's sweeping hand, transition.spin's rigid turn or transition.circle's growing disc).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.select",
+   "name": "Select subject",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "select",
+    "select": "<chip label, optional>"
+   },
+   "safe": "b.recipe = \"select\" on a photo beat ≥ 3.4 s with a product that stands clear of its background (the worker cuts it out; without a cut-out it is a plain push); optional b.select = the chip's label (2–18 characters, the owner's words; default \"Select subject\"). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) a small dark editor chip with an accent dot and the label rises in at 64% of the height; 0.3 s later a bright band scans down through the product's own shape and an accent wash fills the shape behind it (0.65 s), the wash breathes once, then clears (0.35 s) as the product lifts (brighter, more contrast and colour, a soft accent glow) and the room dims and greys (0.5 s); the dot pulses; the chip leaves 0.3 s before the shot and the lifted look rides into the cut. Needs ≈ 3.1 s from the beat's start to the shot leaving (≈ 3.75 s before a dissolve). Headline fine. Not with a sticker.",
+   "source": "The editor's \"Select subject\" AI mask in Lightroom / Instagram Edits / Picsart \"how I edit\" Reels (a coloured mask washes over the detected subject, then the subject is lifted and the background pulled down) (run 66) — idea only, no app UI copied: our own chip in brand colours. Code is our own: the cut-out PNG as a static CSS mask on a wash layer whose fill is revealed by a clip-path inset string from one proxy that also moves the scan band by y; the lift is one filter tween on a .cutfull copy of the product and one on the photo's inner wrapper.",
+   "differsFrom": "shot.intro — intro freezes the photo into a dark mono still around the coloured product with a die-cut outline and a name label; select keeps the photo moving and plays the editor's AI selection: a bright band scanning DOWN through the product's shape leaves an accent mask wash that then clears into a lifted product over a dimmed room (unlike shot.rack's focus pull, shot.spotlight's travelling light pool or shot.backlight's halo).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.quarter",
+   "name": "Quarter-turn tiles",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail",
+     "place"
+    ]
+   },
+   "use": {
+    "recipe": "quarter"
+   },
+   "safe": "b.recipe = \"quarter\" on a photo beat ≥ 3.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.4 s in (0.55 s on the first beat) it breaks into square tiles (3 across on portrait/square, 3 down on wide) that part on thin brand-ground seams while about half spin to a scrambled quarter turn (90/180/270°, seeded by the beat); then one at a time in a seeded order each scrambled tile clicks back upright (0.36 s back.out, every ≤ 0.13 s), the seams close and the whole photo carries on. No words. Needs ≈ 3.4 s from the beat's start to the shot leaving on portrait (18 tiles, 9 turned; ≈ 4.1 s before a dissolve) and ≈ 3.0 s on square (9 tiles, 5 turned; ≈ 3.7 s before a dissolve). Headline fine.",
+   "source": "Rotate-the-tiles picture puzzles (\"turn every square till the picture is whole\") and the tile-rotate transitions of CapCut / Edits packs (run 66) — idea only. Code is our own: tiles are copies of the photo (background-position from the photo's object-position) clipped to squares inside the photo's own wrapper so the push carries on; rotation and scale tweens only; order and angles from a seeded LCG.",
+   "differsFrom": "shot.puzzle — puzzle flies interlocking jigsaw pieces in from outside onto the brand ground; quarter keeps every square tile in its own place and turns the scrambled ones back upright one by one with a click (unlike transition.tiles' square mosaic between two pictures, shot.captcha's ticked grid or transition.blinds' slats turning).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.crossword",
+   "name": "Crossword fill",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "crossword": "[WORD, WORD, WORD?]"
+   },
+   "safe": "b.crossword = [\"SOURDOUGH\", \"RYE\", \"CRUST\"] — 2–3 of the owner's words (3–9 letters A–Z, shown in capitals); each later word must share a letter with one already placed (else the sticker skips itself). The words are laid as a small crossword of cream squares on a dark rounded panel (first across, the next down through a shared letter, a third where it fits, never side by side); the squares pop in, the words type in letter by letter (0.055 s a letter) and each completed word gets an accent wash; it holds and fades. No clue numbers. Grid centred at 50% of the height (squares ≤ 11 units, ≤ 80% of the width and ≤ 34% of the height on portrait; ≤ 56% / 40% on square/wide — keep onScreen empty on square). Needs ≈ 0.53 s + 0.055 s a square + 0.15 s a word + 0.2 s + max(1.2 s, reading) + 0.5 s from the beat's start to the shot leaving (≈ 4.65 s for SOURDOUGH/RYE/CRUST, ≈ 4.45 s for COOKIE/OVEN/BAKE, before a dissolve). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp, kaleido, bracket, tonecurve, straighten, spotdiff, select or quarter.",
+   "source": "Crossword-grid posts and \"fill in the crossword\" carousels (the owner's words as an interlocking grid) (run 66) — idea only. Code is our own: a small placement solver (shared letter, no side-by-side contact) at build; cells, wash bars and letters as absolutely placed divs animated by scale/opacity only.",
+   "differsFrom": "text.wordsearch — wordsearch hides one word in a grid of loose letters and circles it; crossword builds an EMPTY interlocking grid of only the owner's words and types them in, crossing on shared letters, each word washed in accent as it completes (unlike template.spell's one tile per cut, text.bingo's ruled items or text.typewriter's single line).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.habit",
+   "name": "Habit streak grid",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "habit": "<line>"
+   },
+   "safe": "b.habit = \"<line>\" (3–28 characters, ≤ 6 words, the owner's own line: \"Baked every morning\"). A dark rounded panel rises with the line on top and a grid of small rounded squares (7 rows × 12 columns on portrait, 16 on square/wide) that fill with the brand accent in seeded shades column by column from the left (~1.1 s), every square filled; a cream ring lands on the last square and pulses. No numbers, days, months or counts. Panel 80% of the width on portrait (60% square/wide), centred at 56% (60%). Needs ≈ 2.25 s + max(1.2 s, reading) + 0.45 s from the beat's start to the shot leaving (≈ 4.55 s for a three-word line before a dissolve, ≈ 3.95 s before the end card). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp, kaleido, bracket, tonecurve, straighten, spotdiff, select or quarter.",
+   "source": "Habit-tracker / \"consistency\" posts (a year of small squares filling in, the contribution-graph look of habit apps; ramd.am \"10/10 habits\" carousels, still open in the run notes) (run 66) — idea only, no app UI. Code is our own: per-column staggered scale/opacity tweens on fill squares over empty ones, shades from a seeded LCG.",
+   "differsFrom": "text.punchcard — punchcard punches a row of 4–8 real holes in a loyalty card; habit fills a dense 7-row grid of small squares column by column in accent shades and rings the last one (unlike template.tally's chalk marks per cut, text.bingo's daubed items or overlay.loading's single bar).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "trend": 8
    },
    "added": "2026-12-08"
   }
