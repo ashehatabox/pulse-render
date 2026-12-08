@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 381,
+ "count": 386,
  "items": [
   {
    "id": "shot.macro",
@@ -11545,6 +11545,164 @@
     "polish": 8,
     "readability": 8,
     "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.shell",
+   "name": "Cup and bowls",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "shell"
+   },
+   "safe": "b.recipe = \"shell\" on a photo beat ≥ 4.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point (0.55 s power3.inOut) that shrinks onto the middle of a counter on the brand ground; three upturned mixing bowls (a cream dome with a highlight, an accent rim band, a soft shadow) drop onto the counter (0.08 s apart, power3.in, each landing with a small squash), the middle one over the round; the bowls swap places three times (0.36 s each, two at a time on opposite arcs, power2.inOut); the bowl hiding the round lifts and tips away (0.45 s power3.out) while the other two fade down; the round pops, holds, then flies back and opens into the full photo (0.55 s power3.inOut). No words. Needs ≈ 4.3 s from the beat's start to the shot leaving (≈ 4.95 s before a dissolve; + 0.15 s on the first beat). The counter sits at ≈ 50–70% of the height on portrait (a one-line headline fits); ≈ 52–72% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.2 s portrait (boule_hero, one-line headline) and 5.2 s square (cookie_hero).",
+   "source": "The cup-and-ball / \"which one is it under?\" shuffle game Reels and bakery guessing games (run 69) — idea only. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside the photo's own wrapper, shrunk and moved by scale/x/y about its centre; the bowls are our own SVG drawings moved by x/y (opposite sine arcs while swapping) with a scaleX/scaleY landing squash; the reveal by y/rotation/opacity.",
+   "differsFrom": "shot.wheel — wheel spins a ring of photos to pick one; shell hides the photo's own product (as a small round) under one of three drawn mixing bowls that SHUFFLE, then lifts the right bowl (unlike shot.serve's round with a slice, the glass cloche skipped earlier, shot.contact/folder picks or shot.memory's face-down cards).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.coin",
+   "name": "Heads or tails",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "coin"
+   },
+   "safe": "b.recipe = \"coin\" on a photo beat ≥ 4.3 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round coin round its focus point (0.55 s power3.inOut) with an accent edge ring and moves to the middle of the frame on the brand ground with a shadow; the coin is tossed: it rises and falls back (0.75 s up power2.out, 0.75 s down power2.in) while it flips end over end five half-turns (a squash flip on its height; a thin accent band shows its edge while it is side-on), its shadow shrinking and growing; it lands with a small squash on its back — the brand's initial in the head font in the accent colour on the brand ground with an accent ring; a beat later it flips once more onto the photo (0.3 s, a small hop) and opens back into the full photo (0.5 s power3.inOut). No words: only the brand's initial. Needs ≈ 4.2 s from the beat's start to the shot leaving (≈ 4.85 s before a dissolve; + 0.15 s on the first beat). The coin rests at ≈ 38–76% of the height on portrait (a one-line headline fits; the toss rises to ≈ 31%), ≈ 34–82% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.0 s portrait (cookie_styled, one-line headline) and 5.1 s square as the first beat (boule_hero).",
+   "source": "\"Flip a coin to decide\" / heads-or-tails Reels (run 69) — idea only, no real coin's design. Code is our own: the round is a circle() clip-path string from a proxy radius; the toss by y on a mover; the flip a proxy angle whose onUpdate sets scaleY = |cos| on a flip wrapper and switches the photo face / back face opacity by the sign of cos, with an unsquashed edge band whose opacity follows |sin|; the shadow by scaleX/opacity.",
+   "differsFrom": "shot.memory — memory deals face-down CARDS that squash-flip in pairs; coin turns the photo itself into ONE round coin that is TOSSED in an arc, flipping end over end, and lands on the brand's initial before turning to the photo (unlike shot.serve's round with a slice, transition.crumple's ball toss or the letter flip skipped earlier).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.wordcloud",
+   "name": "Word cloud",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "wordcloud": [
+     "<main word>",
+     "<word>",
+     "<word>",
+     "<word>"
+    ]
+   },
+   "safe": "b.wordcloud = [\"Sourdough\", \"crust\", \"slow\", \"butter\", \"Sunday\"] (4–9 words or short phrases, ≤ 16 characters each, the owner's own words; the first is the main one). A dark rounded panel opens under the headline and the words pop in one by one, biggest first (0.4 s back.out each, 0.12 s apart), packed round the main word on a seeded spiral at build, the main word largest in the accent colour, the rest in the brand's ink at falling sizes (some italic); the cloud breathes very slightly while it holds and the panel leaves with a short dip (0.3 s ease-in). No numbers or counts; sizes follow only the order given. Centred at 51% of the height on portrait (≈ 33–69%), 60% on square/wide (keep onScreen empty). Needs ≈ 1.05 s + 0.12 s a word after the first + max(1.2 s, reading of all the words) + 0.35 s from the beat's start to the shot leaving (≈ 3.4 s for five one-word entries; ≈ 4.05 s before a dissolve). Not with another sticker; not on grids, split, pip, statement cards, shot.stamp, kaleido or the recipes that skip stickers. Tested 4.2 s portrait (five words, muffins) and 4.5–4.6 s square (six words, batard_hero, cookie_styled).",
+   "source": "Word-cloud carousels (\"my year in words\", \"our bakery in words\") (run 69) — idea only. Code is our own: words measured once at build (offsetWidth) and packed by a seeded Archimedean spiral with rectangle collision (no random), the cloud fitted to the panel with one static scale; each word pops by scale/opacity; a slow scale breath on the cloud.",
+   "differsFrom": "text.chips — chips lays the owner's words as pills in rows; wordcloud PACKS them round a main word at falling SIZES like a word cloud and pops them biggest first (unlike text.mindmap's branches, text.wordsearch's letter grid or text.bingo's card).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.treemap",
+   "name": "Treemap",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "treemap": [
+     "<biggest>",
+     "<next>",
+     "<next>"
+    ]
+   },
+   "safe": "b.treemap = [\"Sourdough\", \"Rye\", \"Seeded\", \"Buns\"] (3–5 words, ≤ 14 characters each, the owner's own words, the biggest share first). A rounded block opens under the headline in the accent colour with the first word in the middle; every 0.55 s it splits (full-width bands while the block is tall enough, then along) — the rest of the block wipes in from the split line in a new brand shade (0.45 s power3.out, a thin ground-coloured seam between tiles), the word already there slides into the middle of its own tile (0.45 s power3.inOut) and the next word rises into the new tile (0.4 s); the shares shrink in order. The tiles hold, then leave with a short dip (0.3 s ease-in). No numbers, percentages or labels of its own; the shares are never shown. 82% of the width, centred at 51% of the height on portrait (≈ 35–67%), 60% on square/wide (keep onScreen empty). Needs ≈ 0.65 s + 0.55 s a split + 0.45 s + max(1.2 s, reading of all the words) + 0.35 s from the beat's start to the shot leaving (≈ 4.35 s for four one-word tiles; ≈ 5.0 s before a dissolve; ≈ 3.75 s / 4.4 s for three). Not with another sticker; not on the recipes that skip stickers. Tested 5.1 s portrait (four words, batard_detail) and 4.6 s square (three words, muffins).",
+   "source": "Treemap / \"where my week goes\" chart posts (run 69) — idea only. Code is our own: a slice-and-dice layout at build (weights from the order only); each split's remaining region is a tile revealed by a clip-path inset string from a proxy, starting at the split line; the seam an inset box-shadow in the ground colour; labels measured once at build and slid by x/y.",
+   "differsFrom": "text.pie — pie cuts a round chart into slices; treemap SPLITS one rectangle again and again into tiles, each word sliding into its own tile as the next wipes in (unlike text.bars, text.pyramid's stacked tiers or the bento grid skipped earlier).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.funnel",
+   "name": "Funnel",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "funnel": {
+     "from": [
+      "<chip>",
+      "<chip>"
+     ],
+     "into": "<result>"
+    }
+   },
+   "safe": "b.funnel = { from: [\"Flour\", \"Water\", \"Salt\", \"Time\"], into: \"Sourdough\" } (2–4 chips of ≤ 12 characters and one result of ≤ 18, the owner's own words). The chips pop in in a row under the headline (0.35 s, 0.08 s apart) above a drawn funnel (a cream outline, a dark glassy body, an accent rim) on a soft shade; from 1 s they drop into the funnel's mouth one after another (0.45 s power2.in, 0.4 s apart, tilting), vanishing behind the rim, the funnel giving a small wobble at each; after the last the result slides out of the spout as an accent pill (0.5 s power3.out with a small squash) and holds; everything leaves with a short dip (0.3 s ease-in). No numbers of its own. Portrait: chips ≈ 31–36%, funnel ≈ 39–58%, pill ≈ 59–66% (headline one or two lines); square/wide: 47–52%, 54–68%, 69–75% (keep onScreen empty). Needs ≈ 1.95 s + 0.4 s a chip after the first + max(1.2 s, reading of the result) + 0.35 s from the beat's start to the shot leaving (≈ 4.7 s for four chips; ≈ 5.35 s before a dissolve). Not with another sticker; not on the recipes that skip stickers. Tested 5.6 s portrait (four chips, seeded_hero) and 5.4 s square (three chips, cookie_detail), both before the end card.",
+   "source": "Funnel diagram / \"what goes in → what comes out\" meme posts (run 69) — idea only. Code is our own: an SVG funnel (outline, glassy body, back and front rim ellipses), chips in a box with a static clip-path at the rim line so they vanish into the mouth, the wobble by rotation about the spout, the result pill in a box clipped at the spout and slid out by y with a scaleX/scaleY squash.",
+   "differsFrom": "text.sankey — sankey draws weighted RIBBONS merging into one word; funnel DROPS the owner's chips one by one into a drawn funnel and the result slides out of the spout (unlike shot.bag's photos falling into a container or text.equation's plus/equals).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
     "originality": 8
    },
    "added": "2026-12-08"
