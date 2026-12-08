@@ -384,6 +384,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.chord/);
   assert.match(director, /b\.imprint/);
   assert.match(director, /b\.spirograph/);
+  assert.match(director, /r === "whack"/);
+  assert.match(director, /r === "slingshot"/);
+  assert.match(director, /b\.kanban/);
+  assert.match(director, /b\.pulltab/);
+  assert.match(director, /b\.stringart/);
   assert.match(director, /b\.radar/);
   assert.match(director, /b\.versus/);
   assert.match(director, /r === "bracket"/);

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 396,
+ "count": 401,
  "items": [
   {
    "id": "shot.macro",
@@ -11567,7 +11567,7 @@
    "use": {
     "recipe": "shell"
    },
-   "safe": "b.recipe = \"shell\" on a photo beat ≥ 4.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point (0.55 s power3.inOut) that shrinks onto the middle of a counter on the brand ground; three upturned mixing bowls (a cream dome with a highlight, an accent rim band, a soft shadow) drop onto the counter (0.08 s apart, power3.in, each landing with a small squash), the middle one over the round; the bowls swap places three times (0.36 s each, two at a time on opposite arcs, power2.inOut); the bowl hiding the round lifts and tips away (0.45 s power3.out) while the other two fade down; the round pops, holds, then flies back and opens into the full photo (0.55 s power3.inOut). No words. Needs ≈ 4.3 s from the beat's start to the shot leaving (≈ 4.95 s before a dissolve; + 0.15 s on the first beat). The counter sits at ≈ 50–70% of the height on portrait (a one-line headline fits); ≈ 52–72% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.2 s portrait (boule_hero, one-line headline) and 5.2 s square (cookie_hero).",
+   "safe": "b.recipe = \"shell\" on a photo beat ≥ 4.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point (0.55 s power3.inOut) that shrinks onto the middle of a counter on the brand ground; three upturned mixing bowls (a cream dome with a highlight, an accent rim band, a soft shadow) drop onto the counter (0.08 s apart, power3.in, each landing with a small squash), the middle one over the round; the bowls swap places three times (0.36 s each, two at a time on opposite arcs, power2.inOut); the bowl hiding the round lifts and tips away (0.45 s power3.out) while the other two fade down; the round pops, holds, then flies back and opens into the full photo (0.55 s power3.inOut). No words. Needs ≈ 4.4 s from the beat's start to the shot leaving (≈ 5.05 s before a dissolve; + 0.15 s on the first beat). The counter sits at ≈ 50–70% of the height on portrait (a one-line headline fits); ≈ 52–72% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.2 s portrait (boule_hero, one-line headline) and 5.2 s square (cookie_hero).",
    "source": "The cup-and-ball / \"which one is it under?\" shuffle game Reels and bakery guessing games (run 69) — idea only. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside the photo's own wrapper, shrunk and moved by scale/x/y about its centre; the bowls are our own SVG drawings moved by x/y (opposite sine arcs while swapping) with a scaleX/scaleY landing squash; the reveal by y/rotation/opacity.",
    "differsFrom": "shot.wheel — wheel spins a ring of photos to pick one; shell hides the photo's own product (as a small round) under one of three drawn mixing bowls that SHUFFLE, then lifts the right bowl (unlike shot.serve's round with a slice, the glass cloche skipped earlier, shot.contact/folder picks or shot.memory's face-down cards).",
    "scores": {
@@ -11596,7 +11596,7 @@
    "use": {
     "recipe": "coin"
    },
-   "safe": "b.recipe = \"coin\" on a photo beat ≥ 4.3 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round coin round its focus point (0.55 s power3.inOut) with an accent edge ring and moves to the middle of the frame on the brand ground with a shadow; the coin is tossed: it rises and falls back (0.75 s up power2.out, 0.75 s down power2.in) while it flips end over end five half-turns (a squash flip on its height; a thin accent band shows its edge while it is side-on), its shadow shrinking and growing; it lands with a small squash on its back — the brand's initial in the head font in the accent colour on the brand ground with an accent ring; a beat later it flips once more onto the photo (0.3 s, a small hop) and opens back into the full photo (0.5 s power3.inOut). No words: only the brand's initial. Needs ≈ 4.2 s from the beat's start to the shot leaving (≈ 4.85 s before a dissolve; + 0.15 s on the first beat). The coin rests at ≈ 38–76% of the height on portrait (a one-line headline fits; the toss rises to ≈ 31%), ≈ 34–82% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.0 s portrait (cookie_styled, one-line headline) and 5.1 s square as the first beat (boule_hero).",
+   "safe": "b.recipe = \"coin\" on a photo beat ≥ 4.3 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round coin round its focus point (0.55 s power3.inOut) with an accent edge ring and moves to the middle of the frame on the brand ground with a shadow; the coin is tossed: it rises and falls back (0.75 s up power2.out, 0.75 s down power2.in) while it flips end over end five half-turns (a squash flip on its height; a thin accent band shows its edge while it is side-on), its shadow shrinking and growing; it lands with a small squash on its back — the brand's initial in the head font in the accent colour on the brand ground with an accent ring; a beat later it flips once more onto the photo (0.3 s, a small hop) and opens back into the full photo (0.5 s power3.inOut). No words: only the brand's initial. Needs ≈ 4.3 s from the beat's start to the shot leaving (≈ 4.95 s before a dissolve; + 0.15 s on the first beat). The coin rests at ≈ 38–76% of the height on portrait (a one-line headline fits; the toss rises to ≈ 31%), ≈ 34–82% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.0 s portrait (cookie_styled, one-line headline) and 5.1 s square as the first beat (boule_hero).",
    "source": "\"Flip a coin to decide\" / heads-or-tails Reels (run 69) — idea only, no real coin's design. Code is our own: the round is a circle() clip-path string from a proxy radius; the toss by y on a mover; the flip a proxy angle whose onUpdate sets scaleY = |cos| on a flip wrapper and switches the photo face / back face opacity by the sign of cos, with an unsquashed edge band whose opacity follows |sin|; the shadow by scaleX/opacity.",
    "differsFrom": "shot.memory — memory deals face-down CARDS that squash-flip in pairs; coin turns the photo itself into ONE round coin that is TOSSED in an arc, flipping end over end, and lands on the brand's initial before turning to the photo (unlike shot.serve's round with a slice, transition.crumple's ball toss or the letter flip skipped earlier).",
    "scores": {
@@ -11725,7 +11725,7 @@
    "use": {
     "recipe": "pegdrop"
    },
-   "safe": "b.recipe = \"pegdrop\" on a photo beat ≥ 4.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a small round round its focus point with an accent ring (0.55 s power3.inOut) and moves to the top of a drawn peg board (a triangle of cream pegs in four rows over five slots, on the brand ground); it falls onto the first peg and bounces down row by row (0.34 s a hop on small arcs), each peg it touches flashing in the accent; it drops into the middle slot with a small squash, the slot lighting up, holds, then flies back and opens into the full photo (0.55 s power3.inOut). No words or numbers. Needs ≈ 4.2 s from the beat's start to the shot leaving (≈ 4.85 s before a dissolve; + 0.15 s on the first beat). The board sits at ≈ 34–76% of the height on portrait (a one-line headline fits), ≈ 30–88% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.3 s portrait as the first beat (cookie_detail, two-line headline) and 5.1 s square (cookie_styled).",
+   "safe": "b.recipe = \"pegdrop\" on a photo beat ≥ 4.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a small round round its focus point with an accent ring (0.55 s power3.inOut) and moves to the top of a drawn peg board (a triangle of cream pegs in four rows over five slots, on the brand ground); it falls onto the first peg and bounces down row by row (0.34 s a hop on small arcs), each peg it touches flashing in the accent; it drops into the middle slot with a small squash, the slot lighting up, holds, then flies back and opens into the full photo (0.55 s power3.inOut). No words or numbers. Needs ≈ 4.3 s from the beat's start to the shot leaving (≈ 4.95 s before a dissolve; + 0.15 s on the first beat). The board sits at ≈ 34–76% of the height on portrait (a one-line headline fits), ≈ 30–88% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.3 s portrait as the first beat (cookie_detail, two-line headline) and 5.1 s square (cookie_styled).",
    "source": "Peg-board drop game Reels (\"drop it and see where it lands\" / prize-board guessing posts at shops and cafés) (run 70) — idea only. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside the photo's own wrapper, moved by x/y on a full-frame mover about its centre; a deterministic Galton path (row k has k + 1 pegs, fixed left/right steps that end in the middle slot), each hop an x tween plus a power2.out/power2.in y arc; the pegs, slots and flashes are our own SVG (flash and slot glow by opacity); the landing squash by scaleX/scaleY.",
    "differsFrom": "shot.coin — coin turns the photo into a coin TOSSED and flipped in place; pegdrop shrinks it to a small round that FALLS through a drawn peg board, bouncing peg to peg into a lit slot (unlike shot.shell's shuffled bowls, shot.wheel's spinner or shot.drop's landing on a studio floor).",
    "scores": {
@@ -11862,7 +11862,7 @@
      "<word>"
     ]
    },
-   "safe": "b.shelf = [\"Rye\", \"Sourdough\", \"Seeded\", \"Spelt\", \"Brioche\"] (3–6 words of ≤ 12 characters, the owner's own; the FIRST is the one taken off the shelf). A wooden shelf in the accent slides in under the headline on a soft shade and books stand up on it one after another (0.3 s back.out, 0.09 s apart), each word written down its spine in brand colours (cream, accent, a light ground tone); the first word's book (placed in the middle, in cream with the head font) slides up out of the row (0.45 s power3.out), then turns flat and grows so its title reads across (0.55 s power3.inOut) while the others dim, and holds; everything leaves with a short dip (0.3 s ease-in). No numbers or authors. Needs ≈ 1.6 s + 0.09 s a book + max(1.2 s, reading of the chosen word) + 0.35 s from the beat's start to the shot leaving (≈ 3.65 s for five books; ≈ 4.3 s before a dissolve). The shelf sits at ≈ 36–60% of the height on portrait with the chosen book turning at ≈ 44% (keep the headline to one or two lines), ≈ 50–80% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 4.6 s portrait, five books (seeded_hero), and 4.5 s square, four books (cookie_detail), both before the end card.",
+   "safe": "b.shelf = [\"Rye\", \"Sourdough\", \"Seeded\", \"Spelt\", \"Brioche\"] (3–6 words of ≤ 12 characters, the owner's own; the FIRST is the one taken off the shelf). A wooden shelf in the accent slides in under the headline on a soft shade and books stand up on it one after another (0.3 s back.out, 0.09 s apart), each word written down its spine in brand colours (cream, accent, a light ground tone); the first word's book (placed in the middle, in cream with the head font) slides up out of the row (0.45 s power3.out), then turns flat and grows so its title reads across (0.55 s power3.inOut) while the others dim, and holds; everything leaves with a short dip (0.3 s ease-in). No numbers or authors. Needs ≈ 2.4 s + 0.09 s a book after the first + max(1.2 s, reading of the chosen word) + 0.35 s from the beat's start to the shot leaving (≈ 3.95 s for five books; ≈ 4.65 s before a dissolve; corrected in audit 18 after a 4.6 s beat before a dissolve was skipped). The shelf sits at ≈ 36–60% of the height on portrait with the chosen book turning at ≈ 44% (keep the headline to one or two lines), ≈ 50–80% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 4.6 s portrait, five books (seeded_hero), and 4.5 s square, four books (cookie_detail), both before the end card.",
    "source": "Bookshelf posts (\"my shelf of…\", \"what's on our shelf\" / book-recommendation shelves) (run 70) — idea only. Code is our own: CSS books with vertical-rl spine text measured once at build to size each book; books dropped in by y/opacity; the chosen book lifted by y and turned to read across by one rotation(-90°)/scale/x/y tween (2-D, origin set at build).",
    "differsFrom": "text.spine — spine runs vertical banners along the frame's edges; shelf stands the owner's words as BOOK SPINES on a drawn shelf and pulls ONE book out, turning it so its title reads across (unlike text.chips' pills, text.domino's hinged letters or template.collect's shelf of photos).",
    "scores": {
@@ -12015,6 +12015,157 @@
    "safe": "b.spirograph = true on a steady photo shot ≥ 3.7 s with the focus between 35% and 70% of the height and 25–75% across. Round the product at the focus point a faint cream ring gear fades in with a small toothed wheel inside it; the wheel rolls round the inside of the ring (turning as it rolls) and its accent pen draws an eight-lobed rosette (a hypotrochoid, 2.2 s sine.inOut, the line drawn exactly where the pen is, over a soft dark under-line so it reads on a bright photo); the ring and wheel fade away (0.35 s) and the flourish stays round the product, turning very slowly, until it fades out (0.4 s ease-in) before the shot leaves. No words. Needs ≈ 3.65 s from the beat's start to the shot leaving (≈ 4.3 s before a dissolve). Under the words; one light overlay per beat. Tested run 71: 4.5 s portrait (boule_hero) before a dissolve and 4.2 s square (muffins_hero) before the end card.",
    "source": "Spirograph gear-drawing \"satisfying\" Reels and toy-drawing loops (run 71) — idea only. Code is our own: the hypotrochoid (ring 8, wheel 3, pen 2, closing after three trips) sampled once at build with its cumulative length, so one proxy sets the stroke-dashoffset of the line and its under-line AND the wheel's transform attribute (translate + rotate) from the same sample; the ring's teeth are a dashed SVG circle; the slow turn is a rotation of the overlay's box about the focus point.",
    "differsFrom": "overlay.trace — trace sends a comet round the FRAME's border drawing a hairline; spirograph draws an eight-lobed rosette ROUND THE PRODUCT with a visible toothed wheel rolling inside a ring gear, the pen leaving the line exactly where it is (unlike text.circle's hand-drawn loop round a word or overlay.sparkler's free light writing).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 7,
+    "originality": 8
+   },
+   "added": "2026-12-08",
+   "retired": true,
+   "retiredWhy": "Audit 18 (run 72), fresh eyes: the eight-lobed hypotrochoid reads as a pointed star polygon laid over the product rather than a soft rosette, and the accent line fights the loaf's own scoring pattern (brand fit 7). Retired so the Director stops using it; overlay.stringart (run 72) covers the \"satisfying toy that draws round the product\" idea with a calmer shape."
+  },
+  {
+   "id": "shot.whack",
+   "name": "Whack-a-mole",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "whack"
+   },
+   "safe": "b.recipe = \"whack\" on a photo beat ≥ 4.0 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point with an accent ring (0.55 s power3.inOut) while a wooden counter board with three dark holes rises in on the brand ground; the round hops over the middle hole and ducks into it, peeks up out of the left hole (0.2 s ease-out, 0.15 s hold, 0.18 s ease-in), then the right one, then pops up out of the middle one and stays (back.out); a soft tap lands on it (a cream ring flashes outward and the round squashes a little) and it opens back into the full photo (0.55 s power3.inOut). Only the photo's own round pops up — no mole, character, mallet or score. No words. Needs ≈ 3.95 s from the beat's start to the shot leaving (≈ 4.6 s before a dissolve; + 0.15 s on the first beat). The board sits at ≈ 56–74% of the height on portrait (holes at 64%; a one- or two-line headline fits), ≈ 57–84% on square/wide (holes at 68%; keep onScreen to one line). Not with a sticker. Tested 4.8 s portrait (cookie_detail) and 4.8 s square (muffins_hero), both before a dissolve.",
+   "source": "Whack-a-mole / \"guess where it pops up\" arcade-board Reels (run 72) — idea only, no game's board, mole or brand. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo (class servecut) inside a full-frame mover whose transformOrigin is the focus point; the board, holes and front lips are CSS boxes in the photo's own wrapper; the round's box gets a static inset() clip at the holes' middle line (switched on with tl.set) so it rises out of and sinks into the holes by y alone, its x jumping only while hidden; the tap is a ring scaled/faded plus a scaleX/scaleY squash.",
+   "differsFrom": "shot.jackbox — jackbox sinks the round into ONE drawn box and springs it out on a coil after the lid opens; whack hides it under a counter board with THREE holes and makes the viewer chase it as it peeks up out of different holes before it pops up and stays (unlike shot.shell, where bowls are shuffled over a round that stays put, and shot.pegdrop's gravity path)",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.slingshot",
+   "name": "Slingshot launch",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "slingshot"
+   },
+   "safe": "b.recipe = \"slingshot\" on a photo beat ≥ 3.2 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point with an accent ring (0.55 s power3.inOut) and settles into the pouch of a drawn wooden Y-shaped slingshot on the brand ground, two cream bands running from the prong tips to its sides; it is pulled back (down, 0.6 s power2.inOut, the bands stretching), held, and let go: the round shoots up to the middle of the frame, turning once and growing as it comes at us (0.42 s power3.out) while the bands snap back past straight and quiver to rest (a damped wave); then it opens back into the full photo (0.55 s power3.inOut). No words. Needs ≈ 3.1 s from the beat's start to the shot leaving (≈ 3.75 s before a dissolve; + 0.15 s on the first beat). The slingshot sits at ≈ 58–84% of the height on portrait (a one- or two-line headline fits), ≈ 60–92% on square/wide (keep onScreen to one line). Not with a sticker. Tested 4.0 s portrait (boule_hero) and 4.0 s square (cookie_detail), both before a dissolve.",
+   "source": "Slingshot / \"pull it back and let go\" toy Reels (run 72) — idea only, never a game's characters or targets. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside a full-frame mover; the fork is one stroked SVG path (under-stroke, wood, highlight); the bands are two quadratic SVG paths whose geometry is set from proxies' onUpdate — during the pull their ends follow the round (one proxy also sets the mover's y), after the release their meeting point follows a sampled damped wave (restY + A·e^(−5t)·cos 22t) so they snap past straight and quiver; the flight is one x/y/scale/rotation tween.",
+   "differsFrom": "shot.jackbox — jackbox springs the round UP out of a box on a coil; slingshot pulls it BACK on two elastic bands and launches it toward the viewer, the bands snapping and quivering after the shot (unlike shot.coin's toss, which flips the photo end over end, and transition.zoom-through's rush, which has no object launching)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.kanban",
+   "name": "To-do board",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "kanban": [
+     "<card>",
+     "<card>",
+     "<card>"
+    ]
+   },
+   "safe": "b.kanban = [\"Feed starter\", \"Shape\", \"Bake\"] (2–4 of the owner's own short tasks or steps, ≤ 14 characters each), optional b.kanbanCols = [three column names ≤ 10 characters] (default \"To do\", \"Doing\", \"Done\"). A dark rounded board with three columns settles in under the headline, the owner's cards in the first column, one row each; the cards move across like a work queue, each step 0.55 s (0.45 s power3.inOut moves, two cards at a time: one into the middle column while the one before it goes on to the last), and each card reaching the last column gets a small accent tick badge drawn on; when every card is done the board holds and leaves with a short dip (0.3 s ease-in). No numbers and no words of its own apart from the default column names. Needs ≈ 0.95 s + 0.55 s × (cards + 1) + max(1.2 s, reading the cards) + 0.35 s from the beat's start to the shot leaving (≈ 4.7 s for three one-word cards, ≈ 5.35 s before a dissolve; ≈ 5.3 s / 5.95 s for four cards of four words). The board sits at ≈ 40–64% of the height on portrait for four cards (keep the headline to one or two lines), centred at 60% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 5.5 s portrait, three cards (batard_detail), before a dissolve, and 6.4 s square, four cards of five words (seeded_hero), before the end card.",
+   "source": "\"To do / doing / done\" planning-board posts and kanban carousels (run 72) — idea only, no app's board, logo or UI. Code is our own: a CSS panel with three columns and spaced-capital titles in #cards; each card is a box at its row in the first column moved only by x (fromTo tweens in sequence, a pipeline of n + 1 steps); the tick badge is an SVG disc scaled in with back.out and its check drawn by stroke-dashoffset; card words are measured once at build and shrunk to fit.",
+   "differsFrom": "text.checklist — checklist ticks items down ONE list in place; kanban MOVES the owner's cards across three columns like a work queue, two at a time, ticking each as it reaches the last column (unlike text.inout's two fixed columns, text.orderrail's slips shifting along a rail, and text.timeline's nodes on a line)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.pulltab",
+   "name": "Take-one flyer",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "place"
+    ]
+   },
+   "use": {
+    "pulltab": "<line>"
+   },
+   "safe": "b.pulltab = \"Sourdough classes every Sunday\" (3–40 characters, ≤ 7 words, the owner's own). A cream paper flyer, turned a little, drops onto the frame and a round accent pin presses it in (0.45 s power3.out, the pin with a small back.out); the owner's line sits on it in the heading font (one or two balanced lines) over a short accent rule; along its bottom runs a fringe of seven tabs cut apart by dashed lines, each carrying the brand's own web address (or its name) set sideways; after a beat the middle tab is tugged once and torn away — it drops and turns out of the frame (0.5 s ease-in) while the flyer sways on its pin — leaving a gap in the fringe; the flyer holds and leaves with a short dip (0.3 s ease-in). No words of its own (the tabs carry only the brand's own address or name). Needs ≈ 0.75 s + max(1.9 s, reading) + 0.35 s from the beat's start to the shot leaving (≈ 3.0 s for a line of up to five words, ≈ 3.65 s before a dissolve; + 0.25 s a word beyond five). The flyer sits at ≈ 36–64% of the height on portrait (keep the headline to one or two lines), centred at 61% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 3.9 s portrait (cookie_styled) and 3.9 s square (batard_hero), both before a dissolve.",
+   "source": "Tear-off-tab \"take one\" notices on café and community boards and their Canva flyer templates (run 72) — idea only, the owner's own line and the brand's own address. Code is our own: the flyer is a group of CSS boxes in #cards (paper body, seven tab boxes with dashed borders, vertical-rl spans turned 180°), measured once at build to fit the line; the pin is a radial-gradient dome scaled in; the tear is three sequential y tweens on the middle tab (tug, settle, a y/x/rotation/opacity fall) and a rotation sway on the flyer.",
+   "differsFrom": "text.coupon — coupon cuts a dashed card OUT with scissors; pulltab pins a notice to the frame and TEARS one tab off its fringe, leaving a gap (unlike text.gifttag's tag swinging on a string, text.receipt's printed strip out of a slot and shot.notes' matted print with arrows)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "overlay.stringart",
+   "name": "String art",
+   "kind": "overlay",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "stringart": true
+   },
+   "safe": "b.stringart = true on a steady photo shot ≥ 3.8 s with the focus 35–70% down and 25–75% across. Round the product at the focus point a ring of 48 small cream pins pops in, one after another round the ring (≈ 0.45 s); a thread then runs pin to pin — from each pin to the one twice as far round — one straight line after another (1.7 s sine.inOut, a small accent needle at the end of the thread), and the straight lines build up a curved shape (a cardioid, the envelope of the lines) that nobody drew; the envelope is then traced once in the accent (0.5 s), the needle fades, and the work stays round the product until it fades out (0.4 s ease-in) before the shot leaves. Cream lines over a soft dark under-line so they read on a bright photo. No words. Under the words. Needs ≈ 3.75 s from the beat's start to the shot leaving, the fade included (≈ 4.4 s before a dissolve). The ring is centred on the focus point (radius ≤ 0.36 of the short side on portrait, 0.28 on square/wide, clamped to the frame). Tested 4.6 s portrait (boule_hero) and 4.6 s square (muffins_hero), before a dissolve and before the end card.",
+   "source": "Pins-and-thread string-art / curve-stitching \"satisfying\" craft Reels (run 72) — idea only. Code is our own: 47 straight SVG paths, pin k to pin 2k (one path each, since Chrome restarts a dash pattern at every subpath), each drawn by its own stroke-dashoffset from one proxy in order (with dark under-paths); the needle's place comes from the same proxy through the segments' cumulative lengths (cx/cy attributes); the cardioid envelope E = (2·P(a) + P(2a)) / 3 is sampled once and drawn by dashoffset; pins are SVG circles faded in with a stagger; everything sits in #fx at z 6.",
+   "differsFrom": "overlay.spirograph — spirograph rolls a toothed wheel inside a ring gear and draws ONE continuous curve with its pen; stringart pins a ring of nails and stretches STRAIGHT threads pin to pin until their crossings form a curve that was never drawn, then traces that envelope (unlike text.chord's worded ribbons across a ring and overlay.trace's line round the border)",
    "scores": {
     "polish": 8,
     "readability": 8,
