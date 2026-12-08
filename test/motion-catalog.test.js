@@ -344,6 +344,11 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /data\.pattern = "hop"/);
   assert.match(director, /doily: \{/);
   assert.match(director, /marble: \{/);
+  assert.match(director, /data\.pattern !== "ascend"/);
+  assert.match(director, /b\.recipe === "tonecurve"/);
+  assert.match(director, /b\.sankey/);
+  assert.match(director, /b\.orderrail/);
+  assert.match(director, /b\.signpost/);
   assert.match(director, /b\.radar/);
   assert.match(director, /b\.versus/);
   assert.match(director, /r === "bracket"/);

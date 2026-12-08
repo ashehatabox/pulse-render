@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 356,
+ "count": 361,
  "items": [
   {
    "id": "shot.macro",
@@ -10804,6 +10804,157 @@
     "originality": 8
    },
    "added": "2026-12-07"
+  },
+  {
+   "id": "template.ascend",
+   "name": "Going up (storey climb)",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "people"
+    ]
+   },
+   "use": {
+    "pattern": "ascend"
+   },
+   "safe": "data.pattern = \"ascend\"; 2–6 photo beats ≥ 1.6 s in a row from the first beat (later beats play as usual). The photos are the storeys of one tall tower, each a full frame framed like the photo itself, with a brand-ground slab and a thin accent floor line between storeys. Over the 0.85 s before every later photo beat the camera climbs one storey (power3.inOut): it eases back to ≈ 0.82× (so the floor line and the neighbouring storeys show) while the tower slides down one storey, then settles full frame — one proxy drives both. A slim cream level rail on the left edge (38–62% of the height on portrait, 40–68% on square/wide) has one tick per storey, no numbers; an accent marker rises one tick per climb and the reached tick pulses. Each storey keeps its own slow push; the tower fades (0.4 s) before the next beat after the pattern or the end card. Headlines sit above as usual. No words or numbers of its own. Not with other whole-video patterns or shot recipes (beats show as storeys). Tested 9:16 four storeys + a normal fifth beat, 1:1 three storeys.",
+   "source": "\"We could stay here or we could go up\" progress Reels (ramd.am Instagram trends, December 2026: https://www.ramd.am/blog/trends-instagram) — idea only, no footage, audio or layout copied. Code is our own: an #fx column of cover-framed storeys (z 6) translated by y and a zoom wrapper scaled about the frame centre, both set from one proxy (scale 1 − 0.18·sin πp); the rail marker by y; the ticks by scaleX.",
+   "differsFrom": "transition.grid — grid pulls back once to a 3×3 feed grid and pushes into the next tile; ascend is a whole-video tower where every cut climbs one storey upward past a floor line, earlier storeys staying below, with a level rail marking the height (unlike transition.whip's one-off sideways fling or template.divide's split panels).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "trend": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.tonecurve",
+   "name": "Tone curve grade",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "tonecurve"
+   },
+   "safe": "b.recipe = \"tonecurve\" on a photo beat ≥ 3.4 s (shorter: a plain push). The photo dissolves in flat (contrast 0.64, saturation 0.48, a little bright) and pushes slowly; ~0.45 s in (0.6 s on the first beat) a small dark curve card rises on the right (38% of the width at 46–67% of the height on portrait; 30% at 41–71% on square/wide): a faint 4×4 grid, the straight diagonal as a dashed ghost, a cream curve and two accent handles; then the handles slide and the curve bends into a soft S (1.1 s power2.inOut) while the whole photo gains contrast and colour in step. The card holds 0.6 s and leaves (0.3 s); the graded look stays. No words or figures. Needs ≈ 3 s + 0.3 s from the beat's start to the shot leaving (≈ 3.7 s before a dissolve; tested 4.0 s). A headline is fine on portrait; keep it empty on square. Not with a sticker.",
+   "source": "\"How I colour grade\" / Lightroom and Instagram Edits Adjust-curve Reels — idea only. Code is our own: the curve is an SVG path from a Catmull-Rom → Bézier conversion of four points whose middle two (and the handle circles' cy) come from one proxy; the grade is one filter tween (contrast/saturate/brightness, same function list both sides) on the photo's .layer wrapper.",
+   "differsFrom": "shot.bracket — bracket fans the photo out as three exposure prints and merges them; tonecurve keeps the photo full frame and shows a drawn tone curve bending into an S as the flat picture gains contrast and colour (unlike shot.sketch's drawing-to-photo or shot.negative's inverted start).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.sankey",
+   "name": "Flow into one (Sankey)",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "sankey": "{into: word, from: [[label, weight 1–10], …] (2–4)}",
+    "sankeyTitle": "<title> (optional)"
+   },
+   "safe": "b.sankey = {into: \"<word>\" 2–14 characters, from: [[label 2–14 characters, weight 1–10], …] 2–4 sources} (the owner's own words; weights are relative ribbon thickness, never shown) + optional b.sankeyTitle ≤ 26 characters. A dark rounded panel (92% wide, centred 57% down on portrait; 72% wide, 60% on square/wide) opens; the title fades up in the brand italic; source labels land on the left one by one with a cream bar growing to each thickness; ribbons flow out of the bars (stroke-dashoffset, 0.65 s, 0.15 s apart) and merge into one accent bar on the right that grows as they arrive; the into word lands beside it in the accent italic. Needs ≈ 2.45 s with a title (2.2 s without) + 0.3 s a source after the first + max(1.2 s, reading − 0.3 s a source after the first) from the beat's start to the shot leaving (≈ 5.1 s for a three-word title, three labels and a word before a dissolve; tested 5.4 s portrait, 5.3 s square with four sources and no title). Not with another sticker.",
+   "source": "\"Where my time goes\" / \"what goes into it\" Sankey flow-chart posts — idea only. Code is our own: each ribbon is one SVG cubic stroke whose width is the source's thickness, drawn by stroke-dashoffset; bars are SVG rects scaled (scaleY, 50% 50%); labels measured once at build to lay out the panel.",
+   "differsFrom": "text.flowchart — flowchart runs a question through a decision diamond into one answer; sankey merges several weighted sources into one word with ribbons as thick as each source (unlike text.mindmap's branches out of a middle, shot.equation's sum of photos or text.bars' separate bars).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.orderrail",
+   "name": "Order rail slips",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "text"
+    ]
+   },
+   "use": {
+    "orderrail": "[\"<line>\", …] (2–4, 3–22 chars each)"
+   },
+   "safe": "b.orderrail = 2–4 of the owner's lines (3–22 characters each). A steel rail draws across the frame (35% down on portrait across 92% of the width; 47% / 70% on square/wide); paper slips arrive one at a time from the right edge (0.5 s expo.out, 0.72 s apart), each held by a small accent clip; each new slip pushes the ones on the rail one place along (0.5 s power3.out) so the first ends on the left; slips swing a little from their clips on landing and sway when pushed. Cream slips with a perforated top edge, the line in the heading font, all slips one height (the tallest). No numbers, prices or times. Needs ≈ 1.6 s + 0.72 s a slip after the first + max(1.2 s, reading of all lines − 0.72 s a slip after the first) from the beat's start to the shot leaving (≈ 4.9 s for three three-word lines before a dissolve; tested 5.2 s portrait, 4.5 s square with two). Not with another sticker.",
+   "source": "Bakery and café kitchen order rails (tickets clipped along a steel rail above the pass) — idea only, no real ticket layout. Code is our own: slips are positioned at their final slots and moved by x (every slip on the rail shares the same shift of (n − 1 − k) slots after arrival k), swings by rotation from a top-centre origin set once.",
+   "differsFrom": "text.receipt — receipt prints one strip out of a slot; orderrail clips several separate slips onto a rail, each new one pushing the others along (unlike text.breadtag's single clip on a bag, text.gifttag's hanging tag or text.chips' row of chips).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.signpost",
+   "name": "Signpost",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "place",
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "signpost": "[\"<sign>\", …] (2–4, 2–16 chars each)",
+    "signPick": "<index> (optional)"
+   },
+   "safe": "b.signpost = 2–4 of the owner's signs (2–16 characters each; 2–3 on square/wide) + optional b.signPick (index set in the accent). A slim wooden post rises from its foot (0.45 s), then arrow boards open out of it one at a time, alternately pointing right and left (scaleX from the post, 0.42 s back.out, with a small settling turn, 0.32 s apart); the picked board is accent with dark words and gets a nudge once all are up; the others are dark wood with cream words. No numbers or distances. Boards ≈ 39–63% of the height on portrait (≈ 44–70% on square/wide: keep the headline empty there); the post is centred so both sides fit (wide signs scale down). Needs ≈ 1.4 s + 0.32 s a board after the first (+ 0.5 s with a pick) + max(1.2 s, reading − 0.32 s a board after the first) from the beat's start to the shot leaving (≈ 4.4 s for three two-word signs and a pick before a dissolve; tested 4.7 s portrait, 3.9 s square with two). Not with another sticker.",
+   "source": "\"Choose your path\" / \"this way to…\" fingerpost signs in café and travel posts — idea only. Code is our own: arrow boards shaped by a static clip-path polygon inside a drop-shadow wrapper, opened by scaleX from the post side and turned by rotation (origins set once).",
+   "differsFrom": "text.flag — flag plants one cloth on a pole; signpost opens several arrow boards pointing different ways off one post (unlike text.fandeck's strips fanning from one pivot or text.gifttag's hanging sign).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-08"
   }
  ]
 }
