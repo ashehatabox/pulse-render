@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 386,
+ "count": 391,
  "items": [
   {
    "id": "shot.macro",
@@ -11704,6 +11704,172 @@
     "readability": 9,
     "brand": 8,
     "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.pegdrop",
+   "name": "Peg-board drop",
+   "kind": "shot",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "pegdrop"
+   },
+   "safe": "b.recipe = \"pegdrop\" on a photo beat ≥ 4.4 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a small round round its focus point with an accent ring (0.55 s power3.inOut) and moves to the top of a drawn peg board (a triangle of cream pegs in four rows over five slots, on the brand ground); it falls onto the first peg and bounces down row by row (0.34 s a hop on small arcs), each peg it touches flashing in the accent; it drops into the middle slot with a small squash, the slot lighting up, holds, then flies back and opens into the full photo (0.55 s power3.inOut). No words or numbers. Needs ≈ 4.2 s from the beat's start to the shot leaving (≈ 4.85 s before a dissolve; + 0.15 s on the first beat). The board sits at ≈ 34–76% of the height on portrait (a one-line headline fits), ≈ 30–88% on square/wide (keep onScreen empty). Not with a sticker. Tested 5.3 s portrait as the first beat (cookie_detail, two-line headline) and 5.1 s square (cookie_styled).",
+   "source": "Peg-board drop game Reels (\"drop it and see where it lands\" / prize-board guessing posts at shops and cafés) (run 70) — idea only. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside the photo's own wrapper, moved by x/y on a full-frame mover about its centre; a deterministic Galton path (row k has k + 1 pegs, fixed left/right steps that end in the middle slot), each hop an x tween plus a power2.out/power2.in y arc; the pegs, slots and flashes are our own SVG (flash and slot glow by opacity); the landing squash by scaleX/scaleY.",
+   "differsFrom": "shot.coin — coin turns the photo into a coin TOSSED and flipped in place; pegdrop shrinks it to a small round that FALLS through a drawn peg board, bouncing peg to peg into a lit slot (unlike shot.shell's shuffled bowls, shot.wheel's spinner or shot.drop's landing on a studio floor).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "shot.jackbox",
+   "name": "Jack-in-the-box",
+   "kind": "shot",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "detail"
+    ]
+   },
+   "use": {
+    "recipe": "jackbox"
+   },
+   "safe": "b.recipe = \"jackbox\" on a photo beat ≥ 4.6 s (shorter: a plain push). The photo dissolves in and pushes slowly; ~0.45 s in (0.6 s on the first beat) it closes into a round round its focus point with an accent ring (0.55 s power3.inOut) over a drawn box on the brand ground (a light box with a cream edge, an accent band and a lid hinged at its left end, standing open); the round sinks into the box (0.35 s power2.in, clipped at the box top) and the lid shuts with a small squash; the box gives two small shakes; the lid flips open (0.22 s) and the round springs up out of it on a coiled cream spring (a damped spring, ζ 0.72, 1.1 s, with a small wobble), holds, then flies back and opens into the full photo (0.5 s power3.inOut). No words. Needs ≈ 4.4 s from the beat's start to the shot leaving (≈ 5.05 s before a dissolve; + 0.15 s on the first beat). The box sits at ≈ 63–80% of the height on portrait with the round rising to ≈ 31% (a one-line headline fits); on square/wide ≈ 66–88% rising to ≈ 24% (keep onScreen empty). Not with a sticker. Tested 5.4 s portrait (boule_hero, two-line headline) and 5.4 s square as the first beat (boule_hero).",
+   "source": "Jack-in-the-box / \"what's in the box?\" surprise-box reveal Reels (run 70) — idea only. Code is our own: the round is a circle() clip-path string from a proxy radius on a cover-sized copy of the photo inside the photo's own wrapper, moved by x/y/rotation on a full-frame mover; while in the box its container gets a static inset clip-path at the box top (set and cleared with tl.set); the box and lid are our own divs (the lid by rotation about its left end, the box by a scaleX/scaleY squash and a small rotation shake); the spring is an SVG zig-zag scaled by scaleY from its base, both driven by the closed-form damped oscillator (ζ 0.72) in a proxy's onUpdate, returning exactly 1 at the end.",
+   "differsFrom": "shot.popup — popup lays the photo down as a page and HINGES the product up out of it; jackbox sinks a round of the photo INTO a drawn box, shuts the lid, shakes it and SPRINGS it back out on a coiled spring (unlike shot.oven's door or shot.unwrap's torn paper, which reveal the photo once).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.knockout",
+   "name": "Knockout bracket",
+   "kind": "text",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "knockout": [
+     "<champion>",
+     "<its opponent>",
+     "<other finalist>",
+     "<its opponent>"
+    ]
+   },
+   "safe": "b.knockout = [\"Sourdough\", \"Rye\", \"Seeded\", \"Spelt\"] (exactly 4 different words of ≤ 12 characters, the owner's own; the FIRST wins it all, the third is the other finalist). A dark rounded panel opens under the headline with the four entrants as cream chips in a row (shown 2nd, 1st, 3rd, 4th, so the winner isn't first); from 0.85 s the bracket lines draw down from each pair (0.4 s, the winner's leg in the accent), the losers dim and the winners' chips drop into the semi-final row (0.35 s back.out); 0.95 s later the final lines draw, the other finalist dims and the champion lands in an accent pill at the bottom with a soft ring pulse, and holds; everything leaves with a short dip (0.3 s ease-in). No numbers, scores or seeds. Needs ≈ 2.95 s + max(1.2 s, reading of the champion) + 0.35 s from the beat's start to the shot leaving (≈ 4.5 s; ≈ 5.15 s before a dissolve). The panel sits at ≈ 31–62% of the height on portrait (keep the headline to one or two lines), ≈ 43–77% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 5.4 s portrait (muffins_hero) and 5.4 s square (batard_hero, a 11-letter entrant).",
+   "source": "Knockout bracket / \"bracket challenge\" and \"best bake of the year\" tournament posts (run 70) — idea only. Code is our own: chips measured once at build (offsetWidth) and scaled to fit their column; elbow SVG paths drawn by stroke-dashoffset; losers dimmed by opacity/scale, winners popped into the next row by y/scale/opacity; the champion's ring pulse by scale/opacity.",
+   "differsFrom": "text.pyramid — pyramid stacks tiers into a triangle; knockout runs an ELIMINATION: pairs meet on drawn bracket lines, losers dim and winners advance a row at a time to one champion (unlike text.flowchart's decision diamond, text.poll's two options or template.ranking's ordered photos).",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.slope",
+   "name": "Slope chart",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text"
+    ]
+   },
+   "use": {
+    "slope": {
+     "from": [
+      "<old 1st>",
+      "<old 2nd>",
+      "<old 3rd>"
+     ],
+     "to": [
+      "<new 1st>",
+      "<new 2nd>",
+      "<new 3rd>"
+     ],
+     "left": "<optional>",
+     "right": "<optional>"
+    }
+   },
+   "safe": "b.slope = { from: [\"Sleep\", \"Coffee\", \"Bread\"], to: [\"Bread\", \"Coffee\", \"Sleep\"], left: \"Before\", right: \"Now\" } (3–4 words of ≤ 11 characters in the owner's old order, the same words in the new order, and two optional column titles of ≤ 12 characters, all the owner's own). A dark rounded panel opens under the headline with the titles in spaced capitals and the old list down the left column (0.3 s each, 0.1 s apart, each word with a dot); from 0.9 s one line after another draws across to the word's new place on the right (0.5 s power2.inOut, 0.35 s apart) — in the accent when the word moved up, dim when it moved down, cream when it stayed — and the word slides in at the right end; the new top word stays in the accent in the head font; everything leaves with a short dip (0.3 s ease-in). No numbers or ranks of its own. Needs ≈ 1.75 s + 0.35 s a word after the first + max(1.2 s, reading of the new list) + 0.35 s from the beat's start to the shot leaving (≈ 4.4 s for four one-word entries; ≈ 5.05 s before a dissolve; ≈ 4.65 s for three). The panel sits at ≈ 31–60% of the height on portrait (keep the headline to one or two lines), ≈ 42–76% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 5.2 s portrait with titles and four words (batard_detail) and 4.8 s square, three words, no titles (muffins_hero).",
+   "source": "Slope chart / \"my priorities then vs now\" meme posts and \"how our list changed\" charts (run 70) — idea only. Code is our own: words measured once at build and scaled to fit their column; each line an SVG line drawn by stroke-dashoffset, coloured by whether the word rose or fell; dots and words by opacity/x.",
+   "differsFrom": "text.versus — versus ticks qualities against two columns; slope keeps the SAME words in two columns and draws a line from each word's old place to its NEW place, rising lines in the accent (unlike text.sankey's weighted ribbons into one word, text.inout's two lists or text.bars).",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-08"
+  },
+  {
+   "id": "text.shelf",
+   "name": "Bookshelf",
+   "kind": "text",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "shelf": [
+     "<the one taken out>",
+     "<word>",
+     "<word>"
+    ]
+   },
+   "safe": "b.shelf = [\"Rye\", \"Sourdough\", \"Seeded\", \"Spelt\", \"Brioche\"] (3–6 words of ≤ 12 characters, the owner's own; the FIRST is the one taken off the shelf). A wooden shelf in the accent slides in under the headline on a soft shade and books stand up on it one after another (0.3 s back.out, 0.09 s apart), each word written down its spine in brand colours (cream, accent, a light ground tone); the first word's book (placed in the middle, in cream with the head font) slides up out of the row (0.45 s power3.out), then turns flat and grows so its title reads across (0.55 s power3.inOut) while the others dim, and holds; everything leaves with a short dip (0.3 s ease-in). No numbers or authors. Needs ≈ 1.6 s + 0.09 s a book + max(1.2 s, reading of the chosen word) + 0.35 s from the beat's start to the shot leaving (≈ 3.65 s for five books; ≈ 4.3 s before a dissolve). The shelf sits at ≈ 36–60% of the height on portrait with the chosen book turning at ≈ 44% (keep the headline to one or two lines), ≈ 50–80% on square/wide (keep onScreen empty). Not with another sticker; not on the recipes that skip stickers. Tested 4.6 s portrait, five books (seeded_hero), and 4.5 s square, four books (cookie_detail), both before the end card.",
+   "source": "Bookshelf posts (\"my shelf of…\", \"what's on our shelf\" / book-recommendation shelves) (run 70) — idea only. Code is our own: CSS books with vertical-rl spine text measured once at build to size each book; books dropped in by y/opacity; the chosen book lifted by y and turned to read across by one rotation(-90°)/scale/x/y tween (2-D, origin set at build).",
+   "differsFrom": "text.spine — spine runs vertical banners along the frame's edges; shelf stands the owner's words as BOOK SPINES on a drawn shelf and pulls ONE book out, turning it so its title reads across (unlike text.chips' pills, text.domino's hinged letters or template.collect's shelf of photos).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9
    },
    "added": "2026-12-08"
   }
