@@ -493,7 +493,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
   if (own) spec.audio.levels = await (deps.levels ?? audioLevels)(voices[0].file, 30, voices[0].seconds);
 
   // Sound effects on the beats' cuts (earshot, free, on the runner). Off unless the spec asks.
-  const cues = planSfx(timed.beats, data.sfx, duration);
+  const cues = planSfx(timed.beats, data.sfx, duration, { voiced: voices.length > 0 || footage.length > 0 });
   const { sfx, warning } = await renderSfx(cues, dir, deps.sfx ?? {});
   if (warning) console.warn(warning);
   if (cues.length) spec.audio.sfx = { kit: sfxOptions(data.sfx)?.kit ?? null, cues: sfx.map((s) => ({ sound: s.sound, role: s.role, cut: s.cut })), warning };
