@@ -142,6 +142,13 @@
         background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.32) 24%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%);
         opacity: 0;
       }
+      /* On a bright photo the top shade alone leaves white text hard to read: a deeper band under the lines. */
+      .shade2 {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.4) 22%, rgba(0, 0, 0, 0.18) 36%, rgba(0, 0, 0, 0) 48%);
+        opacity: 0;
+      }
       .layer {
         position: absolute;
         inset: 0;
@@ -2303,6 +2310,7 @@
       <!--__BEAT_IMAGES__-->
       <!--__BEAT_VIDEOS__-->
       <div id="shade" class="shade clip" data-start="0" data-duration="__DURATION__" data-track-index="80"></div>
+      <div id="shade2" class="shade2 clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
       <!--__CUTOUTS__-->
       <div id="sweeps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
       <div id="fx" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="84"></div>
@@ -10466,6 +10474,12 @@
         else tl.to("#shade", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
       });
+      // Bright photos (measured before the render) get the deeper band while their line is up.
+      spans(B.flatMap((b, i) => (b.bright && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
+        if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
+        else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
+        tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
+      });
       spans(glowOn).forEach(([a, b]) => {
         const g = lightGround ? 0.09 : 0.22;
         if (a <= 0.01) tl.set("#glow", { opacity: g }, 0);
@@ -11013,8 +11027,11 @@
             });
             at = f0 + (ws.length - 1) * STEP + STEP * 1.6 + 0.02;
           }
+          // The first frame is the thumbnail: the opening line is already standing on it, not still to come in.
+          const still0 = i === 0 && t0 <= 0.05 && !typed && b.textFx !== "beat";
+          if (still0) at = 0;
           tl.set(c, { opacity: 1 }, at);
-          if (kick) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
+          if (kick && !still0) tl.fromTo(kick, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: IN }, at);
           // style.watercolour: the wash blooms open like wet paint — it spreads out from the left of the line (scale 0.5 -> 1,
           // 0.9 s, power2.out) while its edge bleeds wide and then settles as it dries (displacement 28 -> 9, 1.2 s).
           if (wash) {
@@ -11029,7 +11046,9 @@
             tl.fromTo(glassP, { opacity: 0, y: 2.5 * U, scaleY: 0.82 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.5, ease: "power3.out", immediateRender: false }, Math.max(t0, w0 - 0.25));
             tl.fromTo(glassP.firstChild, { xPercent: -140 }, { xPercent: 560, duration: 1.0, ease: "power2.inOut", immediateRender: false }, w0 + 0.85 + nWords * 0.075);
           }
-          if (split) {
+          if (still0) {
+            // Shown as it is from frame 0 (see above).
+          } else if (split) {
             tl.fromTo(c.querySelectorAll(".sh-top"), { xPercent: -72, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.8, ease: "expo.out", stagger: 0.07 }, w0);
             tl.fromTo(c.querySelectorAll(".sh-bot"), { xPercent: 72, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.8, ease: "expo.out", stagger: 0.07 }, w0 + 0.05);
           } else if (track) {
