@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
+import { directorContrast } from "./contrast.js";
 import { directorDepth } from "./depth.js";
 import { checkCustomBeats } from "./custom-motion.js";
 import { probe } from "./render.js";
@@ -179,6 +180,7 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
+  if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");
   const filled = fillTemplate(html, full);
