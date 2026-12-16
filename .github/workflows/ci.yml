@@ -26,7 +26,7 @@ jobs:
     name: Quick tests
     if: github.event.action != 'labeled'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +36,27 @@ jobs:
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Unit tests
         run: npm test
+      # The GPU check (docs/gpu-check.md) renders tiny WebGL / WebGPU test grounds on the
+      # runner. It costs a few minutes, so it runs only on a push that changes the ground
+      # helper or the check itself; any other push skips it.
+      - name: GPU check (only when the ground helper or the check changes)
+        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI: "true"
+          HYPERFRAMES_AGENT: "1"
+          HYPERFRAMES_NO_UPDATE_CHECK: "1"
+        run: |
+          files=$(gh api "repos/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.event.after }}" --jq '.files[].filename' 2>/dev/null || true)
+          if ! printf '%s\n' "$files" | grep -qE '^(scripts/gpu-check\.js|templates/director/lib/gpu-ground\.js)$'; then
+            echo "No GPU ground change in this push: skipped."
+            exit 0
+          fi
+          # The registry's WebGPU shader library (shaders 4.0.0, MIT), pinned to one HyperFrames commit.
+          curl -fsSL -o "$RUNNER_TEMP/shaders.iife.js" \
+            "https://raw.githubusercontent.com/heygen-com/hyperframes/776169f99232d9c57792893924b22929c406cd73/registry/blocks/plasma/lib/shaders.iife.js" || true
+          node scripts/gpu-check.js --out "$RUNNER_TEMP/gpu-check" --webgpu-lib "$RUNNER_TEMP/shaders.iife.js"
 
   test:
     name: Sample renders
