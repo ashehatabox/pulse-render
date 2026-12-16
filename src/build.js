@@ -1,5 +1,5 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
@@ -37,6 +37,7 @@ export function fillTemplate(html, spec) {
     .replace("<!--__BEAT_IMAGES__-->", beatImages(spec))
     .replace("<!--__MEDIA_IMAGES__-->", mediaImages(spec))
     .replace("<!--__CUTOUTS__-->", cutouts(spec))
+    .replace("<!--__VENDOR_LAYERS__-->", vendorLayers(spec))
     .replaceAll("__WIDTH__", String(spec.width))
     .replaceAll("__HEIGHT__", String(spec.height))
     .replaceAll("__DURATION__", String(spec.durationSeconds));
@@ -142,6 +143,67 @@ export function cutouts(spec, lead = 0.2) {
   const logo = spec.brand?.logo;
   if (ok(logo)) out.push(`<img id="logo" class="logo clip" src="${files[logo]}" alt="" data-start="0" data-duration="${D}" data-track-index="96" />`);
   return out.filter(Boolean).join("\n      ");
+}
+
+/** Vendor layers the Director ships (templates/director/vendor/<name>/<name>.html). */
+export function vendorNames(dir = join(TEMPLATES_DIR, "director", "vendor")) {
+  try {
+    return readdirSync(dir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, `${d.name}.html`)))
+      .map((d) => d.name);
+  } catch {
+    return [];
+  }
+}
+
+// Where a vendor layer paints: under the pictures (a ground), over the pictures
+// but under the words (default), or over everything (grain, a vignette).
+const LAYER_Z = { under: 0, over: 6, top: 8 };
+// The registry's own tokens, set from the brand on every mount (the blocks read
+// var(--bg), var(--fg), var(--accent)… with their original colour as fallback).
+// Colours are written as the brand's own values, not var() chains: the first
+// E1 render showed a block's var(--brand) falling back to its default green.
+function layerTokens(brand = {}) {
+  const hex = (c, fb) => (/^#[0-9a-fA-F]{3,8}$/.test(String(c ?? "")) ? c : fb);
+  const g = hex(brand.ground, "#101820");
+  const i = hex(brand.ink, "#ffffff");
+  const a = hex(brand.accent, "#f2b84b");
+  return `--bg: ${g}; --background: ${g}; --surface: ${g}; --fg: ${i}; --ink: ${i}; --brand: ${a}; --accent: ${a}; --accent-2: ${a}; --font-display: var(--head); --font-body: var(--body)`;
+}
+
+/**
+ * E1: HyperFrames registry blocks imported by scripts/import-registry.js are
+ * mounted as timed sub-compositions, where the Director puts
+ * <!--__VENDOR_LAYERS__-->. Whole-video layers come from `data.layers`, beat
+ * layers from `beat.layers` (start relative to the beat). Each entry:
+ * { vendor, start?, seconds?, place?: "under"|"over"|"top", vars?: {}, opacity? }.
+ * Unknown vendors, bad times and anything past the end are left out.
+ */
+export function vendorLayers(spec, names = vendorNames()) {
+  if (spec.template && spec.template !== "director") return "";
+  const known = new Set(names);
+  const tokens = layerTokens(spec.brand);
+  const D = Number(spec.durationSeconds);
+  const out = [];
+  const add = (l, t0, len0, tag) => {
+    if (!l || typeof l !== "object" || !/^[a-z0-9][a-z0-9-]*$/.test(String(l.vendor)) || !known.has(l.vendor)) return;
+    const start = t0 + (Number.isFinite(Number(l.start)) ? Math.max(0, Number(l.start)) : 0);
+    const want = Number.isFinite(Number(l.seconds)) && Number(l.seconds) > 0 ? Number(l.seconds) : len0 - (start - t0);
+    const len = Math.min(want, D - start);
+    if (!(start >= 0) || !(len >= 0.1)) return;
+    const z = LAYER_Z[l.place] ?? LAYER_Z.over;
+    const op = Number(l.opacity);
+    const opacity = Number.isFinite(op) && op >= 0 && op < 1 ? `; opacity: ${op}` : "";
+    const vars = l.vars && typeof l.vars === "object" && !Array.isArray(l.vars) ? ` data-variable-values='${JSON.stringify(l.vars).replace(/'/g, "&#39;")}'` : "";
+    const k = out.length;
+    out.push(`<div id="vl${k}-${tag}" class="vendor clip" data-composition-id="${l.vendor}" data-composition-src="vendor/${l.vendor}/${l.vendor}.html" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${110 + k}" data-width="${spec.width}" data-height="${spec.height}"${vars} style="position: absolute; inset: 0; pointer-events: none; z-index: ${z}${opacity}; ${tokens}"></div>`);
+  };
+  for (const l of Array.isArray(spec.data?.layers) ? spec.data.layers : []) add(l, 0, D, "v");
+  (spec.data?.beats ?? []).forEach((b, i) => {
+    if (!b || !Array.isArray(b.layers)) return;
+    for (const l of b.layers) add(l, Number(b.start) || 0, Number(b.seconds) || 0, `b${i}`);
+  });
+  return out.join("\n      ");
 }
 
 /**

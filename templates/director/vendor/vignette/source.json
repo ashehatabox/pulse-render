@@ -1,0 +1,20 @@
+{
+  "name": "vignette",
+  "title": "Vignette",
+  "kind": "component",
+  "description": "Cinematic radial vignette overlay using a pure-CSS gradient — darkens the edges to pull focus toward the center",
+  "tags": [
+    "vignette",
+    "overlay",
+    "cinematic",
+    "effect"
+  ],
+  "source": "https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/vignette",
+  "licence": "Apache-2.0 (HyperFrames registry, © HeyGen); adapted: brand variables, pinned GSAP, scoped root",
+  "duration": 4,
+  "variables": [],
+  "brandColours": [],
+  "brandFonts": [],
+  "scriptColours": [],
+  "warnings": []
+}

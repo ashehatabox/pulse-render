@@ -1,0 +1,43 @@
+{
+  "name": "grain-field",
+  "title": "Grain Field",
+  "kind": "component",
+  "description": "A clearly visible accent-tinted dot field drifts over a subtle luminance gradient in an exact ambient loop.",
+  "tags": [
+    "motion-primitive",
+    "background",
+    "grain",
+    "dots",
+    "texture",
+    "ambient",
+    "loopable"
+  ],
+  "source": "https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/grain-field",
+  "licence": "Apache-2.0 (HyperFrames registry, © HeyGen); adapted: brand variables, pinned GSAP, scoped root",
+  "duration": 4,
+  "variables": [
+    {
+      "id": "density",
+      "type": "enum",
+      "default": "fine",
+      "options": [
+        "fine",
+        "coarse"
+      ]
+    },
+    {
+      "id": "accent",
+      "type": "enum",
+      "default": "green",
+      "options": [
+        "green",
+        "blue",
+        "violet"
+      ]
+    }
+  ],
+  "brandColours": [],
+  "brandFonts": [],
+  "scriptColours": [],
+  "warnings": []
+}
