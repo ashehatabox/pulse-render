@@ -20,15 +20,25 @@ test("sfxOptions: off unless asked; auto is the soft kit", () => {
   assert.equal(sfxOptions({ kit: "nope" }).kit, "soft");
 });
 
-test("planSfx: a cut sound on each change, none on frame 0, a sting on the last beat, no clatter", () => {
-  const cues = planSfx(beats, "auto", 11.3);
-  assert.deepEqual(cues.map((c) => [c.at, c.sound, c.role]), [
-    [2, KITS.soft.cut, "cut"],
-    [4.5, KITS.soft.cut, "cut"],
-    // 5.3 is only 0.8 s after 4.5, so it's skipped
-    [8.3, KITS.soft.end, "end"],
-  ]);
+test("planSfx: a sting on the end card; cut sounds only on hard visible transitions, at most two, spaced", () => {
+  // No transitions (soft dissolves, text cards): only the end sting.
+  assert.deepEqual(planSfx(beats, "auto", 11.3).map((c) => [c.at, c.sound, c.role]), [[8.3, KITS.soft.end, "end"]]);
+  const hard = [
+    { start: 0, seconds: 2 },
+    { start: 2, seconds: 3, transition: "whip" },
+    { start: 5, seconds: 1, transition: "zoom" }, // only 3 s apart is fine; 1 s later is not
+    { start: 6, seconds: 3, transition: "whip" },
+    { start: 9, seconds: 3, transition: "leak" }, // a slow light leak: no sound
+    { start: 12, seconds: 3, transition: "glitch" }, // a third cut sound would be too many
+    { start: 15, seconds: 3, visual: "end" },
+  ];
+  assert.deepEqual(planSfx(hard, "auto", 18).map((c) => [c.at, c.role]), [[2, "cut"], [5, "cut"], [15, "end"]]);
   assert.deepEqual(planSfx(beats, undefined, 11.3), []);
+});
+
+test("planSfx: under a voice, only the end sting", () => {
+  const hard = [{ start: 0, seconds: 2 }, { start: 2, seconds: 3, transition: "whip" }, { start: 5, seconds: 3, visual: "end" }];
+  assert.deepEqual(planSfx(hard, "auto", 8, { voiced: true }).map((c) => c.role), ["end"]);
 });
 
 test("planSfx: explicit cues by beat or time, bad ids dropped, sorted", () => {
@@ -45,8 +55,8 @@ test("renderSfx: each sound made once, its peak lands on the cut; a failure mean
   const cues = planSfx(beats, "auto", 11.3);
   const { sfx, warning } = await renderSfx(cues, "/tmp", { make });
   assert.equal(warning, null);
-  assert.deepEqual(made, [KITS.soft.cut, KITS.soft.end]);
-  assert.deepEqual(sfx.map((s) => s.at), [1.6, 4.1, 7.9]);
+  assert.deepEqual(made, [KITS.soft.end]);
+  assert.deepEqual(sfx.map((s) => s.at), [7.9]);
 
   const broken = await renderSfx(cues, "/tmp", { make: async () => { throw new Error("not installed"); } });
   assert.deepEqual(broken.sfx, []);

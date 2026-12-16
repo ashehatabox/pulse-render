@@ -5,7 +5,9 @@
 //   use commercially without credit.
 //
 //   The spec turns it on with `data.sfx`:
-//     "auto"                          a cut sound on every beat change, a sting on the last beat
+//     "auto"                          a sting on the end card, and a cut sound only where the picture
+//                                     visibly cuts hard (a whip, zoom, glitch… transition), at most two,
+//                                     and none under a voice
 //     { kit: "soft" | "crisp" | "bold" }   the same, in another kit
 //     { cues: [{ beat: 2, sound: "pop/soft" }, { at: 4.2, sound: "sparkle/burst" }] }
 //   Off when missing or false, so older specs render exactly as before.
@@ -27,7 +29,15 @@ export const KITS = {
 };
 
 const MAX_CUES = 12;
-const MIN_GAP = 1.2; // seconds between two automatic sounds, so fast cuts don't clatter
+const MIN_GAP = 3; // seconds between two automatic sounds
+const MAX_CUT_SOUNDS = 2; // the same whoosh on every change sounds like a template
+
+/**
+ * Transitions that make a hard, visible move on the beat (the picture whips, zooms, shakes or breaks), where a sound
+ * lands on something the eye sees. Dissolves, fades, light leaks, smoke and the like change slowly: a whoosh there
+ * plays over nothing and sounds out of sync, as do cuts to and from text cards (the words fade through an empty gap).
+ */
+export const HIT_TRANSITIONS = new Set(["whip", "zoom", "bounce", "swing", "spin", "glitch", "shake", "stutter", "flicker", "blink", "switch", "pixel", "shatter", "burn", "peel", "tiles", "blinds", "clock", "blackout", "crumple", "shred", "fold", "twirl", "swirl", "pinch", "ink"]);
 const SOUND_ID = /^[a-z0-9_]+\/[a-z0-9_]+$/;
 const fix = (n) => Number(n.toFixed(3));
 
@@ -47,7 +57,7 @@ export function sfxOptions(sfx) {
  * The moments that get a sound, from the (already retimed) beats.
  * Returns [{ at, sound, role }] sorted by time, at most 12.
  */
-export function planSfx(beats = [], sfx, duration = Infinity) {
+export function planSfx(beats = [], sfx, duration = Infinity, o = {}) {
   const opts = sfxOptions(sfx);
   if (!opts) return [];
   const starts = beats.map((b) => Number(b.start) || 0);
@@ -63,11 +73,21 @@ export function planSfx(beats = [], sfx, duration = Infinity) {
     const kit = KITS[opts.kit];
     cues = [];
     let last = -Infinity;
+    let cutSounds = 0;
+    const endAt = beats.findIndex((b) => b && (b.visual === "end" || b.recipe === "end"));
+    const endIdx = endAt > 0 ? endAt : starts.length > 2 ? starts.length - 1 : -1;
     starts.forEach((at, i) => {
       if (i === 0) return; // frame 0 is the hook; no sound before anything has happened
-      const end = i === starts.length - 1 && starts.length > 2;
-      if (!end && at - last < MIN_GAP) return;
-      cues.push({ at, sound: end ? kit.end : kit.cut, role: end ? "end" : "cut" });
+      if (i === endIdx) {
+        cues.push({ at, sound: kit.end, role: "end" });
+        last = at;
+        return;
+      }
+      // Under a voice, whooshes fight the words: only the end card gets its sting.
+      if (o.voiced || cutSounds >= MAX_CUT_SOUNDS || at - last < MIN_GAP) return;
+      if (!HIT_TRANSITIONS.has(beats[i]?.transition)) return;
+      cues.push({ at, sound: kit.cut, role: "cut" });
+      cutSounds += 1;
       last = at;
     });
   }
