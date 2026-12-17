@@ -99,6 +99,21 @@ any script runs.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
   words) for the templates. Type 13 uses the owner's own audio as the voice.
+- **Word locks (Video styles E13, `src/word-locks.js`):** every beat gets
+  `locks` (its on-screen and kicker words matched to when they are heard:
+  `{ text, w, at, end, kind: number|accent|word, from }`, video seconds),
+  `stress` (the one word a punch-in may land on: a number, else the `*accent*`
+  word, else the longest) and `said` (first and last spoken word).
+  `audio.pauses` lists speech gaps of 0.35 s or more (natural cut points).
+  Only words both shown and heard become locks.
+- **Beat times (Video styles E3, `src/music-beats.js`):** the chosen track is
+  measured with `hyperframes audio --only beats,downbeats,bpm,sections,envelope
+  --quality fast` (signal only: no Chrome, nothing uploaded, ~4 s) into
+  `audio.music` = `{ bpm, beats, downbeats, meter, sections, bars: [{ start,
+  end, energy 0–1 }] }`, cut to the video; null for a track with no steady beat
+  or when the tool fails. `data.music.snap: true` moves a scene cut later onto
+  a downbeat (else a beat) within 0.3 s, never earlier and never on footage or
+  the owner's own sound; off by default, so timing is unchanged.
 
 Locally: `pip install kokoro-onnx soundfile faster-whisper`, then
 `HYPERFRAMES_PYTHON=python3 node src/cli.js --spec test/fixtures/narrated-spec.json --media <folder with v0.mp4…> --out out/narrated`

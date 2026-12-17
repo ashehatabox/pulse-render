@@ -25,6 +25,7 @@ import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
 import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 import { lockWords, speechPauses } from "./word-locks.js";
+import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -451,7 +452,26 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
   }
 
-  const timed = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
+  const mood = data.music?.mood ?? "none";
+  let music = null;
+  let track = null;
+  if (mood !== "none" && (data.music?.volume ?? 0.45) > 0) {
+    track = pickTrack(mood, full.renderId || full.text?.title || "");
+    if (track) {
+      const file = join(dir, `music-${track.id}.mp3`);
+      if (deps.musicFile) await runImpl("cp", [deps.musicFile, file], { quiet: true });
+      else await download(track.url, file, fetchImpl);
+      music = { file, volume: Number(data.music?.volume ?? 0.45), id: track.id };
+    }
+  }
+
+  // E3: the music's beats, downbeats, sections and bar energy (null for a track with no steady beat).
+  const beatTimes = music ? await (deps.beats ?? measureBeats)(music.file, Infinity, runImpl) : null;
+  const planned = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
+  // Cuts move later onto a beat only when the spec asks, and never on the owner's own sound or footage.
+  const snap = beatTimes && data.music?.snap === true && !own && !footage.length;
+  const timed = snap ? { beats: snapCuts(planned.beats, beatTimes), total: 0 } : planned;
+  if (snap) timed.total = Math.max(planned.total, fix(timed.beats.at(-1).start + timed.beats.at(-1).seconds));
   const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
   // A line starts a beat after a short lead-in, so the cut lands first. Footage sound stays on its picture.
   for (const v of voices) v.at = own ? v.at : footage.length ? fix(timed.beats[v.beat].start) : fix(timed.beats[v.beat].start + 0.15);
@@ -466,19 +486,6 @@ export async function prepareAudio(full, workDir, deps = {}) {
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
   }
 
-  const mood = data.music?.mood ?? "none";
-  let music = null;
-  let track = null;
-  if (mood !== "none" && (data.music?.volume ?? 0.45) > 0) {
-    track = pickTrack(mood, full.renderId || full.text?.title || "");
-    if (track) {
-      const file = join(dir, `music-${track.id}.mp3`);
-      if (deps.musicFile) await runImpl("cp", [deps.musicFile, file], { quiet: true });
-      else await download(track.url, file, fetchImpl);
-      music = { file, volume: Number(data.music?.volume ?? 0.45), id: track.id };
-    }
-  }
-
   const spec = {
     ...full,
     durationSeconds: fix(duration),
@@ -487,6 +494,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
     audio: {
       words: allWords,
       pauses: speechPauses(allWords),
+      music: beatTimes ? cutTo(beatTimes, duration) : null,
       groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null }),
       track: track ? { id: track.id, title: track.title, mood } : null,
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
