@@ -7,6 +7,7 @@
     <script src="spec.js"></script>
     <script src="lib/gpu-ground.js"></script>
     <script src="lib/shot-layer.js"></script>
+    <script src="lib/treatment.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -3041,6 +3042,16 @@
       // E5 + E11 render side: the shot bible (one per video) and beat.shot (one per picture beat) turn into a lens crop,
       // a depth blur, a named camera move with its reason, one light side, haze, cadence, weight and realism (lib/shot-layer.js).
       const BIBLE = window.PulseShot ? window.PulseShot.bible(data.shotBible) : null;
+      // E17 picture treatment: data.treatment = { kind: "gradient-map" | "dither-1bit" | "riso-2ink", … } (set by the
+      // worker from data.look) re-draws every photo and clip in one print or sensor grammar (lib/treatment.js). One static
+      // SVG filter per video on a wrapper round each picture, so camera moves, dissolves and recipes work inside it.
+      const TREAT = data.treatment && window.PulseTreat ? window.PulseTreat.apply(document, data.treatment, S.brand, S.width) : null;
+      if (TREAT && TREAT.treatment) TREAT.wrappers.forEach((w) => {
+        // a wrapper is drawn (and its filter run) only while its picture is on screen
+        tl.set(w.el, { visibility: "hidden" }, 0);
+        tl.set(w.el, { visibility: "visible" }, Math.max(0, w.start));
+        tl.set(w.el, { visibility: "hidden" }, Math.max(w.start + 0.01, w.end));
+      });
 
       // Drift moves, taking turns so no two shots in a row move the same way.
       const DRIFTS = [
@@ -15341,7 +15352,9 @@
         tl.to("#shade", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
       });
       // Bright photos (measured before the render) get the deeper band while their line is up.
-      spans(B.flatMap((b, i) => (b.bright && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      // A picture treatment re-draws photos on the brand's light paper or ramp after they were measured: every line gets it.
+      const TREATED = !!(TREAT && TREAT.treatment);
+      spans(B.flatMap((b, i) => ((b.bright || TREATED) && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));

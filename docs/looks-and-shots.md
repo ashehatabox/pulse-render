@@ -47,3 +47,19 @@ the left + haze + 24 fps + heavy + realism 2, vs clean digital + blinds from the
 pictures, each move visible and matching its reason. Look test on an unrelated demo brand (bike workshop, Pexels
 photos, 1:1): glowfield ground, vignette, minimal style, transition whitelist, a recipe outside the whitelist turned
 into a drift. Render cost locally (2 CPUs, draft): 6.3–9.5 s per output second (the plain Director ≈ 6.4).
+
+## Picture treatments (E17 batch 1)
+
+`data.treatment` (or a Look's `treatment`) re-draws every photo and clip of a video in one print or sensor grammar.
+One per video (continuity lock), built by `templates/director/lib/treatment.js` as one static SVG filter on a wrapper
+round each picture (the wrapper keeps the picture's track z-index and is shown only while its picture is on screen).
+
+| kind | options | what it does |
+|---|---|---|
+| `gradient-map` | `palette: "brand"` (default) \| `"iron"`, `amount` | brightness through a ramp: the brand's dark colour → accent → (light colour, 20% toward the accent), or the iron heat-camera ramp |
+| `dither-1bit` | `cell` 2–6 (px per dot at 1080 wide, default 3), `amount` | one-bit ordered (8 × 8 Bayer) dither in the brand's dark and light colours |
+| `riso-2ink` | `grain` 0–1 (default 0.5), `amount` | two spot inks over paper (the brand's light colour): accent plate for mid-tones, dark plate for deep shadows, each posterised and out of register (fixed for the video), static ink pinholes |
+
+Brightness goes through a contrast curve first, so pale kitchen-counter photos still carry a picture. The constants
+(iron stops, Bayer matrix, riso plate offsets) are ported from Lemo-Opuscar's MIT demo code (see `vendor/NOTICE`);
+the map of all 99 Lemo-Opuscar styles onto Looks is in `docs/lemo-opuscar-map.md`.
