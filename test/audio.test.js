@@ -99,7 +99,7 @@ test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix
     renderId: "r-audio",
     data: {
       beats: [
-        { start: 0, seconds: 2, visual: "stock", voiceover: "Bread sells out by ten." },
+        { start: 0, seconds: 2, visual: "stock", onScreen: "Sold out by *ten*", voiceover: "Bread sells out by ten." },
         { start: 2, seconds: 3, visual: "stock", voiceover: "Here is why mornings matter for a small bakery like yours." },
         { start: 5, seconds: 3, visual: "end", voiceover: "" },
       ],
@@ -125,6 +125,12 @@ test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix
   assert.equal(r.spec.audio.words[0].w, "Bread");
   assert.equal(r.spec.audio.words[0].start, 0.15);
   assert.ok(r.spec.audio.groups.length >= 2);
+  // E13: the on-screen accent word is locked to when it is said; the end card has nothing said.
+  assert.deepEqual(r.spec.data.beats[0].locks.map((l) => [l.text, l.kind]), [["out", "word"], ["ten", "accent"]]);
+  assert.equal(r.spec.data.beats[0].stress.w, "ten.");
+  assert.ok(r.spec.data.beats[0].locks[1].at > r.spec.data.beats[0].locks[0].at && r.spec.data.beats[0].locks[1].at < 2);
+  assert.equal(r.spec.data.beats[2].said, null);
+  assert.ok(Array.isArray(r.spec.audio.pauses));
   assert.equal(r.spec.audio.track.mood, "warm");
   const out = execFileSync("ffmpeg", ["-hide_banner", "-i", r.mix, "-af", "ebur128=peak=true", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] }).toString();
   const probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=channels,sample_rate", "-of", "json", r.mix]).toString();

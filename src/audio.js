@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
 import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
+import { lockWords, speechPauses } from "./word-locks.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -481,9 +482,11 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const spec = {
     ...full,
     durationSeconds: fix(duration),
-    data: { ...data, beats: timed.beats },
+    // E13: each beat learns when its on-screen words are said (locks, stress, said).
+    data: { ...data, beats: lockWords(timed.beats, allWords, data.language) },
     audio: {
       words: allWords,
+      pauses: speechPauses(allWords),
       groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null }),
       track: track ? { id: track.id, title: track.title, mood } : null,
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
