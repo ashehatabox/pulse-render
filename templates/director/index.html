@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=__WIDTH__, height=__HEIGHT__" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script src="spec.js"></script>
+    <script src="lib/gpu-ground.js"></script>
+    <script src="lib/shot-layer.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -3022,6 +3024,23 @@
       const lenOf = (node, fallback) => (node ? Number(node.getAttribute("data-duration")) : fallback);
 
       tl.fromTo("#glow", { scale: 0.85, x: -40 }, { scale: 1.15, x: 40, duration: D, ease: "none" }, 0);
+      // E5 Look layer: data.ground = { shader: "glowfield", amount?, speed?, force? } (set by the worker from data.look)
+      // mounts a brand-tinted WebGL ground behind the pictures (lib/gpu-ground.js; it always keeps a CSS fallback).
+      // Drawn from the timeline time through a property setter, so a seek always draws the right frame.
+      if (data.ground && typeof data.ground === "object" && typeof data.ground.shader === "string" && window.PulseGround) {
+        const host = document.createElement("div");
+        host.id = "lookground";
+        Object.assign(host.style, { position: "absolute", inset: "0", zIndex: "0", pointerEvents: "none" });
+        el("glow").parentNode.insertBefore(host, el("glow"));
+        const gr = window.PulseGround.mount(host, { ground: S.brand.ground, accent: S.brand.accent, ink: S.brand.ink, width: S.width, height: S.height, shader: data.ground.shader, amount: Number.isFinite(data.ground.amount) ? data.ground.amount : undefined, speed: Number.isFinite(data.ground.speed) ? data.ground.speed : undefined, force: data.ground.force === "css" ? "css" : undefined });
+        host.setAttribute("data-mode", gr.mode);
+        const drv = { _t: 0 };
+        Object.defineProperty(drv, "t", { get() { return this._t; }, set(v) { this._t = v; gr.draw(v); } });
+        tl.to(drv, { t: D, duration: D, ease: "none" }, 0);
+      }
+      // E5 + E11 render side: the shot bible (one per video) and beat.shot (one per picture beat) turn into a lens crop,
+      // a depth blur, a named camera move with its reason, one light side, haze, cadence, weight and realism (lib/shot-layer.js).
+      const BIBLE = window.PulseShot ? window.PulseShot.bible(data.shotBible) : null;
 
       // Drift moves, taking turns so no two shots in a row move the same way.
       const DRIFTS = [
@@ -13131,7 +13150,11 @@
           if (pic && b.fit === "contain") pic.classList.add("whole");
           else shadeOn.push([t0, t1]);
           fadeIn(media, 18);
-          if (pic) {
+          const SHOT = BIBLE && pic && r === "drift" && b.shot && typeof b.shot === "object" && !subjIn && !portalIn && b.fit !== "contain" ? window.PulseShot.shot(b.shot) : null;
+          if (SHOT) {
+            const plainIn = !first && (!b.transition || b.transition === "dissolve");
+            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: BIBLE, sh: SHOT, plainIn, width: S.width });
+          } else if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
             drifts += 1;
             tl.fromTo(pic, m.from, { ...m.to, duration: mLen, ease: "none" }, mStart);

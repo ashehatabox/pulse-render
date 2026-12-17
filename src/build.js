@@ -4,6 +4,7 @@ import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
 import { directorDepth } from "./depth.js";
+import { applyLook } from "./looks.js";
 import { checkCustomBeats } from "./custom-motion.js";
 import { probe } from "./render.js";
 import { fileURLToPath } from "node:url";
@@ -212,6 +213,8 @@ export function vendorLayers(spec, names = vendorNames()) {
  * written, e.g. stretch beats to fit the voiceover; it returns { spec, mix }.
  */
 export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch, opts = {}) {
+  // E5: a Look (data.look) becomes plain spec fields (style, ground, layers, shot bible, transitions) first.
+  spec = applyLook(spec);
   const src = join(TEMPLATES_DIR, spec.template);
   if (!existsSync(join(src, "index.html"))) throw new Error(`There's no template called "${spec.template}".`);
   await cp(src, workDir, { recursive: true });
