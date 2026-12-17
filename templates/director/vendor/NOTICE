@@ -1,0 +1,9 @@
+Third-party code in this folder.
+Each <name>/ folder is adapted from the HyperFrames registry (https://github.com/heygen-com/hyperframes),
+Copyright HeyGen, licensed under the Apache License 2.0 (see LICENSE-hyperframes).
+Changes made by Pulse: fixed colours and fonts turned into CSS variables, GSAP pinned to the Director's build,
+the block's root element renamed, snippets wrapped as mountable layers. Source and commit per item below.
+
+- grain-field: https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/grain-field
+- vignette: https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/vignette
+- grain-overlay: https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/grain-overlay

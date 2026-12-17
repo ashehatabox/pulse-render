@@ -1,0 +1,49 @@
+# Looks and shots (Video styles plan E5 + the render side of E11)
+
+Every video = **Look** (visual and editing grammar) × **Format** (story structure) × **Content** (the brand's own
+material). Looks are named only by their visual grammar, never by an industry or subject.
+
+## The Look layer (`data.look`)
+
+`src/looks.js` expands `data.look` (a registered id from `LOOKS`, or an inline object) into plain spec fields before
+the template is filled (`buildProject` → `applyLook`). Fields:
+
+| Field | Becomes | Notes |
+|---|---|---|
+| `style` | `data.style` | only when the spec sets none |
+| `ground` | `data.ground = { shader }` (WebGL, `lib/gpu-ground.js`, CSS fallback) or a vendor layer placed `under` | `"glowfield"` or an E1 vendor name, or `{ shader \| vendor, amount, speed, vars }` |
+| `layers` | appended to `data.layers` | E1 vendor layers (vignette, grain-overlay, …) |
+| `stock`, `cadence`, `air`, `realism` | `data.shotBible.*` | the Look's camera grammar; light, weather and weight stay the brain's |
+| `captionSkin` | `data.captionSkin` | read by E4 |
+| `transitions` | each picture beat's transition (2–3 allowed, `"dissolve"` = plain) | others replaced in turn |
+| `recipes` | beats with recipes outside the list become `drift` | drift/statement/footage/hero/end always allowed |
+| `pacing` | `data.lookPacing`; `lookProblems(spec)` lists beats outside it | never retimes beats |
+| `typePair` | brand fonts only when the brand has none | the brand's fonts always win |
+
+No Looks are registered yet: Looks 1–4 land in `LOOKS` and the catalog (kind `look`) as they pass their showcases.
+
+## The shot layer (`data.shotBible`, `beat.shot`)
+
+Contract from pulse `shot-bible.ts`: `data.shotBible = { stock, light: { setup, side }, air, weather, cadence, realism,
+weight }`, `beat.shot = { size, lens, move, why, cues }`. `templates/director/lib/shot-layer.js` (`PulseShot`) reads
+them on **drift** beats with a photo (other recipes keep their own motion; a beat without `shot` keeps the old drift):
+
+- **lens** → crop round the focus point (24 ≈ the whole photo … 200 ≈ 2× crop); from 85 mm a softened copy of the photo
+  with a radial mask keeps the focus point sharp (depth blur grows with the lens). A size alone picks its lens.
+- **move** → one of the 22 named moves, sized by the lens (long lenses travel less) and always kept inside the photo
+  (tested at every lens and focus point): hold, push-in, pull-back, dolly-zoom, pans, tilts, pedestal-up, arc, orbit,
+  crane, rack-focus (whole frame soft, focus pulls onto the subject), macro-detail, speed-ramp (with motion blur),
+  scale-reveal, spotlight (the rest darkens), follow, handheld; overhead/drone/pov push in (only used on material shot that way).
+  `why` is written on the wrapper as `data-why`.
+- **stock** → one grade (CSS filter) for the whole video; **light** → one fixed light/shade layer for the whole video
+  (side + setup: window, practical, split, low-key, rim/backlit, blinds gobo, golden hour, moonlight, sodium,
+  fluorescent, gels, flash, overcast, studio) that never moves with the camera — the continuity lock;
+  **air** 1–3 → haze from the lit side, kept off the focus point.
+- **cadence** 24/12 → the move advances in 1/24 or 1/12 s steps (30 = smooth); **weight** heavy → a damped landing bump,
+  light → a slow float; **realism** 1–2 → handheld drift and an off-centre frame.
+
+Test (run 77, Enchanted Loaf photos, 9:16): the same five beats with two shot bibles (tungsten + practical light from
+the left + haze + 24 fps + heavy + realism 2, vs clean digital + blinds from the right + 30 fps) — clearly different
+pictures, each move visible and matching its reason. Look test on an unrelated demo brand (bike workshop, Pexels
+photos, 1:1): glowfield ground, vignette, minimal style, transition whitelist, a recipe outside the whitelist turned
+into a drift. Render cost locally (2 CPUs, draft): 6.3–9.5 s per output second (the plain Director ≈ 6.4).

@@ -38,6 +38,8 @@ test("motion catalog: retired items are left out of picking", () => {
 });
 
 test("director template knows every added item's switch", () => {
+  assert.match(director, /data\.ground && typeof data\.ground === "object"/);
+  assert.match(director, /<!--__VENDOR_LAYERS__-->/);
   assert.match(director, /data\.pattern === "pov-montage"/);
   assert.match(director, /b\.recipe === "polaroid"/);
   assert.match(director, /b\.transition === "zoom"/);

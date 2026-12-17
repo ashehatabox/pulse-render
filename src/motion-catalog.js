@@ -4,7 +4,7 @@
 // motion-library autopilot adds 5 checked items per run (no repeats).
 //
 // Each entry:
-//   id, name, kind (shot | transition | text | overlay | style | template)
+//   id, name, kind (shot | transition | text | overlay | style | template | look | ground | scene3d | caption | chart | map | lottie)
 //   tags: { energy: calm|lively|punchy, mood: [...], bestFor: [...] }
 //   use: how a plan asks for it in the spec (beat or data fields)
 //   safe: settings that keep it readable and on brand
@@ -25,6 +25,7 @@ const base = (id, name, kind, energy, mood, bestFor, use, extra = {}) => ({
   scores: extra.scores ?? null,
   added: extra.added ?? "2026-11-28",
   ...(extra.retired ? { retired: true, retiredWhy: extra.retiredWhy } : {}),
+  ...(extra.engine ? { engine: extra.engine, renderCost: extra.renderCost ?? null } : {}),
 });
 
 // Seeded from what the Director already had before the autopilot (pulse-render #19–#26).
@@ -2635,11 +2636,41 @@ const ADDED = [
     scores: { polish: 8, readability: 9, brand: 9, originality: 8 },
     added: "2026-12-08",
   }),
+  // Video styles run 3 — 2026-12-17 (E5 Look layer): the first Look parts, registered under the new kinds.
+  base("ground.glowfield", "Glowfield (WebGL ground)", "ground", "calm", ["cinematic", "minimal", "editorial"], ["text", "product"], { look: { ground: "glowfield" } }, {
+    safe: "Set through a Look: data.look.ground = \"glowfield\" (the worker writes data.ground = { shader: \"glowfield\", amount?, speed? }). Soft accent pools drifting on the brand ground behind the pictures; it shows on text cards, the end card and any beat without a photo. Brand colours only (ground, accent, ink). WebGL drawn from the timeline time (deterministic); without WebGL, or with force: \"css\", the CSS fallback (brand ground + a radial accent glow on a slow drift) shows instead. Avoid full-screen dark linear gradients over it (H.264 banding). Keep amount \u2264 0.6 when an accent-coloured word sits over it (run 77: the accent emphasis on a statement card lost contrast over a full-strength pool).",
+    source: "Our own GLSL (templates/director/lib/gpu-ground.js, E2 run 75). The registry's shader backgrounds are WebGPU-only (off), used as visual references only.",
+    differsFrom: "overlay.glow \u2014 glow is one static radial accent glow that scales slowly; glowfield is a whole moving ground (several soft pools and a faint sheen) drawn by a shader behind every picture, with the CSS glow as its fallback",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+    added: "2026-12-17",
+    engine: "webgl",
+    renderCost: "runner 3.78 s per output second (1.03\u00d7 the CSS ground, E2); local 2-CPU 6.4",
+  }),
+  base("ground.grain-field", "Grain field (vendor ground)", "ground", "calm", ["editorial", "minimal", "playful"], ["text", "product"], { look: { ground: "grain-field" } }, {
+    safe: "Set through a Look: data.look.ground = \"grain-field\" (the worker adds a vendor layer placed under the pictures; vars.density fine | coarse). Brand-accent dots drifting over the brand ground; shows on text cards and beats without a photo.",
+    source: "HyperFrames registry component grain-field (Apache-2.0, https://github.com/heygen-com/hyperframes, imported by scripts/import-registry.js in run 76; NOTICE in templates/director/vendor).",
+    differsFrom: "overlay.grain \u2014 grain is a stepped film-grain texture over the pictures; grain-field is a ground of coarse accent dots behind them",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+    added: "2026-12-17",
+    engine: "css",
+    renderCost: "\u2248 10 s per output second locally with three vendor layers (run 76 test)",
+  }),
+  base("overlay.vignette", "Vignette (vendor layer)", "overlay", "calm", ["cinematic", "editorial"], ["place", "people", "product"], { look: { layers: [{ vendor: "vignette", place: "top" }] } }, {
+    safe: "A Look part: data.look.layers = [{ vendor: \"vignette\", place: \"top\", opacity: 0.6\u20131 }] (or data.layers). A radial darkening of the frame's edges over everything; keeps the middle, the headline and the captions readable. One per video; skip it when the Look's light already darkens the edges (shot bible light side front with a low-key setup).",
+    source: "HyperFrames registry component vignette (Apache-2.0, https://github.com/heygen-com/hyperframes, imported run 76; NOTICE in templates/director/vendor).",
+    differsFrom: "overlay.shade \u2014 shade darkens the top and bottom bands behind words; vignette darkens all four edges evenly round the middle, as a lens does",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8 },
+    added: "2026-12-17",
+    engine: "css",
+    renderCost: "under 1 s per output second (one static gradient)",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];
 
-export const KINDS = ["shot", "transition", "text", "overlay", "style", "template"];
+// Video styles plan (2026-12-16): whole-video Looks and their parts. Looks are named by visual grammar, never by industry.
+// New-kind entries also carry `engine` (gsap | webgl | three | lottie | css) and `renderCost` (seconds per output second).
+export const KINDS = ["shot", "transition", "text", "overlay", "style", "template", "look", "ground", "scene3d", "caption", "chart", "map", "lottie"];
 
 /** Items the Director may still use (audits retire weak or look-alike items). */
 export const activeMotion = () => MOTION.filter((m) => !m.retired);
