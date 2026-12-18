@@ -92,6 +92,8 @@
   /** Builds the pattern on the main timeline. ctx = { tl, gsap, S, B, el, endIdx, endAt, data }. */
   function build(ctx) {
     var data = ctx.data, S = ctx.S, B = ctx.B, el = ctx.el, tl = ctx.tl, gsap = ctx.gsap;
+    // the Look's picture world (stock grade + treatment) reaches the pattern's own copies of the photos
+    var paint = typeof ctx.paint === "function" ? ctx.paint : function () {};
     if (data.pattern !== "list-panel") return null;
     var P = plan(B, ctx.endIdx, ctx.endAt, data.listPanel, function (i) { var m = el("bi" + i); return !!(m && m.tagName === "IMG"); });
     if (!P) return null;
@@ -117,6 +119,7 @@
       var d = document.createElement("div");
       Object.assign(d.style, { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", backgroundImage: 'url("' + m.getAttribute("src") + '")', backgroundSize: "cover", backgroundRepeat: "no-repeat", backgroundPosition: (fxk * 100).toFixed(1) + "% " + (fyk * 100).toFixed(1) + "%", zIndex: k + 1 });
       pan.appendChild(d);
+      paint(d);
       gsap.set(d, { transformOrigin: (fxk * 100).toFixed(1) + "% " + (fyk * 100).toFixed(1) + "%" });
       return d;
     });
@@ -273,6 +276,7 @@
         var fxk = Number.isFinite(B[q.i].focusX) ? B[q.i].focusX : 0.5, fyk = Number.isFinite(B[q.i].focusY) ? B[q.i].focusY : 0.5;
         var tile = document.createElement("div");
         Object.assign(tile.style, { position: "absolute", left: px(c.x), top: px(c.y), width: px(c.w), height: px(c.h), borderRadius: px(2 * u), overflow: "hidden", backgroundImage: 'url("' + m.getAttribute("src") + '")', backgroundSize: "cover", backgroundPosition: (fxk * 100).toFixed(1) + "% " + (fyk * 100).toFixed(1) + "%", boxShadow: "0 " + px(1 * u) + " " + px(3.4 * u) + " rgba(0, 0, 0, 0.45)", zIndex: 30 });
+        paint(tile);
         var lab = document.createElement("div");
         lab.textContent = (P.numbers ? (k + 1) + "  " : "") + q.item;
         var lf = (g.wide ? (n > 4 ? 2.9 : 3.4) : 3.4) * u;

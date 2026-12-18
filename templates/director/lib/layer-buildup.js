@@ -129,6 +129,8 @@
   /** Builds the pattern on the main timeline. ctx = { tl, gsap, S, B, el, endIdx, endAt, data }. */
   function build(ctx) {
     var data = ctx.data, S = ctx.S, B = ctx.B, el = ctx.el, tl = ctx.tl, gsap = ctx.gsap;
+    // the Look's picture world (stock grade + treatment) on the pattern's own photo stacks (the img's filter is tweened by the grade step, so it goes on the stack root)
+    var paint = typeof ctx.paint === "function" ? ctx.paint : function () {};
     if (data.pattern !== "layer-buildup") return null;
     var P = plan(B, ctx.endIdx, ctx.endAt);
     if (!P) return null;
@@ -147,6 +149,7 @@
     Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", background: gr });
     el("fx").appendChild(host);
     var main = stack(document, gsap, o);
+    paint(main.root);
     host.appendChild(main.root);
     // A soft top shade so the beat's own headline reads over a bright photo (static, under the pattern's own words).
     var topShade = document.createElement("div");
@@ -175,6 +178,7 @@
     // The hook: raw | finished across a hard divider, then the divider slides away and the build starts.
     if (P.hook >= 0) {
       var fin = stack(document, gsap, o);
+      paint(fin.root);
       P.steps.forEach(function (s) { setOn(gsap, fin, s.layer); });
       host.appendChild(fin.root);
       if (P.steps.some(function (s) { return s.layer === "grain"; })) jitter(fin, 0, B[P.steps[0].i].start);

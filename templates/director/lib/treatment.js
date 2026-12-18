@@ -163,7 +163,8 @@
    * Returns { treatment, wrappers } ({ treatment: null } when there is none). The Director shows each wrapper only
    * while its picture is on (data-start … + data-duration), so hidden pictures cost no filter work.
    */
-  function apply(doc, raw, brand, width) {
+  function apply(doc, raw, brand, width, opts) {
+    opts = opts || {};
     var t = norm(raw);
     if (!t || !doc) return { treatment: null, wrappers: [] };
     var id = "pulse-treat-" + t.kind;
@@ -172,12 +173,15 @@
     holder.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
     holder.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>' + filter(id, t, brand, width) + "</defs></svg>";
     doc.body.appendChild(holder);
+    var extra = typeof opts.extra === "string" && opts.extra ? " " + opts.extra : "";
+    // a whole-frame pattern (list-panel, layer-buildup) paints its own copies of the photos: filter only, no wrappers
+    if (opts.wrap === false) { doc.documentElement.setAttribute("data-treatment", t.kind); return { treatment: t, wrappers: [], filter: "url(#" + id + ")" + extra }; }
     var pics = doc.querySelectorAll(".pic, .vid"), wrappers = [];
     for (var i = 0; i < pics.length; i++) {
       var p = pics[i], w = doc.createElement("div");
       w.className = "layer treat";
       var z = Math.max(Number(p.getAttribute("data-track-index")) || 0, parseInt(p.style.zIndex, 10) || 0);
-      w.style.cssText = "position:absolute;inset:0;filter:url(#" + id + ");" + (z ? "z-index:" + z + ";" : "");
+      w.style.cssText = "position:absolute;inset:0;filter:url(#" + id + ")" + extra + ";" + (z ? "z-index:" + z + ";" : "");
       p.parentNode.insertBefore(w, p);
       w.appendChild(p);
       if (t.kind === "riso-2ink" && t.grain > 0) {
@@ -185,7 +189,7 @@
         var o = doc.createElement("div");
         o.className = "layer treat-outer";
         o.style.cssText = w.style.cssText.replace(/filter:[^;]*;/, "");
-        w.style.cssText = "position:absolute;inset:0;filter:url(#" + id + ");";
+        w.style.cssText = "position:absolute;inset:0;filter:url(#" + id + ")" + extra + ";";
         w.parentNode.insertBefore(o, w);
         o.appendChild(w);
         var gr = doc.createElement("div"), n = Math.round(128 * (width || 1080) / 1080);
@@ -197,7 +201,7 @@
       wrappers.push({ el: w, start: Number(p.getAttribute("data-start")) || 0, end: (Number(p.getAttribute("data-start")) || 0) + (Number(p.getAttribute("data-duration")) || 0) });
     }
     doc.documentElement.setAttribute("data-treatment", t.kind);
-    return { treatment: t, wrappers: wrappers };
+    return { treatment: t, wrappers: wrappers, filter: "url(#" + id + ")" + extra };
   }
 
   G.PulseTreat = { KINDS: KINDS, IRON: IRON, BAYER: BAYER, norm: norm, inks: inks, stops: stops, table: table, filter: filter, bayerTile: bayerTile, noiseTile: noiseTile, apply: apply };

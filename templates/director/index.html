@@ -3050,13 +3050,68 @@
       // E17 picture treatment: data.treatment = { kind: "gradient-map" | "dither-1bit" | "riso-2ink", … } (set by the
       // worker from data.look) re-draws every photo and clip in one print or sensor grammar (lib/treatment.js). One static
       // SVG filter per video on a wrapper round each picture, so camera moves, dissolves and recipes work inside it.
-      const TREAT = data.treatment && window.PulseTreat ? window.PulseTreat.apply(document, data.treatment, S.brand, S.width) : null;
+      // The Look's stock grade reaches every picture (not only drift beats with a beat.shot): one CSS filter on the
+      // treatment wrapper, or on a grade wrapper of its own; the shot layer then skips its own grade (ctx.graded).
+      // Whole-frame patterns (list-panel, layer-buildup) draw their own copies of the photos: they get PAINT instead.
+      const LOOK_GRADE = BIBLE && window.PulseShot.gradeCss ? window.PulseShot.gradeCss(BIBLE.stock) : "";
+      const COVERED = data.pattern === "list-panel" || data.pattern === "layer-buildup";
+      const TREAT = data.treatment && window.PulseTreat ? window.PulseTreat.apply(document, data.treatment, S.brand, S.width, { extra: LOOK_GRADE, wrap: !COVERED }) : null;
+      const PAINT_FILTER = TREAT && TREAT.treatment ? TREAT.filter : LOOK_GRADE;
+      const PAINT = (node) => { if (node && PAINT_FILTER) node.style.filter = PAINT_FILTER + (node.style.filter && node.style.filter !== "none" ? " " + node.style.filter : ""); };
+      let GRADED = !!(TREAT && TREAT.treatment && LOOK_GRADE && !COVERED);
+      if (LOOK_GRADE && !(TREAT && TREAT.treatment) && !COVERED) {
+        document.querySelectorAll(".pic, .vid").forEach((p) => {
+          const w = document.createElement("div");
+          w.className = "layer lookgrade";
+          const z = Math.max(Number(p.getAttribute("data-track-index")) || 0, parseInt(p.style.zIndex, 10) || 0);
+          w.style.cssText = "position:absolute;inset:0;filter:" + LOOK_GRADE + ";" + (z ? "z-index:" + z + ";" : "");
+          p.parentNode.insertBefore(w, p);
+          w.appendChild(p);
+          const ps = Number(p.getAttribute("data-start")) || 0, pe = ps + (Number(p.getAttribute("data-duration")) || 0);
+          tl.set(w, { visibility: "hidden" }, 0);
+          tl.set(w, { visibility: "visible" }, Math.max(0, ps));
+          tl.set(w, { visibility: "hidden" }, Math.max(ps + 0.01, pe));
+        });
+        GRADED = true;
+      }
       if (TREAT && TREAT.treatment) TREAT.wrappers.forEach((w) => {
         // a wrapper is drawn (and its filter run) only while its picture is on screen
         tl.set(w.el, { visibility: "hidden" }, 0);
         tl.set(w.el, { visibility: "visible" }, Math.max(0, w.start));
         tl.set(w.el, { visibility: "hidden" }, Math.max(w.start + 0.01, w.end));
       });
+
+      // Look part "film" (data.film = { grain, flicker, weave }, set by Looks such as analog-film): a static tiled grain
+      // texture whose offset jumps to a seeded new place 12 times a second (overlay blend over everything, words too, as on
+      // a print), a faint exposure flicker stepped at 12 fps, and a gate weave (the graded picture wrappers drift ±px at 12 fps).
+      if (data.film && typeof data.film === "object") {
+        const FG = Math.max(0, Math.min(1, Number(data.film.grain) || 0)), FF = Math.max(0, Math.min(1, Number(data.film.flicker) || 0)), FW = Math.max(0, Math.min(1, Number(data.film.weave) || 0));
+        const U = Math.min(S.width, S.height) / 100;
+        let seed = 9173;
+        const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+        const steps = Math.ceil(D * 12);
+        if (FG > 0) {
+          const n = Math.round(160 * S.width / 1080);
+          const tile = "url(\"data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + n + '" height="' + n + '"><filter id="g" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="' + (0.95 * 1080 / S.width).toFixed(3) + '" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="3.4" intercept="-1.2"/><feFuncG type="linear" slope="3.4" intercept="-1.2"/><feFuncB type="linear" slope="3.4" intercept="-1.2"/></feComponentTransfer></filter><rect width="' + n + '" height="' + n + '" filter="url(#g)"/></svg>') + "\")";
+          const gr = document.createElement("div");
+          gr.className = "filmgrain";
+          gr.style.cssText = "position:absolute;left:-" + n + "px;top:-" + n + "px;width:" + (S.width + 2 * n) + "px;height:" + (S.height + 2 * n) + "px;pointer-events:none;z-index:8;mix-blend-mode:overlay;opacity:" + (0.25 + 0.6 * FG).toFixed(2) + ";background-image:" + tile + ";background-size:" + n + "px " + n + "px";
+          box.appendChild(gr);
+          for (let k = 0; k < steps; k++) tl.set(gr, { x: Math.round(rnd() * n), y: Math.round(rnd() * n) }, k / 12);
+        }
+        if (FF > 0) {
+          const fl = document.createElement("div");
+          fl.className = "filmflicker";
+          fl.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:8;background:#000;opacity:0";
+          box.appendChild(fl);
+          for (let k = 0; k < steps; k++) tl.set(fl, { opacity: +(rnd() * FF * 2).toFixed(3) }, k / 12);
+        }
+        const weave = FW > 0 ? Array.from(document.querySelectorAll(".lookgrade, .treat-outer, .treat:not(.treat-outer .treat)")) : [];
+        if (weave.length) {
+          const amp = FW * 0.14 * U;
+          for (let k = 0; k < steps; k++) tl.set(weave, { x: +((rnd() - 0.5) * amp).toFixed(2), y: +((rnd() - 0.5) * amp * 1.6).toFixed(2) }, k / 12);
+        }
+      }
 
       // Drift moves, taking turns so no two shots in a row move the same way.
       const DRIFTS = [
@@ -13169,7 +13224,7 @@
           const SHOT = BIBLE && pic && r === "drift" && b.shot && typeof b.shot === "object" && !subjIn && !portalIn && b.fit !== "contain" ? window.PulseShot.shot(b.shot) : null;
           if (SHOT) {
             const plainIn = !first && (!b.transition || b.transition === "dissolve");
-            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: BIBLE, sh: SHOT, plainIn, width: S.width });
+            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: BIBLE, sh: SHOT, plainIn, width: S.width, graded: GRADED });
           } else if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
             drifts += 1;
@@ -28788,8 +28843,8 @@
       })();
       // template.list-panel (a growing numbered list beside a media panel, an end grid) and template.layer-buildup (one photo
       // built up from raw to finished, one layer per beat): both cover the pictures with their own layer in #fx (z 6).
-      if (LISTP && window.PulseListPanel) window.PulseListPanel.build({ tl, gsap, S, B, el, endIdx, endAt, data });
-      if (BUILDUP && window.PulseBuildup) window.PulseBuildup.build({ tl, gsap, S, B, el, endIdx, endAt, data });
+      if (LISTP && window.PulseListPanel) window.PulseListPanel.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
+      if (BUILDUP && window.PulseBuildup) window.PulseBuildup.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
       // template.wins: data.pattern = "wins" + b.win = "<one line>" (3–18 characters, the owner's own words: "First market
       // stall") on 2–5 photo beats, and a last photo beat WITHOUT a win (the "cake"). The New Year "accomplishment cake"
       // Reels (one little flag stuck into a cake per win of the year, each introduced with a line, ending on the wide shot

@@ -64,3 +64,38 @@ test("looks: only the director reads Looks", () => {
   s.data.look = { style: "bold" };
   assert.equal(applyLook(s), s);
 });
+
+test("looks: every Look id and its catalog entry (when it has one) are named by visual grammar, never an industry", async () => {
+  const { MOTION } = await import("../src/motion-catalog.js");
+  const INDUSTRY = /bak|food|cafe|restaurant|bike|cycl|fashion|real-estate|fitness|beauty|retail|shop/i;
+  assert.ok(LOOKS["kinetic-type"] && LOOKS["analog-film"]);
+  for (const id of Object.keys(LOOKS)) {
+    assert.ok(!INDUSTRY.test(id), id);
+    // a Look reaches Pulse's picker (E6) only through an active catalog entry, added once its showcase scores 8+
+    const entry = MOTION.find((m) => m.kind === "look" && m.use && m.use.look === id && !m.retired);
+    if (entry) assert.ok(!INDUSTRY.test(entry.id), entry.id);
+  }
+});
+
+test("looks: analog-film expands into a stock, a 24 fps camera, the vignette and the film layer", () => {
+  const s = base();
+  s.data.look = "analog-film";
+  const o = applyLook(s);
+  assert.equal(o.data.shotBible.stock, "tungsten-500");
+  assert.equal(o.data.shotBible.cadence, 24);
+  assert.equal(o.data.style, "cinematic");
+  assert.deepEqual(o.data.film, { grain: 0.5, flicker: 0.04, weave: 1 });
+  assert.ok(o.data.layers.some((l) => l.vendor === "vignette"));
+});
+
+test("looks: kinetic-type keeps cuts crisp (whip / zoom) and swaps recipes outside its whitelist for drift", () => {
+  const s = base();
+  s.data.look = "kinetic-type";
+  s.data.beats = [{ start: 0, seconds: 2, media: "a", recipe: "snap" }, { start: 2, seconds: 2, media: "b", recipe: "kaleido" }, { start: 4, seconds: 2, media: "c" }];
+  const o = applyLook(s);
+  assert.equal(o.data.style, "bold");
+  assert.equal(o.data.beats[0].recipe, "snap");
+  assert.equal(o.data.beats[1].recipe, "drift");
+  assert.ok(["whip", "zoom"].includes(o.data.beats[1].transition));
+  assert.equal(o.data.film, undefined);
+});

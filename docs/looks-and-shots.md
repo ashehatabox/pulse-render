@@ -20,7 +20,18 @@ the template is filled (`buildProject` → `applyLook`). Fields:
 | `pacing` | `data.lookPacing`; `lookProblems(spec)` lists beats outside it | never retimes beats |
 | `typePair` | brand fonts only when the brand has none | the brand's fonts always win |
 
-No Looks are registered yet: Looks 1–4 land in `LOOKS` and the catalog (kind `look`) as they pass their showcases.
+| `film` | `data.film = { grain, flicker, weave }` | the Director's film layer: tiled grain re-placed 12×/s (overlay blend, over words too), a 12 fps exposure flicker, a gate weave of the graded picture wrappers |
+
+**Looks in `LOOKS` (run 80, drafts — not in the catalog yet, so Pulse's picker can't choose them):**
+`kinetic-type` (style bold, clean digital, 30 fps, no haze or handheld, whip/zoom cuts, recipes wordmask/snap/behind/punch,
+beats 1.2–3 s) and `analog-film` (style cinematic, tungsten-500 stock, 24 fps, air 1, realism 2, vignette + film layer,
+dissolve/leak/burn, recipes rack/dolly/filmstrip, beats 2.4–5 s). A Look gets its catalog entry (kind `look`,
+`use: { look: id }`) only when its 20–30 s showcase scores 8+ in 9:16 and 1:1 on two unrelated brands and two Formats.
+
+**The Look reaches every picture (run 80):** the stock grade is now one CSS filter on a wrapper round every picture
+(`.lookgrade`, or added to the treatment wrapper), not only on drift beats with a `beat.shot`; the shot layer skips its
+own grade then (`ctx.graded`). Whole-frame patterns (list-panel, layer-buildup) draw their own copies of the photos:
+the Director builds the treatment filter without wrappers and hands the patterns `paint(node)` (treatment + grade).
 
 ## The shot layer (`data.shotBible`, `beat.shot`)
 
