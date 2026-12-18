@@ -99,6 +99,43 @@ any script runs.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
   words) for the templates. Type 13 uses the owner's own audio as the voice.
+- **Word locks (Video styles E13, `src/word-locks.js`):** every beat gets
+  `locks` (its on-screen and kicker words matched to when they are heard:
+  `{ text, w, at, end, kind: number|accent|word, from }`, video seconds),
+  `stress` (the one word a punch-in may land on: a number, else the `*accent*`
+  word, else the longest) and `said` (first and last spoken word).
+  `audio.pauses` lists speech gaps of 0.35 s or more (natural cut points).
+  Only words both shown and heard become locks.
+- **Beat times (Video styles E3, `src/music-beats.js`):** the chosen track is
+  measured with `hyperframes audio --only beats,downbeats,bpm,sections,envelope
+  --quality fast` (signal only: no Chrome, nothing uploaded, ~4 s) into
+  `audio.music` = `{ bpm, beats, downbeats, meter, sections, bars: [{ start,
+  end, energy 0–1 }] }`, cut to the video; null for a track with no steady beat
+  or when the tool fails. `data.music.snap: true` moves a scene cut later onto
+  a downbeat (else a beat) within 0.3 s, never earlier and never on footage or
+  the owner's own sound; off by default, so timing is unchanged.
+
+## Checks on the finished video (Video styles E7, `src/gates.js`)
+
+After the stills, the worker measures the MP4 and the built project and sends
+`checks` with the result (`result.json` locally, the callback for Pulse). They
+never fail a render; Pulse's review reads them.
+
+- **Gates** (`checks.gates[]` {id, pass, note, soft?}; `checks.pass` = every
+  hard gate): `decodes`; `first-frame` (frame 0 isn't one flat colour: the hook
+  shows something); `not-blank`; `length` (within 10% or 1 s of the retimed
+  plan); `sound` (when a voice or music was mixed); `no-freeze` (ffmpeg
+  `freezedetect`: nothing still for 2.5 s or more, or across a cut);
+  `seeded` (no `Math.random`, `Date.now`, `performance.now` or `new Date()` in
+  the project's scripts). Notes only (`soft`): `still-holds` (1.5–2.5 s still
+  inside a beat), `end-hold` (over 1.4 s), `last-beat` (over 25% of the video).
+- **Layout** (`checks.layout`): `hyperframes check --json` on the project at
+  the contact-sheet times: text outside the TikTok/Reels/Shorts safe areas on
+  9:16 (title-safe margins otherwise), overlaps, WCAG contrast, unread closing
+  lines, faces under text (`faces`). Counts by code and the first 8 findings
+  with their times; the template lint and info findings are left out. About
+  35 s on a 12 s video. `PULSE_NO_LAYOUT_CHECK=1` skips it, `PULSE_NO_CHECKS=1`
+  skips all checks.
 
 Locally: `pip install kokoro-onnx soundfile faster-whisper`, then
 `HYPERFRAMES_PYTHON=python3 node src/cli.js --spec test/fixtures/narrated-spec.json --media <folder with v0.mp4…> --out out/narrated`

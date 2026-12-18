@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir } from "node:fs/promises";
@@ -5,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
+import { readBeats } from "../src/music-beats.js";
 import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageSheet, footageVoices, jumpBeats, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
@@ -85,6 +87,8 @@ test("mixGraph: voices on their beats, music ducked, null when silent", () => {
   assert.match(g, /\[mix\]$/);
 });
 
+const RECORDED_BEATS = JSON.parse(readFileSync(new URL("./fixtures/music-beats-839.json", import.meta.url), "utf8"));
+
 test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
   const work = await mkdtemp(join(tmpdir(), "audio-test-"));
   await mkdir(join(work, "assets"), { recursive: true });
@@ -99,7 +103,7 @@ test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix
     renderId: "r-audio",
     data: {
       beats: [
-        { start: 0, seconds: 2, visual: "stock", voiceover: "Bread sells out by ten." },
+        { start: 0, seconds: 2, visual: "stock", onScreen: "Sold out by *ten*", voiceover: "Bread sells out by ten." },
         { start: 2, seconds: 3, visual: "stock", voiceover: "Here is why mornings matter for a small bakery like yours." },
         { start: 5, seconds: 3, visual: "end", voiceover: "" },
       ],
@@ -117,6 +121,7 @@ test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix
     },
     words: async () => [],
     musicFile,
+    beats: async () => readBeats(RECORDED_BEATS, Infinity),
   });
   assert.equal(spoken.length, 2);
   assert.equal(spoken[0][1], "af_heart");
@@ -125,6 +130,28 @@ test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix
   assert.equal(r.spec.audio.words[0].w, "Bread");
   assert.equal(r.spec.audio.words[0].start, 0.15);
   assert.ok(r.spec.audio.groups.length >= 2);
+  // E13: the on-screen accent word is locked to when it is said; the end card has nothing said.
+  assert.deepEqual(r.spec.data.beats[0].locks.map((l) => [l.text, l.kind]), [["out", "word"], ["ten", "accent"]]);
+  assert.equal(r.spec.data.beats[0].stress.w, "ten.");
+  assert.ok(r.spec.data.beats[0].locks[1].at > r.spec.data.beats[0].locks[0].at && r.spec.data.beats[0].locks[1].at < 2);
+  assert.equal(r.spec.data.beats[2].said, null);
+  assert.ok(Array.isArray(r.spec.audio.pauses));
+  // E3: the music's beats ride along, cut to the video; cuts stay where the voice put them unless the spec asks.
+  assert.equal(r.spec.audio.music.bpm, 124);
+  assert.ok(r.spec.audio.music.beats.every((t) => t < 9));
+  assert.equal(r.spec.audio.music.bars.at(-1).end, 9);
+  const work2 = await mkdtemp(join(tmpdir(), "audio-snap-"));
+  await mkdir(join(work2, "assets"), { recursive: true });
+  const snapped = await prepareAudio({ ...spec, data: { ...spec.data, music: { ...spec.data.music, snap: true } }, files: {} }, work2, {
+    tts: async (text, voice, speed, out) => tone(out, text.length > 30 ? 3.6 : 1.4, 330),
+    words: async () => [],
+    musicFile,
+    beats: async () => readBeats(RECORDED_BEATS, Infinity),
+  });
+  const sb = snapped.spec.data.beats;
+  assert.ok(sb.every((b, i) => b.seconds >= r.spec.data.beats[i].seconds), "snapping never shortens a beat");
+  assert.ok(sb.slice(1).some((b) => b.onBeat), "at least one cut lands on a beat");
+  assert.equal(snapped.spec.durationSeconds, Number((sb.at(-1).start + sb.at(-1).seconds).toFixed(3)));
   assert.equal(r.spec.audio.track.mood, "warm");
   const out = execFileSync("ffmpeg", ["-hide_banner", "-i", r.mix, "-af", "ebur128=peak=true", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] }).toString();
   const probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=channels,sample_rate", "-of", "json", r.mix]).toString();

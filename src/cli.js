@@ -19,7 +19,8 @@ import { parseArgs } from "node:util";
 import { prepareAudio, muxAudio, levelTrim, whisperHeard, heardLanguage } from "./audio.js";
 import { buildProject } from "./build.js";
 import { fetchManifest, report, upload } from "./pulse.js";
-import { loudness, probe, readBytes, renderProject, run, stills } from "./render.js";
+import { loudness, probe, readBytes, renderProject, run, sheetTimes, stills } from "./render.js";
+import { checkVideo } from "./gates.js";
 import { normalizeSpec, timingOf } from "./spec.js";
 import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
@@ -123,7 +124,18 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     console.log(`Loudness after the gain: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
   }
   await stills(video, poster, sheet, info.durationSeconds, full.data?.beats);
-  return { video, poster, sheet, info, sound: loud, spec: full };
+  // Video styles E7: measured checks on the finished video (never fail the render; Pulse's review reads them).
+  const checks = process.env.PULSE_NO_CHECKS === "1" ? null : await checkVideo({
+    videoFile: video,
+    workDir: work,
+    info,
+    beats: full.data?.beats,
+    planned: full.durationSeconds,
+    wantsSound: Boolean(full.audio?.mix),
+    sheetTimes: sheetTimes(info.durationSeconds, full.data?.beats),
+  }).catch((e) => ({ pass: null, error: String(e.message ?? e).slice(0, 300) }));
+  if (checks) console.log(`Checks: ${checks.pass === false ? "FAIL" : checks.pass ? "pass" : "not run"} — ${(checks.gates ?? []).filter((g) => !g.pass).map((g) => `${g.id}: ${g.note ?? ""}`).join(" | ") || "all gates pass"}${checks.layout ? `; layout ${checks.layout.errors ?? "?"} errors, ${checks.layout.warnings ?? "?"} warnings` : ""}`);
+  return { video, poster, sheet, info, sound: loud, spec: full, checks };
 }
 
 /**
@@ -170,9 +182,16 @@ async function local() {
     return;
   }
   const result = await makeVideo(spec, urls, out, fetchImpl);
-  await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound, timing: timingOf(result.spec, result.info.durationSeconds) }, null, 2));
+  await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound, timing: timingOf(result.spec, result.info.durationSeconds), checks: result.checks }, null, 2));
   await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
   console.log(JSON.stringify({ ok: true, out, ...result.info, loudness: result.sound }));
+}
+
+/** The checks as sent to Pulse: small (the callback body stays short), freezes left out (the gates name them). */
+function compactChecks(c) {
+  if (!c) return null;
+  const { freezes, ...rest } = c;
+  return rest;
 }
 
 async function fromPulse() {
@@ -199,7 +218,7 @@ async function fromPulse() {
     await upload(manifest.uploads.video, await readBytes(r.video), "video/mp4");
     if (manifest.uploads.poster) await upload(manifest.uploads.poster, await readBytes(r.poster), "image/jpeg");
     if (manifest.uploads.sheet) await upload(manifest.uploads.sheet, await readBytes(r.sheet), "image/jpeg");
-    await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, timing: timingOf(r.spec, r.info.durationSeconds), runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
+    await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, timing: timingOf(r.spec, r.info.durationSeconds), checks: compactChecks(r.checks), runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
     console.log("Done.");
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

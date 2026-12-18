@@ -1,0 +1,178 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, safeZoneFor, summarizeCheck } from "../src/gates.js";
+
+// ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
+const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
+[freezedetect @ 0x55] lavfi.freezedetect.freeze_duration: 2.3
+[freezedetect @ 0x55] lavfi.freezedetect.freeze_end: 7.4
+[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 9.6
+`;
+
+test("parseFreezes: closed and still-open freezes (an open one runs to the end)", () => {
+  assert.deepEqual(parseFreezes(FREEZE_LOG, 12), [
+    { start: 5.1, end: 7.4, seconds: 2.3 },
+    { start: 9.6, end: 12, seconds: 2.4 },
+  ]);
+  assert.deepEqual(parseFreezes("", 12), []);
+});
+
+test("parseLuma: one entry per printed frame", () => {
+  const log = `frame:0    pts:0       pts_time:0
+lavfi.signalstats.YMIN=16
+lavfi.signalstats.YAVG=80.2
+lavfi.signalstats.YMAX=235
+frame:0    pts:0       pts_time:0
+lavfi.signalstats.YMIN=40
+lavfi.signalstats.YAVG=40
+lavfi.signalstats.YMAX=41`;
+  const f = parseLuma(log);
+  assert.equal(f.length, 2);
+  assert.deepEqual(f[0], { t: 0, min: 16, max: 235, avg: 80.2 });
+});
+
+const INFO = { durationSeconds: 12, width: 1080, height: 1920, hasAudio: true };
+const BEATS = [{ start: 0, seconds: 3 }, { start: 3, seconds: 3 }, { start: 6, seconds: 3 }, { start: 9, seconds: 3 }];
+const LIVE = [0, 3, 6, 9, 11.8].map((t) => ({ t, min: 16, max: 230, avg: 90 }));
+const gate = (r, id) => r.gates.find((g) => g.id === id);
+
+test("judge: a healthy video passes every hard gate", () => {
+  const r = judge({ info: INFO, frames: LIVE, freezes: [{ start: 11, end: 12, seconds: 1 }], beats: BEATS, planned: 12, wantsSound: true });
+  assert.equal(r.pass, true);
+  assert.ok(r.gates.every((g) => g.pass), JSON.stringify(r.gates));
+});
+
+test("judge: a blank hook frame fails (the live sheet reviews' 'blank first frame')", () => {
+  const frames = [{ t: 0, min: 46, max: 50, avg: 48 }, ...LIVE.slice(1)];
+  const r = judge({ info: INFO, frames, beats: BEATS });
+  assert.equal(r.pass, false);
+  assert.equal(gate(r, "first-frame").pass, false);
+  assert.match(gate(r, "first-frame").note, /Frame 0/);
+});
+
+test("judge: a frozen stretch inside the video fails; the end hold is only a note", () => {
+  const freezes = parseFreezes(FREEZE_LOG, 12);
+  const r = judge({ info: INFO, frames: LIVE, freezes, beats: BEATS });
+  assert.equal(gate(r, "no-freeze").pass, false);
+  assert.deepEqual(gate(r, "no-freeze").at, [5.1]);
+  assert.equal(gate(r, "end-hold").pass, false);
+  assert.equal(gate(r, "end-hold").soft, true);
+  assert.ok(gate(r, "end-hold").seconds > END_HOLD_MAX);
+  // Only the hard gate decides the verdict.
+  assert.equal(judge({ info: INFO, frames: LIVE, freezes: [freezes[1]], beats: BEATS }).pass, true);
+});
+
+test("judge: a still reading hold inside one beat is a note; across a cut it fails", () => {
+  const hold = judge({ info: INFO, frames: LIVE, freezes: [{ start: 0.67, end: 2.33, seconds: 1.66 }], beats: BEATS });
+  assert.equal(hold.pass, true);
+  assert.equal(gate(hold, "still-holds").pass, false);
+  assert.equal(gate(hold, "still-holds").soft, true);
+  const across = judge({ info: INFO, frames: LIVE, freezes: [{ start: 2.2, end: 3.9, seconds: 1.7 }], beats: BEATS });
+  assert.equal(across.pass, false);
+  assert.match(gate(across, "no-freeze").note, /across a cut/);
+});
+
+test("judge: length, sound and last-beat share", () => {
+  const r = judge({ info: { ...INFO, hasAudio: false }, frames: LIVE, beats: [{ start: 0, seconds: 4 }, { start: 4, seconds: 8 }], planned: 20, wantsSound: true });
+  assert.equal(gate(r, "length").pass, false);
+  assert.equal(gate(r, "sound").pass, false);
+  assert.equal(gate(r, "last-beat").pass, false);
+  assert.equal(gate(r, "last-beat").soft, true);
+  // Retiming to the voice can add a little: within 10% (or 1 s) is the plan.
+  assert.equal(gate(judge({ info: INFO, frames: LIVE, planned: 11.3 }), "length").pass, true);
+});
+
+test("findUnseeded: flags Math.random, Date.now, performance.now and new Date(), not seeded helpers or comments", () => {
+  const files = [
+    { file: "index.html", text: "const r = Math.random();\n// Math.random() in a comment\nconst seed = mulberry32(42)();" },
+    { file: "vendor/x/x.js", text: "let t = performance.now(); const d = new Date(); const fixed = new Date(0);\nconst n = Date.now ();" },
+  ];
+  const found = findUnseeded(files);
+  assert.deepEqual(found.map((f) => `${f.file}:${f.line} ${f.call}`), [
+    "index.html:1 Math.random(",
+    "vendor/x/x.js:1 performance.now(",
+    "vendor/x/x.js:1 newDate()",
+    "vendor/x/x.js:2 Date.now(",
+  ]);
+  const r = judge({ info: INFO, frames: LIVE, scripts: found });
+  assert.equal(gate(r, "seeded").pass, false);
+});
+
+test("every template and vendored block is free of unseeded randomness", () => {
+  const files = execFileSync("git", ["ls-files", "templates"], { encoding: "utf8" })
+    .split("\n")
+    .filter((f) => /\.(js|mjs|html)$/.test(f))
+    .map((file) => ({ file, text: readFileSync(file, "utf8") }));
+  assert.ok(files.length > 10);
+  assert.deepEqual(findUnseeded(files), []);
+});
+
+test("safeZoneFor: the platform bands on 9:16, title-safe margins otherwise", () => {
+  assert.equal(safeZoneFor(1080, 1920), null);
+  assert.equal(safeZoneFor(1080, 1080), "standard");
+  assert.equal(safeZoneFor(1920, 1080), "standard");
+});
+
+// `hyperframes@0.9.86 check --json --at 2.25,5.25,8.25,11` on the Director fixture (12 s, 9:16), recorded 2026-12-18 and trimmed.
+const CHECK = JSON.parse(readFileSync(new URL("./fixtures/hf-check-director.json", import.meta.url), "utf8"));
+
+test("summarizeCheck: the safe-zone, contrast and craft findings of a real check, lint and info left out", () => {
+  const s = summarizeCheck(CHECK);
+  assert.equal(s.pass, true);
+  assert.equal(s.errors, 0);
+  assert.equal(s.counts.outside_safe_zone, 5);
+  assert.equal(s.counts.contrast_aa_failure, 1);
+  assert.equal(s.counts.line_unread, 1);
+  assert.equal(s.counts.gsap_callback_dom_measurement, undefined);
+  assert.equal(s.counts.audio_none, undefined);
+  assert.equal(s.faces, 0);
+  assert.ok(s.findings.length <= 8);
+  assert.ok(s.findings.every((f, k, a) => k === 0 || (a[k - 1].at ?? 0) <= (f.at ?? 0)));
+  assert.match(s.findings.find((f) => f.code === "outside_safe_zone").message, /safe area/);
+});
+
+test("summarizeCheck: errors first, duplicates dropped", () => {
+  const s = summarizeCheck({ layout: { findings: [
+    { code: "outside_safe_zone", severity: "warning", message: "x", time: 1 },
+    { code: "outside_safe_zone", severity: "warning", message: "x", time: 1 },
+    { code: "text_overlap", severity: "error", message: "y", time: 4 },
+  ] } });
+  assert.deepEqual([s.pass, s.errors, s.warnings, s.findings[0].code], [false, 1, 1, "text_overlap"]);
+  assert.deepEqual(summarizeCheck({ ok: true }), { pass: true, errors: 0, warnings: 0, counts: {}, findings: [] });
+});
+
+test("checkVideo: measures a real video (blank start, still middle) with ffmpeg", { skip: !hasFfmpeg() }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "gates-"));
+  try {
+    const file = join(dir, "v.mp4");
+    // 1 s of flat grey, then 4 s of moving test pattern, then 2.5 s of a still frame.
+    execFileSync("ffmpeg", ["-v", "error", "-y",
+      "-f", "lavfi", "-i", "color=c=gray:s=270x480:d=1:r=30",
+      "-f", "lavfi", "-i", "testsrc2=s=270x480:d=4:r=30",
+      "-f", "lavfi", "-i", "smptebars=s=270x480:d=2.5:r=30",
+      "-filter_complex", "[0][1][2]concat=n=3:v=1[v]", "-map", "[v]", "-pix_fmt", "yuv420p", file]);
+    process.env.PULSE_NO_LAYOUT_CHECK = "1";
+    const r = await checkVideo({ videoFile: file, workDir: null, info: { durationSeconds: 7.5, width: 270, height: 480, hasAudio: false }, beats: [{ start: 0, seconds: 5 }, { start: 5, seconds: 2.5 }], planned: 7.5 });
+    assert.equal(r.gates.find((g) => g.id === "first-frame").pass, false);
+    assert.ok(r.freezes.some((f) => f.start <= 0.1 && f.seconds >= 0.9), JSON.stringify(r.freezes));
+    assert.ok(r.freezes.some((f) => f.start >= 4.9 && f.end >= 7.4), JSON.stringify(r.freezes));
+    assert.equal(r.gates.find((g) => g.id === "end-hold").pass, false);
+    assert.equal(r.layout, undefined);
+  } finally {
+    delete process.env.PULSE_NO_LAYOUT_CHECK;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function hasFfmpeg() {
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
