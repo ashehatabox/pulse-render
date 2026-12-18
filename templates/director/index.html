@@ -8,6 +8,8 @@
     <script src="lib/gpu-ground.js"></script>
     <script src="lib/shot-layer.js"></script>
     <script src="lib/treatment.js"></script>
+    <script src="lib/list-panel.js"></script>
+    <script src="lib/layer-buildup.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -2835,6 +2837,9 @@
       const WIDEN = data.pattern === "widen";
       const DIVIDE = data.pattern === "divide";
       const ASCEND = data.pattern === "ascend";
+      // template.list-panel and template.layer-buildup (lib/list-panel.js, lib/layer-buildup.js): whole-video panels in #fx.
+      const LISTP = data.pattern === "list-panel";
+      const BUILDUP = data.pattern === "layer-buildup";
       const COLLECTED = [];
       let collectHost = null;
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
@@ -15236,7 +15241,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN) return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN || LISTP || BUILDUP) return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -28781,6 +28786,10 @@
         tl.to(host, { opacity: 0, duration: 0.4, ease: "power2.in" }, tail - 0.4);
         tl.set(host, { display: "none" }, tail + 0.02);
       })();
+      // template.list-panel (a growing numbered list beside a media panel, an end grid) and template.layer-buildup (one photo
+      // built up from raw to finished, one layer per beat): both cover the pictures with their own layer in #fx (z 6).
+      if (LISTP && window.PulseListPanel) window.PulseListPanel.build({ tl, gsap, S, B, el, endIdx, endAt, data });
+      if (BUILDUP && window.PulseBuildup) window.PulseBuildup.build({ tl, gsap, S, B, el, endIdx, endAt, data });
       // template.wins: data.pattern = "wins" + b.win = "<one line>" (3–18 characters, the owner's own words: "First market
       // stall") on 2–5 photo beats, and a last photo beat WITHOUT a win (the "cake"). The New Year "accomplishment cake"
       // Reels (one little flag stuck into a cake per win of the year, each introduced with a line, ending on the wide shot
