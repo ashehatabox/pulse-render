@@ -1,0 +1,639 @@
+{
+ "ok": true,
+ "runtime": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 1,
+  "infoCount": 0,
+  "findings": [
+   {
+    "code": "console_warning",
+    "severity": "warning",
+    "message": "GSAP target .cut, .sweep not found. https://gsap.com",
+    "selector": "[data-composition-id]",
+    "dataAttributes": {
+     "data-composition-id": "main",
+     "data-start": "0",
+     "data-duration": "12",
+     "data-width": "1080",
+     "data-height": "1920"
+    },
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 0,
+     "y": 0,
+     "width": 1080,
+     "height": 1920
+    },
+    "time": 0,
+    "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+    "line": 9
+   }
+  ]
+ },
+ "layout": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 5,
+  "infoCount": 5,
+  "findings": [
+   {
+    "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(3)",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 218.09,
+     "y": 1042.53,
+     "width": 643.8,
+     "height": 199
+    },
+    "time": 2.25,
+    "rect": {
+     "left": 218.09,
+     "top": 1042.53,
+     "right": 861.89,
+     "bottom": 1241.53,
+     "width": 643.8,
+     "height": 199
+    },
+    "code": "outside_safe_zone",
+    "severity": "warning",
+    "text": ". planned",
+    "message": "<span> \". planned\" is outside the safe area: TikTok (right edge).",
+    "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+    "firstSeen": 2.25,
+    "lastSeen": 2.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     2.25
+    ]
+   },
+   {
+    "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 226.92,
+     "y": 780.13,
+     "width": 626.14,
+     "height": 199
+    },
+    "time": 5.25,
+    "rect": {
+     "left": 226.92,
+     "top": 780.13,
+     "right": 853.06,
+     "bottom": 979.13,
+     "width": 626.14,
+     "height": 199
+    },
+    "code": "outside_safe_zone",
+    "severity": "warning",
+    "text": "product,",
+    "message": "<span> \"product,\" is outside the safe area: TikTok (right edge).",
+    "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+    "firstSeen": 5.25,
+    "lastSeen": 5.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     5.25
+    ]
+   },
+   {
+    "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(4)",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 333.36,
+     "y": 1130,
+     "width": 413.27,
+     "height": 199
+    },
+    "time": 5.25,
+    "rect": {
+     "left": 333.36,
+     "top": 1130,
+     "right": 746.63,
+     "bottom": 1329,
+     "width": 413.27,
+     "height": 199
+    },
+    "code": "outside_safe_zone",
+    "severity": "warning",
+    "text": "stage.",
+    "message": "<span> \"stage.\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+    "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+    "firstSeen": 5.25,
+    "lastSeen": 5.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     5.25
+    ]
+   },
+   {
+    "selector": "#cards > div:nth-of-type(3) > div:nth-of-type(2) > span:nth-of-type(4)",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 249.69,
+     "y": 1130,
+     "width": 580.62,
+     "height": 199
+    },
+    "time": 8.25,
+    "rect": {
+     "left": 249.69,
+     "top": 1130,
+     "right": 830.31,
+     "bottom": 1329,
+     "width": 580.62,
+     "height": 199
+    },
+    "code": "outside_safe_zone",
+    "severity": "warning",
+    "text": ". colours",
+    "message": "<span> \". colours\" is outside the safe area: TikTok (right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+    "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+    "firstSeen": 8.25,
+    "lastSeen": 8.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     8.25
+    ]
+   },
+   {
+    "selector": "#cta",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 262.96,
+     "y": 940.3,
+     "width": 554.08,
+     "height": 90.23
+    },
+    "time": 11,
+    "rect": {
+     "left": 262.96,
+     "top": 940.3,
+     "right": 817.04,
+     "bottom": 1030.53,
+     "width": 554.08,
+     "height": 90.23
+    },
+    "code": "outside_safe_zone",
+    "severity": "warning",
+    "text": "Made with Pulse",
+    "message": "<div> \"Made with Pulse\" is outside the safe area: TikTok (right edge).",
+    "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+    "firstSeen": 11,
+    "lastSeen": 11,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     11
+    ]
+   },
+   {
+    "code": "text_box_overflow",
+    "severity": "info",
+    "time": 2.25,
+    "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(1)",
+    "message": "Text extends outside its nearest visual/container box.",
+    "rect": {
+     "left": 321.61,
+     "top": 724.66,
+     "right": 758.38,
+     "bottom": 892.66,
+     "width": 436.77,
+     "height": 168
+    },
+    "containerSelector": "#cards > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1)",
+    "text": "Every",
+    "fixHint": "Text is 437px x 168px inside 907px x 175px and overflows by up to 4px; increase the container height to at least ~179px, or allow wrapping with max-width/fitTextFontSize.",
+    "containerRect": {
+     "left": 86.39,
+     "top": 713.66,
+     "right": 993.61,
+     "bottom": 888.59,
+     "width": 907.22,
+     "height": 174.94
+    },
+    "overflow": {
+     "bottom": 4.07
+    },
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 321.61,
+     "y": 724.66,
+     "width": 436.77,
+     "height": 168
+    },
+    "firstSeen": 2.25,
+    "lastSeen": 2.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     2.25
+    ]
+   },
+   {
+    "code": "text_box_overflow",
+    "severity": "info",
+    "time": 2.25,
+    "selector": "#cards > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1) > em:nth-of-type(1)",
+    "message": "Text extends outside its nearest visual/container box.",
+    "rect": {
+     "left": 218.09,
+     "top": 1066.53,
+     "right": 821.88,
+     "bottom": 1240.53,
+     "width": 603.79,
+     "height": 174
+    },
+    "containerSelector": "#cards > div:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(3)",
+    "text": "planned",
+    "fixHint": "Text is 604px x 174px inside 907px x 175px and overflows by up to 2px; increase the container height to at least ~177px, or allow wrapping with max-width/fitTextFontSize.",
+    "containerRect": {
+     "left": 86.39,
+     "top": 1063.53,
+     "right": 993.61,
+     "bottom": 1238.47,
+     "width": 907.22,
+     "height": 174.94
+    },
+    "overflow": {
+     "bottom": 2.06
+    },
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 218.09,
+     "y": 1066.53,
+     "width": 603.79,
+     "height": 174
+    },
+    "firstSeen": 2.25,
+    "lastSeen": 2.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     2.25
+    ]
+   },
+   {
+    "code": "panel_out_of_canvas",
+    "severity": "info",
+    "time": 2.25,
+    "selector": "#glow",
+    "message": "Painted panel extends outside the composition canvas.",
+    "rect": {
+     "left": -120.98,
+     "top": 362.52,
+     "right": 1150.76,
+     "bottom": 1634.26,
+     "width": 1271.74,
+     "height": 1271.74
+    },
+    "containerSelector": "#root",
+    "text": "",
+    "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+    "containerRect": {
+     "left": 0,
+     "top": 0,
+     "right": 1080,
+     "bottom": 1920,
+     "width": 1080,
+     "height": 1920
+    },
+    "overflow": {
+     "left": 120.98,
+     "right": 70.76
+    },
+    "dataAttributes": {
+     "data-start": "0",
+     "data-duration": "12",
+     "data-track-index": "1"
+    },
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": -120.98,
+     "y": 362.52,
+     "width": 1271.74,
+     "height": 1271.74
+    },
+    "firstSeen": 2.25,
+    "lastSeen": 5.25,
+    "occurrences": 2,
+    "heldMs": 0,
+    "times": [
+     2.25,
+     5.25
+    ]
+   },
+   {
+    "code": "text_box_overflow",
+    "severity": "info",
+    "time": 5.25,
+    "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(1)",
+    "message": "Text extends outside its nearest visual/container box.",
+    "rect": {
+     "left": 226.92,
+     "top": 802.13,
+     "right": 853.06,
+     "bottom": 978.13,
+     "width": 626.14,
+     "height": 176
+    },
+    "containerSelector": "#cards > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+    "text": "product,",
+    "fixHint": "Text is 626px x 176px inside 907px x 175px and overflows by up to 2px; increase the container height to at least ~177px or shrink font-size from 162px to ~161px, or allow wrapping with max-width/fitTextFontSize.",
+    "containerRect": {
+     "left": 86.39,
+     "top": 801.13,
+     "right": 993.61,
+     "bottom": 976.06,
+     "width": 907.22,
+     "height": 174.94
+    },
+    "overflow": {
+     "bottom": 2.07
+    },
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 226.92,
+     "y": 802.13,
+     "width": 626.14,
+     "height": 176
+    },
+    "firstSeen": 5.25,
+    "lastSeen": 5.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     5.25
+    ]
+   },
+   {
+    "code": "text_box_overflow",
+    "severity": "info",
+    "time": 5.25,
+    "selector": "#cards > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(4) > span:nth-of-type(1)",
+    "message": "Text extends outside its nearest visual/container box.",
+    "rect": {
+     "left": 333.36,
+     "top": 1179,
+     "right": 746.63,
+     "bottom": 1330,
+     "width": 413.27,
+     "height": 151
+    },
+    "containerSelector": "#cards > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(4)",
+    "text": "stage.",
+    "fixHint": "Text is 413px x 151px inside 907px x 175px and overflows by up to 4px; increase the container height to at least ~179px, or allow wrapping with max-width/fitTextFontSize.",
+    "containerRect": {
+     "left": 86.39,
+     "top": 1151,
+     "right": 993.61,
+     "bottom": 1325.94,
+     "width": 907.22,
+     "height": 174.94
+    },
+    "overflow": {
+     "bottom": 4.06
+    },
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 333.36,
+     "y": 1179,
+     "width": 413.27,
+     "height": 151
+    },
+    "firstSeen": 5.25,
+    "lastSeen": 5.25,
+    "occurrences": 1,
+    "heldMs": 0,
+    "times": [
+     5.25
+    ]
+   }
+  ],
+  "duration": 12,
+  "samples": [
+   2.25
+  ],
+  "transitionSamples": [],
+  "transitionSamplesDropped": 0,
+  "tolerance": 2,
+  "totalIssueCount": 10,
+  "truncated": false,
+  "faceCheck": {
+   "ran": true,
+   "candidates": 0,
+   "faces": 0
+  }
+ },
+ "motion": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "infoCount": 0,
+  "findings": [],
+  "enabled": false,
+  "samples": 0
+ },
+ "contrast": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 1,
+  "infoCount": 0,
+  "findings": [
+   {
+    "code": "contrast_aa_failure",
+    "severity": "warning",
+    "message": "Contrast is 1.94:1; WCAG AA requires 3:1.",
+    "text": "centre",
+    "fg": "rgb(251,246,236)",
+    "bg": "rgb(232,166,91)",
+    "ratio": 1.94,
+    "requiredRatio": 3,
+    "suggestedColor": "rgb(97,96,92)",
+    "large": true,
+    "selector": "div > div:nth-of-type(7) > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(3) > span > em",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 314.40625,
+     "y": 955.0625,
+     "width": 451.171875,
+     "height": 199
+    },
+    "time": 5.25,
+    "times": [
+     5.25
+    ]
+   }
+  ],
+  "enabled": true,
+  "samples": [
+   2.25
+  ],
+  "checked": 23,
+  "passed": 22
+ },
+ "craft": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 1,
+  "infoCount": 0,
+  "findings": [
+   {
+    "code": "line_unread",
+    "severity": "warning",
+    "message": "The film's last line \"pulsetwins.com\" (2 words) is on screen 1.86 s (\u00b10.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+    "text": "pulsetwins.com",
+    "selector": "#url",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 351.13,
+     "y": 1095,
+     "width": 377.73,
+     "height": 63
+    },
+    "time": 10.141,
+    "words": 2,
+    "seconds": 1.863,
+    "floorSeconds": 2,
+    "measured": [
+     {
+      "time": 9.875,
+      "opacity": null,
+      "heightPx": null
+     },
+     {
+      "time": 10,
+      "opacity": null,
+      "heightPx": null
+     },
+     {
+      "time": 10.125,
+      "opacity": 0.39,
+      "heightPx": 63
+     },
+     {
+      "time": 10.25,
+      "opacity": 0.84,
+      "heightPx": 63
+     },
+     {
+      "time": 10.375,
+      "opacity": 0.96,
+      "heightPx": 63
+     },
+     {
+      "time": 10.5,
+      "opacity": 0.99,
+      "heightPx": 63
+     },
+     {
+      "time": 10.625,
+      "opacity": 1,
+      "heightPx": 63
+     },
+     {
+      "time": 11.5,
+      "opacity": 1,
+      "heightPx": 63
+     },
+     {
+      "time": 11.625,
+      "opacity": 1,
+      "heightPx": 63
+     },
+     {
+      "time": 11.75,
+      "opacity": 1,
+      "heightPx": 63
+     },
+     {
+      "time": 11.875,
+      "opacity": 1,
+      "heightPx": 63
+     }
+    ]
+   }
+  ],
+  "enabled": true,
+  "step": 0.125,
+  "samples": 96
+ },
+ "audio": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "infoCount": 1,
+  "findings": [
+   {
+    "code": "audio_none",
+    "severity": "info",
+    "message": "The film has no sound: no clip in it plays audio.",
+    "selector": "[data-composition-id]",
+    "dataAttributes": {},
+    "sourceFile": "index.html",
+    "bbox": {
+     "x": 0,
+     "y": 0,
+     "width": 0,
+     "height": 0
+    },
+    "time": 0
+   }
+  ]
+ },
+ "lint": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 48,
+  "findings": [
+   {
+    "code": "gsap_callback_dom_measurement",
+    "severity": "warning",
+    "message": "Timeline callback reaches DOM measurement (getBoundingClientRect/getTotalLength/getComputedStyle/...). The renderer seeks with suppressEvents=false, so callbacks re-fire on every seek, and a cold render worker runs them against whatever DOM state its own non-linear seek order produced. Measured geometry is seek-order-dependent, and values measured at build time (before the callback ran) are stale or zero.",
+    "selector": "onUpdate: () => { wrap.style.clipPath = poly(pr.p, 0); edge.style.clipPath = poly(pr.p, 0.06); }",
+    "dataAttributes": {},
+    "sourceFile": "/tmp/pulse-render-9RklVU/index.html",
+    "bbox": {
+     "x": 0,
+     "y": 0,
+     "width": 0,
+     "height": 0
+    },
+    "time": 0,
+    "fixHint": "Do all measurement and DOM setup synchronously at build time, before registering the timeline, or derive geometry from fixed composition coordinates instead of measuring."
+   },
+   {
+    "code": "gsap_callback_dom_measurement",
+    "severity": "warning",
+    "message": "Timeline callback reaches DOM measurement (getBoundingClientRect/getTotalLength/getComputedStyle/...). The renderer seeks with suppressEvents=false, so callbacks re-fire on every seek, and a cold render worker runs them against whatever DOM state its own non-linear seek order produced. Measured geometry is seek-order-dependent, and values measured at build time (before the callback ran) are stale or zero.",
+    "selector": "onUpdate: () => { catchUp(); copies.forEach((cl) => cl.forEach((e, j) => { const o = src[j]; if (!o || !o.style) retu...",
+    "dataAttributes": {},
+    "sourceFile": "/tmp/pulse-render-9RklVU/index.html",
+    "bbox": {
+     "x": 0,
+     "y": 0,
+     "width": 0,
+     "height": 0
+    },
+    "time": 0,
+    "fixHint": "Do all measurement and DOM setup synchronously at build time, before registering the timeline, or derive geometry from fixed composition coordinates instead of measuring."
+   }
+  ]
+ }
+}
