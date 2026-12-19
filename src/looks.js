@@ -14,16 +14,54 @@
 //   recipes      allowed shot recipes besides drift/statement/footage/end (the Look's motion whitelist)
 //   pacing       { min, max } seconds a picture beat may hold, and hook: one line about frame 0
 //   typePair     { head, body } only used when the brand has no fonts of its own (the brand's fonts always win)
+//   film         { grain 0–1, flicker 0–1, weave 0–1 }: live film grain (12 new frames a second), exposure flicker and gate
+//                weave over the whole frame (the Director's "film" layer)
+//   type         "slam": the kinetic type card — every line as a big centred word stack, words slammed in one by one,
+//                photos as inserts behind a brand plane (templates/director/lib/type-card.js; data.typeCard)
+//   shade        "deep": a deeper top band under every line over a photo and a heavier head weight (data.lookShade)
+//   treatment    one picture treatment for every photo and clip (E17): "gradient-map" | "dither-1bit" | "riso-2ink",
+//                or { kind, palette?, cell?, grain?, amount? } (templates/director/lib/treatment.js)
 // The worker expands it into plain spec fields before the template sees it, so the template reads one place:
-// data.style, data.ground, data.layers, data.shotBible (stock, cadence, air, realism from the Look; light, weather and
+// data.style, data.ground, data.layers, data.treatment, data.shotBible (stock, cadence, air, realism from the Look; light, weather and
 // weight stay the Director brain's own decisions), data.captionSkin, beat transitions and recipes.
 // Anything the Look doesn't set falls back to today's behaviour.
 
 /** Registered Looks (catalog kind "look"). Looks 1–4 land here as they pass their showcase checks. */
-export const LOOKS = {};
+export const LOOKS = {
+  // Look 1 — Kinetic type: the words are the hero. Brand planes and one-word-a-line stacks, photos as short crisp
+  // inserts, cuts that snap (whip / zoom) rather than melt, a clean 30 fps camera with no handheld and no haze.
+  "kinetic-type": {
+    style: "bold",
+    type: "slam",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["whip", "zoom"],
+    recipes: ["wordmask", "snap", "behind", "punch"],
+    pacing: { min: 1.2, max: 3, hook: "frame 0 is a full-frame word or a statement card, never a plain photo" },
+  },
+  // Look 2 — Analog film: one warm tungsten stock across every picture, a 24 fps stepped camera with a little handheld,
+  // light haze, a vignette and live film grain over everything; cuts dissolve or flash through a light leak / film burn.
+  "analog-film": {
+    style: "cinematic",
+    shade: "deep",
+    stock: "tungsten-500",
+    cadence: 24,
+    air: 1,
+    realism: 2,
+    layers: [{ vendor: "vignette", place: "over" }],
+    film: { grain: 0.5, flicker: 0.04, weave: 1 },
+    transitions: ["dissolve", "leak", "burn"],
+    recipes: ["rack", "dolly", "filmstrip"],
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the warmest, most human picture with the headline already up" },
+  },
+};
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
 const SHADERS = ["glowfield"];
+const TREATMENTS = ["gradient-map", "dither-1bit", "riso-2ink"];
+const clamp01 = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 const ALWAYS = new Set(["drift", "statement", "footage", "end", "hero"]);
 
 /** The Look a spec asks for, normalised (null when it names none or an unknown id). */
@@ -51,6 +89,10 @@ export function resolveLook(look, looks = LOOKS) {
     recipes: list(raw.recipes, 24),
     pacing: raw.pacing && typeof raw.pacing === "object" ? { min: Number(raw.pacing.min) || undefined, max: Number(raw.pacing.max) || undefined, hook: typeof raw.pacing.hook === "string" ? raw.pacing.hook : undefined } : null,
     typePair: raw.typePair && typeof raw.typePair === "object" ? raw.typePair : null,
+    film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
+    type: raw.type === "slam" ? "slam" : undefined,
+    shade: raw.shade === "deep" ? "deep" : undefined,
+    treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
 
@@ -77,7 +119,11 @@ export function applyLook(spec, looks = LOOKS) {
   if (L.realism !== undefined) bible.realism = L.realism;
   if (Object.keys(bible).length) out.shotBible = bible;
   if (L.captionSkin) out.captionSkin = L.captionSkin;
+  if (L.treatment && !data.treatment) out.treatment = L.treatment;
   if (L.pacing) out.lookPacing = L.pacing;
+  if (L.type && !data.typeCard) out.typeCard = L.type;
+  if (L.shade && !data.lookShade) out.lookShade = L.shade;
+  if (L.film && !data.film) out.film = L.film;
   const beats = Array.isArray(data.beats) ? data.beats : [];
   let k = 0;
   out.beats = beats.map((b, i) => {

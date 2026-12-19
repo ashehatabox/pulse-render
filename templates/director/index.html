@@ -7,6 +7,10 @@
     <script src="spec.js"></script>
     <script src="lib/gpu-ground.js"></script>
     <script src="lib/shot-layer.js"></script>
+    <script src="lib/treatment.js"></script>
+    <script src="lib/list-panel.js"></script>
+    <script src="lib/type-card.js"></script>
+    <script src="lib/layer-buildup.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -500,6 +504,16 @@
       /* The light over-photo emphasis colour (#33) vanished on playful's white word chips: the word keeps the chip's dark ink. */
       .style-playful .card:not(.solo) .head em, .style-playful .card.pinned .head em { color: #1a1a1a; }
       .style-cinematic .card:not(.solo) { top: calc(9% + var(--unit) * 5); }
+      /* Look part "type card" (lib/type-card.js, data.typeCard = "slam"): the line as a big centred word stack. */
+      .tcbox { position: absolute; left: calc(var(--unit) * 6); right: calc(var(--unit) * 6); text-align: center; font-family: var(--body); font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 2) rgba(0, 0, 0, 0.35); }
+      .tcrow { display: block; width: max-content; margin: 0 auto; padding: 0.03em 0; }
+      .tcw { display: inline-block; transform-origin: 50% 60%; }
+      .tcem { background: var(--accent); color: var(--cta-ink, #111); padding: 0 0.12em; text-shadow: none; }
+      .tcplane { position: absolute; inset: 0; background: var(--ground); }
+      /* Look part "deep shade" (data.lookShade = "deep"): every line over a photo gets a deeper top band and a heavier head. */
+      .look-deep .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.66) 26%, rgba(0, 0, 0, 0.28) 40%, rgba(0, 0, 0, 0) 54%); }
+      .look-deep.look-sq .card:not(.solo) .head { font-size: calc(var(--unit) * 10.5); }
+      .look-deep .card:not(.solo) .head { font-weight: 700; text-shadow: 0 2px calc(var(--unit) * 1.6) rgba(0, 0, 0, 0.85); }
       .style-cinematic .head { font-size: calc(var(--unit) * 9); letter-spacing: 0.01em; text-shadow: 0 2px calc(var(--unit) * 2.5) rgba(0, 0, 0, 0.75); }
       .style-cinematic .kicker { letter-spacing: 0.4em; }
       .style-cinematic .cap { top: 77%; }
@@ -2834,6 +2848,14 @@
       const WIDEN = data.pattern === "widen";
       const DIVIDE = data.pattern === "divide";
       const ASCEND = data.pattern === "ascend";
+      // template.list-panel and template.layer-buildup (lib/list-panel.js, lib/layer-buildup.js): whole-video panels in #fx.
+      const LISTP = data.pattern === "list-panel";
+      const BUILDUP = data.pattern === "layer-buildup";
+      // Look parts: the kinetic type card (lib/type-card.js) and the deep shade under every line over a photo.
+      const TYPECARD = data.typeCard === "slam" && !!window.PulseTypeCard;
+      const LOOKDEEP = data.lookShade === "deep";
+      if (LOOKDEEP) box.classList.add("look-deep");
+      if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
       const COLLECTED = [];
       let collectHost = null;
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
@@ -3041,6 +3063,71 @@
       // E5 + E11 render side: the shot bible (one per video) and beat.shot (one per picture beat) turn into a lens crop,
       // a depth blur, a named camera move with its reason, one light side, haze, cadence, weight and realism (lib/shot-layer.js).
       const BIBLE = window.PulseShot ? window.PulseShot.bible(data.shotBible) : null;
+      // E17 picture treatment: data.treatment = { kind: "gradient-map" | "dither-1bit" | "riso-2ink", … } (set by the
+      // worker from data.look) re-draws every photo and clip in one print or sensor grammar (lib/treatment.js). One static
+      // SVG filter per video on a wrapper round each picture, so camera moves, dissolves and recipes work inside it.
+      // The Look's stock grade reaches every picture (not only drift beats with a beat.shot): one CSS filter on the
+      // treatment wrapper, or on a grade wrapper of its own; the shot layer then skips its own grade (ctx.graded).
+      // Whole-frame patterns (list-panel, layer-buildup) draw their own copies of the photos: they get PAINT instead.
+      const LOOK_GRADE = BIBLE && window.PulseShot.gradeCss ? window.PulseShot.gradeCss(BIBLE.stock) : "";
+      const COVERED = data.pattern === "list-panel" || data.pattern === "layer-buildup";
+      const TREAT = data.treatment && window.PulseTreat ? window.PulseTreat.apply(document, data.treatment, S.brand, S.width, { extra: LOOK_GRADE, wrap: !COVERED }) : null;
+      const PAINT_FILTER = TREAT && TREAT.treatment ? TREAT.filter : LOOK_GRADE;
+      const PAINT = (node) => { if (node && PAINT_FILTER) node.style.filter = PAINT_FILTER + (node.style.filter && node.style.filter !== "none" ? " " + node.style.filter : ""); };
+      let GRADED = !!(TREAT && TREAT.treatment && LOOK_GRADE && !COVERED);
+      if (LOOK_GRADE && !(TREAT && TREAT.treatment) && !COVERED) {
+        document.querySelectorAll(".pic, .vid").forEach((p) => {
+          const w = document.createElement("div");
+          w.className = "layer lookgrade";
+          const z = Math.max(Number(p.getAttribute("data-track-index")) || 0, parseInt(p.style.zIndex, 10) || 0);
+          w.style.cssText = "position:absolute;inset:0;filter:" + LOOK_GRADE + ";" + (z ? "z-index:" + z + ";" : "");
+          p.parentNode.insertBefore(w, p);
+          w.appendChild(p);
+          const ps = Number(p.getAttribute("data-start")) || 0, pe = ps + (Number(p.getAttribute("data-duration")) || 0);
+          tl.set(w, { visibility: "hidden" }, 0);
+          tl.set(w, { visibility: "visible" }, Math.max(0, ps));
+          tl.set(w, { visibility: "hidden" }, Math.max(ps + 0.01, pe));
+        });
+        GRADED = true;
+      }
+      if (TREAT && TREAT.treatment) TREAT.wrappers.forEach((w) => {
+        // a wrapper is drawn (and its filter run) only while its picture is on screen
+        tl.set(w.el, { visibility: "hidden" }, 0);
+        tl.set(w.el, { visibility: "visible" }, Math.max(0, w.start));
+        tl.set(w.el, { visibility: "hidden" }, Math.max(w.start + 0.01, w.end));
+      });
+
+      // Look part "film" (data.film = { grain, flicker, weave }, set by Looks such as analog-film): a static tiled grain
+      // texture whose offset jumps to a seeded new place 12 times a second (overlay blend over everything, words too, as on
+      // a print), a faint exposure flicker stepped at 12 fps, and a gate weave (the graded picture wrappers drift ±px at 12 fps).
+      if (data.film && typeof data.film === "object") {
+        const FG = Math.max(0, Math.min(1, Number(data.film.grain) || 0)), FF = Math.max(0, Math.min(1, Number(data.film.flicker) || 0)), FW = Math.max(0, Math.min(1, Number(data.film.weave) || 0));
+        const U = Math.min(S.width, S.height) / 100;
+        let seed = 9173;
+        const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+        const steps = Math.ceil(D * 12);
+        if (FG > 0) {
+          const n = Math.round(160 * S.width / 1080);
+          const tile = "url(\"data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + n + '" height="' + n + '"><filter id="g" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency="' + (0.95 * 1080 / S.width).toFixed(3) + '" numOctaves="2" seed="11" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="3.4" intercept="-1.2"/><feFuncG type="linear" slope="3.4" intercept="-1.2"/><feFuncB type="linear" slope="3.4" intercept="-1.2"/></feComponentTransfer></filter><rect width="' + n + '" height="' + n + '" filter="url(#g)"/></svg>') + "\")";
+          const gr = document.createElement("div");
+          gr.className = "filmgrain";
+          gr.style.cssText = "position:absolute;left:-" + n + "px;top:-" + n + "px;width:" + (S.width + 2 * n) + "px;height:" + (S.height + 2 * n) + "px;pointer-events:none;z-index:8;mix-blend-mode:overlay;opacity:" + (0.25 + 0.6 * FG).toFixed(2) + ";background-image:" + tile + ";background-size:" + n + "px " + n + "px";
+          box.appendChild(gr);
+          for (let k = 0; k < steps; k++) tl.set(gr, { x: Math.round(rnd() * n), y: Math.round(rnd() * n) }, k / 12);
+        }
+        if (FF > 0) {
+          const fl = document.createElement("div");
+          fl.className = "filmflicker";
+          fl.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:8;background:#000;opacity:0";
+          box.appendChild(fl);
+          for (let k = 0; k < steps; k++) tl.set(fl, { opacity: +(rnd() * FF * 2).toFixed(3) }, k / 12);
+        }
+        const weave = FW > 0 ? Array.from(document.querySelectorAll(".lookgrade, .treat-outer, .treat:not(.treat-outer .treat)")) : [];
+        if (weave.length) {
+          const amp = FW * 0.14 * U;
+          for (let k = 0; k < steps; k++) tl.set(weave, { x: +((rnd() - 0.5) * amp).toFixed(2), y: +((rnd() - 0.5) * amp * 1.6).toFixed(2) }, k / 12);
+        }
+      }
 
       // Drift moves, taking turns so no two shots in a row move the same way.
       const DRIFTS = [
@@ -13153,7 +13240,7 @@
           const SHOT = BIBLE && pic && r === "drift" && b.shot && typeof b.shot === "object" && !subjIn && !portalIn && b.fit !== "contain" ? window.PulseShot.shot(b.shot) : null;
           if (SHOT) {
             const plainIn = !first && (!b.transition || b.transition === "dissolve");
-            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: BIBLE, sh: SHOT, plainIn, width: S.width });
+            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: BIBLE, sh: SHOT, plainIn, width: S.width, graded: GRADED });
           } else if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
             drifts += 1;
@@ -15225,7 +15312,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN) return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN || LISTP || BUILDUP) return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -15282,7 +15369,9 @@
           const bar = document.createElement("div");
           Object.assign(bar.style, { position: "absolute", left: "0", right: "0", height: "9%", background: "#000", zIndex: "19", [edge]: "0" });
           el("wipes").appendChild(bar);
-          tl.fromTo(bar, { yPercent: edge === "top" ? -100 : 100 }, { yPercent: 0, duration: 1.2, ease: "power2.out" }, 0);
+          // A Look's frame 0 is already finished (the thumbnail): its bars are in place from the start.
+          if (data.lookId) tl.set(bar, { yPercent: 0 }, 0);
+          else tl.fromTo(bar, { yPercent: edge === "top" ? -100 : 100 }, { yPercent: 0, duration: 1.2, ease: "power2.out" }, 0);
           tl.to(bar, { yPercent: edge === "top" ? -100 : 100, duration: 0.6, ease: OUT }, Math.max(0.5, endAt - 0.4));
         });
       }
@@ -15341,7 +15430,9 @@
         tl.to("#shade", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
       });
       // Bright photos (measured before the render) get the deeper band while their line is up.
-      spans(B.flatMap((b, i) => (b.bright && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      // A picture treatment re-draws photos on the brand's light paper or ramp after they were measured: every line gets it.
+      const TREATED = !!(TREAT && TREAT.treatment);
+      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -15364,6 +15455,7 @@
       const hasTimes = B.some((b) => typeof b.time === "string" && b.time.trim());
       const cardShown = (b, i) => {
         if (i === endIdx || !b.onScreen) return false;
+        if (TYPECARD) return false;
         if (POV && i !== pinIdx && recipeOf(b, i) !== "statement") return false;
         if (PROC && i !== 0 && !["reveal", "statement"].includes(recipeOf(b, i))) return false;
         if (PING && i !== 0 && recipeOf(b, i) === "pingcut") return false;
@@ -28768,6 +28860,11 @@
         tl.to(host, { opacity: 0, duration: 0.4, ease: "power2.in" }, tail - 0.4);
         tl.set(host, { display: "none" }, tail + 0.02);
       })();
+      // template.list-panel (a growing numbered list beside a media panel, an end grid) and template.layer-buildup (one photo
+      // built up from raw to finished, one layer per beat): both cover the pictures with their own layer in #fx (z 6).
+      if (LISTP && window.PulseListPanel) window.PulseListPanel.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
+      if (BUILDUP && window.PulseBuildup) window.PulseBuildup.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
+      if (TYPECARD) window.PulseTypeCard.build({ tl, gsap, S, B, el, endIdx, data, recipeOf });
       // template.wins: data.pattern = "wins" + b.win = "<one line>" (3–18 characters, the owner's own words: "First market
       // stall") on 2–5 photo beats, and a last photo beat WITHOUT a win (the "cake"). The New Year "accomplishment cake"
       // Reels (one little flag stuck into a cake per win of the year, each introduced with a line, ending on the wide shot

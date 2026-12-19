@@ -7,3 +7,13 @@ the block's root element renamed, snippets wrapped as mountable layers. Source a
 - grain-field: https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/grain-field
 - vignette: https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/vignette
 - grain-overlay: https://github.com/heygen-com/hyperframes/tree/684f4738c20d1178d68cce5dccf63eb23a5266f8/registry/components/grain-overlay
+
+Ported from Lemo-Opuscar (https://github.com/lemomo-ai/lemo-opuscar, commit 439b98af08b04400f8fd8a8dd19cd773c0c96532),
+"Lemo-Opuscar by Lemomo (LemoLab)", code licensed under the MIT License (see LICENSE-lemo-opuscar). Used in
+templates/director/lib/treatment.js and src/look-sources/lemo-opuscar.js. Changed by Pulse: rebuilt as SVG filters
+for photos, brand colours instead of fixed inks; the style list keeps only slugs, names and categories (MIT data).
+Nothing from the library's docs (STYLE.md, CC BY-NC 4.0), films, stills, voices, fonts or Clawd is included.
+- iron palette stops: styles/thermal-camera/demo/src/glsl.js
+- 8 x 8 Bayer matrix: styles/one-bit-dither/demo/pipe.js
+- risograph plate offsets: styles/risograph/demo/film.js
+- style list: styleboard/catalog.json, styles/*/style.json

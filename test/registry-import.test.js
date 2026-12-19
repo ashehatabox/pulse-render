@@ -87,7 +87,7 @@ test("every vendored layer keeps its licence, notice and source, and passes the 
     assert.doesNotMatch(html, /id="root"/, `${n} root renamed`);
     for (const u of html.match(/https?:\/\/[^\s"')<>]+/g) ?? []) assert.ok(u === DIRECTOR_GSAP || u.startsWith("http://www.w3.org/") || u.startsWith("https://github.com/heygen-com/"), `${n}: ${u}`);
   }
-  assert.deepEqual(readdirSync(VENDOR).filter((f) => !names.includes(f)).sort(), ["LICENSE-hyperframes", "NOTICE"]);
+  assert.deepEqual(readdirSync(VENDOR).filter((f) => !names.includes(f)).sort(), ["LICENSE-hyperframes", "LICENSE-lemo-opuscar", "NOTICE"]);
 });
 
 test("vendorLayers mounts whole-video and beat layers, brand-tinted, and drops unknown ones", () => {

@@ -391,6 +391,8 @@ test("director template knows every added item's switch", () => {
   assert.match(director, /b\.kanban/);
   assert.match(director, /b\.pulltab/);
   assert.match(director, /b\.stringart/);
+  assert.match(director, /data\.pattern === "list-panel"/);
+  assert.match(director, /data\.pattern === "layer-buildup"/);
   assert.match(director, /r === "juggle"/);
   assert.match(director, /r === "screensaver"/);
   assert.match(director, /r === "vortex"/);

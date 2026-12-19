@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 414,
+ "count": 418,
  "items": [
   {
    "id": "shot.macro",
@@ -12577,6 +12577,142 @@
    "added": "2026-12-17",
    "engine": "css",
    "renderCost": "under 1 s per output second (one static gradient)"
+  },
+  {
+   "id": "template.list-panel",
+   "name": "List beside a panel (style sweep)",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text",
+     "place"
+    ]
+   },
+   "use": {
+    "pattern": "list-panel"
+   },
+   "safe": "data.pattern = \"list-panel\" + b.item = \"<the owner's item>\" (≤ 24 characters) on 2–6 photo beats ≥ 1.8 s in a row from the first beat; options data.listPanel = { mode: \"list\" | \"card\", numbers: true | false, grid: true | false }. List mode: a numbered list on the left (44% of the width on 9:16, 38% on square) grows one row per beat, the current row lit (accent chip, full ink) and the earlier ones dimmed; the beat's photo sits in a rounded panel on the right that the next photo slides up into (0.55 s power3.out), with the order number in its corner. Card mode (the info-card panel): one card per item with the big order number, the item and b.itemNote (≤ 70 characters, needs ≥ 2.4 s), and a segmented bar that fills one segment per item. The beat right after the last item (≥ 2 s, not the end card) is the end grid: the panel steps back and every item lands as a numbered tile (2 columns on 9:16, 2–3 on square). Content sits at 26.5–69% of the height on 9:16 (words in the left column, clear of the right UI column) and 38–93% on square (keep square headlines to two short lines). Numbers are only the order of the beats; words only the owner's. Not with stickers, recipes or other whole-video patterns on these beats. Tested 9:16 list mode five items + grid (Enchanted Loaf), 1:1 card mode three items + grid (North Spoke demo brand).",
+   "source": "Style-sweep reels (\"10 animation styles\": a numbered list filling in on the left, the clip panel on the right, ending on a grid of all of them; reel notes §4d B in claude/free-video-styles-log.md) — idea only, no footage, text or layout copied. Code is our own (templates/director/lib/list-panel.js): an #fx host (z 6) on the brand ground, rows measured after appending and fitted to the column with one font size, highlight by a cross-fade of two stacked chips, photos slid in by yPercent inside an overflow-clipped rounded panel, grid cells from a pure layout function (tested).",
+   "differsFrom": "template.ranking — ranking drops each item into the owner's numbered slot on a board over full-frame photos; list-panel keeps a growing list beside a framed media panel (or one info card per item) and ends on a grid of every item, so it carries a style sweep, a tool list or a menu (unlike template.collect's thumbnail rail or template.recap's one-word moments).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-18",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.1–6.9 s per output second (9:16 five items + grid 129 s for 18.6 s; 1:1 card mode 92 s for 15.2 s)"
+  },
+  {
+   "id": "template.layer-buildup",
+   "name": "Layer build-up (raw to finished)",
+   "kind": "template",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "layer-buildup"
+   },
+   "safe": "data.pattern = \"layer-buildup\"; an optional hook beat ≥ 2 s without b.layer, then 2–7 beats with b.layer = crop | grade | light | haze | vignette | grain | glow (each once, ≥ 1.8 s; ≥ 2.6 s with b.why, ≤ 60 characters), all on the same photo (the first pattern beat's picture is used throughout); optional b.layerLabel (≤ 16 characters) renames a step; data.buildup = { labels: [raw, finished], numbers, light: \"left\" | \"right\" } (light falls back to data.shotBible.light.side). The hook shows the raw photo and the finished one side by side across a hard cream divider with two labels (default \"Raw\" / \"Finished\"), then the divider slides away; every step switches one layer on over the same frame (0.8 s; the crop 1.1 s) under an accent pill with the step's order and name (54.5% of the height on 9:16, 66% on square) and the why line on a dark panel under it; a segmented bar on a dark backing (65.5% / 86%) fills one segment per step. The beat after the last step (≥ 2.4 s, not the end card) is the recap: the frame dims and every step lands as a list; its own headline can carry the owner's question. A soft top shade keeps the headline readable over bright photos. Numbers are only the step order. Not with stickers, recipes or other whole-video patterns on these beats. Tested 9:16 hook + six steps + recap (North Spoke demo brand, light right), 1:1 hook + five steps + recap (Enchanted Loaf).",
+   "source": "3D \"from here to here\" build-up reels (a rainy alley built up in 8 numbered steps, ending on a recap and a question; reel notes §4d A in claude/free-video-styles-log.md) — idea only, no footage or layout copied; on the owner's own photo at $0. Code is our own (templates/director/lib/layer-buildup.js): one full-frame stack per frame (a camera wrapper scaled about the focus point for the crop, the photo with one filter tween for the grade, a blurred screen copy for the glow, static gradient layers in screen / multiply blend for the light, haze with a light cone and the vignette, a static tiled grain texture that jumps 12 times a second from a seeded LCG), switched on by opacity; the hook's finished stack clipped by an inset() string from a proxy.",
+   "differsFrom": "template.process-reveal — process-reveal cuts between different process photos that speed up to a held reveal; layer-buildup keeps ONE photo and adds one named render layer per beat (crop, grade, light, haze, vignette, grain, glow) with a reason line and a step bar, opening on a raw | finished split (unlike the before-after template's single wipe) and closing on a recap list.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-18",
+   "engine": "css",
+   "renderCost": "local 2-CPU 7.2–10 s per output second (9:16 six steps 239 s for 23.8 s; 1:1 five steps 143 s for 19.8 s): the glow and haze layers are the heavy part"
+  },
+  {
+   "id": "look.kinetic-type",
+   "name": "Kinetic type",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "problem-fix",
+     "tip",
+     "ranked-list",
+     "pain-point"
+    ]
+   },
+   "use": {
+    "look": "kinetic-type"
+   },
+   "safe": "data.look = \"kinetic-type\" (src/looks.js LOOKS). The words are the hero: style bold, the type card (data.typeCard = \"slam\", templates/director/lib/type-card.js) turns every line into a big centred word stack (12–22 units, one to three words a line, the *emphasis* word on an accent block) slammed in word by word; on photo beats a 55% brand-ground plane comes up under the words so the photo reads as an insert. Clean 30 fps camera, no haze, no handheld; cuts whip or zoom; recipes outside wordmask / snap / behind / punch fall back to drift. Pacing 1.2–3 s a picture beat; frame 0 is a statement or a photo with its words already up. Lines ≤ 9 words (≤ 6 reads best); every beat should carry a line. Words only from the owner. Works with any Format whose beats carry short lines (problem → fix list, pain point, ranked list, hyper-specific tip); weaker for long quiet story films (use analog-film).",
+   "source": "Our own (run 81, Video styles run 7). Kinetic typography as the main visual (Video styles plan §2 trends: AutoAE, Graphic Design Junction 2026; promptempire.film tip reels, ideas only); per-word slam timing from S6 (pop 200–300 ms).",
+   "differsFrom": "look.analog-film — analog-film keeps the photo as the hero under one warm stock, grain, a 24 fps handheld camera and a small serif headline in a deep top band, cutting with dissolves and light leaks; kinetic-type makes the words the hero (huge slammed word stacks over a brand plane), a clean 30 fps camera and snapping whip / zoom cuts",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 9
+   },
+   "added": "2026-12-19",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 4.6–6.9 s per output second (9:16 21.3 s in 147 s, 1:1 21.4 s in 98 s): no heavier than a plain Director video"
+  },
+  {
+   "id": "look.analog-film",
+   "name": "Analog film",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "people",
+     "product",
+     "story",
+     "process",
+     "day-in-the-life"
+    ]
+   },
+   "use": {
+    "look": "analog-film"
+   },
+   "safe": "data.look = \"analog-film\" (src/looks.js LOOKS). One warm tungsten stock on every picture (the Look grade reaches every photo, also inside list-panel / layer-buildup), a 24 fps stepped camera with handheld realism 2, haze 1, the vignette vendor layer and the film layer (grain 12 new frames a second, flicker, gate weave); style cinematic with its scope bars in place from frame 0; the deep shade (data.lookShade = \"deep\") puts a deeper top band under every line over a photo and a heavier head (10.5 units on square). Cuts dissolve, light leak or film burn; recipes rack / dolly / filmstrip, others fall back to drift. Pacing 2.4–5 s a picture beat; frame 0 is the warmest picture with its line already up. Best with a shot bible (light setup + side, weight) from the Director brain. Works with story, process and day-in-the-life Formats; too slow for fast-cut lists (use kinetic-type).",
+   "source": "Our own (runs 80–81, Video styles runs 6–7), built from E1 vendor layers (HyperFrames vignette, Apache-2.0) and the E11 shot layer. Analog/retro film grammar (Video styles plan §2 trends: Opus Clip \"documentary realism\", \"phone-first cinematic\"; Creative Bloq grit and grain 2026), ideas only.",
+   "differsFrom": "look.kinetic-type — kinetic-type makes huge slammed words the hero over a brand plane with crisp 30 fps whip / zoom cuts; analog-film keeps the photos as the hero under one warm film stock, live grain, gate weave, a 24 fps handheld camera and a small serif line in a deep band, melting through dissolves and light leaks",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-19",
+   "engine": "css",
+   "renderCost": "local 2-CPU 6.9–10.8 s per output second (9:16 21.6 s in 234 s with a shot bible, 1:1 20.6 s in 142 s): the live grain, weave and depth blur are the heavy part; under the 2× budget"
   }
  ]
 }
