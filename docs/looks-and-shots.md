@@ -74,3 +74,17 @@ round each picture (the wrapper keeps the picture's track z-index and is shown o
 Brightness goes through a contrast curve first, so pale kitchen-counter photos still carry a picture. The constants
 (iron stops, Bayer matrix, riso plate offsets) are ported from Lemo-Opuscar's MIT demo code (see `vendor/NOTICE`);
 the map of all 99 Lemo-Opuscar styles onto Looks is in `docs/lemo-opuscar-map.md`.
+
+## Looks 1–2 catalogued (run 81, 2026-12-19)
+
+- **look.kinetic-type**: Look field `type: "slam"` → `data.typeCard = "slam"` → `templates/director/lib/type-card.js`
+  replaces the kicker + headline card on every beat with a big centred word stack (12–22 units, ≤ 8 characters a line
+  on 9:16 / ≤ 10 on square, the emphasis word on an accent block), words slammed in 0.11 s apart; photo beats get a
+  55% brand-ground plane so the photo is an insert. Words leave 0.8 s before the next picture (its dissolve) or 0.42 s
+  before a card.
+- **look.analog-film**: Look field `shade: "deep"` → `data.lookShade = "deep"`: the deeper top band (#shade2) under every
+  line over a photo, a heavier head (700) and 10.5 units on square; with a Look the cinematic scope bars are in place on
+  frame 0.
+- Showcases (local, two unrelated demo brands, two Formats each): kinetic-type = problem → fix list (Enchanted Loaf 9:16)
+  and pain point (North Spoke 1:1); analog-film = day story with a shot bible (Enchanted Loaf 9:16) and process speedrun
+  (North Spoke 1:1). Scores and render cost are in each catalog entry.

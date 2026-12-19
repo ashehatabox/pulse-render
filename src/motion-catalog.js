@@ -2683,6 +2683,25 @@ const ADDED = [
     engine: "css",
     renderCost: "local 2-CPU 7.2\u201310 s per output second (9:16 six steps 239 s for 23.8 s; 1:1 five steps 143 s for 19.8 s): the glow and haze layers are the heavy part",
   }),
+  // Run 81 — 2026-12-19: Looks 1 and 2 (whole-video styles; Pulse's look picker (E6) can pick them)
+  base("look.kinetic-type", "Kinetic type", "look", "punchy", ["bold", "editorial"], ["text", "product", "problem-fix", "tip", "ranked-list", "pain-point"], {"look": "kinetic-type"}, {
+    safe: "data.look = \"kinetic-type\" (src/looks.js LOOKS). The words are the hero: style bold, the type card (data.typeCard = \"slam\", templates/director/lib/type-card.js) turns every line into a big centred word stack (12\u201322 units, one to three words a line, the *emphasis* word on an accent block) slammed in word by word; on photo beats a 55% brand-ground plane comes up under the words so the photo reads as an insert. Clean 30 fps camera, no haze, no handheld; cuts whip or zoom; recipes outside wordmask / snap / behind / punch fall back to drift. Pacing 1.2\u20133 s a picture beat; frame 0 is a statement or a photo with its words already up. Lines \u2264 9 words (\u2264 6 reads best); every beat should carry a line. Words only from the owner. Works with any Format whose beats carry short lines (problem \u2192 fix list, pain point, ranked list, hyper-specific tip); weaker for long quiet story films (use analog-film).",
+    source: "Our own (run 81, Video styles run 7). Kinetic typography as the main visual (Video styles plan \u00a72 trends: AutoAE, Graphic Design Junction 2026; promptempire.film tip reels, ideas only); per-word slam timing from S6 (pop 200\u2013300 ms).",
+    differsFrom: "look.analog-film \u2014 analog-film keeps the photo as the hero under one warm stock, grain, a 24 fps handheld camera and a small serif headline in a deep top band, cutting with dissolves and light leaks; kinetic-type makes the words the hero (huge slammed word stacks over a brand plane), a clean 30 fps camera and snapping whip / zoom cuts",
+    scores: { polish: 8, readability: 9, brand: 8, originality: 8, hook: 9 },
+    added: "2026-12-19",
+    engine: "gsap",
+    renderCost: "local 2-CPU 4.6\u20136.9 s per output second (9:16 21.3 s in 147 s, 1:1 21.4 s in 98 s): no heavier than a plain Director video",
+  }),
+  base("look.analog-film", "Analog film", "look", "calm", ["cinematic", "editorial"], ["place", "people", "product", "story", "process", "day-in-the-life"], {"look": "analog-film"}, {
+    safe: "data.look = \"analog-film\" (src/looks.js LOOKS). One warm tungsten stock on every picture (the Look grade reaches every photo, also inside list-panel / layer-buildup), a 24 fps stepped camera with handheld realism 2, haze 1, the vignette vendor layer and the film layer (grain 12 new frames a second, flicker, gate weave); style cinematic with its scope bars in place from frame 0; the deep shade (data.lookShade = \"deep\") puts a deeper top band under every line over a photo and a heavier head (10.5 units on square). Cuts dissolve, light leak or film burn; recipes rack / dolly / filmstrip, others fall back to drift. Pacing 2.4\u20135 s a picture beat; frame 0 is the warmest picture with its line already up. Best with a shot bible (light setup + side, weight) from the Director brain. Works with story, process and day-in-the-life Formats; too slow for fast-cut lists (use kinetic-type).",
+    source: "Our own (runs 80\u201381, Video styles runs 6\u20137), built from E1 vendor layers (HyperFrames vignette, Apache-2.0) and the E11 shot layer. Analog/retro film grammar (Video styles plan \u00a72 trends: Opus Clip \"documentary realism\", \"phone-first cinematic\"; Creative Bloq grit and grain 2026), ideas only.",
+    differsFrom: "look.kinetic-type \u2014 kinetic-type makes huge slammed words the hero over a brand plane with crisp 30 fps whip / zoom cuts; analog-film keeps the photos as the hero under one warm film stock, live grain, gate weave, a 24 fps handheld camera and a small serif line in a deep band, melting through dissolves and light leaks",
+    scores: { polish: 8, readability: 8, brand: 8, originality: 9, hook: 8 },
+    added: "2026-12-19",
+    engine: "css",
+    renderCost: "local 2-CPU 6.9\u201310.8 s per output second (9:16 21.6 s in 234 s with a shot bible, 1:1 20.6 s in 142 s): the live grain, weave and depth blur are the heavy part; under the 2\u00d7 budget",
+  }),
 ];
 
 export const MOTION = [...EXISTING, ...ADDED];

@@ -16,6 +16,9 @@
 //   typePair     { head, body } only used when the brand has no fonts of its own (the brand's fonts always win)
 //   film         { grain 0–1, flicker 0–1, weave 0–1 }: live film grain (12 new frames a second), exposure flicker and gate
 //                weave over the whole frame (the Director's "film" layer)
+//   type         "slam": the kinetic type card — every line as a big centred word stack, words slammed in one by one,
+//                photos as inserts behind a brand plane (templates/director/lib/type-card.js; data.typeCard)
+//   shade        "deep": a deeper top band under every line over a photo and a heavier head weight (data.lookShade)
 //   treatment    one picture treatment for every photo and clip (E17): "gradient-map" | "dither-1bit" | "riso-2ink",
 //                or { kind, palette?, cell?, grain?, amount? } (templates/director/lib/treatment.js)
 // The worker expands it into plain spec fields before the template sees it, so the template reads one place:
@@ -29,6 +32,7 @@ export const LOOKS = {
   // inserts, cuts that snap (whip / zoom) rather than melt, a clean 30 fps camera with no handheld and no haze.
   "kinetic-type": {
     style: "bold",
+    type: "slam",
     stock: "clean-digital",
     cadence: 30,
     air: 0,
@@ -41,6 +45,7 @@ export const LOOKS = {
   // light haze, a vignette and live film grain over everything; cuts dissolve or flash through a light leak / film burn.
   "analog-film": {
     style: "cinematic",
+    shade: "deep",
     stock: "tungsten-500",
     cadence: 24,
     air: 1,
@@ -85,6 +90,8 @@ export function resolveLook(look, looks = LOOKS) {
     pacing: raw.pacing && typeof raw.pacing === "object" ? { min: Number(raw.pacing.min) || undefined, max: Number(raw.pacing.max) || undefined, hook: typeof raw.pacing.hook === "string" ? raw.pacing.hook : undefined } : null,
     typePair: raw.typePair && typeof raw.typePair === "object" ? raw.typePair : null,
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
+    type: raw.type === "slam" ? "slam" : undefined,
+    shade: raw.shade === "deep" ? "deep" : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
@@ -114,6 +121,8 @@ export function applyLook(spec, looks = LOOKS) {
   if (L.captionSkin) out.captionSkin = L.captionSkin;
   if (L.treatment && !data.treatment) out.treatment = L.treatment;
   if (L.pacing) out.lookPacing = L.pacing;
+  if (L.type && !data.typeCard) out.typeCard = L.type;
+  if (L.shade && !data.lookShade) out.lookShade = L.shade;
   if (L.film && !data.film) out.film = L.film;
   const beats = Array.isArray(data.beats) ? data.beats : [];
   let k = 0;

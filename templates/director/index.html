@@ -9,6 +9,7 @@
     <script src="lib/shot-layer.js"></script>
     <script src="lib/treatment.js"></script>
     <script src="lib/list-panel.js"></script>
+    <script src="lib/type-card.js"></script>
     <script src="lib/layer-buildup.js"></script>
     <style>
       @font-face {
@@ -503,6 +504,16 @@
       /* The light over-photo emphasis colour (#33) vanished on playful's white word chips: the word keeps the chip's dark ink. */
       .style-playful .card:not(.solo) .head em, .style-playful .card.pinned .head em { color: #1a1a1a; }
       .style-cinematic .card:not(.solo) { top: calc(9% + var(--unit) * 5); }
+      /* Look part "type card" (lib/type-card.js, data.typeCard = "slam"): the line as a big centred word stack. */
+      .tcbox { position: absolute; left: calc(var(--unit) * 6); right: calc(var(--unit) * 6); text-align: center; font-family: var(--body); font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 2) rgba(0, 0, 0, 0.35); }
+      .tcrow { display: block; width: max-content; margin: 0 auto; padding: 0.03em 0; }
+      .tcw { display: inline-block; transform-origin: 50% 60%; }
+      .tcem { background: var(--accent); color: var(--cta-ink, #111); padding: 0 0.12em; text-shadow: none; }
+      .tcplane { position: absolute; inset: 0; background: var(--ground); }
+      /* Look part "deep shade" (data.lookShade = "deep"): every line over a photo gets a deeper top band and a heavier head. */
+      .look-deep .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.66) 26%, rgba(0, 0, 0, 0.28) 40%, rgba(0, 0, 0, 0) 54%); }
+      .look-deep.look-sq .card:not(.solo) .head { font-size: calc(var(--unit) * 10.5); }
+      .look-deep .card:not(.solo) .head { font-weight: 700; text-shadow: 0 2px calc(var(--unit) * 1.6) rgba(0, 0, 0, 0.85); }
       .style-cinematic .head { font-size: calc(var(--unit) * 9); letter-spacing: 0.01em; text-shadow: 0 2px calc(var(--unit) * 2.5) rgba(0, 0, 0, 0.75); }
       .style-cinematic .kicker { letter-spacing: 0.4em; }
       .style-cinematic .cap { top: 77%; }
@@ -2840,6 +2851,11 @@
       // template.list-panel and template.layer-buildup (lib/list-panel.js, lib/layer-buildup.js): whole-video panels in #fx.
       const LISTP = data.pattern === "list-panel";
       const BUILDUP = data.pattern === "layer-buildup";
+      // Look parts: the kinetic type card (lib/type-card.js) and the deep shade under every line over a photo.
+      const TYPECARD = data.typeCard === "slam" && !!window.PulseTypeCard;
+      const LOOKDEEP = data.lookShade === "deep";
+      if (LOOKDEEP) box.classList.add("look-deep");
+      if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
       const COLLECTED = [];
       let collectHost = null;
       // template.comeback: setback first (muted, sagging), then the turn: colour floods back on a hard cut and every later shot rises.
@@ -15353,7 +15369,9 @@
           const bar = document.createElement("div");
           Object.assign(bar.style, { position: "absolute", left: "0", right: "0", height: "9%", background: "#000", zIndex: "19", [edge]: "0" });
           el("wipes").appendChild(bar);
-          tl.fromTo(bar, { yPercent: edge === "top" ? -100 : 100 }, { yPercent: 0, duration: 1.2, ease: "power2.out" }, 0);
+          // A Look's frame 0 is already finished (the thumbnail): its bars are in place from the start.
+          if (data.lookId) tl.set(bar, { yPercent: 0 }, 0);
+          else tl.fromTo(bar, { yPercent: edge === "top" ? -100 : 100 }, { yPercent: 0, duration: 1.2, ease: "power2.out" }, 0);
           tl.to(bar, { yPercent: edge === "top" ? -100 : 100, duration: 0.6, ease: OUT }, Math.max(0.5, endAt - 0.4));
         });
       }
@@ -15414,7 +15432,7 @@
       // Bright photos (measured before the render) get the deeper band while their line is up.
       // A picture treatment re-draws photos on the brand's light paper or ramp after they were measured: every line gets it.
       const TREATED = !!(TREAT && TREAT.treatment);
-      spans(B.flatMap((b, i) => ((b.bright || TREATED) && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -15437,6 +15455,7 @@
       const hasTimes = B.some((b) => typeof b.time === "string" && b.time.trim());
       const cardShown = (b, i) => {
         if (i === endIdx || !b.onScreen) return false;
+        if (TYPECARD) return false;
         if (POV && i !== pinIdx && recipeOf(b, i) !== "statement") return false;
         if (PROC && i !== 0 && !["reveal", "statement"].includes(recipeOf(b, i))) return false;
         if (PING && i !== 0 && recipeOf(b, i) === "pingcut") return false;
@@ -28845,6 +28864,7 @@
       // built up from raw to finished, one layer per beat): both cover the pictures with their own layer in #fx (z 6).
       if (LISTP && window.PulseListPanel) window.PulseListPanel.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
       if (BUILDUP && window.PulseBuildup) window.PulseBuildup.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
+      if (TYPECARD) window.PulseTypeCard.build({ tl, gsap, S, B, el, endIdx, data, recipeOf });
       // template.wins: data.pattern = "wins" + b.win = "<one line>" (3–18 characters, the owner's own words: "First market
       // stall") on 2–5 photo beats, and a last photo beat WITHOUT a win (the "cake"). The New Year "accomplishment cake"
       // Reels (one little flag stuck into a cake per win of the year, each introduced with a line, ending on the wide shot
