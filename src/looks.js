@@ -19,6 +19,9 @@
 //   type         "slam": the kinetic type card — every line as a big centred word stack, words slammed in one by one,
 //                photos as inserts behind a brand plane (templates/director/lib/type-card.js; data.typeCard)
 //   shade        "deep": a deeper top band under every line over a photo and a heavier head weight (data.lookShade)
+//   world        "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
+//                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
+//                loop and scribble wipes (lib/hand-drawn.js); data.lookWorld
 //   treatment    one picture treatment for every photo and clip (E17): "gradient-map" | "dither-1bit" | "riso-2ink",
 //                or { kind, palette?, cell?, grain?, amount? } (templates/director/lib/treatment.js)
 // The worker expands it into plain spec fields before the template sees it, so the template reads one place:
@@ -56,6 +59,32 @@ export const LOOKS = {
     recipes: ["rack", "dolly", "filmstrip"],
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the warmest, most human picture with the headline already up" },
   },
+  // Look 3 — Cut-paper collage: one sheet of brand-tinted paper; every photo torn out as a taped print slapped onto a
+  // growing pile in stop-motion (held steps on twelves), a torn accent block hopping at each cut, words on cream strips.
+  "cut-paper": {
+    style: "scrapbook",
+    world: "collage",
+    stock: "faded-print",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    pacing: { min: 1.6, max: 4, hook: "frame 0 is the first print already taped on the paper with its line up" },
+  },
+  // Look 4 — Hand-drawn: one sketchbook page; marker frames drawn on and boiling twelve times a second, an accent loop
+  // round each photo's focus, scribble wipes between photos, words in the brand's ground colour on the page.
+  "hand-drawn": {
+    style: "editorial",
+    world: "drawn",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first drawing already framed and circled with its line up" },
+  },
 };
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
@@ -92,6 +121,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
+    world: raw.world === "collage" || raw.world === "drawn" ? raw.world : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
@@ -123,6 +153,7 @@ export function applyLook(spec, looks = LOOKS) {
   if (L.pacing) out.lookPacing = L.pacing;
   if (L.type && !data.typeCard) out.typeCard = L.type;
   if (L.shade && !data.lookShade) out.lookShade = L.shade;
+  if (L.world && !data.lookWorld) out.lookWorld = L.world;
   if (L.film && !data.film) out.film = L.film;
   const beats = Array.isArray(data.beats) ? data.beats : [];
   let k = 0;

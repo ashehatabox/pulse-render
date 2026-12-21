@@ -11,6 +11,8 @@
     <script src="lib/list-panel.js"></script>
     <script src="lib/type-card.js"></script>
     <script src="lib/layer-buildup.js"></script>
+    <script src="lib/paper-collage.js"></script>
+    <script src="lib/hand-drawn.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -510,6 +512,11 @@
       .tcw { display: inline-block; transform-origin: 50% 60%; }
       .tcem { background: var(--accent); color: var(--cta-ink, #111); padding: 0 0.12em; text-shadow: none; }
       .tcplane { position: absolute; inset: 0; background: var(--ground); }
+      /* Look parts "collage" / "drawn" (lib/paper-collage.js, lib/hand-drawn.js): the video on paper; no shade bands. */
+      .look-paper #shade, .look-paper #shade2 { display: none !important; }
+      .look-drawn .card .head, .look-drawn .card .kicker, .look-drawn .card .head em { color: var(--ground) !important; text-shadow: none !important; }
+      .look-drawn .card .head em { color: var(--accent-deep, var(--ground)) !important; }
+      .look-drawn.look-tall .card:not(.solo) .head { font-size: calc(var(--unit) * 8.6) !important; }
       /* Look part "deep shade" (data.lookShade = "deep"): every line over a photo gets a deeper top band and a heavier head. */
       .look-deep .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.66) 26%, rgba(0, 0, 0, 0.28) 40%, rgba(0, 0, 0, 0) 54%); }
       .look-deep.look-sq .card:not(.solo) .head { font-size: calc(var(--unit) * 10.5); }
@@ -2854,6 +2861,10 @@
       // Look parts: the kinetic type card (lib/type-card.js) and the deep shade under every line over a photo.
       const TYPECARD = data.typeCard === "slam" && !!window.PulseTypeCard;
       const LOOKDEEP = data.lookShade === "deep";
+      // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
+      // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
+      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) ? data.lookWorld : "";
+      if (LOOKWORLD) box.classList.add("look-paper", "look-" + LOOKWORLD, S.width >= S.height * 0.9 ? "look-wide" : "look-tall");
       if (LOOKDEEP) box.classList.add("look-deep");
       if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
       const COLLECTED = [];
@@ -3070,7 +3081,7 @@
       // treatment wrapper, or on a grade wrapper of its own; the shot layer then skips its own grade (ctx.graded).
       // Whole-frame patterns (list-panel, layer-buildup) draw their own copies of the photos: they get PAINT instead.
       const LOOK_GRADE = BIBLE && window.PulseShot.gradeCss ? window.PulseShot.gradeCss(BIBLE.stock) : "";
-      const COVERED = data.pattern === "list-panel" || data.pattern === "layer-buildup";
+      const COVERED = data.pattern === "list-panel" || data.pattern === "layer-buildup" || !!LOOKWORLD;
       const TREAT = data.treatment && window.PulseTreat ? window.PulseTreat.apply(document, data.treatment, S.brand, S.width, { extra: LOOK_GRADE, wrap: !COVERED }) : null;
       const PAINT_FILTER = TREAT && TREAT.treatment ? TREAT.filter : LOOK_GRADE;
       const PAINT = (node) => { if (node && PAINT_FILTER) node.style.filter = PAINT_FILTER + (node.style.filter && node.style.filter !== "none" ? " " + node.style.filter : ""); };
@@ -15312,7 +15323,7 @@
         if (!n || i + 1 === endIdx) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
-        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN || LISTP || BUILDUP) return;
+        if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN || LISTP || BUILDUP || LOOKWORLD) return;
         const at = n.start;
         if (SP.wipes === "circle") {
           // Playful: an accent circle grows from the centre and shrinks away over the cut.
@@ -28865,6 +28876,8 @@
       if (LISTP && window.PulseListPanel) window.PulseListPanel.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
       if (BUILDUP && window.PulseBuildup) window.PulseBuildup.build({ tl, gsap, S, B, el, endIdx, endAt, data, paint: PAINT });
       if (TYPECARD) window.PulseTypeCard.build({ tl, gsap, S, B, el, endIdx, data, recipeOf });
+      if (LOOKWORLD === "collage") window.PulseCollage.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "drawn") window.PulseDrawn.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       // template.wins: data.pattern = "wins" + b.win = "<one line>" (3–18 characters, the owner's own words: "First market
       // stall") on 2–5 photo beats, and a last photo beat WITHOUT a win (the "cake"). The New Year "accomplishment cake"
       // Reels (one little flag stuck into a cake per win of the year, each introduced with a line, ending on the wide shot

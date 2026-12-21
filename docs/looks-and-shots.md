@@ -88,3 +88,25 @@ the map of all 99 Lemo-Opuscar styles onto Looks is in `docs/lemo-opuscar-map.md
 - Showcases (local, two unrelated demo brands, two Formats each): kinetic-type = problem → fix list (Enchanted Loaf 9:16)
   and pain point (North Spoke 1:1); analog-film = day story with a shot bible (Enchanted Loaf 9:16) and process speedrun
   (North Spoke 1:1). Scores and render cost are in each catalog entry.
+
+## Looks 3–4: paper worlds (run 82, 2026-12-21)
+
+Both add a Look field `world`, which the worker turns into `data.lookWorld`. A world covers the pictures with its own
+layer in `#fx` (z 6) for the whole video (like list-panel), drops the top/bottom shade (`.look-paper`) and skips the
+brand wipe; cards stay on top, the end card covers the world. The Look's grade reaches the world's photo copies
+through `paint`. Recipes, stickers and transitions under the world are covered, so both Looks whitelist only drift.
+
+- **`look.cut-paper`** (`world: "collage"`, `templates/director/lib/paper-collage.js`, style scrapbook, stock
+  faded-print, cadence 12): one sheet of brand-tinted paper; each photo beat tears its photo out as a taped print
+  (seeded torn clip-paths, a cream torn backing, a crisp offset shadow made of the backing's shape — no blur filter,
+  which tripled render time in the first test) and slaps it onto a pile in stop-motion (`ease: "steps(4)"`), then
+  breathes in held steps. One torn accent block hops at every cut. Statement beats get a torn sheet of the brand
+  ground behind their words (in 0.44 s before the beat, stepped out with the words).
+- **`look.hand-drawn`** (`world: "drawn"`, `templates/director/lib/hand-drawn.js`, style editorial with the words in
+  the brand's ground colour, 8.6 units on 9:16): a dotted sketchbook page; each photo beat draws a marker frame (four
+  overshooting strokes, one path each — dashes restart at every subpath), shows the photo in three held steps and
+  circles the focus in the accent. Frame, photo edge and loop boil: three seeded versions swapped 12 times a second
+  from one clock proxy (`floor(t · 12) mod 3`). Between two photo beats a slanted marker scribble covers the frame and
+  is pulled away (stroke-dashoffset L → 0 → −L). Statement beats get a boiling accent underline.
+
+Tests: `test/look-worlds.test.js`.
