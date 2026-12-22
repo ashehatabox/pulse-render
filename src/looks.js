@@ -42,6 +42,7 @@ export const LOOKS = {
     realism: 0,
     transitions: ["whip", "zoom"],
     recipes: ["wordmask", "snap", "behind", "punch"],
+    captionSkin: "mono",
     pacing: { min: 1.2, max: 3, hook: "frame 0 is a full-frame word or a statement card, never a plain photo" },
   },
   // Look 2 — Analog film: one warm tungsten stock across every picture, a 24 fps stepped camera with a little handheld,
@@ -57,6 +58,7 @@ export const LOOKS = {
     film: { grain: 0.5, flicker: 0.04, weave: 1 },
     transitions: ["dissolve", "leak", "burn"],
     recipes: ["rack", "dolly", "filmstrip"],
+    captionSkin: "accent",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the warmest, most human picture with the headline already up" },
   },
   // Look 3 — Cut-paper collage: one sheet of brand-tinted paper; every photo torn out as a taped print slapped onto a
@@ -70,6 +72,7 @@ export const LOOKS = {
     realism: 0,
     transitions: ["dissolve"],
     recipes: ["drift"],
+    captionSkin: "chips",
     pacing: { min: 1.6, max: 4, hook: "frame 0 is the first print already taped on the paper with its line up" },
   },
   // Look 4 — Hand-drawn: one sketchbook page; marker frames drawn on and boiling twelve times a second, an accent loop
@@ -83,6 +86,7 @@ export const LOOKS = {
     realism: 0,
     transitions: ["dissolve"],
     recipes: ["drift"],
+    captionSkin: "outline",
     pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first drawing already framed and circled with its line up" },
   },
 };

@@ -13,6 +13,7 @@
     <script src="lib/layer-buildup.js"></script>
     <script src="lib/paper-collage.js"></script>
     <script src="lib/hand-drawn.js"></script>
+    <script src="lib/caption-skins.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -277,6 +278,116 @@
         font-size: calc(var(--unit) * 6.6);
         background: rgba(0, 0, 0, 0.72);
         line-height: 1.45;
+      }
+      /* E4 caption skins (lib/caption-skins.js, data.captionSkin): inside the 9:16 safe band (bottom edge at 1248 px). */
+      #caps.skinned .capsk {
+        position: absolute;
+        left: calc(var(--unit) * 8);
+        right: calc(var(--unit) * 8);
+        bottom: var(--sk-bottom);
+        text-align: center;
+        text-wrap: balance;
+        white-space: normal;
+      }
+      #caps.skinned .skw { display: inline-block; position: relative; }
+      .sk-karaoke .skbox {
+        display: inline-block;
+        padding: calc(var(--unit) * 1) calc(var(--unit) * 2.6);
+        background: var(--sk-pill);
+        border-radius: 999px;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 6.2);
+        line-height: 1.32;
+        box-shadow: 0 calc(var(--unit) * 0.6) calc(var(--unit) * 2) rgba(0, 0, 0, 0.28);
+      }
+      .sk-karaoke .skdim { color: var(--sk-grey); }
+      .sk-glow .skdim { color: var(--sk-light); opacity: 0.62; }
+      .sk-karaoke .skon,
+      .sk-glow .skon { position: absolute; left: 0; top: 0; white-space: nowrap; }
+      .sk-karaoke .skon { color: var(--sk-dark); }
+      .sk-slam .skbox {
+        font-family: var(--body);
+        font-weight: 800;
+        font-size: calc(var(--unit) * 11);
+        line-height: 1.05;
+        text-transform: uppercase;
+        color: var(--sk-light);
+        -webkit-text-stroke: 0.09em var(--sk-dark);
+        paint-order: stroke fill;
+        text-shadow: 0 calc(var(--unit) * 0.7) 0 var(--sk-dark), 0 0 calc(var(--unit) * 3) rgba(0, 0, 0, 0.6);
+      }
+      .sk-slam .skw.mk { color: var(--sk-accent); }
+      .sk-accent .skbox {
+        display: inline-block;
+        padding: calc(var(--unit) * 3) calc(var(--unit) * 7);
+        margin: calc(var(--unit) * -1.4) calc(var(--unit) * -3);
+        background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0));
+        font-family: var(--body);
+        font-weight: 800;
+        font-size: calc(var(--unit) * 7.4);
+        line-height: 1.18;
+        color: #ffffff;
+        text-shadow: 0 calc(var(--unit) * 0.25) calc(var(--unit) * 0.6) rgba(0, 0, 0, 0.65), 0 0 calc(var(--unit) * 2) rgba(0, 0, 0, 0.5);
+      }
+      .sk-accent .skm { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0 0.06em 0.12em; margin: 0 -0.06em -0.12em; }
+      .sk-accent .ski { display: inline-block; }
+      .sk-accent .skw.mk .ski { font-family: var(--head); font-style: italic; font-weight: 700; color: var(--sk-accent-lt); font-size: 1.16em; }
+      .sk-mono .skbox,
+      .sk-chips .skbox { display: inline; line-height: 1.7; }
+      .sk-mono .skw,
+      .sk-chips .skw { margin: 0 calc(var(--unit) * 0.4); }
+      .sk-mono .skt,
+      .sk-mono .sklit {
+        display: inline-block;
+        font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+        font-weight: 700;
+        font-size: calc(var(--unit) * 7);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: calc(var(--unit) * 0.7) calc(var(--unit) * 1.4);
+        border-radius: calc(var(--unit) * 0.5);
+        background: var(--sk-dark-a);
+        color: var(--sk-light);
+      }
+      .sk-chips .skt,
+      .sk-chips .sklit {
+        display: inline-block;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: calc(var(--unit) * 6.2);
+        padding: calc(var(--unit) * 0.6) calc(var(--unit) * 2);
+        border-radius: 999px;
+        background: var(--sk-dark-a);
+        color: var(--sk-light);
+      }
+      .sk-mono .sklit,
+      .sk-chips .sklit { position: absolute; left: 0; top: 0; background: var(--sk-accent); color: var(--sk-on-accent); }
+      .sk-outline .skbox {
+        font-family: var(--body);
+        font-weight: 900;
+        font-size: calc(var(--unit) * 7.6);
+        line-height: 1.12;
+        text-transform: uppercase;
+        color: var(--sk-fill);
+        -webkit-text-stroke: 0.16em #000000;
+        paint-order: stroke fill;
+        text-shadow: 0 calc(var(--unit) * 0.5) calc(var(--unit) * 1) rgba(0, 0, 0, 0.45);
+      }
+      .sk-glow .skbox {
+        display: inline-block;
+        padding: calc(var(--unit) * 3.2) calc(var(--unit) * 7);
+        margin: calc(var(--unit) * -1.6) calc(var(--unit) * -3);
+        background: radial-gradient(closest-side, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0));
+        font-family: var(--head);
+        font-style: italic;
+        font-weight: 700;
+        font-size: calc(var(--unit) * 6.8);
+        line-height: 1.2;
+      }
+      .sk-glow .skon {
+        color: var(--sk-glow);
+        text-shadow: 0 0 calc(var(--unit) * 0.4) #ffffff, 0 0 calc(var(--unit) * 1.4) var(--sk-accent), 0 0 calc(var(--unit) * 3.2) var(--sk-accent);
       }
       .logo {
         position: absolute;
@@ -16698,7 +16809,10 @@
         const said = plain(g.words.map((w) => w.w).join(""));
         return !(b && said && cardShown(b, B.indexOf(b)) && plain(b.onScreen).includes(said));
       });
-      groups.forEach((g, gi) => {
+      // E4: a caption skin (data.captionSkin, lib/caption-skins.js) replaces the dark pill below.
+      const CAPSKIN = window.PulseCaptionSkins && typeof data.captionSkin === "string" && window.PulseCaptionSkins.SKINS[data.captionSkin] ? data.captionSkin : null;
+      if (CAPSKIN) window.PulseCaptionSkins.build({ tl, gsap, S, B, caps, groups, endAt, RTL, skin: CAPSKIN, lum, contrast });
+      (CAPSKIN ? [] : groups).forEach((g, gi) => {
         const d = document.createElement("div");
         d.className = "cap";
         if (RTL) d.dir = "rtl";

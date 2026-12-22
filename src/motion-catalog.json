@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 420,
+ "count": 427,
  "items": [
   {
    "id": "shot.macro",
@@ -12785,6 +12785,227 @@
    "added": "2026-12-21",
    "engine": "css",
    "renderCost": "local 2-CPU 4.7–6.4 s per output second (1:1 15.4 s in 73 s, 9:16 17 s in 108 s): no heavier than a plain Director video"
+  },
+  {
+   "id": "caption.karaoke",
+   "name": "Pill karaoke",
+   "kind": "caption",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "karaoke"
+   },
+   "safe": "A cream pill (the brand's light ink) holding up to six words (34 characters), the words in a soft grey of the brand ground; each word fills to the dark ground colour as it is said (0.06-0.14 s a word). Entry 0.3 s rise + 0.96 -> 1 scale on cubic-bezier(0.22, 1, 0.36, 1); exit 0.12 s ease-in. Set with data.captionSkin = \"karaoke\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "overlay.captions - captions keep the dark translucent pill with the spoken word recoloured in the accent; karaoke turns it inside out: a solid cream pill whose grey words fill dark one by one, sitting higher in the safe band",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.6 s per output second on 9:16 (15.5 s in 102 s), 5.7 on 1:1 (11.4 s in 65 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.slam",
+   "name": "Kinetic slam",
+   "kind": "caption",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "people"
+    ]
+   },
+   "use": {
+    "captionSkin": "slam"
+   },
+   "safe": "One word at a time, huge (11 units, uppercase, the brand body font at 800) in the light ink with a hard dark drop and a soft shade; each word slams in from 1.6x scale in 0.2 s on cubic-bezier(0.12, 0.9, 0.25, 1.06) (about 2% overshoot) and cuts out in 0.08 s as the next lands; the stressed word (beat.stress, else the group's longest) in the accent. Fast by design (a word every ~0.4 s at 2.5 words a second): for punchy reels, not calm films. Set with data.captionSkin = \"slam\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "text.beat - beat flashes the owner's on-screen line word by word in one spot on the cut beats; slam is the captions of the spoken voice, one huge word per spoken word, timed to the speech",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 7.4 s per output second on 9:16 (15.5 s in 115 s), 5.8 on 1:1 (11.4 s in 66 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.accent",
+   "name": "Sans with a serif accent word",
+   "kind": "caption",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "captionSkin": "accent"
+   },
+   "safe": "Up to four words (24 characters) in heavy white sans with a soft dark shade, no box; one word per chunk (the stressed word, else the longest of 5+ letters) set in the brand's head font, italic, in the accent, 16% larger. Words rise from their own masks (yPercent 105 -> 0, 0.4 s, 0.05 s apart) on cubic-bezier(0.16, 1, 0.3, 1); they lift out in 0.14 s. Set with data.captionSkin = \"accent\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "overlay.captions - captions light the spoken word in the accent on a dark pill; accent has no box and fixes one meaning-word per chunk in an italic serif accent while the rest stays white sans (the 'bold sans + italic serif accent word' caption look)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 7.5 s per output second on 9:16 (15.5 s in 117 s), 6.1 on 1:1 (11.4 s in 70 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.mono",
+   "name": "Mono boxed words",
+   "kind": "caption",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "minimal",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "mono"
+   },
+   "safe": "One or two words at a time (16 characters), each in its own square-cornered dark box in a monospaced face (uppercase, slight tracking); each word pops in when it is said (0.82 -> 1 scale, 0.2 s, cubic-bezier(0.3, 1.25, 0.6, 1), about 4% overshoot) and its box flips to the accent while it is spoken (a cross-faded copy). Set with data.captionSkin = \"mono\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "caption.chips - chips are rounded pills in the body font, up to five words a line; mono is one or two square monospaced boxes at a time, uppercase, for crisp UI/text Looks",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.8 s per output second on 9:16 (15.5 s in 106 s), 5.9 on 1:1 (11.4 s in 67 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.outline",
+   "name": "Bold outline, lower band",
+   "kind": "caption",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "outline"
+   },
+   "safe": "Two to four words (22 characters) in very heavy uppercase, filled in the accent when it is bright enough (else a caption yellow #f4c543) with a thick black outline painted under the fill and a soft drop; words grow in one after another (0.6 -> 1 scale, 0.3 s, 0.06 s apart, cubic-bezier(0.2, 1.3, 0.4, 1)). No box: reads on any photo through its outline. Set with data.captionSkin = \"outline\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "caption.slam - slam is one huge light word at a time with the stressed word in the accent; outline keeps short phrases together, all filled and outlined like a meme / gaming caption",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 7.0 s per output second on 9:16 (15.5 s in 109 s), 6.1 on 1:1 (11.4 s in 69 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.glow",
+   "name": "Neon glow",
+   "kind": "caption",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "place"
+    ]
+   },
+   "use": {
+    "captionSkin": "glow"
+   },
+   "safe": "Up to four words in the brand's head font, italic, on a soft round dark shade; words wait dim (a pale accent at 42%) and light up when said into a glowing copy (a white core and two accent glows); the chunk focuses in from a blur (0.36 s, cubic-bezier(0.25, 0.8, 0.25, 1)) and fades out in 0.14 s. Set with data.captionSkin = \"glow\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "text.neon - neon switches on the owner's headline as a glowing tube with a flicker; glow is the spoken captions, each word lighting as it is said on a soft dark shade",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.5 s per output second on 9:16 (15.5 s in 101 s), 6.3 on 1:1 (11.4 s in 72 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.chips",
+   "name": "Word chips",
+   "kind": "caption",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "chips"
+   },
+   "safe": "Up to five words (30 characters) as separate rounded chips (dark ground at 84%, light ink); each chip pops in when its word is said (0.7 -> 1 scale, 0.2 s, cubic-bezier(0.3, 1.3, 0.6, 1)) and the chip being said turns to the accent (a cross-faded copy, dark or light text by contrast), so the line builds up word by word. Set with data.captionSkin = \"chips\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "text.chips - text.chips are tag pills of the owner's words popping in on a beat; caption chips are the spoken voice, one chip per word appearing when it is said, the current one lit in the accent",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.8 s per output second on 9:16 (15.5 s in 105 s), 6.3 on 1:1 (11.4 s in 72 s): no heavier than the default captions (a plain Director video is about 6.4)"
   }
  ]
 }
