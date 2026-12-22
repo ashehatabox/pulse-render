@@ -14,6 +14,7 @@
     <script src="lib/paper-collage.js"></script>
     <script src="lib/hand-drawn.js"></script>
     <script src="lib/caption-skins.js"></script>
+    <script src="lib/word-locks.js"></script>
     <style>
       @font-face {
         font-family: "Pulse Sans";
@@ -2971,6 +2972,8 @@
       const BUILDUP = data.pattern === "layer-buildup";
       // Look parts: the kinetic type card (lib/type-card.js) and the deep shade under every line over a photo.
       const TYPECARD = data.typeCard === "slam" && !!window.PulseTypeCard;
+      // E13 render side: word-locked reveals from beat.locks / beat.stress (data.wordLocks = false turns them off).
+      const WLOCK = !!window.PulseWordLocks && data.wordLocks !== false;
       const LOOKDEEP = data.lookShade === "deep";
       // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
       // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
@@ -16207,6 +16210,10 @@
             tl.fromTo(glassP, { opacity: 0, y: 2.5 * U, scaleY: 0.82 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.5, ease: "power3.out", immediateRender: false }, Math.max(t0, w0 - 0.25));
             tl.fromTo(glassP.firstChild, { xPercent: -140 }, { xPercent: 560, duration: 1.0, ease: "power2.inOut", immediateRender: false }, w0 + 0.85 + nWords * 0.075);
           }
+          // E13 (lib/word-locks.js): each heard on-screen word comes in just before it is said; LKP is null without locks.
+          const LKP = WLOCK && !still0 && !split && !typed && !block && !bleed && b.textFx !== "beat" ? window.PulseWordLocks.plan({ texts: Array.from(words).map((x) => x.textContent), beat: b, w0, step: 0.075, last: Math.min(t1, leaveAt(i)) - Math.max(1.0, reading(b.onScreen || "")) }) : null;
+          const ST = (d) => window.PulseWordLocks && LKP ? window.PulseWordLocks.stagger(LKP, d) : d;
+          if (b.job) c.setAttribute("data-job", String(b.job).slice(0, 160));
           if (still0) {
             // Shown as it is from frame 0 (see above).
           } else if (split) {
@@ -16334,25 +16341,25 @@
             if (prev) {
               [0.3, 0.6, 0.9, 1.2].forEach((d, k2) => tl.set(prev, { opacity: k2 % 2 ? 1 : 0 }, tt + d));
             }
-          } else if (SP.wordIn === "punch") tl.fromTo(words, { yPercent: 0, scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power4.out", stagger: 0.09 }, w0);
-          else if (SP.wordIn === "pop") tl.fromTo(words, { yPercent: 40, scale: 0.4, rotation: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2)", stagger: 0.07 }, w0);
-          else if (SP.wordIn === "settle") tl.fromTo(words, { yPercent: 45, opacity: 0, filter: "blur(8px)", scale: 1.06 }, { yPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.0, ease: "expo.out", stagger: 0.1 }, w0);
-          else if (SP.wordIn === "unveil") tl.fromTo(words, { clipPath: "inset(-20% 100% -20% 0%)", x: -10 }, { clipPath: "inset(-20% -4% -20% 0%)", x: 0, duration: 1.25, ease: "power2.inOut", stagger: 0.16 }, w0);
+          } else if (SP.wordIn === "punch") tl.fromTo(words, { yPercent: 0, scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power4.out", stagger: ST(0.09) }, w0);
+          else if (SP.wordIn === "pop") tl.fromTo(words, { yPercent: 40, scale: 0.4, rotation: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2)", stagger: ST(0.07) }, w0);
+          else if (SP.wordIn === "settle") tl.fromTo(words, { yPercent: 45, opacity: 0, filter: "blur(8px)", scale: 1.06 }, { yPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.0, ease: "expo.out", stagger: ST(0.1) }, w0);
+          else if (SP.wordIn === "unveil") tl.fromTo(words, { clipPath: "inset(-20% 100% -20% 0%)", x: -10 }, { clipPath: "inset(-20% -4% -20% 0%)", x: 0, duration: 1.25, ease: "power2.inOut", stagger: ST(0.16) }, w0);
           else if (SP.wordIn === "slap" && !solo) {
             // style.scrapbook: the paper strip is slapped down from a bigger, more tilted pose and settles with a small overshoot.
             tl.fromTo(words, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", immediateRender: false }, w0);
             tl.fromTo(c, { scale: 1.14, rotation: (i % 2 ? 1.2 : -1.2) - 5, y: -14 }, { scale: 1, rotation: i % 2 ? 1.2 : -1.2, y: 0, duration: 0.5, ease: "back.out(1.6)", immediateRender: false }, w0);
-          } else if (SP.wordIn === "slap") tl.fromTo(words, { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)", stagger: 0.08 }, w0);
-          else if (SP.wordIn === "float") tl.fromTo(words, { yPercent: 38, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, ease: "sine.out", stagger: 0.09 }, w0);
-          else if (SP.wordIn === "label" && !solo) tl.fromTo(words, { opacity: 0, scale: 1.35, rotation: (k) => (k % 2 ? 9 : -9) }, { opacity: 1, scale: 1, rotation: (k) => [-2.5, 1.8, -1.2, 2.6, -1.9, 1.1, -2.2, 2][k % 8], duration: 0.2, ease: "power4.out", stagger: 0.11 }, w0);
-          else if (SP.wordIn === "label") tl.fromTo(words, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.out", stagger: 0.1 }, w0);
-          else if (SP.wordIn === "flash") tl.fromTo(words, { opacity: 0, filter: "brightness(2.6) blur(5px)" }, { opacity: 1, filter: "brightness(1) blur(0px)", duration: 0.36, ease: "power2.out", stagger: 0.07 }, w0);
-          else if (SP.wordIn === "groove") tl.fromTo(words, { xPercent: -26, skewX: -14, opacity: 0 }, { xPercent: 0, skewX: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)", stagger: 0.07 }, w0);
-          else if (SP.wordIn === "slide") tl.fromTo(words, { yPercent: 0, xPercent: -104 }, { xPercent: 0, duration: 0.7, ease: "power4.out", stagger: 0.08 }, w0);
-          else if (SP.wordIn === "chalk") tl.fromTo(words, { yPercent: 0, clipPath: "inset(-30% 100% -30% -4%)" }, { clipPath: "inset(-30% -6% -30% -4%)", duration: 0.42, ease: "steps(7)", stagger: 0.2 }, w0);
-          else if (SP.wordIn === "unfold") tl.fromTo(words, { yPercent: 0, scaleY: 0.06, opacity: 0, transformOrigin: "50% 55%" }, { scaleY: 1, opacity: 1, duration: 0.55, ease: "expo.out", stagger: 0.08 }, w0);
-          else if (SP.wordIn === "glaze") tl.fromTo(words, { yPercent: 0, y: -6, clipPath: "inset(-20% -6% 100% -6%)" }, { y: 0, clipPath: "inset(-20% -6% -20% -6%)", duration: 0.55, ease: "power3.out", stagger: 0.09 }, w0);
-          else if (SP.wordIn === "bloom") tl.fromTo(words, { yPercent: 0, scale: 0.55, opacity: 0, transformOrigin: "50% 62%" }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)", stagger: 0.08 }, w0);
+          } else if (SP.wordIn === "slap") tl.fromTo(words, { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.6)", stagger: ST(0.08) }, w0);
+          else if (SP.wordIn === "float") tl.fromTo(words, { yPercent: 38, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.0, ease: "sine.out", stagger: ST(0.09) }, w0);
+          else if (SP.wordIn === "label" && !solo) tl.fromTo(words, { opacity: 0, scale: 1.35, rotation: (k) => (k % 2 ? 9 : -9) }, { opacity: 1, scale: 1, rotation: (k) => [-2.5, 1.8, -1.2, 2.6, -1.9, 1.1, -2.2, 2][k % 8], duration: 0.2, ease: "power4.out", stagger: ST(0.11) }, w0);
+          else if (SP.wordIn === "label") tl.fromTo(words, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.out", stagger: ST(0.1) }, w0);
+          else if (SP.wordIn === "flash") tl.fromTo(words, { opacity: 0, filter: "brightness(2.6) blur(5px)" }, { opacity: 1, filter: "brightness(1) blur(0px)", duration: 0.36, ease: "power2.out", stagger: ST(0.07) }, w0);
+          else if (SP.wordIn === "groove") tl.fromTo(words, { xPercent: -26, skewX: -14, opacity: 0 }, { xPercent: 0, skewX: 0, opacity: 1, duration: 0.7, ease: "back.out(1.4)", stagger: ST(0.07) }, w0);
+          else if (SP.wordIn === "slide") tl.fromTo(words, { yPercent: 0, xPercent: -104 }, { xPercent: 0, duration: 0.7, ease: "power4.out", stagger: ST(0.08) }, w0);
+          else if (SP.wordIn === "chalk") tl.fromTo(words, { yPercent: 0, clipPath: "inset(-30% 100% -30% -4%)" }, { clipPath: "inset(-30% -6% -30% -4%)", duration: 0.42, ease: "steps(7)", stagger: ST(0.2) }, w0);
+          else if (SP.wordIn === "unfold") tl.fromTo(words, { yPercent: 0, scaleY: 0.06, opacity: 0, transformOrigin: "50% 55%" }, { scaleY: 1, opacity: 1, duration: 0.55, ease: "expo.out", stagger: ST(0.08) }, w0);
+          else if (SP.wordIn === "glaze") tl.fromTo(words, { yPercent: 0, y: -6, clipPath: "inset(-20% -6% 100% -6%)" }, { y: 0, clipPath: "inset(-20% -6% -20% -6%)", duration: 0.55, ease: "power3.out", stagger: ST(0.09) }, w0);
+          else if (SP.wordIn === "bloom") tl.fromTo(words, { yPercent: 0, scale: 0.55, opacity: 0, transformOrigin: "50% 62%" }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)", stagger: ST(0.08) }, w0);
           else if (SP.wordIn === "toss") {
             // style.kraft: the words are tossed onto the paper — each comes in on a short arc from its own scattered spot
             // (a fixed pattern of offsets and tilts) and lands straight with a small overshoot; the masks open meanwhile.
@@ -16360,7 +16367,7 @@
             const nw = words.length;
             const uu = Math.min(S.width, S.height) / 100;
             tl.set(mks, { overflow: "visible" }, w0 - 0.01);
-            tl.fromTo(words, { yPercent: 0, opacity: 0, x: (k) => [-9, 8, -6, 10, -8, 6, -10, 7][k % 8] * uu, y: (k) => [-7, -10, -5, -9, -6, -8, -4, -9][k % 8] * uu, rotation: (k) => [-14, 12, -9, 16, -12, 9, -15, 11][k % 8] }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(1.3)", stagger: 0.08 }, w0);
+            tl.fromTo(words, { yPercent: 0, opacity: 0, x: (k) => [-9, 8, -6, 10, -8, 6, -10, 7][k % 8] * uu, y: (k) => [-7, -10, -5, -9, -6, -8, -4, -9][k % 8] * uu, rotation: (k) => [-14, 12, -9, 16, -12, 9, -15, 11][k % 8] }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(1.3)", stagger: ST(0.08) }, w0);
             tl.set(mks, { overflow: "hidden" }, w0 + 0.65 + nw * 0.08);
           }
           else if (SP.wordIn === "lift") {
@@ -16388,11 +16395,19 @@
             const nw = words.length;
             const uu = Math.min(S.width, S.height) / 100;
             tl.set(mks, { overflow: "visible" }, w0 - 0.01);
-            tl.fromTo(words, { yPercent: 0, opacity: 0, x: (k) => (k - (nw - 1) / 2) * 5 * uu, scaleX: 1.16, filter: "blur(4px)" }, { x: 0, scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 1.0, ease: "power3.out", stagger: 0.05 }, w0);
+            tl.fromTo(words, { yPercent: 0, opacity: 0, x: (k) => (k - (nw - 1) / 2) * 5 * uu, scaleX: 1.16, filter: "blur(4px)" }, { x: 0, scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 1.0, ease: "power3.out", stagger: ST(0.05) }, w0);
             tl.set(mks, { overflow: "hidden" }, w0 + 1.05 + nw * 0.05);
           }
-          else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: 0.12 }, w0);
-          else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: 0.075 }, w0);
+          else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: ST(0.12) }, w0);
+          else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
+          // E13: a heard number or *accent* word pulses once (scale 1 → 1.1 → 1 on its mask) as it is said.
+          if (LKP) LKP.marks.forEach((m) => {
+            const wd = words[m.k];
+            const mk = wd && wd.closest(".mask");
+            if (!mk || m.at + 0.5 > t1) return;
+            tl.fromTo(mk, { scale: 1 }, { scale: m.kind === "number" ? 1.16 : 1.11, duration: 0.12, ease: "power2.out", transformOrigin: "50% 70%", immediateRender: false }, m.at - 0.04);
+            tl.to(mk, { scale: 1, duration: 0.34, ease: "back.out(2.2)" }, m.at + 0.08);
+          });
           if (hair) tl.fromTo(hair, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: IN }, at + 0.35);
           // text.snowcap: snow settles on the words. Once the line has landed, a few flakes drift down onto the letters
           // (0.8 s, sine.in, seeded order) and a soft white cap of snow grows on top of every letter, letter by letter from
@@ -33941,6 +33956,27 @@
         tl.to(ballBox, { opacity: 0, duration: hop / 2, ease: "power1.in" }, offT + hop / 2);
         tl.to(host, { y: 1.5 * u, opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.35);
         tl.set(host, { display: "none" }, out - 0.03);
+      });
+      // E13 render side: beat.stress (the worker's one punch word) → a gentle camera punch-in on a still photo shot as the
+      // word is said: the picture's own wrapper scales 1 → 1.07 about the focus point (0.3 s, power3.out) and holds to the
+      // cut. Only drift / macro / snap / iris / spotlight beats, 0.35 s or more into the beat and 0.6 s or more before
+      // the picture leaves; never on the end card. data.wordLocks = false turns it off.
+      B.forEach((b, i) => {
+        if (!WLOCK || !b.stress || i === endIdx || b.start >= endAt || b.linedrop) return;
+        const pic = el("bi" + i);
+        if (!pic) return;
+        if (!["drift", "macro", "snap", "iris", "spotlight"].includes(recipeOf(b, i))) return;
+        const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
+        const at = window.PulseWordLocks.punch({ beat: b, from: b.start + 0.35, to: out - 0.6 });
+        if (at == null) return;
+        const w = document.createElement("div");
+        w.className = "layer";
+        pic.parentNode.insertBefore(w, pic);
+        w.appendChild(pic);
+        const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
+        const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+        w.setAttribute("data-punch", String(at));
+        tl.fromTo(w, { scale: 1 }, { scale: 1.07, duration: 0.3, ease: "power3.out", transformOrigin: (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%", immediateRender: false }, at);
       });
       // overlay.pin: b.pin = "<place>" (<= 24 characters, the owner's real town or street: "Kitchener, ON"). A location
       // pin drops onto the photo low on the left (64% height; 66% on square/wide): it falls from above (0.38 s, power2.in)

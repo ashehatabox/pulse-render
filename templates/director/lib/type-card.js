@@ -100,9 +100,13 @@
       } else {
         gsap.set(words, { opacity: 0, scale: 1.5, y: -u });
         if (plane) tl.to(plane, { opacity: 0.55, duration: 0.2, ease: "power2.out" }, tIn - 0.05);
-        tl.to(words, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: "power4.out", stagger: 0.11 }, tIn);
+        // E13 (lib/word-locks.js): with the worker's beat.locks each heard word slams in as it is said.
+        var WL = G.PulseWordLocks;
+        var LK = WL && (o.data || {}).wordLocks !== false ? WL.plan({ texts: Array.prototype.map.call(words, function (x) { return x.textContent; }), beat: b, w0: tIn, step: 0.11, last: tOut - 0.9 }) : null;
+        tl.to(words, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: "power4.out", stagger: LK ? WL.stagger(LK, 0.11) : 0.11 }, tIn);
+        var landed = LK ? LK.done + 0.26 : tIn + 0.11 * n + 0.26;
         // A small settle on the whole stack after the last word lands (the words stop as one).
-        tl.fromTo(box, { scale: 1 }, { scale: 1.015, duration: Math.max(0.3, tOut - (tIn + 0.11 * n + 0.3)), ease: "sine.inOut", immediateRender: false }, tIn + 0.11 * n + 0.26);
+        tl.fromTo(box, { scale: 1 }, { scale: 1.015, duration: Math.max(0.3, tOut - landed - 0.04), ease: "sine.inOut", immediateRender: false }, landed);
       }
       var outLen = 0.22;
       tl.to(words, { opacity: 0, y: -3 * u, duration: outLen, ease: "power2.in", stagger: 0.025 }, tOut);
