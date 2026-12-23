@@ -13,9 +13,19 @@ import { LOOKS } from "./looks.js";
 
 /** What today's Looks keep, seen in local renders; a Look's own `keeps` wins. */
 // Kinetic type prints its big words over a speaker's face, so it takes stock clips but not the owner's own footage.
-const KEEPS = { "analog-film": ["clips", "footage"], "kinetic-type": ["clips"] };
+// Kinetic type, fast-cut, bold-minimal, designed-board and liquid glass set their own words, left to right: Arabic
+// words on one row came out in the wrong order, and *…*؟ kept its asterisks. The others use the Director's own cards.
+const KEEPS = {
+  "analog-film": ["clips", "footage", "rtl"],
+  "kinetic-type": ["clips"],
+  "cut-paper": ["rtl"],
+  "hand-drawn": ["rtl"],
+  "pov-doodle": ["rtl"],
+  "neon-silhouette": ["rtl"],
+};
+const RTL = /^(ar|he|fa|ur)(-|$)/i;
 
-export const NEEDS = ["clips", "footage", "depth", "compare", "slides", "story"];
+export const NEEDS = ["clips", "footage", "depth", "compare", "slides", "story", "rtl"];
 
 /** What this video can't do without. */
 export function lookNeeds(spec = {}) {
@@ -32,6 +42,7 @@ export function lookNeeds(spec = {}) {
   if (beats.some((b) => b.recipe === "sweep" || b.recipe === "split" || b.media === "after")) needs.add("compare");
   // A designed slide is shown whole, with its own words.
   if (beats.some((b) => b.fit === "contain")) needs.add("slides");
+  if (typeof data.language === "string" && RTL.test(data.language)) needs.add("rtl");
   return NEEDS.filter((n) => needs.has(n));
 }
 

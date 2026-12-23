@@ -48,6 +48,13 @@ test("designed slides and story films stay as they are", () => {
   assert.deepEqual(lookNeeds(spec([photo], { type: 17, data: { pattern: "story-film" } })), ["story"]);
 });
 
+test("right-to-left words only go into Looks that set them right to left", () => {
+  const ar = (look, language = "ar") => guardLook(spec([photo, end], { look, data: { language } }), LOOKS, quiet).data.look;
+  for (const look of ["kinetic-type", "fast-cut", "bold-minimal", "designed-board"]) assert.equal(ar(look), undefined, look);
+  for (const look of ["analog-film", "cut-paper", "hand-drawn", "pov-doodle", "neon-silhouette"]) assert.equal(ar(look), look);
+  assert.equal(ar("kinetic-type", "es"), "kinetic-type");
+});
+
 test("a Look that says it keeps clips gets them; other templates pass through", () => {
   const looks = { mine: { world: "collage", keeps: ["clips", "footage"] } };
   assert.equal(guardLook(spec([clip], { look: "mine" }), looks, quiet).data.look, "mine");

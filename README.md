@@ -154,9 +154,10 @@ A Look with its own picture world draws copies of the photos over the normal pic
 so a clip came out as an empty card; and every Look swaps the shots it doesn't know for
 a drift. Before a Look is applied, what the video is made of (`clips`, `footage` = the
 owner in their own clip, `depth` in type 1, `compare` = a before/after reveal, `slides`
-shown whole, `story`) is held against what the Look keeps. A Look that would lose any
+shown whole, `story`, `rtl` = words read right to left) is held against what the Look keeps. A Look that would lose any
 of it is left off and `data.lookLeftOff` says why. Today only analog film keeps clips
-and footage, and kinetic type keeps stock clips. A Look that learns to show a clip says
+and footage, and kinetic type keeps stock clips; the Looks that
+set their own words (kinetic type, fast-cut, bold-minimal, designed-board) don't keep `rtl`. A Look that learns to show a clip says
 so with `keeps: ["clips", "footage"]` in `LOOKS`, and `use.keeps` in the catalog so Pulse
 picks it. Pulse makes the same check when it chooses.
 
