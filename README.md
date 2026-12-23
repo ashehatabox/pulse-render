@@ -63,6 +63,7 @@ copied into every project as `assets/fonts/`.
 | any footage template + `data.greenScreen` | 12 Green-screen: {person: clip media id, background: picture media id, side}. Before the build, MediaPipe's selfie segmenter (Apache 2.0, CPU, no key; model downloaded at run time; needs libegl1/libgles2) makes a person mask (biggest shape only, bottom edge faded) and ffmpeg stands the person in front of the picture at the video's size; the result replaces the clip. Tall videos stack headline, picture (fit to width, a tall one scrolls), captions and the person; wide and square put the picture on the left and the person on the right (a landscape clip is cut to 3:4 around its middle) | V3 |
 | (any template) + `data.language` | 14 Translated video and any non-English video: captions are read with the multilingual whisper model in that language; Arabic, Hebrew, Persian and Urdu captions and headlines read right to left. Chinese, Japanese and Thai script lines are cut into words with `Intl.Segmenter`, shown without spaces and grouped by characters (14 per line, breaking after a comma or full stop). The worker installs `fonts-noto-cjk` or `fonts-noto-core` on the runner only when the video's language needs them and fontconfig has none (`src/lang.js`). Type 14 uses `faceless-narrated` with footage beats under Gemini voice lines (`vo<beat>`) made by Pulse | V3 |
 | `prepare-footage` + `data.sourceLanguage` | The language the owner speaks in their clips, for the word timings: a code (`fr`, `ar`, `hi`, …) uses the multilingual whisper model in that language, `"auto"` lets it detect the language, and none means English (`base.en`). Each prepared clip in `footage[]` reports `language`: the code it was read in (the one detected for `"auto"`), for Pulse to send as `data.language` on the edit render | V3 |
+| `measure-reference` | Match a video the owner likes (no video made, nothing uploaded, so the manifest needs no upload links): up to 3 videos (`f0…`) of at most 180 s are measured by `src/measure.js`; the callback carries `prepared: true` and `measured[]` {id, seconds, width, height, shots {count, median, shortest, longest, first}, motion {perSecond, still, gentle, busy}, colours[] {hex, share}, brightness, text {share, words, band} or null, sound {lufs, wordsPerSecond, bpm, cutsOnBeat} or null}. Numbers only: the words, picture, music and graphics are never sent back. `text` needs `tesseract`: a CI runner installs it for this job only, and it is null when that fails | V3 |
 
 Media videos for beats are written into the HTML by the worker where a
 template puts `<!--__BEAT_VIDEOS__-->` (one muted `<video id="bv<beat>">` per
@@ -82,6 +83,11 @@ any script runs.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
   (calm, warm, upbeat, hopeful), picked from the render id.
 - **Mix:** music at `data.music.volume`, ducked `duckDb` (9) while lines play,
+  dipped a further 3.5 dB around 1.8 kHz while a line is spoken so words stay
+  clear (`VOICE_DIP`; pauses keep the full sound), made voices evened out
+  (`VOICE_EVEN`, never on an owner's recording),
+  silent for the key line when `data.music.hush` names its beat (E21: out just
+  before the line, back after it; `audio.hush` {start, end}),
   fades, two-pass loudnorm to `data.loudness` (-14 LUFS, -1.5 dB TP), then a
   peak limiter 1 dB under the true-peak target (music-only mixes stay under it
   after the AAC encode). The render
@@ -98,7 +104,76 @@ any script runs.
   and `EARSHOT_BIN=earshot`.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
-  words) for the templates. Type 13 uses the owner's own audio as the voice.
+  words) for the templates; a video in another spaced language gets one-line
+  captions (`LINE_LETTERS`, 27 letters in 9:16, long groups split evenly). Type 13 uses the owner's own audio as the voice.
+- **Word locks (Video styles E13, `src/word-locks.js`):** every beat gets
+  `locks` (its on-screen and kicker words matched to when they are heard:
+  `{ text, w, at, end, kind: number|accent|word, from }`, video seconds),
+  `stress` (the one word a punch-in may land on: a number, else the `*accent*`
+  word, else the longest) and `said` (first and last spoken word).
+  `audio.pauses` lists speech gaps of 0.35 s or more (natural cut points).
+  Only words both shown and heard become locks.
+- **Beat times (Video styles E3, `src/music-beats.js`):** the chosen track is
+  measured with `hyperframes audio --only beats,downbeats,bpm,sections,envelope
+  --quality fast` (signal only: no Chrome, nothing uploaded, ~4 s) into
+  `audio.music` = `{ bpm, beats, downbeats, meter, sections, bars: [{ start,
+  end, energy 0–1 }] }`, cut to the video; null for a track with no steady beat
+  or when the tool fails. `data.music.snap: true` moves a scene cut later onto
+  a downbeat (else a beat) within 0.3 s, never earlier and never on footage or
+  the owner's own sound; off by default, so timing is unchanged.
+- **Split cuts (Video styles S22, `src/split-cuts.js`):** a beat whose
+  `seam.av` is `{ kind: "j" | "l", offset 0.3–0.8 }` has its picture cut moved:
+  L = the picture arrives while the line before it finishes, J = its own line
+  starts over the picture before it. Only the picture moves; the voice, captions,
+  mix and length stay. The cut lands between two spoken words (a small pause near
+  the offset wins), never takes the picture from an on-screen word being said,
+  and leaves both beats at least 1.2 s. With no clean place, guessed word times,
+  a named transition, a cut on the music (`onBeat`), the end card, footage, the owner's own sound or a
+  language without spaces, it stays straight. A moved beat carries `split`
+  { kind, from, to }, and its photo dissolves in at the cut instead of 0.6 s before.
+
+## The key beat as a GIF (Video styles E22, `src/loop.js`)
+
+When the manifest carries an upload link `loop`, up to 3 s of the beat the best
+cover came from go up as a GIF of at most 2 MB (smaller and slower versions are
+tried in turn). It plays forward and its end dissolves into its start. Nothing is
+sent when the beat is too short or no version fits; it never fails a render.
+Locally it is `loop.gif` in the output folder.
+
+## Checks on the finished video (Video styles E7, `src/gates.js`)
+
+After the stills, the worker measures the MP4 and the built project and sends
+`checks` with the result (`result.json` locally, the callback for Pulse). They
+never fail a render; Pulse's review reads them.
+
+- **Gates** (`checks.gates[]` {id, pass, note, soft?}; `checks.pass` = every
+  hard gate): `decodes`; `first-frame` (frame 0 isn't one flat colour: the hook
+  shows something); `not-blank`; `length` (within 10% or 1 s of the retimed
+  plan); `sound` (when a voice or music was mixed); `no-freeze` (ffmpeg
+  `freezedetect`: nothing still for 2.5 s or more, or across a cut);
+  `no-gaps` (every frame read: the screen is never one flat colour for 0.2 s
+  or more between beats); `seeded` (no `Math.random`, `Date.now`, `performance.now` or `new Date()` in
+  the project's scripts). Notes only (`soft`): `still-holds` (1.5–2.5 s still
+  inside a beat), `no-blinks` (a flat frame shorter than 0.2 s), `final-frame`
+  (the video ends settled and not empty), `end-hold` (over 1.4 s), `last-beat` (over 25% of the video).
+- **Layout** (`checks.layout`): `hyperframes check --json` on the project at
+  the contact-sheet times: text outside the TikTok/Reels/Shorts safe areas on
+  9:16 (title-safe margins otherwise), overlaps, WCAG contrast, unread closing
+  lines, faces under text (`faces`). Counts by code and the first 8 findings
+  with their times; the template lint and info findings are left out. About
+  35 s on a 12 s video. `PULSE_NO_LAYOUT_CHECK=1` skips it, `PULSE_NO_CHECKS=1`
+  skips all checks.
+
+## Cover frames (Video styles E22, `src/cover.js`)
+
+The poster is the best settled frame, not whatever is on screen at 1.5 s. Two
+moments per beat, clear of the cuts, are measured (sharpness, tonal range,
+movement) and scored with what the plan knows (a picture, a short line, the
+hook; the end card last). Flat, black and moving frames never win. The best is
+`poster.jpg`; `poster-2.jpg` and `poster-3.jpg` come from other beats and are
+uploaded when the manifest has `cover2` / `cover3` links. The result carries
+`covers` [{t, beat, score}], best first. If nothing can be measured, the 1.5 s
+frame stays.
 
 Locally: `pip install kokoro-onnx soundfile faster-whisper`, then
 `HYPERFRAMES_PYTHON=python3 node src/cli.js --spec test/fixtures/narrated-spec.json --media <folder with v0.mp4…> --out out/narrated`
