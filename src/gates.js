@@ -8,6 +8,7 @@
 //   G2  no frozen stretch inside the video (identical frames for 1.5 s or more reads as static)
 //   G3  the end hold and the last beat aren't too long
 //   G5  no unseeded randomness or wall-clock time in the project's scripts (every render must match)
+//   lines   every beat's line can be read back from the finished picture (read-back.js; a note, never a failure)
 //   layout  HyperFrames `check`: text outside the platform safe zone, text overlaps and contrast,
 //           sampled at the contact-sheet times
 //
@@ -20,6 +21,7 @@ import { extname, join, relative } from "node:path";
 
 import { HYPERFRAMES, run } from "./render.js";
 import { findFlashes, tooMany } from "./flashes.js";
+import { PIECES, readBack, readGate } from "./read-back.js";
 import { stimulation } from "./stimulation.js";
 
 export const FREEZE_SECONDS = 1.5; // a still stretch this long is noted (a reading hold may be meant)
@@ -364,7 +366,7 @@ export async function layoutCheck(workDir, width, height, times = [], beats = []
 }
 
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "" }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -397,5 +399,7 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm, flash });
   const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes, beats, words) : null;
   const profile = await stimulation(videoFile, info, lufs, beats);
+  const read = PIECES.has(world) ? null : readGate(await readBack(videoFile, beats, { groups }));
+  if (read) verdict.gates.push(read);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }

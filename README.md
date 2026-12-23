@@ -188,7 +188,7 @@ first card, on one, so they stay off it; every other Look may have it. In a vide
 showcase skipped plain text cards (the line was spoken and never shown), so `src/text-cards.js` lends each card the photo
 beside it.
 
-To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>`
+To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>` (`--read` also names the beats whose line can't be read back)
 (a few seconds a Look; try one plan with a text card between photos and one with words only before a new Look goes in).
 
 ## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
@@ -237,6 +237,14 @@ never fail a render; Pulse's review reads them.
   neither may a quarter of it or more, nor a saturated red (`src/flashes.js`,
   S39; the picture in small cells at 30 fps). A screen, not a certified test: a
   film for broadcast needs a proper one.
+- **Lines shown** (gate `lines-shown`, a note, never a failure, `src/read-back.js`):
+  each beat's line is looked for in the finished picture with `tesseract`, at up
+  to four moments of its beat. A line with under 60% of its words found is
+  named with its time: missing, covered (often by the captions) or hard to see.
+  The voice caption on screen at that moment doesn't count as the line. Not
+  read: the end card, one word on its own, scripts other than Latin, and the
+  fast-cut Look (its lines come in pieces). A
+  runner installs `tesseract` when it's missing; without it there is no note.
 - **Stimulation** (`checks.stimulation`, S26, `src/stimulation.js`): picture
   changes a minute (hard cuts plus beats that dissolve or wipe in), flashes,
   the share of the time the picture moves fast (optical flow over 10% of the

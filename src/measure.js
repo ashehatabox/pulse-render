@@ -145,7 +145,7 @@ export function summary({ info, cuts, raw, text, heard, loud, music }) {
   };
 }
 
-/** Whether tesseract is here; on a CI runner it is installed for this job only (a render never needs it). Never throws. */
+/** Whether tesseract is here; on a CI runner it is installed when missing (for the measuring job, and to read a render back). Never throws. */
 export async function ensureReader({ runImpl = run, env = process.env } = {}) {
   const has = () => runImpl("tesseract", ["--version"], { quiet: true }).then(() => true, () => false);
   if (await has()) return true;

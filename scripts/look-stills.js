@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Stills of one spec in every Look, without rendering a video: a few seconds a Look instead of five minutes.
 //
-//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4] [--captions]
+//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4] [--captions] [--read]
 //
 // Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
 // times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
 // loudness still need a render. So does text fitted to its box: here it is measured before the brand font is in, so a wide
 // font can look cut off at the side when the render is fine (bold-minimal). Media files are <id>.jpg. Needs Playwright with a Chromium, which is not a dependency of
 // this repo: it is looked up where Node finds global packages.
+// `--read` reads each still back (src/read-back.js, needs tesseract) and names the beats whose line isn't on the picture.
+// Look at those stills before believing it: a turned or outlined line can defeat the reader.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -19,9 +21,10 @@ import { parseArgs } from "node:util";
 import { captionGroups } from "../src/audio.js";
 import { buildProject } from "../src/build.js";
 import { LOOKS } from "../src/looks.js";
+import { READ_SHARE, captionAt, plannedLines, readPicture, wordsOf } from "../src/read-back.js";
 import { normalizeSpec } from "../src/spec.js";
 
-const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" } } });
+const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" }, read: { type: "boolean" } } });
 if (!a.spec || !a.out) throw new Error("Usage: look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]");
 const load = () => {
   try {
@@ -52,7 +55,7 @@ for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
   const spec = normalizeSpec({ ...raw, data: { ...raw.data, look: look === "none" ? undefined : look } });
   const work = await mkdtemp(join(tmpdir(), "look-stills-"));
   const local = async (u) => (String(u).startsWith("local:") ? new Response(await readFile(join(a.media, String(u).slice(6))), { headers: { "content-type": "image/jpeg" } }) : fetch(u));
-  await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
+  const built = await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
   const server = createServer(async (q, r) => {
     const path = decodeURIComponent(q.url.split("?")[0]);
     const body = await readFile(join(work, path === "/" ? "index.html" : path)).catch(() => null);
@@ -72,6 +75,8 @@ for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
   await page.waitForFunction(() => Object.keys(window.__timelines ?? {}).length > 0, null, { timeout: 20000 }).catch(() => wrong.push("no timeline"));
   await page.waitForTimeout(400);
   const times = a.at ? a.at.split(",").map(Number) : spec.data.beats.map((b) => Number((b.start + b.seconds * 0.6).toFixed(2)));
+  const unread = [];
+  const lines = plannedLines(built.data.beats);
   for (const t of times) {
     await page.evaluate((at) => {
       for (const tl of Object.values(window.__timelines)) tl.pause().seek(at, false);
@@ -79,9 +84,15 @@ for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
       for (const c of document.querySelectorAll(".clip[data-start]")) c.style.visibility = at >= +c.dataset.start && at < +c.dataset.start + +c.dataset.duration ? "visible" : "hidden";
     }, t);
     await page.waitForTimeout(120);
-    await page.screenshot({ path: join(a.out, `${look}_${t.toFixed(2).padStart(6, "0")}.png`) });
+    const still = join(a.out, `${look}_${t.toFixed(2).padStart(6, "0")}.png`);
+    await page.screenshot({ path: still });
+    const x = a.read && lines.find((l) => t >= l.start && t < l.start + l.seconds);
+    if (x) {
+      const got = await readPicture(still, wordsOf(x.line), { caption: captionAt(built.audio?.groups, t), dir: work });
+      if (got.filter(Boolean).length / got.length < READ_SHARE) unread.push(`beat ${x.beat} at ${t}s "${x.line}"`);
+    }
   }
-  console.log(`${look}: ${times.length} stills${wrong.length ? `, ${wrong.slice(0, 2).join(" | ")}` : ""}`);
+  console.log(`${look}: ${times.length} stills${wrong.length ? `, ${wrong.slice(0, 2).join(" | ")}` : ""}${unread.length ? `\n  not read: ${unread.join("; ")}` : ""}`);
   await page.close();
   server.close();
   await rm(work, { recursive: true, force: true });
