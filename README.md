@@ -233,7 +233,10 @@ never fail a render; Pulse's review reads them.
   35 s on a 12 s video. `PULSE_NO_LAYOUT_CHECK=1` skips it, `PULSE_NO_CHECKS=1`
   skips all checks.
 - **No strobe** (gate `no-strobe`, hard): the whole picture may not flash more
-  than three times in a second (WCAG 2.3.1), read from each frame's average.
+  than three times in a second (WCAG 2.3.1), read from each frame's average, and
+  neither may a quarter of it or more, nor a saturated red (`src/flashes.js`,
+  S39; the picture in small cells at 30 fps). A screen, not a certified test: a
+  film for broadcast needs a proper one.
 - **Stimulation** (`checks.stimulation`, S26, `src/stimulation.js`): picture
   changes a minute (hard cuts plus beats that dissolve or wipe in), flashes,
   the share of the time the picture moves fast (optical flow over 10% of the

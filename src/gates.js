@@ -19,6 +19,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
 
 import { HYPERFRAMES, run } from "./render.js";
+import { findFlashes, tooMany } from "./flashes.js";
 import { stimulation } from "./stimulation.js";
 
 export const FREEZE_SECONDS = 1.5; // a still stretch this long is noted (a reading hold may be meant)
@@ -53,13 +54,10 @@ export function blankRuns(track, step = 1 / 30) {
   return out.map((r) => ({ start: round(r.start), end: round(r.end + step), seconds: round(r.end - r.start + step) }));
 }
 
-/** Light changes of a tenth of full brightness or more, in opposite directions, this many within a second: more than three flashes (WCAG 2.3.1). */
-const STROBE_CHANGES = 7;
-
 /**
  * Where the whole picture flashes more than three times within a second, from the per-frame luma track. A flash is a
  * pair of opposite changes of 10% or more of full brightness whose darker side is under 80%. Read from each frame's
- * average, so a flash in one part of the picture isn't seen.
+ * average; a flash in one part of the picture, or a red one, is flashes.js's to find.
  */
 export function strobes(track) {
   const level = track.map((f) => ({ t: f.t, y: Math.max(0, Math.min(1, ((f.avg ?? 0) - 16) / 219)) ** 2.2 }));
@@ -73,15 +71,10 @@ export function strobes(track) {
     else if (Math.abs(d) >= 0.1 && Math.min(p.y, peak.y) < 0.8) {
       dir = Math.sign(d);
       peak = p;
-      changes.push(p.t);
+      changes.push({ t: p.t });
     }
   }
-  const out = [];
-  for (let i = STROBE_CHANGES - 1; i < changes.length; i++) {
-    const start = changes[i - STROBE_CHANGES + 1];
-    if (changes[i] - start <= 1 && (!out.length || start - out.at(-1) > 1)) out.push(round(start));
-  }
-  return out;
+  return tooMany(changes);
 }
 
 /** ffmpeg freezedetect lines → [{start, end, seconds}] (a freeze still open at the end runs to `duration`). */
@@ -121,7 +114,7 @@ export function parseLuma(text) {
  * The gates from what was measured. `beats` are the beats as rendered ({start, seconds}),
  * `planned` the plan's length, `wantsSound` whether the spec mixed a voice or music.
  */
-export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [], calm = false }) {
+export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [], calm = false, flash = null }) {
   const d = info?.durationSeconds ?? 0;
   const gates = [];
   const add = (id, pass, note, extra = {}) => gates.push({ id, pass, ...(note ? { note } : {}), ...extra });
@@ -139,7 +132,12 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
     const blinks = runs.filter((r) => !gaps.includes(r));
     add("no-gaps", gaps.length === 0, gaps.length ? `The screen is empty at ${gaps.map((r) => `${r.start}–${r.end}s`).join(", ")}.` : null, gaps.length ? { at: gaps.map((r) => r.start) } : {});
     const strobe = strobes(track);
-    add("no-strobe", strobe.length === 0, strobe.length ? `The picture flashes more than three times in a second at ${strobe.map((t) => `${t}s`).join(", ")}; that can trigger seizures.` : null, strobe.length ? { at: strobe } : {});
+    const says = [
+      [strobe, "The picture"],
+      [flash?.red ?? [], "A strong red"],
+      [flash?.light ?? [], "Part of the picture"],
+    ].find(([at]) => at.length);
+    add("no-strobe", !says, says ? `${says[1]} flashes more than three times in a second at ${says[0].map((t) => `${t}s`).join(", ")}; that can trigger seizures.` : null, says ? { at: says[0] } : {});
     add("no-blinks", blinks.length === 0, blinks.length ? `One flat colour for a moment at ${blinks.map((r) => `${r.start}s`).join(", ")}; fine if the Look flashes on purpose.` : null, { soft: true, ...(blinks.length ? { at: blinks.map((r) => r.start) } : {}) });
     // The last frame is the hold and often the cover: it should be settled and show something.
     const end = track.slice(-4);
@@ -381,7 +379,8 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
     /* no freeze data */
   }
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
-  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm });
+  const flash = await findFlashes(videoFile, info);
+  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm, flash });
   const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes, beats, words) : null;
   const profile = await stimulation(videoFile, info, lufs, beats);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
