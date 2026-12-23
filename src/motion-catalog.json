@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 455,
+ "count": 457,
  "items": [
   {
    "id": "shot.macro",
@@ -14013,6 +14013,86 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 6.1 s per output second on 9:16 (19.8 s in 121 s), 5.6 on 1:1 (17.0 s in 96 s); plain Director 9.6-10.2 on these containers: the cheapest Look so far"
+  },
+  {
+   "id": "look.pop-up-book",
+   "name": "Pop-up book",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "tips",
+     "story",
+     "list",
+     "launch",
+     "behind",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "pop-up-book",
+    "page": "light",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"pop-up-book\" (src/looks.js LOOKS; data.lookWorld = \"popup\", templates/director/lib/pop-up-book.js). ONE open book on a dark brand-tinted table in real CSS 3D for the whole video (#fx z 6, one perspective camera, the book tilted back 52 degrees on 9:16 / 56 square and wide; root class look-popup hides the Director's pictures and headline cards): accent-tinted cover, two cream pages with a printed hairline frame, a gutter shade, italic page numbers (2-3, 4-5 ... the only figures), an accent ribbon bookmark hanging over the right page onto the table. Each beat is a spread with three hinged paper layers given in screen terms and solved onto the page: at the back the photo printed on white card (swings up from lying flat on the page to standing, 0.78 s back.out(1.25), fading in over the first third of the swing), a die-cut accent strip of scalloped hills (two tones), and at the front a paper card with the line in the head font (emphasis word in the accent, darkened until it reads on paper) and an accent tab with the kicker; standing, every card leans back exactly the book's tilt so it faces the camera square (photo undistorted, words flat and sharp) and casts a soft shadow onto the page. Words rise 0.045 s apart after the cards stand. Between beats the layers fold flat front first (0.36 s power2.in from next - 0.78 s), fade, and a blank leaf turns over the spine (rotateY 0 -> -180 about the gutter, 0.55 s power2.inOut, shaded as it passes vertical), then the next spread pops up. Statements: one big paper card with the kicker and the line swings up, the hills in front. The camera drifts in 5% over the video and each photo pushes 5% inside its card. 9:16: photo card 0.125-0.565 H, the line's card 0.548-0.648 H (inside 288-1248 px); square: photo 0.12-0.62 H, line card 0.64-0.80 H. Caption skin chips; voice captions would sit on the line's card, so keep it to videos without a voice until it has its own room (no use.captions). Pacing 2.8-6 s. Frame 0 is the first spread standing. Any Format, any brand. TESTED: 9:16 Enchanted Loaf tips list, 1:1 North Spoke problem -> fix (first harness frames: the book was wider than the frame and the photo card small, and the accent strip hid behind the line card -> cards placed in screen terms, hills raised above the card; the ribbon read as a post holding the card -> moved to the right page's front edge; in the first 9:16 render the line was small on Libre Caslon and a statement card folding forward showed its words mirrored -> taller line card, every card now lies back face up when flat and fades across the start and end of its swing).",
+   "source": "Our own (run 102, Video styles run 28). Look 'Pop-up book' in the Video styles plan section 6.3 'Paper, craft and diorama' (sources V, ZZZ: hinged layers that stand up as the spread opens, folding flat as the transition), after the general craft of paper engineering: ideas only, every shape drawn by us in CSS 3D/SVG, colours from the brand. No book, publisher or illustrator copied.",
+   "differsFrom": "look.picture-book - picture-book is one flat drawn storybook page (charcoal-outlined hills and sun boiling 8x a second) with the photo in a rounded card that squashes sideways like a page turn; pop-up-book is a real 3D object: an open book in perspective whose hinged cards physically stand up out of the page, cast shadows and fold flat while a leaf turns over the spine (greyscale test: a tilted book with standing cards vs. a flat drawn page); also differs from look.cut-paper (taped torn prints piling up flat on one sheet in stop-motion), look.showcase-3d (a gallery hall with plinths and a travelling camera) and look.museum-catalogue (flat catalogue pages sliding in)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 10.3 s per output second on 9:16 (22.2 s in 229 s), 8.7 on 1:1 (20.0 s in 174 s); a plain Director video on these containers 9.6-10.2 (runs 98-101), so about plain: inside the 2x budget"
+  },
+  {
+   "id": "look.front-page",
+   "name": "Front page",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "tips",
+     "launch",
+     "news",
+     "story",
+     "recap",
+     "offer"
+    ]
+   },
+   "use": {
+    "look": "front-page",
+    "page": "light",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"front-page\" (src/looks.js LOOKS; data.lookWorld = \"press\", templates/director/lib/front-page.js). Every beat is ONE front page of the brand's own paper on newsprint (the brand's light tone toward #ebe5d6) over a dark table (#fx z 6; root class look-press hides the Director's pictures and headline cards): the masthead is the brand's NAME (never a real paper's name), a dateline strip between rules carries only the running issue number (\"No. 01\") and the brand's web address (no dates, no prices, no invented news); the headline is the beat's line in the head font, weight 800, tight leading, centred, fit by size; the photo is printed as a black halftone (grey, contrast, multiplied on the paper, a paper-coloured dot screen 0.62u on top) inside a hairline frame with the kicker as an italic caption; the rest of the page is columns of grey TYPE BARS, seeded per page (never words). The emphasis word gets an editor's mark: an accent pencil loop drawn round it (0.5 s, 0.55 s after the page lands). Between beats the next page SPINS in from the middle over the last one (two and a half turns, scale 0.04 -> 1.015, 0.85 s power3.out, starting 0.45 s before the beat) and lands a degree askew (alternating), the old page darkening under it; held pages push in to 1.06 and their photos to 1.06. Statements: the headline takes the photo's place (bigger, up to five lines) over type bars. 9:16: page 0.14-0.89 H; masthead, dateline, headline (0.24-0.408 H) and caption (0.63 H) inside 288-1248 px; square/wide: masthead and headline across, photo left 60 percent with its caption, two bar columns right. Caption skin mono; voice captions would cover the caption line and columns, so keep it to videos without a voice until it has its own room (no use.captions). Pacing 2.6-6 s. Frame 0 is the first front page complete, the emphasis already marked. Any Format, any brand. TESTED: 9:16 Enchanted Loaf tips list, 1:1 North Spoke problem -> fix (first frames: the dot screen read as a mesh over dark photos -> finer screen, lighter print; masthead too small -> fit by width at 0.54 em; statement kicker sat on the dateline rule -> moved under it; 9:16 headline enlarged).",
+   "source": "Our own (run 102, Video styles run 28). From the Video styles plan section 6.3 framing devices ('period newspaper front page': masthead and headline only from the owner's own words or brand, never a real paper's name or invented news), made a whole-video grammar with the spinning-front-page montage of old films: ideas only, every layout ours, colours and type from the brand.",
+   "differsFrom": "look.poster-reel - poster-reel cuts hard between full-frame posters whose genre turns (Swiss grid, big circle, magazine cover, slab) in colour; front-page keeps ONE grammar, a black-and-white newsprint front page with masthead, dateline, halftone photo and columns of type bars, and every new page SPINS in over the last like an old newspaper montage, an accent pencil loop marking the emphasis (greyscale test: dense grey columns under a masthead vs. big colour blocks); also differs from look.museum-catalogue (parchment plates, hairlines, pages sliding), look.receipt-flipbook (thermal strips flickering) and look.riso (two-ink print sheets cut behind a sweeping plane)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 9.6 s per output second on 9:16 (22.2 s in 213 s), 9.6 on 1:1 (20.0 s in 191 s); about a plain Director video on these containers (9.6-10.2): inside the 2x budget"
   }
  ]
 }

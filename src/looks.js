@@ -479,6 +479,36 @@ export const LOOKS = {
     captionSkin: "chips",
     pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first arrangement complete: hero photo, two side photos, the line" },
   },
+  // Look 31 — Pop-up book: one open book on a table in real 3D; each beat's spread pops up three hinged paper layers
+  // (the photo on card, a die-cut accent strip, the line on a front card) that face the camera square; between beats
+  // they fold flat and a leaf turns over the spine.
+  "pop-up-book": {
+    style: "minimal",
+    world: "popup",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first spread standing: photo card, accent strip, the line's card" },
+  },
+  // Look 32 — Front page: every beat a front page of the brand's own paper (masthead = the brand's name, the line as
+  // the headline, the photo as a black halftone, columns of grey type bars, never words); the next page spins in over
+  // the last; an accent pencil loop marks the emphasis word.
+  "front-page": {
+    style: "editorial",
+    world: "press",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first front page complete, the emphasis word already marked" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -530,7 +560,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
