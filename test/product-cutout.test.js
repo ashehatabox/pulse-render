@@ -30,6 +30,19 @@ print(json.dumps([scattered(slivers), scattered(ring), scattered(cookies), scatt
   assert.deepEqual(JSON.parse(out), [true, false, false, true]);
 });
 
+test("director template: cards and words for a dark page use the brand's dark and light, whatever its ground is", () => {
+  const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  assert.match(html, /const DARK = \[S\.brand\.ground, S\.brand\.ink\]/);
+  assert.match(html, /const LIGHT = \[S\.brand\.photoInk, S\.brand\.ink, S\.brand\.ground\]/);
+  for (const alpha of ["e6", "e0", "b8"]) assert.ok(html.includes(`const gnd = DARK + "${alpha}";`), alpha);
+});
+
+test("director template: a light page gets the brand's dark ink, not its ground", () => {
+  const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  assert.match(html, /flood-color="' \+ DARK \+ '" result="ink"/);
+  assert.doesNotMatch(html, /flood-color="' \+ \(S\.brand\.ground/);
+});
+
 test("director template: words on the brand ground use its ink, with no shade behind them", () => {
   const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
   assert.match(html, /\["tree", "turntable", "polaroid"\]\.includes\(baseRecipe\(b, i\)\)\) \? " onground"/);

@@ -2789,6 +2789,11 @@
         });
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       };
+      // The brand's own dark colour, for ink on a light paper, card or button (a brand's ground may be cream itself:
+      // every saved kit's is). Items drawn for a dark page use this pair instead of S.brand.ground and S.brand.ink.
+      const DARK = [S.brand.ground, S.brand.ink].find((x) => /^#[0-9a-f]{6}$/i.test(String(x || "")) && lum(x) < 0.2) || "#2a1f18";
+      // …and its light one, for words and marks that stand straight on a photo or on DARK.
+      const LIGHT = [S.brand.photoInk, S.brand.ink, S.brand.ground].find((x) => /^#[0-9a-f]{6}$/i.test(String(x || "")) && lum(x) > 0.5) || "#fbf6ec";
       const rgba = (hex, a) => {
         const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
         const n = m ? parseInt(m[1], 16) : 0xe8a55a;
@@ -6772,7 +6777,7 @@
           // lines (a difference of two blurs of its brightness, so edges and creases draw as lines) with soft shading in
           // the dark parts and a pencil grain — whose lines darken in over 0.9 s as if being drawn; then the colour washes
           // in (1 s, sine.inOut) until it is the photo, and the shot carries on as a slow push. One SVG filter on a wrapper,
-          // switched off once the photo is back. Lines in the brand ground, paper in a warm cream. Photo beats >= 3 s.
+          // switched off once the photo is back. Lines in the brand's dark colour, paper in a warm cream. Photo beats >= 3 s.
           shadeOn.push([t0, t1]);
           fadeIn(media, 10);
           const NS = "http://www.w3.org/2000/svg";
@@ -6781,6 +6786,7 @@
           defs.setAttribute("height", "0");
           defs.style.position = "absolute";
           const fid = "skt" + i;
+          // DARK, not the ground: a cream ground drew cream lines on cream paper, an empty page.
           defs.innerHTML = '<filter id="' + fid + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
             '<feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="l"/>' +
             '<feGaussianBlur in="l" stdDeviation="1.1" result="b1"/>' +
@@ -6789,7 +6795,7 @@
             '<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="' + (5 + i) + '" result="gr"/>' +
             '<feComposite in="d" in2="gr" operator="arithmetic" k1="1.9" k2="0" k3="0" k4="0" result="dg"/>' +
             '<feComponentTransfer in="dg" result="m"><feFuncA type="linear" slope="0" intercept="0"/></feComponentTransfer>' +
-            '<feFlood flood-color="' + (S.brand.ground || "#2a1f18") + '" result="ink"/>' +
+            '<feFlood flood-color="' + DARK + '" result="ink"/>' +
             '<feComposite in="ink" in2="m" operator="in" result="lines"/>' +
             '<feFlood flood-color="#f5eee2" result="paper"/>' +
             '<feComposite in="lines" in2="paper" operator="over" result="sk"/>' +
@@ -18062,7 +18068,7 @@
             c.style.background = S.brand.accent;
             c.style.color = S.brand.ground;
           } else {
-            c.style.color = S.brand.ground;
+            c.style.color = DARK;
           }
           const d = document.createElement("span");
           d.className = "chipdot";
@@ -18476,7 +18482,7 @@
         const cw = (wide ? 70 : 80) * u;
         const box = document.createElement("div");
         box.className = "playerfx";
-        const gnd = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground + "e6" : "rgba(28, 21, 16, 0.9)";
+        const gnd = DARK + "e6";
         Object.assign(box.style, { width: cw.toFixed(1) + "px", left: ((W - cw) / 2).toFixed(1) + "px", top: (H * (wide ? 0.52 : 0.5)).toFixed(1) + "px", padding: (3.2 * k * u).toFixed(1) + "px", borderRadius: (4.4 * k * u).toFixed(1) + "px", background: gnd });
         const row = document.createElement("div");
         row.className = "prow";
@@ -18541,7 +18547,7 @@
         const disc = document.createElementNS(NS, "circle");
         [["cx", 60], ["cy", 15], ["r", 14], ["fill", "#fbf6ec"]].forEach((q) => disc.setAttribute(q[0], q[1]));
         ctl.appendChild(disc);
-        const ink = S.brand.ground || "#1d1712";
+        const ink = DARK;
         const playI = path("M55 7.5 L68 15 L55 22.5 Z", ink);
         const pauseI = path("M53.5 8 H58 V22 H53.5 Z M62 8 H66.5 V22 H62 Z", ink);
         box.appendChild(ctl);
@@ -19073,7 +19079,7 @@
         const swd = fs * 1.25 + 0.9 * fs;
         const strip = document.createElement("div");
         strip.className = "shair";
-        const gnd = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground + "b8" : "rgba(28, 21, 16, 0.72)";
+        const gnd = DARK + "b8";
         Object.assign(strip.style, { left: sl.toFixed(1) + "px", top: (yTop - 0.5 * fs).toFixed(1) + "px", width: swd.toFixed(1) + "px", height: (len + fs).toFixed(1) + "px", background: gnd, borderRadius: (0.35 * fs).toFixed(1) + "px" });
         const hair = document.createElement("div");
         hair.className = "shair";
@@ -19325,7 +19331,7 @@
         const box = document.createElement("div");
         box.className = "callfx";
         Object.assign(box.style, { left: ((W - pw) / 2).toFixed(1) + "px", top: top.toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", borderRadius: (6 * u).toFixed(1) + "px" });
-        const gnd = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground + "e0" : "rgba(28, 21, 16, 0.88)";
+        const gnd = DARK + "e0";
         box.style.background = gnd;
         box.style.boxShadow = "0 " + (1.6 * u).toFixed(1) + "px " + (5 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)";
         const av = L.av * u;
@@ -20216,7 +20222,7 @@
         card.appendChild(pill);
         const pr = document.createElement("div");
         pr.className = "ayprompt";
-        Object.assign(pr.style, { top: pTop.toFixed(1) + "px", left: (4 * u).toFixed(1) + "px", right: (4 * u).toFixed(1) + "px", fontSize: (L.pr * u).toFixed(1) + "px", lineHeight: (L.pr * 1.22 * u).toFixed(1) + "px", color: S.brand.ground || "#2a1f17" });
+        Object.assign(pr.style, { top: pTop.toFixed(1) + "px", left: (4 * u).toFixed(1) + "px", right: (4 * u).toFixed(1) + "px", fontSize: (L.pr * u).toFixed(1) + "px", lineHeight: (L.pr * 1.22 * u).toFixed(1) + "px", color: DARK });
         pr.textContent = prompt;
         card.appendChild(pr);
         const av = L.av * u;
@@ -20552,8 +20558,8 @@
         const host = document.createElement("div");
         host.className = "curvefx";
         host.style.filter = "drop-shadow(0px " + (0.3 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55))";
-        const ink = S.brand.ink || "#fbf6ec";
-        const edge = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.6) : "rgb(20, 14, 10)";
+        const ink = LIGHT;
+        const edge = darker(DARK, 0.6);
         host.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">' +
           '<defs><path id="' + pid + '" d="' + d + '"/>' +
           '<mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="cvm" d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (fs * 2.6).toFixed(1) + '" stroke-linecap="round" pathLength="1000" stroke-dasharray="1000 1000" stroke-dashoffset="1000" transform="translate(0 ' + (-fs * 0.3).toFixed(1) + ')"/></mask></defs>' +
@@ -21188,14 +21194,14 @@
         const host = document.createElement("div");
         host.className = "domfx";
         host.style.filter = "drop-shadow(0px " + (0.35 * u).toFixed(1) + "px " + (1.1 * u).toFixed(1) + "px rgba(0, 0, 0, 0.6))";
-        const edge = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.6) : "rgb(20, 14, 10)";
+        const edge = darker(DARK, 0.6);
         const letters = [];
         const lines = [];
         rows.forEach((txt, k) => {
           const y = y0 + k * rh;
           const row = document.createElement("div");
           row.className = "domrow";
-          Object.assign(row.style, { top: y.toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: S.brand.ink || "#fbf6ec", WebkitTextStroke: (0.035 * fs).toFixed(1) + "px " + edge, paintOrder: "stroke fill" });
+          Object.assign(row.style, { top: y.toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: LIGHT, WebkitTextStroke: (0.035 * fs).toFixed(1) + "px " + edge, paintOrder: "stroke fill" });
           for (const ch of txt) {
             if (ch === " ") {
               row.appendChild(document.createTextNode(" "));
@@ -21647,12 +21653,12 @@
         const host = document.createElement("div");
         host.className = "rollfx";
         host.style.filter = "drop-shadow(0px " + (0.35 * u).toFixed(1) + "px " + (1.1 * u).toFixed(1) + "px rgba(0, 0, 0, 0.6))";
-        const edge = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.6) : "rgb(20, 14, 10)";
+        const edge = darker(DARK, 0.6);
         const letters = [];
         rows.forEach((txt, k) => {
           const row = document.createElement("div");
           row.className = "rollrow";
-          Object.assign(row.style, { top: (y0 + k * rh).toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: S.brand.ink || "#fbf6ec", WebkitTextStroke: (0.035 * fs).toFixed(1) + "px " + edge, paintOrder: "stroke fill" });
+          Object.assign(row.style, { top: (y0 + k * rh).toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: LIGHT, WebkitTextStroke: (0.035 * fs).toFixed(1) + "px " + edge, paintOrder: "stroke fill" });
           txt.split(" ").forEach((w, wi) => {
             if (wi) row.appendChild(document.createTextNode(" "));
             for (const ch of w) {
@@ -23099,7 +23105,7 @@
         const at = i === 0 ? 0.15 : b.start + 0.2;
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3) - 0.55;
         if (out - at < 1.7) return;
-        const cream = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const cream = LIGHT;
         const NS = "http://www.w3.org/2000/svg";
         // x, centre height, radius (in u) and a seed for each flake.
         const ys = wide ? (head ? [0.6, 0.52, 0.56, 0.65] : [0.3, 0.2, 0.25, 0.34]) : head ? [0.43, 0.34, 0.38, 0.47] : [0.25, 0.16, 0.2, 0.29];
@@ -24709,8 +24715,8 @@
         if (out - 0.3 < at + 1.4 || out - 0.3 - (at + 0.75) < reading(label + " " + line)) return;
         const sky = ["sun", "snow", "cloud", "rain"].includes(b.sky) ? b.sky : "sun";
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const txt = lum(ink) > 0.5 ? ink : "#fbf6ec";
         // The line in one or two rows, split at the word that balances them best.
         let rows = [line];
@@ -25893,8 +25899,8 @@
         const land = at + 0.75;
         if (out - 0.3 - land < Math.max(1.1, reading(txt))) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
         const rgba = (h, a2) => "rgba(" + hx(h).join(", ") + ", " + a2 + ")";
         // Libre Caslon bold capitals ≈ 0.86 em a letter; forced to the estimate with textLength.
@@ -26092,8 +26098,8 @@
         const nAt = at + 0.9;
         if (out - 0.3 - (nAt + 0.6) < Math.max(1.1, reading(line + " " + note) - 0.4)) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
         const rgba = (h, a2) => "rgba(" + hx(h).join(", ") + ", " + a2 + ")";
         const NS = "http://www.w3.org/2000/svg";

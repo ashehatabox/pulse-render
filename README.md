@@ -166,6 +166,25 @@ designed-board and the video essay. Before anything is drawn each mark is put on
 longest. Only the marks change, never the words. Where no word can be marked (Japanese, Chinese or Thai inside a line) the
 mark goes.
 
+## Time to read a line (`src/read-time.js`)
+
+A photo starts to dissolve in 0.6 s before its beat, and the line before it is
+gone by then. When that line still needs reading (one second whole, plus a
+quarter for each word after the third, counted from when its last word lands or
+is said), the photo waits: `beat.picLead`, 0.15 to 0.6 s. The photo before it
+stays underneath. Nothing gets longer. Named transitions, split cuts, clips,
+whole-video patterns and Looks with their own picture world keep their timing.
+Pulse gives wordy beats more seconds in the plan (`read-time.ts` there).
+
+## Colours on a light brand
+
+Most saved brand kits have a cream page and dark ink. In the Director template,
+`DARK` and `LIGHT` are the brand's own dark and light colours: use them for
+anything that needs one or the other (a dark card, words straight on a photo, ink
+on paper), never `S.brand.ground` or `S.brand.ink`, which swap from brand to
+brand. Before a new item goes in, look at it with a cream kit
+(`ground: "#fbf6ec", ink: "#111111"`) as well as a dark one.
+
 ## Captions on text cards (`src/card-captions.js`)
 
 A text card used to have no captions, because it carries the words. When its voice line says more than it shows (two or
