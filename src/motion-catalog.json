@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 450,
+ "count": 451,
  "items": [
   {
    "id": "shot.macro",
@@ -13833,6 +13833,42 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 11.0 s per output second on 9:16 (16.2 s in 178 s), 9.7 on 1:1 (15.6 s in 151 s); in the range of the earlier Looks and the plain Director on these containers: inside the 2x budget"
+  },
+  {
+   "id": "look.ink-cartoon",
+   "name": "Ink cartoon",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem",
+     "offer",
+     "launch",
+     "story"
+    ]
+   },
+   "use": {
+    "look": "ink-cartoon"
+   },
+   "safe": "data.look = \"ink-cartoon\" (src/looks.js LOOKS; data.lookWorld = \"ink\", templates/director/lib/ink-cartoon.js). One comic panel per beat in #fx z 6 (root class look-ink hides the Director's pictures and headline cards) on a flat ground (the paper tone toward the accent) with a flat disc and band. The owner's PHOTO ITSELF becomes the cartoon cel through one SVG filter per panel: blur + a morphological opening (erode then dilate, ~0.36u) so texture turns into flat shapes, brightness mapped onto five flat brand tones (ink, ink toward accent, accent, accent toward paper, paper) with feComponentTransfer discrete tables, outlines from a Laplacian of those flat fills (borders between shapes only, never photo texture), thresholded, thickened and pushed by low-frequency noise so they run uneven; the noise seed cycles through three drawings, a new one every 1/12 s (the boil). Panel: thick ink border (1.3u) with uneven corner radii and a long flat 45-degree shadow (box-shadow steps, 3.4u). Line in a caption box (paper, 0.9u border, its own long shadow), head font 800 upper case, *emphasis* on an accent block; kicker on a tilted ink tag. Everything moves on 12 fps steps (GSAP steps() eases): the push 1 -> 1.07 over the beat, each new panel slamming in in three snapped frames + a two-frame squash, the caption box popping in three frames. Cuts: three thick speed strokes for three 1/12 s frames. Statements: a big tilted caption box only. 9:16: kicker at ~13%, panel 18-51.5%, caption box 53.8-64.3%; square/wide: panel left, caption right. Words only from the owner. Pacing 2.4-5.5 s. Frame 0 is the first panel finished. Deterministic. Not with clips, compare or right-to-left (declares no keeps).",
+   "source": "Our own (run 98, Video styles run 24). Look 'Ink cartoon' in the Video styles plan section 6.3 (thick uneven black outline, flat fill, long shadows, an 8 + 2 palette, 12 fps; source KK there: ideas only). The cel filter is our own SVG chain (opening, discrete brand tones, outlines from the flat fills, displacement boil). No character, comic or studio style copied.",
+   "differsFrom": "look.pov-doodle - pov-doodle draws a doodle WORLD (set, character, props) with the owner's photo taped inside it; ink-cartoon draws nothing over the photo: the photo itself becomes a flat-tone cel with boiling ink outlines in a bordered panel with a long flat shadow, every move on 12 fps steps (greyscale test: flat posterised shapes with heavy outlines vs. white line drawings); also differs from look.hand-drawn (marker frames round a photographic picture on a sketchbook page) and look.neobrutalist-poster (short hard offset shadows, candy atoms, the photo kept photographic)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 16.7 s per output second on 9:16 (16.2 s in 271 s), 13.3 on 1:1 (18.6 s in 248 s); plain Director on the same machine the same run: 9.6, so about 1.4-1.7x plain (the per-frame cel filter with its boiling outline): inside the 2x budget, the heaviest CSS Look so far"
   }
  ]
 }
