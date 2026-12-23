@@ -5,8 +5,7 @@
 //
 // Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
 // times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
-// loudness still need a render. So does text fitted to its box: here it is measured before the brand font is in, so a wide
-// font can look cut off at the side when the render is fine (bold-minimal). Media files are <id>.jpg. Needs Playwright with a Chromium, which is not a dependency of
+// loudness still need a render. Media files are <id>.jpg. Needs Playwright with a Chromium, which is not a dependency of
 // this repo: it is looked up where Node finds global packages.
 // `--read` reads each still back (src/read-back.js, needs tesseract) and names the beats whose line isn't on the picture.
 // Look at those stills before believing it: a turned or outlined line can defeat the reader.
@@ -49,6 +48,11 @@ const spoken = async (full) => ({
   },
 });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css" };
+/** The page's own long script waits (see below) until the fonts are in. */
+const held = (html) => {
+  const at = html.lastIndexOf("<script>");
+  return at < 0 ? html : `${html.slice(0, at)}<script type="text/plain" id="held">${html.slice(at + 8)}`;
+};
 const raw = JSON.parse(await readFile(a.spec, "utf8"));
 await mkdir(a.out, { recursive: true });
 const browser = await load().chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -60,7 +64,8 @@ for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
   const built = await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
   const server = createServer(async (q, r) => {
     const path = decodeURIComponent(q.url.split("?")[0]);
-    const body = await readFile(join(work, path === "/" ? "index.html" : path)).catch(() => null);
+    let body = await readFile(join(work, path === "/" ? "index.html" : path)).catch(() => null);
+    if (body && path === "/") body = held(String(body));
     r.writeHead(body ? 200 : 404, { "content-type": TYPES[extname(path)] ?? "text/html" }).end(body ?? "");
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
@@ -74,6 +79,16 @@ for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
     await r.fulfill(remote[u]);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: "load" });
+  // Text is fitted to its box while the script runs. With a font still on its way it was measured in the fallback one, and
+  // good lines looked cut off (bento grid, bold-minimal: fine in a render).
+  await page.evaluate(async () => {
+    await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
+    const wait = document.getElementById("held");
+    if (!wait) return;
+    const run = document.createElement("script");
+    run.textContent = wait.textContent;
+    wait.replaceWith(run);
+  });
   await page.waitForFunction(() => Object.keys(window.__timelines ?? {}).length > 0, null, { timeout: 20000 }).catch(() => wrong.push("no timeline"));
   await page.waitForTimeout(400);
   const times = a.at ? a.at.split(",").map(Number) : spec.data.beats.map((b) => Number((b.start + b.seconds * 0.6).toFixed(2)));
