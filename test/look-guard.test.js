@@ -50,14 +50,23 @@ test("designed slides and story films stay as they are", () => {
 
 test("a video of words only stays out of the Looks that are built on photos", () => {
   const card = { visual: "text", media: null, recipe: "statement", onScreen: "Ovens lie" };
-  assert.deepEqual(lookNeeds(spec([card, card, end])), ["words"]);
-  assert.deepEqual(lookNeeds(spec([card, photo, end])), []);
+  assert.deepEqual(lookNeeds(spec([card, card, end])), ["words", "cards"]);
+  assert.deepEqual(lookNeeds(spec([card, photo, end])), ["cards"]);
   const looks = { "liquid-glass": { world: "glass" }, documentary: { world: "doc" }, ready: { world: "glass" } };
   for (const look of ["liquid-glass", "documentary"]) assert.equal(guardLook(spec([card, end], { look }), looks, quiet).data.look, undefined, look);
   assert.equal(guardLook(spec([card, end], { look: "ready" }), looks, quiet).data.look, "ready");
   assert.equal(guardLook(spec([card, end], { look: "liquid-glass" }), { "liquid-glass": { keeps: ["words"] } }, quiet).data.look, "liquid-glass");
-  // Every other Look sets a bare card.
-  for (const look of Object.keys(LOOKS).filter((l) => !["liquid-glass", "showcase-3d", "documentary"].includes(l))) assert.equal(guardLook(spec([card, end], { look }), LOOKS, quiet).data.look, look);
+  // Every other Look sets a bare card (poster reel loses the words of every other one).
+  for (const look of Object.keys(LOOKS).filter((l) => !["liquid-glass", "showcase-3d", "documentary", "poster-reel"].includes(l))) assert.equal(guardLook(spec([card, end], { look }), LOOKS, quiet).data.look, look);
+});
+
+test("a text card between photos stays out of the Look that prints it in cream on cream", () => {
+  const card = { visual: "text", media: null, recipe: "statement", onScreen: "Each batard: hand-shaped" };
+  const looks = { "poster-reel": { world: "reel" }, risograph: { world: "riso" } };
+  assert.equal(guardLook(spec([photo, card, end], { look: "poster-reel" }), looks, quiet).data.look, undefined);
+  assert.equal(guardLook(spec([photo, end], { look: "poster-reel" }), looks, quiet).data.look, "poster-reel");
+  assert.equal(guardLook(spec([photo, card, end], { look: "risograph" }), looks, quiet).data.look, "risograph");
+  assert.equal(guardLook(spec([photo, card, end], { look: "poster-reel" }), { "poster-reel": { keeps: ["cards"] } }, quiet).data.look, "poster-reel");
 });
 
 test("right-to-left words only go into Looks that set them right to left", () => {

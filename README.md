@@ -200,6 +200,12 @@ on paper), never `S.brand.ground` or `S.brand.ink`, which swap from brand to
 brand. Before a new item goes in, look at it with a cream kit
 (`ground: "#fbf6ec", ink: "#111111"`) as well as a dark one.
 
+A shot that shrinks its photo to an object (a coin, a record sleeve, a stamp)
+leaves the brand's own ground under the line, and every saved kit's ground is
+cream. Add it to `ON_GROUND` in the Director template (`PAGE_FX` for an opener
+drawn in `#fx`), so the line gets its shade whatever the photo looked like;
+`test/ground-shots.test.js` names one that was forgotten.
+
 ## Captions on text cards (`src/card-captions.js`)
 
 A text card used to have no captions, because it carries the words. When its voice line says more than it shows (two or
@@ -221,7 +227,8 @@ so a clip came out as an empty card; and every Look swaps the shots it doesn't k
 a drift. Before a Look is applied, what the video is made of (`clips`, `footage` = the
 owner in their own clip, `depth` in type 1, `compare` = a before/after reveal, `slides`
 shown whole, `story`, `rtl` = words read right to left) is held against what the Look keeps. A Look that would lose any
-of it is left off and `data.lookLeftOff` says why. Today only analog film keeps clips
+of it is left off and `data.lookLeftOff` says why. `cards` = a plain text card between
+photos, which only poster reel loses. Today only analog film keeps clips
 and footage, and kinetic type keeps stock clips; the Looks that
 set their own words (kinetic type, fast-cut, bold-minimal, designed-board) don't keep `rtl`. A Look that learns to show a clip says
 so with `keeps: ["clips", "footage"]` in `LOOKS`, and `use.keeps` in the catalog so Pulse

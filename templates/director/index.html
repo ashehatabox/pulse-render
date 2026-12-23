@@ -3235,9 +3235,12 @@
       // shot.arch: seconds into its beat at which the arch opens to the full photo.
       const sameAgain = (i) => AGAIN(B, i);
       const archOpen = (b) => Math.min(2.2, Math.max(1.3, b.seconds * 0.45));
+      // A text card straight into the end card: nothing but the brand's ground is behind either, so its words leave a little
+      // later and the name starts sooner. Four empty frames there failed the "no gaps" check and the video rendered twice.
+      const cardToEnd = (i) => i >= 0 && i + 1 === endIdx && recipeOf(B[i], i) === "statement";
       const leaveAt = (i) => {
         const b = B[i];
-        return Math.max(b.start + 0.8, Math.min(b.start + b.seconds, nextMediaAt(i)) - 0.35);
+        return Math.max(b.start + 0.8, Math.min(b.start + b.seconds, nextMediaAt(i)) - (cardToEnd(i) ? 0.2 : 0.35));
       };
       const startOf = (node, fallback) => (node ? Number(node.getAttribute("data-start")) : fallback);
       const lenOf = (node, fallback) => (node ? Number(node.getAttribute("data-duration")) : fallback);
@@ -8587,7 +8590,6 @@
           const u = Math.min(W, H) / 100;
           const wide = W >= H * 0.9;
           const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-          const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
           const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
           const cap = Array.isArray(b.captcha) ? b.captcha.map((q) => String(q || "").replace(/[*]/g, "").replace(/\s+/g, " ").trim()) : ["Select all squares with", String(b.captcha || "").replace(/[*]/g, "").replace(/\s+/g, " ").trim()];
           const prompt = (cap.length === 2 ? cap[0] : "Select all squares with").slice(0, 32);
@@ -8614,19 +8616,19 @@
             const top = wide ? 0.5 * H - ch / 2 + 0.04 * H : 0.2 * H;
             const left = W / 2 - cw / 2;
             const dim = document.createElement("div");
-            Object.assign(dim.style, { position: "absolute", inset: "0", background: rgba(g, 0.62) });
+            Object.assign(dim.style, { position: "absolute", inset: "0", background: rgba(DARK, 0.62) });
             w.appendChild(dim);
             gsap.set(dim, { opacity: 0 });
             const host = document.createElement("div");
             host.className = "captchafx";
             const card = document.createElement("div");
             card.className = "captchacard";
-            Object.assign(card.style, { left: left.toFixed(1) + "px", top: top.toFixed(1) + "px", width: cw.toFixed(1) + "px", height: ch.toFixed(1) + "px", borderRadius: (1.4 * u).toFixed(1) + "px", background: ink, boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55)" });
+            Object.assign(card.style, { left: left.toFixed(1) + "px", top: top.toFixed(1) + "px", width: cw.toFixed(1) + "px", height: ch.toFixed(1) + "px", borderRadius: (1.4 * u).toFixed(1) + "px", background: LIGHT, boxShadow: "0 " + (1.2 * u).toFixed(1) + "px " + (4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55)" });
             const head = document.createElement("div");
             head.className = "captchahead";
             const fsS = Math.min(0.076 * G, (0.88 * G) / (0.5 * prompt.length));
             const fsW = Math.min(0.13 * G, (0.88 * G) / (0.6 * word.length));
-            Object.assign(head.style, { left: pad.toFixed(1) + "px", top: pad.toFixed(1) + "px", width: G.toFixed(1) + "px", height: hh.toFixed(1) + "px", borderRadius: (0.8 * u).toFixed(1) + "px", background: darker(acc, 0.32), color: ink, padding: "0 " + (0.06 * G).toFixed(1) + "px" });
+            Object.assign(head.style, { left: pad.toFixed(1) + "px", top: pad.toFixed(1) + "px", width: G.toFixed(1) + "px", height: hh.toFixed(1) + "px", borderRadius: (0.8 * u).toFixed(1) + "px", background: darker(acc, 0.32), color: LIGHT, padding: "0 " + (0.06 * G).toFixed(1) + "px" });
             const l1 = document.createElement("div");
             l1.className = "captchaprompt";
             l1.style.fontSize = fsS.toFixed(1) + "px";
@@ -8673,7 +8675,7 @@
               const tk = document.createElement("div");
               tk.className = "captchatick";
               Object.assign(tk.style, { left: (gx + cc * cell + 0.03 * G).toFixed(1) + "px", top: (gy + rr * cell + 0.03 * G).toFixed(1) + "px", width: (2 * tr).toFixed(1) + "px", height: (2 * tr).toFixed(1) + "px" });
-              tk.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="' + darker(acc, 0.12) + '" stroke="' + ink + '" stroke-width="3"/><path d="M11.5 20.5 L17.5 26.5 L29 14" fill="none" stroke="' + ink + '" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+              tk.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="' + darker(acc, 0.12) + '" stroke="' + LIGHT + '" stroke-width="3"/><path d="M11.5 20.5 L17.5 26.5 L29 14" fill="none" stroke="' + LIGHT + '" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
               card.appendChild(tk);
               gsap.set(tk, { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" });
               return [tiles[k], tk];
@@ -8683,10 +8685,10 @@
             const btn = document.createElement("div");
             btn.className = "captchatick";
             Object.assign(btn.style, { left: (cw - pad - br).toFixed(1) + "px", top: (gy + G + (fh - br) / 2).toFixed(1) + "px", width: br.toFixed(1) + "px", height: br.toFixed(1) + "px" });
-            btn.innerHTML = '<svg viewBox="0 0 40 40"><rect x="1" y="5" width="38" height="30" rx="8" fill="' + darker(acc, 0.32) + '"/><path d="M12 20.5 L17.5 26 L28.5 15" fill="none" stroke="' + ink + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            btn.innerHTML = '<svg viewBox="0 0 40 40"><rect x="1" y="5" width="38" height="30" rx="8" fill="' + darker(acc, 0.32) + '"/><path d="M12 20.5 L17.5 26 L28.5 15" fill="none" stroke="' + LIGHT + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             card.appendChild(btn);
             const rule = document.createElement("div");
-            Object.assign(rule.style, { position: "absolute", left: pad.toFixed(1) + "px", width: G.toFixed(1) + "px", top: (gy + G + 0.12 * fh).toFixed(1) + "px", height: Math.max(1, 0.18 * u).toFixed(1) + "px", background: rgba(g, 0.18) });
+            Object.assign(rule.style, { position: "absolute", left: pad.toFixed(1) + "px", width: G.toFixed(1) + "px", top: (gy + G + 0.12 * fh).toFixed(1) + "px", height: Math.max(1, 0.18 * u).toFixed(1) + "px", background: rgba(DARK, 0.18) });
             card.appendChild(rule);
             host.appendChild(card);
             el("cards").appendChild(host);
@@ -15638,7 +15640,18 @@
       // Bright photos (measured before the render) get the deeper band while their line is up.
       // A picture treatment re-draws photos on the brand's light paper or ramp after they were measured: every line gets it.
       const TREATED = !!(TREAT && TREAT.treatment);
-      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      // The photo shrinks to a coin, a sleeve or a card there and the brand's ground stands under the line, whatever the
+      // photo's own top looked like: on a cream kit that was white on cream (run 28: 23 shots, stills on a dark-topped photo).
+      const ON_GROUND = ["vinyl", "serve", "shell", "coin", "pegdrop", "jackbox", "spintop", "cradle", "whack", "slingshot", "juggle", "screensaver", "vortex", "billiards", "skipstone", "rolypoly", "bracket", "layers", "popup", "quarter", "equation", "stamp"];
+      const PAGE_FX = ["bag", "envelope", "folder", "wheel"];
+      const pageUnder = (b, i) => lightGround && (ON_GROUND.includes(recipeOf(b, i)) || PAGE_FX.some((k) => b[k]));
+      // The openers and the stamp are drawn in #fx, a page of their own over the pictures: the shade goes over them, still under the words.
+      if (lightGround)
+        spans(B.flatMap((b, i) => (b.onScreen && (recipeOf(b, i) === "stamp" || PAGE_FX.some((k) => b[k])) ? [[Math.max(0, b.start - 0.45), b.start + b.seconds]] : []))).forEach(([a, b]) => {
+          tl.set(["#shade", "#shade2"], { zIndex: 6 }, a);
+          tl.set(["#shade", "#shade2"], { zIndex: "auto" }, b);
+        });
+      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -36280,7 +36293,7 @@
         if (wi < words.length - 1) nameEl.appendChild(document.createTextNode(" "));
       });
       tl.set("#name", { opacity: 1 }, 0);
-      tl.fromTo("#name .lt", { opacity: 0, yPercent: -80 }, { opacity: 1, yPercent: 0, duration: 0.55, ease: LAND, stagger: Math.min(0.05, 0.9 / Math.max(1, letters.length)) }, endAt + 0.2);
+      tl.fromTo("#name .lt", { opacity: 0, yPercent: -80 }, { opacity: 1, yPercent: 0, duration: 0.55, ease: LAND, stagger: Math.min(0.05, 0.9 / Math.max(1, letters.length)) }, endAt + (cardToEnd(endIdx - 1) ? 0.05 : 0.2));
       tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: IN }, endAt + 0.55);
       tl.fromTo("#cta", { opacity: 0, scale: 0.86, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: LAND }, endAt + 0.8);
       tl.to("#cta", { scale: 1.04, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, endAt + 1.8);
