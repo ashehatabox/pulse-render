@@ -167,7 +167,7 @@ picks it. Pulse makes the same check when it chooses.
 clipAt, clipEnd} comes with times in seconds into the owner's clip. Once the cuts are
 final it gets `at` (video seconds it opens), `said` (its words have been heard) and
 `hold` (seconds until just before the cut). One whose words were cut away, or with under
-a second to read, is taken off; a list goes as a whole. No template draws it yet. The
+a second to read (0.6 s for a list item, since a list stays up), is taken off; a list goes as a whole. No template draws it yet. The
 catalog item that does says `use.graphics: ["count", "list", …]`, and Pulse sends none
 before that.
 

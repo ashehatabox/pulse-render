@@ -11,7 +11,7 @@
 // A graphic whose words were cut away, or that can no longer be read, is taken off; a list goes as a whole.
 const LEAD = 0.08; // opens a hair before the word
 const TAIL = 0.25; // clear of the cut
-const READ = 1;
+const READ = { list: 0.6, other: 1 }; // a list stays up over the beats that say it
 const fix = (n) => Math.round(n * 1000) / 1000;
 
 export function placeGraphics(beats = []) {
@@ -28,7 +28,7 @@ export function placeGraphics(beats = []) {
     if (start < Number(b.start) - 0.15 || said > end + 0.05) return null;
     const at = Math.max(Number(b.start), start - LEAD);
     const hold = end - TAIL - at;
-    return hold >= READ ? { ...g, at: fix(at), said: fix(said), hold: fix(hold) } : null;
+    return hold >= (g.kind === "list" ? READ.list : READ.other) ? { ...g, at: fix(at), said: fix(said), hold: fix(hold) } : null;
   });
   const brokenList = beats.some((b, i) => b?.graphic?.kind === "list" && !placed[i]);
   return beats.map((b, i) => {
