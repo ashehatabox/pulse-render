@@ -226,22 +226,36 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
 export function duckExpression(spans = [], duckDb = 9) {
   if (spans.length === 0 || duckDb <= 0) return "1";
   const g = round(10 ** (-duckDb / 20), 0.001);
-  const trap = (a, b) => `max(0,min(1,min((t-${fix(a - 0.25)})/0.25,(${fix(b + 0.4)}-t)/0.4)))`;
-  const parts = spans.map(([a, b]) => trap(a, b));
-  const any = parts.reduce((acc, p) => (acc ? `max(${acc},${p})` : p), "");
-  return `1-${fix(1 - g)}*${any}`;
+  return `1-${fix(1 - g)}*${speakingExpression(spans)}`;
+}
+
+/**
+ * Video styles E21: room for the voice inside the music. While a line is
+ * spoken the music is also dipped gently where speech sits (about 1–3 kHz),
+ * so words stay clear without turning the bed down further.
+ */
+export const VOICE_DIP = { hz: 1800, octaves: 1.6, db: 3.5 };
+/** Evens out a made voice (Kokoro, Gemini) so quiet word endings stay over the music. Not used on an owner's recording: it would lift the room noise. */
+export const VOICE_EVEN = "acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140:knee=6";
+
+/** 1 while a line is spoken, 0 elsewhere, with the duck's own ramps. */
+export function speakingExpression(spans = []) {
+  if (!spans.length) return "0";
+  return spans
+    .map(([a, b]) => `max(0,min(1,min((t-${fix(a - 0.25)})/0.25,(${fix(b + 0.4)}-t)/0.4)))`)
+    .reduce((acc, p) => (acc ? `max(${acc},${p})` : p), "");
 }
 
 /**
  * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
  * files in order, then the music (if any). Output label [mix].
  */
-export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6 }) {
+export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false }) {
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
     const ms = Math.max(0, Math.round(v.at * 1000));
-    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${i}]`);
+    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,${evenVoice ? `${VOICE_EVEN},` : ""}adelay=${ms}|${ms}[v${i}]`);
   });
   let vo = null;
   if (voices.length) {
@@ -254,8 +268,20 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
     const k = voices.length;
     const spans = voices.map((v) => [v.at, v.at + v.seconds]);
     const out = Math.max(0, D - fadeOut);
+    // Under a voice the bed is two copies crossfaded: plain in the pauses, dipped where speech sits while a line plays.
+    let bed = `[${k}:a]`;
+    if (spans.length) {
+      const on = speakingExpression(spans);
+      f.push(
+        `[${k}:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[bp][bd]`,
+        `[bp]volume='1-${on}':eval=frame[bplain]`,
+        `[bd]equalizer=f=${VOICE_DIP.hz}:t=o:w=${VOICE_DIP.octaves}:g=-${VOICE_DIP.db},volume='${on}':eval=frame[bdip]`,
+        `[bplain][bdip]amix=inputs=2:normalize=0:dropout_transition=0[bed]`,
+      );
+      bed = "[bed]";
+    }
     f.push(
-      `[${k}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
+      `${bed}aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
     );
     m = "[mus]";
   }
@@ -513,7 +539,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const mixFile = join(dir, "mix.wav");
   spec.audio.mix = "assets/mix.wav";
   const loud = data.loudness ?? {};
-  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9) }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
   return { spec, mix: mixFile };
 }
 

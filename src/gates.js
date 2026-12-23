@@ -26,7 +26,27 @@ export const END_HOLD_MAX = 1.4;
 export const LAST_BEAT_SHARE = 0.25;
 const BLANK_RANGE = 10; // luma max − min on 0–255: below this a frame is one flat colour
 
+export const BLANK_FAIL = 0.2; // seconds of one flat colour inside the video that read as an empty gap
+const FINAL_MOVING = 6; // average luma change over the last frames: above this the video ends mid-move
+
 const round = (n) => Math.round(n * 100) / 100;
+
+/** Runs of flat frames in a per-frame luma track → [{start, end, seconds}]. `step` is the time between frames. */
+export function blankRuns(track, step = 1 / 30) {
+  const out = [];
+  let cur = null;
+  for (const f of track) {
+    if (f.max - f.min < BLANK_RANGE) {
+      cur ??= { start: f.t, end: f.t };
+      cur.end = f.t;
+    } else if (cur) {
+      out.push(cur);
+      cur = null;
+    }
+  }
+  if (cur) out.push(cur);
+  return out.map((r) => ({ start: round(r.start), end: round(r.end + step), seconds: round(r.end - r.start + step) }));
+}
 
 /** ffmpeg freezedetect lines → [{start, end, seconds}] (a freeze still open at the end runs to `duration`). */
 export function parseFreezes(text, duration) {
@@ -55,8 +75,8 @@ export function parseLuma(text) {
       cur = { t: round(Number(t[1])) };
       out.push(cur);
     }
-    const v = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG)=(-?[\d.]+)/);
-    if (v && cur) cur[{ YMIN: "min", YMAX: "max", YAVG: "avg" }[v[1]]] = Number(v[2]);
+    const v = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG|YDIF)=(-?[\d.]+)/);
+    if (v && cur) cur[{ YMIN: "min", YMAX: "max", YAVG: "avg", YDIF: "dif" }[v[1]]] = Number(v[2]);
   }
   return out.filter((f) => Number.isFinite(f.min) && Number.isFinite(f.max));
 }
@@ -65,7 +85,7 @@ export function parseLuma(text) {
  * The gates from what was measured. `beats` are the beats as rendered ({start, seconds}),
  * `planned` the plan's length, `wantsSound` whether the spec mixed a voice or music.
  */
-export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [] }) {
+export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [] }) {
   const d = info?.durationSeconds ?? 0;
   const gates = [];
   const add = (id, pass, note, extra = {}) => gates.push({ id, pass, ...(note ? { note } : {}), ...extra });
@@ -76,6 +96,19 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
   const blanks = frames.filter((f) => f.max - f.min < BLANK_RANGE);
   add("first-frame", Boolean(first) && first.max - first.min >= BLANK_RANGE, first && first.max - first.min < BLANK_RANGE ? "Frame 0 is one flat colour: the hook frame shows nothing." : null);
   add("not-blank", blanks.length < Math.max(2, Math.ceil(frames.length / 3)), blanks.length ? `Flat frames at ${blanks.map((f) => `${f.t}s`).join(", ")}.` : null);
+  // Every frame, not only the samples: a cut that passes through an empty ground reads as a gap (E23).
+  if (track.length > 1) {
+    const runs = blankRuns(track, track[1].t - track[0].t || 1 / 30).filter((r) => r.start > 0.05);
+    const gaps = runs.filter((r) => r.seconds >= BLANK_FAIL - 0.005);
+    const blinks = runs.filter((r) => !gaps.includes(r));
+    add("no-gaps", gaps.length === 0, gaps.length ? `The screen is empty at ${gaps.map((r) => `${r.start}–${r.end}s`).join(", ")}.` : null, gaps.length ? { at: gaps.map((r) => r.start) } : {});
+    add("no-blinks", blinks.length === 0, blinks.length ? `One flat colour for a moment at ${blinks.map((r) => `${r.start}s`).join(", ")}; fine if the Look flashes on purpose.` : null, { soft: true, ...(blinks.length ? { at: blinks.map((r) => r.start) } : {}) });
+    // The last frame is the hold and often the cover: it should be settled and show something.
+    const end = track.slice(-4);
+    const moving = Math.max(...end.map((f) => f.dif ?? 0));
+    const empty = end.at(-1).max - end.at(-1).min < BLANK_RANGE;
+    add("final-frame", !empty && moving <= FINAL_MOVING, empty ? "The last frame is one flat colour." : moving > FINAL_MOVING ? "The video ends in the middle of a move." : null, { soft: true });
+  }
   if (Number.isFinite(planned) && planned > 0) {
     const off = Math.abs(d - planned);
     add("length", off <= Math.max(1, planned * 0.1), off > Math.max(1, planned * 0.1) ? `Plan ${planned}s, video ${d}s.` : null);
@@ -219,6 +252,13 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
       /* a frame that won't decode shows up as a missing sample */
     }
   }
+  let track = [];
+  try {
+    const out = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", videoFile, "-map", "0:v:0", "-vf", "scale=270:-2,signalstats,metadata=print:file=-", "-f", "null", "-"], { quiet: true, full: true });
+    track = parseLuma(out);
+  } catch {
+    /* no per-frame luma: the sampled frames still speak */
+  }
   let freezes = [];
   try {
     const out = await run("ffmpeg", ["-hide_banner", "-nostats", "-i", videoFile, "-map", "0:v:0", "-vf", `scale=270:-2,freezedetect=n=-55dB:d=0.5`, "-f", "null", "-"], { quiet: true });
@@ -227,7 +267,7 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
     /* no freeze data */
   }
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
-  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts });
+  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track });
   const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes) : null;
   return { ...verdict, freezes, ...(layout ? { layout } : {}) };
 }

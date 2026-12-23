@@ -82,6 +82,9 @@ any script runs.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
   (calm, warm, upbeat, hopeful), picked from the render id.
 - **Mix:** music at `data.music.volume`, ducked `duckDb` (9) while lines play,
+  dipped a further 3.5 dB around 1.8 kHz while a line is spoken so words stay
+  clear (`VOICE_DIP`; pauses keep the full sound), made voices evened out
+  (`VOICE_EVEN`, never on an owner's recording),
   fades, two-pass loudnorm to `data.loudness` (-14 LUFS, -1.5 dB TP), then a
   peak limiter 1 dB under the true-peak target (music-only mixes stay under it
   after the AAC encode). The render
@@ -126,9 +129,11 @@ never fail a render; Pulse's review reads them.
   shows something); `not-blank`; `length` (within 10% or 1 s of the retimed
   plan); `sound` (when a voice or music was mixed); `no-freeze` (ffmpeg
   `freezedetect`: nothing still for 2.5 s or more, or across a cut);
-  `seeded` (no `Math.random`, `Date.now`, `performance.now` or `new Date()` in
+  `no-gaps` (every frame read: the screen is never one flat colour for 0.2 s
+  or more between beats); `seeded` (no `Math.random`, `Date.now`, `performance.now` or `new Date()` in
   the project's scripts). Notes only (`soft`): `still-holds` (1.5–2.5 s still
-  inside a beat), `end-hold` (over 1.4 s), `last-beat` (over 25% of the video).
+  inside a beat), `no-blinks` (a flat frame shorter than 0.2 s), `final-frame`
+  (the video ends settled and not empty), `end-hold` (over 1.4 s), `last-beat` (over 25% of the video).
 - **Layout** (`checks.layout`): `hyperframes check --json` on the project at
   the contact-sheet times: text outside the TikTok/Reels/Shorts safe areas on
   9:16 (title-safe margins otherwise), overlaps, WCAG contrast, unread closing
@@ -136,6 +141,17 @@ never fail a render; Pulse's review reads them.
   with their times; the template lint and info findings are left out. About
   35 s on a 12 s video. `PULSE_NO_LAYOUT_CHECK=1` skips it, `PULSE_NO_CHECKS=1`
   skips all checks.
+
+## Cover frames (Video styles E22, `src/cover.js`)
+
+The poster is the best settled frame, not whatever is on screen at 1.5 s. Two
+moments per beat, clear of the cuts, are measured (sharpness, tonal range,
+movement) and scored with what the plan knows (a picture, a short line, the
+hook; the end card last). Flat, black and moving frames never win. The best is
+`poster.jpg`; `poster-2.jpg` and `poster-3.jpg` come from other beats and are
+uploaded when the manifest has `cover2` / `cover3` links. The result carries
+`covers` [{t, beat, score}], best first. If nothing can be measured, the 1.5 s
+frame stays.
 
 Locally: `pip install kokoro-onnx soundfile faster-whisper`, then
 `HYPERFRAMES_PYTHON=python3 node src/cli.js --spec test/fixtures/narrated-spec.json --media <folder with v0.mp4…> --out out/narrated`
