@@ -7,6 +7,7 @@ import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
 import { guardLook } from "./look-guard.js";
+import { placeGraphics } from "./heard.js";
 import { checkCustomBeats } from "./custom-motion.js";
 import { probe } from "./render.js";
 import { fileURLToPath } from "node:url";
@@ -254,6 +255,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // A photo of a person is framed on them (before the 3D moves are made from it).
   if (spec.template === "director") full = await (opts.faces ?? directorFaces)(full, workDir);
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
+  // Graphics from the owner's spoken words get their video times now that the cuts are final (heard.js).
+  if (full.data?.beats?.some((b) => b?.graphic)) full = { ...full, data: { ...full.data, beats: placeGraphics(full.data.beats) } };
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
