@@ -25,7 +25,10 @@ const KEEPS = {
 };
 const RTL = /^(ar|he|fa|ur)(-|$)/i;
 
-export const NEEDS = ["clips", "footage", "depth", "compare", "slides", "story", "rtl"];
+/** Looks that show nothing, or an empty first card, when no beat has a picture (seen in stills of every Look, 2026-12-23). */
+const NEEDS_PHOTOS = new Set(["liquid-glass", "showcase-3d", "documentary"]);
+
+export const NEEDS = ["clips", "footage", "depth", "compare", "slides", "story", "rtl", "words"];
 
 /** What this video can't do without. */
 export function lookNeeds(spec = {}) {
@@ -42,6 +45,8 @@ export function lookNeeds(spec = {}) {
   if (beats.some((b) => b.recipe === "sweep" || b.recipe === "split" || b.media === "after")) needs.add("compare");
   // A designed slide is shown whole, with its own words.
   if (beats.some((b) => b.fit === "contain")) needs.add("slides");
+  // Words only: no beat has a photo or a clip.
+  if (beats.length && !beats.some((b) => b.media && b.visual !== "end" && b.recipe !== "end")) needs.add("words");
   if (typeof data.language === "string" && RTL.test(data.language)) needs.add("rtl");
   return NEEDS.filter((n) => needs.has(n));
 }
@@ -52,7 +57,7 @@ export function lookLoses(spec, look = spec?.data?.look, looks = LOOKS) {
   const entry = typeof look === "string" ? looks[look] : look;
   const id = typeof look === "string" ? look : look?.id;
   const keeps = Array.isArray(entry?.keeps) ? entry.keeps : (KEEPS[id] ?? []);
-  return lookNeeds(spec).filter((n) => !keeps.includes(n));
+  return lookNeeds(spec).filter((n) => !keeps.includes(n) && (n !== "words" || NEEDS_PHOTOS.has(id)));
 }
 
 /** The spec without a Look that would hide part of the video; `data.lookLeftOff` says why. Pure. */

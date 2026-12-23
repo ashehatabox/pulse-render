@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Stills of one spec in every Look, without rendering a video: a few seconds a Look instead of five minutes.
+//
+//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]
+//
+// Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
+// times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
+// loudness still need a render. So does text fitted to its box: here it is measured before the brand font is in, so a wide
+// font can look cut off at the side when the render is fine (bold-minimal). Media files are <id>.jpg. Needs Playwright with a Chromium, which is not a dependency of
+// this repo: it is looked up where Node finds global packages.
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { extname, join } from "node:path";
+import { parseArgs } from "node:util";
+
+import { buildProject } from "../src/build.js";
+import { LOOKS } from "../src/looks.js";
+import { normalizeSpec } from "../src/spec.js";
+
+const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, at: { type: "string" } } });
+if (!a.spec || !a.out) throw new Error("Usage: look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]");
+const load = () => {
+  try {
+    return createRequire(import.meta.url)("playwright");
+  } catch {
+    return createRequire(join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "x.js"))("playwright");
+  }
+};
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css" };
+const raw = JSON.parse(await readFile(a.spec, "utf8"));
+await mkdir(a.out, { recursive: true });
+const browser = await load().chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const remote = {};
+for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
+  const spec = normalizeSpec({ ...raw, data: { ...raw.data, look } });
+  const work = await mkdtemp(join(tmpdir(), "look-stills-"));
+  const local = async (u) => (String(u).startsWith("local:") ? new Response(await readFile(join(a.media, String(u).slice(6))), { headers: { "content-type": "image/jpeg" } }) : fetch(u));
+  await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x });
+  const server = createServer(async (q, r) => {
+    const path = decodeURIComponent(q.url.split("?")[0]);
+    const body = await readFile(join(work, path === "/" ? "index.html" : path)).catch(() => null);
+    r.writeHead(body ? 200 : 404, { "content-type": TYPES[extname(path)] ?? "text/html" }).end(body ?? "");
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const page = await browser.newPage({ viewport: { width: spec.width, height: spec.height } });
+  const wrong = [];
+  page.on("pageerror", (e) => wrong.push(e.message));
+  // The pinned GSAP file comes through Node, which knows the machine's proxy.
+  await page.route(/^https:/, async (r) => {
+    const u = r.request().url();
+    remote[u] ??= await fetch(u).then(async (x) => ({ status: x.status, body: Buffer.from(await x.arrayBuffer()), contentType: x.headers.get("content-type") ?? "text/javascript" }));
+    await r.fulfill(remote[u]);
+  });
+  await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: "load" });
+  await page.waitForFunction(() => Object.keys(window.__timelines ?? {}).length > 0, null, { timeout: 20000 }).catch(() => wrong.push("no timeline"));
+  await page.waitForTimeout(400);
+  const times = a.at ? a.at.split(",").map(Number) : spec.data.beats.map((b) => Number((b.start + b.seconds * 0.6).toFixed(2)));
+  for (const t of times) {
+    await page.evaluate((at) => {
+      for (const tl of Object.values(window.__timelines)) tl.pause().seek(at, false);
+      window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: at } }));
+      for (const c of document.querySelectorAll(".clip[data-start]")) c.style.visibility = at >= +c.dataset.start && at < +c.dataset.start + +c.dataset.duration ? "visible" : "hidden";
+    }, t);
+    await page.waitForTimeout(120);
+    await page.screenshot({ path: join(a.out, `${look}_${t.toFixed(2).padStart(6, "0")}.png`) });
+  }
+  console.log(`${look}: ${times.length} stills${wrong.length ? `, ${wrong.slice(0, 2).join(" | ")}` : ""}`);
+  await page.close();
+  server.close();
+  await rm(work, { recursive: true, force: true });
+}
+await browser.close();

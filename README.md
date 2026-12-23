@@ -148,6 +148,20 @@ world and for 3D moves there is one focus and no crop. Before-and-after photos,
 slides and cut-outs are left alone. Only numbers are kept and nobody is recognised;
 without the model the framing stays as it was.
 
+## The emphasis word (`src/emphasis.js`)
+
+A plan marks the word that matters with asterisks. Every drawing goes through a line word by word and reads `*word*` with
+`. , ! ? ; :` after it, nothing else, so `*walk in*?` or `*loaf*'s` printed its asterisks in kinetic type, bold-minimal,
+designed-board and the video essay. Before anything is drawn each mark is put on one whole word: the one with a number, else the
+longest. Only the marks change, never the words. Where no word can be marked (Japanese, Chinese or Thai inside a line) the
+mark goes.
+
+## Captions and drawn charts (`src/chart-captions.js`)
+
+The video essay draws `beat.chart` and `beat.map` where the voice captions go, and they covered the labels and the source.
+A chart beat carries its own words, so no captions play over it there. In the other Looks the chart isn't drawn and the
+captions stay.
+
 ## Which videos a Look may join (`src/look-guard.js`)
 
 A Look with its own picture world draws copies of the photos over the normal picture,
@@ -160,6 +174,14 @@ and footage, and kinetic type keeps stock clips; the Looks that
 set their own words (kinetic type, fast-cut, bold-minimal, designed-board) don't keep `rtl`. A Look that learns to show a clip says
 so with `keeps: ["clips", "footage"]` in `LOOKS`, and `use.keeps` in the catalog so Pulse
 picks it. Pulse makes the same check when it chooses.
+
+`words` = a video with no photo or clip on any beat. Liquid glass, 3D showcase and documentary came out blank, or with a blank
+first card, on one, so they stay off it; every other Look may have it. In a video that does have photos, liquid glass and 3D
+showcase skipped plain text cards (the line was spoken and never shown), so `src/text-cards.js` lends each card the photo
+beside it.
+
+To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>`
+(a few seconds a Look; try one plan with a text card between photos and one with words only before a new Look goes in).
 
 ## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
 

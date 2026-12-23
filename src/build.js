@@ -7,6 +7,9 @@ import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
 import { guardLook } from "./look-guard.js";
+import { clearCharts } from "./chart-captions.js";
+import { tidyLines } from "./emphasis.js";
+import { lendPhotos } from "./text-cards.js";
 import { placeGraphics } from "./heard.js";
 import { checkCustomBeats } from "./custom-motion.js";
 import { probe } from "./render.js";
@@ -224,7 +227,7 @@ export function vendorLayers(spec, names = vendorNames()) {
 export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch, opts = {}) {
   // E5: a Look (data.look) becomes plain spec fields (style, ground, layers, shot bible, transitions) first,
   // unless it would hide part of what the video is made of (look-guard.js).
-  spec = applyLook(guardLook(spec));
+  spec = lendPhotos(applyLook(guardLook(tidyLines(spec))));
   const src = join(TEMPLATES_DIR, spec.template);
   if (!existsSync(join(src, "index.html"))) throw new Error(`There's no template called "${spec.template}".`);
   await cp(src, workDir, { recursive: true });
@@ -257,6 +260,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   // Graphics from the owner's spoken words get their video times now that the cuts are final (heard.js).
   if (full.data?.beats?.some((b) => b?.graphic)) full = { ...full, data: { ...full.data, beats: placeGraphics(full.data.beats) } };
+  // A drawn chart keeps its labels and source clear of the voice captions.
+  full = clearCharts(full);
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);

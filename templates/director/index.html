@@ -3036,7 +3036,8 @@
       // Text-only videos (no photo or clip on any beat): every other card turns the frame to the accent colour.
       const TEXTONLY = !B.some((b) => b.media);
       const INV = new Set();
-      if (TEXTONLY) {
+      // Not where a Look's own sheet or room covers that colour: the dark words were left standing on a dark card.
+      if (TEXTONLY && data.lookWorld !== "collage" && !data.sceneStyle) {
         let n = 0;
         B.forEach((b, i) => {
           if (i === endIdx || !b.onScreen) return;

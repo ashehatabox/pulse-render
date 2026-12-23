@@ -48,6 +48,18 @@ test("designed slides and story films stay as they are", () => {
   assert.deepEqual(lookNeeds(spec([photo], { type: 17, data: { pattern: "story-film" } })), ["story"]);
 });
 
+test("a video of words only stays out of the Looks that are built on photos", () => {
+  const card = { visual: "text", media: null, recipe: "statement", onScreen: "Ovens lie" };
+  assert.deepEqual(lookNeeds(spec([card, card, end])), ["words"]);
+  assert.deepEqual(lookNeeds(spec([card, photo, end])), []);
+  const looks = { "liquid-glass": { world: "glass" }, documentary: { world: "doc" }, ready: { world: "glass" } };
+  for (const look of ["liquid-glass", "documentary"]) assert.equal(guardLook(spec([card, end], { look }), looks, quiet).data.look, undefined, look);
+  assert.equal(guardLook(spec([card, end], { look: "ready" }), looks, quiet).data.look, "ready");
+  assert.equal(guardLook(spec([card, end], { look: "liquid-glass" }), { "liquid-glass": { keeps: ["words"] } }, quiet).data.look, "liquid-glass");
+  // Every other Look sets a bare card.
+  for (const look of Object.keys(LOOKS).filter((l) => !["liquid-glass", "showcase-3d", "documentary"].includes(l))) assert.equal(guardLook(spec([card, end], { look }), LOOKS, quiet).data.look, look);
+});
+
 test("right-to-left words only go into Looks that set them right to left", () => {
   const ar = (look, language = "ar") => guardLook(spec([photo, end], { look, data: { language } }), LOOKS, quiet).data.look;
   for (const look of ["kinetic-type", "fast-cut", "bold-minimal", "designed-board"]) assert.equal(ar(look), undefined, look);

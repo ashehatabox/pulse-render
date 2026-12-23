@@ -239,6 +239,9 @@ test("a flat text card may stand still under its spoken line, not under silence,
   assert.equal(run(card()), true);
   assert.equal(run(card({ voiceover: "" })), false);
   assert.equal(run(card({ visual: "photo" })), false);
+  // A chart that has finished drawing is being read (2.97 s in a full render, 2026-12-23).
+  assert.equal(run(card({ visual: "photo", chart: { kind: "bars" } })), true);
+  assert.equal(run(card({ visual: "photo", map: { kind: "pin" }, voiceover: "" })), false);
   assert.equal(run(card({ seconds: 6 }), 13.6), false);
 });
 

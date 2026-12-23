@@ -160,7 +160,8 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
   const crossesCut = (f) => cuts.some((c) => f.start < c - 0.1 && f.end > c + 0.1);
   const inside = freezes.filter((f) => f !== endHold && f.seconds >= FREEZE_SECONDS);
   // A plain text card may stand still while the voice says its line: some Looks draw it as one flat plane on purpose.
-  const spokenCard = (f) => (beats ?? []).some((b) => b?.visual === "text" && String(b.voiceover ?? "").trim() && f.start >= b.start - 0.1 && f.end <= b.start + b.seconds + 0.1);
+  // So may a finished chart or map: it has been drawn, and now it is being read (no captions run over it, chart-captions.js).
+  const spokenCard = (f) => (beats ?? []).some((b) => (b?.visual === "text" || b?.chart || b?.map) && String(b.voiceover ?? "").trim() && f.start >= b.start - 0.1 && f.end <= b.start + b.seconds + 0.1);
   const limit = (f) => Math.max(calm ? CALM_FREEZE_FAIL : FREEZE_FAIL, spokenCard(f) ? CARD_FREEZE_FAIL : 0);
   const bad = inside.filter((f) => f.seconds >= limit(f) || crossesCut(f));
   const holds = inside.filter((f) => !bad.includes(f));
