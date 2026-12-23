@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { captionGroups, tidyWords } from "../src/audio.js";
-import { misread, pairWords, placeWords, saidGate } from "../src/heard-line.js";
+import { misread, misreadLine, pairWords, placeWords, saidGate } from "../src/heard-line.js";
 import { sayable } from "../src/sayable.js";
 import { wordGaps } from "../src/split-cuts.js";
 
@@ -64,12 +64,13 @@ test("a picture cut never lands beside a guessed word", () => {
 });
 
 test("misread: quiet on lines the voice said, whatever the reader made of names", () => {
-  for (const l of LINES.filter((x) => !x.text.startsWith("Call"))) assert.equal(misread(l.said ?? sayable(l.text), l.heard), null, l.text);
+  for (const l of LINES.filter((x) => !x.text.startsWith("Call"))) assert.equal(misreadLine(l.text, sayable(l.text), l.heard), null, l.text);
 });
 
 test("misread: a missing figure, a line cut short, another line, and words that aren't in the script", () => {
   const call = line("Call 416");
-  assert.deepEqual([misread(sayable(call.text), call.heard).kind, misread(sayable(call.text), call.heard).word], ["figure", "24"]);
+  const wrong = misreadLine(call.text, sayable(call.text), call.heard);
+  assert.deepEqual([wrong.kind, wrong.word], ["figure", "24"]);
   const doors = line("Doors open");
   assert.equal(misread(sayable(doors.text), doors.heard.slice(0, 4)).kind, "short");
   assert.equal(misread("Every loaf is shaped by hand", doors.heard).kind, "other");
@@ -98,15 +99,20 @@ test("sayable: short forms the free voice reads by their letters are spelled out
     "Add 2 tbsp. of honey at 230°C.": "Add 2 tablespoons of honey at 230 degrees Celsius.",
     "Find us at 12 Queen St. West.": "Find us at 12 Queen Street West.",
     "Only 1/2 a cup, or 1 1/2 cups.": "Only half a cup, or 1 and a half cups.",
-    "It costs $4.50 a cup, $25/person.": "It costs 4 dollars 50 a cup, $25 per person.",
+    "It costs $4.50 a cup, $25/person.": "It costs 4 dollars 50 a cup, 25 dollars per person.",
+    "$12, please. A $12 loaf, $5-10 a box.": "12 dollars, please. A 12 dollar loaf, 5 to 10 dollars a box.",
+    "We raised $1.5M since 1998.": "We raised 1.5 million dollars since 19 98.",
+    "Open Sat & Sun 9:00-5:30, or 5:00 p.m.": "Open Saturday and Sunday 9 o'clock to 5 30, or 5 p.m.",
+    "Call 416-555-0199. Rated 9/10.": "Call 4 1 6, 5 5 5, 0 1 9 9. Rated 9 out of 10.",
+    "Save 20% \u2192 our #1 seller, 10x faster": "Save 20%, our number 1 seller, 10 times faster",
     "Coffee w/ milk & no. 7": "Coffee with milk and number 7",
     "The cabin is 400 sq. ft.": "The cabin is 400 square feet.",
   };
   for (const [a, b] of Object.entries(says)) assert.equal(sayable(a), b);
 });
 
-test("sayable: words that only look like short forms, phone numbers and other languages stay as written", () => {
-  for (const s of ["See you there. It is warm in the sun. Sit in the Sun.", "Call 416-555-0199 or 1-800-555-0100.", "St. John's bakes at 12.5% off.", "The dog sat. We may march on.", "iPhone 5G in the 90s"]) assert.equal(sayable(s), s);
+test("sayable: words that only look like short forms, plain figures and other languages stay as written", () => {
+  for (const s of ["See you there. It is warm in the sun. Sit in the Sun.", "We baked 1998 loaves in 2008.", "A 1:1 call on 5/12.", "St. John's bakes at 12.5% off.", "The dog sat. We may march on.", "iPhone 5G, a 3-in-1 kit"]) assert.equal(sayable(s), s);
   assert.equal(sayable("Ouvert de 8-10 h, 5 min. à pied", "fr"), "Ouvert de 8-10 h, 5 min. à pied");
 });
 

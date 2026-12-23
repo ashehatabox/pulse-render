@@ -161,9 +161,10 @@ export function misread(spoken, heard = [], language = "") {
   if (!heard.length) return { kind: "silent", at: 0 };
   const pairs = pairWords(words, heard);
   const matched = pairs.reduce((n, p) => n + p.to - p.from + 1, 0);
-  if (matched < words.length * ENOUGH) return { kind: "other", at: fix(heard[0].start) };
+  // Right as far as it goes, then nothing: cut short, however early.
   const last = pairs.at(-1);
-  if (words.length - 1 - last.to >= 3 && heard.length - 1 - last.heard[1] <= 1) return { kind: "short", word: words[last.to], at: fix(last.end) };
+  if (last && matched >= 2 && words.length - 1 - last.to >= 3 && heard.length - 1 - last.heard[1] <= 1) return { kind: "short", word: words[last.to], at: fix(last.end) };
+  if (matched < words.length * ENOUGH) return { kind: "other", at: fix(heard[0].start) };
   let used = -1;
   let from = -1;
   for (const p of [...pairs, { from: words.length, heard: [heard.length] }]) {
@@ -175,7 +176,8 @@ export function misread(spoken, heard = [], language = "") {
   }
   const said = digitsOf(heard.map((h) => h.w));
   for (let i = 0; i < words.length; i++) {
-    if (!hasDigit(words[i]) || pairs.some((p) => i >= p.from && i <= p.to)) continue;
+    // "2-for-1" and "1st" come back in words; a bare figure doesn't change its value.
+    if (!hasDigit(words[i]) || /\p{L}/u.test(words[i]) || pairs.some((p) => i >= p.from && i <= p.to)) continue;
     const want = digitsOf([words[i]]);
     if (!said.includes(want)) return { kind: "figure", word: words[i].replace(/[.,!?;:]+$/, ""), at: fix(pairs.filter((p) => p.to < i).at(-1)?.end ?? heard[0].start) };
   }
@@ -196,4 +198,11 @@ export function saidGate(said) {
   if (!said.length) return { id: "voice-said", pass: true, soft: true };
   const note = said.slice(0, 3).map((m) => `${m.at}s ${SAYS[m.kind]?.(m) ?? "the voice differs from the line"}`).join("; ");
   return { id: "voice-said", pass: false, soft: true, note: `Listen to the voice: at ${note}.`, at: said.map((m) => m.at) };
+}
+
+/** The line can be heard as it was written or as the voice was given it (a phone number figure by figure): either is right. */
+export function misreadLine(text, spoken, heard, language = "") {
+  const asWritten = misread(text, heard, language);
+  if (!asWritten || spoken === text) return asWritten;
+  return misread(spoken, heard, language) && asWritten;
 }

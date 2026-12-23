@@ -79,9 +79,12 @@ any script runs.
   `bf_emma`, `am_michael`, `bm_george`, speed 0.85–1.1) through `hyperframes tts`.
   When `data.voice.engine` is `gemini`, Pulse sends the lines as audio media
   `vo<beat>` made on the workspace's own key; the worker holds no AI key.
-  Kokoro reads short forms by their letters ("Dec." as "deck", "48 hrs", "w/"),
-  so an English line is spelled out for it first (`src/sayable.js`: days,
-  months, measures, money, ranges, fractions, addresses). The caption keeps
+  Kokoro reads "$12" as "dollar twelve", "5:00" as "five zero zero" and short
+  forms by their letters ("Dec." as "deck", "48 hrs"), so an English line is
+  spelled out for it first (`src/sayable.js`: money, clock times, years, phone
+  numbers, days, months, measures, ranges, fractions, addresses). Check a new
+  rule on the voice's own phonemes (`kokoro_onnx.tokenizer.Tokenizer().phonemize`):
+  a word reader writes figures back and hides the fault. The caption keeps
   what was written.
 - **Timing:** a beat stretches when its line is longer (plus 0.35 s), and the
   video gets longer; nothing is cut off. Lines start 0.15 s into their beat.

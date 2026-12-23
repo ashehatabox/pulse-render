@@ -28,7 +28,7 @@ import { lockWords, speechPauses } from "./word-locks.js";
 import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
 import { cleanCuts, edgeWindows, readFaces, soundEndsIn } from "./clean-cuts.js";
 import { splitCuts } from "./split-cuts.js";
-import { misread, placeWords } from "./heard-line.js";
+import { misreadLine, placeWords } from "./heard-line.js";
 import { sayable } from "./sayable.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -580,7 +580,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
     const heard = v.heard ?? (await words(v.file, data.language));
     const placed = v.text ? placeWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     if (v.text && placed.every((w) => w.guess)) guessed.add(v.beat);
-    const wrong = v.text ? misread(sayable(v.text, data.language), heard, data.language) : null;
+    const wrong = v.text ? misreadLine(v.text, sayable(v.text, data.language), heard, data.language) : null;
     if (wrong) misreads.push({ beat: v.beat, ...wrong, at: fix(v.at + wrong.at) });
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat, ...(w.guess ? { guess: true } : {}) });
   }
