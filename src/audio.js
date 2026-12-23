@@ -24,6 +24,9 @@ import { fileURLToPath } from "node:url";
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
 import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
+import { lockWords, speechPauses } from "./word-locks.js";
+import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
+import { splitCuts } from "./split-cuts.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -153,6 +156,30 @@ export function alignWords(text, heard = [], lineSeconds = 0, language = "") {
   });
 }
 
+/** Letters that fit on one caption line in a tall video, by the templates' caption size (the `letters` option below). */
+export const LINE_LETTERS = { "9:16": 27, "4:5": 27, "1:1": 30, "16:9": 40 };
+
+/** Letters a line shows: combining marks (Hindi vowel signs, Arabic harakat) take no width of their own. */
+const lineWidth = (g) => [...g.map((w) => w.w).join(" ").normalize("NFC").replace(/\p{Mn}/gu, "")].length;
+
+/**
+ * Splits a caption too long for one line into the fewest even lines, so a
+ * subtitle never wraps (E15). A break after a comma is preferred, and a line
+ * never opens on a helping verb that belongs to the one before, and one word
+ * alone is avoided when the lines stay near even.
+ */
+function oneLine(group, letters, language) {
+  const width = lineWidth(group);
+  if (width <= letters || group.length < 2) return [group];
+  let best = null;
+  for (let i = 1; i < group.length; i++) {
+    const [a, b] = [lineWidth(group.slice(0, i)), lineWidth(group.slice(i))];
+    const cost = Math.max(a, b) + (Math.max(a, b) > letters && width <= letters * 2 ? 20 : 0) - (endsClause(group[i - 1].w) ? 5 : 0) + (tailWord(group[i].w, language) ? 12 : 0) + (group.length > 3 && (i === 1 || i === group.length - 1) ? 4 : 0);
+    if (!best || cost < best.cost) best = { i, cost };
+  }
+  return [...oneLine(group.slice(0, best.i), letters, language), ...oneLine(group.slice(best.i), letters, language)];
+}
+
 /**
  * Caption groups: break at a sentence end or after `max` words; a one-word
  * leftover joins the group before it. Each group stays up at least 0.7 s,
@@ -161,9 +188,10 @@ export function alignWords(text, heard = [], lineSeconds = 0, language = "") {
  * `cuts` (a Set of beat numbers) marks beats that open with a hard cut to other
  * footage: a caption never runs across one (words carry their `beat`).
  * In English a full line never ends on a joining word ("and", "the"…): it opens
- * the next line instead.
+ * the next line instead. `letters` keeps every caption on one line of that
+ * many letters (translated and other non-English videos).
  */
-export function captionGroups(words = [], max = 6, { language = "", maxChars = 14, cuts = null } = {}) {
+export function captionGroups(words = [], max = 6, { language = "", maxChars = 14, cuts = null, letters = null } = {}) {
   const byChars = noSpaces(language);
   const size = (g) => (byChars ? [...g.map((w) => w.w).join("")].length : g.length);
   const limit = byChars ? maxChars : max;
@@ -209,8 +237,9 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
       groups.splice(i, 1);
     }
   }
-  return groups.map((g, i) => {
-    const next = groups[i + 1]?.[0]?.start ?? Infinity;
+  const lines = letters && !byChars ? groups.flatMap((g) => oneLine(g, letters, language)) : groups;
+  return lines.map((g, i) => {
+    const next = lines[i + 1]?.[0]?.start ?? Infinity;
     const start = g[0].start;
     const end = Math.min(next, Math.max(g.at(-1).end, start + 0.7));
     return { start: fix(start), end: fix(end), words: g.map((w) => ({ ...w })) };
@@ -224,22 +253,56 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
 export function duckExpression(spans = [], duckDb = 9) {
   if (spans.length === 0 || duckDb <= 0) return "1";
   const g = round(10 ** (-duckDb / 20), 0.001);
-  const trap = (a, b) => `max(0,min(1,min((t-${fix(a - 0.25)})/0.25,(${fix(b + 0.4)}-t)/0.4)))`;
-  const parts = spans.map(([a, b]) => trap(a, b));
-  const any = parts.reduce((acc, p) => (acc ? `max(${acc},${p})` : p), "");
-  return `1-${fix(1 - g)}*${any}`;
+  return `1-${fix(1 - g)}*${speakingExpression(spans)}`;
+}
+
+/**
+ * Video styles E21: room for the voice inside the music. While a line is
+ * spoken the music is also dipped gently where speech sits (about 1–3 kHz),
+ * so words stay clear without turning the bed down further.
+ */
+export const VOICE_DIP = { hz: 1800, octaves: 1.6, db: 3.5 };
+/** Evens out a made voice (Kokoro, Gemini) so quiet word endings stay over the music. Not used on an owner's recording: it would lift the room noise. */
+export const VOICE_EVEN = "acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140:knee=6";
+
+/** 1 while a line is spoken, 0 elsewhere, with the duck's own ramps. */
+export function speakingExpression(spans = []) {
+  if (!spans.length) return "0";
+  return spans
+    .map(([a, b]) => `max(0,min(1,min((t-${fix(a - 0.25)})/0.25,(${fix(b + 0.4)}-t)/0.4)))`)
+    .reduce((acc, p) => (acc ? `max(${acc},${p})` : p), "");
+}
+
+/** The music leaves just before the key line and comes back after it (E21: `data.music.hush`). */
+export const HUSH = { lead: 0.15, down: 0.45, up: 0.7, maxSeconds: 6 };
+
+/**
+ * The stretch the music is silent for: around the line spoken on the beat the
+ * plan names. Null without a line there, for a line long enough to leave a
+ * hole, or on the first beat (the music has only just come in).
+ */
+export function hushSpan(voices = [], beat) {
+  if (!Number.isInteger(beat) || beat < 1) return null;
+  const v = voices.find((x) => x.beat === beat);
+  if (!v || !(v.seconds > 0) || v.seconds > HUSH.maxSeconds) return null;
+  return [fix(Math.max(0, v.at - HUSH.lead)), fix(v.at + v.seconds)];
+}
+
+/** The gain for that stretch: 1, down to 0 by its start, back to 1 after its end. */
+export function hushExpression([a, b]) {
+  return `1-max(0,min(1,min((t-${fix(a - HUSH.down)})/${HUSH.down},(${fix(b + HUSH.up)}-t)/${HUSH.up})))`;
 }
 
 /**
  * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
  * files in order, then the music (if any). Output label [mix].
  */
-export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6 }) {
+export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false, hush = null }) {
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
     const ms = Math.max(0, Math.round(v.at * 1000));
-    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${i}]`);
+    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,${evenVoice ? `${VOICE_EVEN},` : ""}adelay=${ms}|${ms}[v${i}]`);
   });
   let vo = null;
   if (voices.length) {
@@ -252,8 +315,20 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
     const k = voices.length;
     const spans = voices.map((v) => [v.at, v.at + v.seconds]);
     const out = Math.max(0, D - fadeOut);
+    // Under a voice the bed is two copies crossfaded: plain in the pauses, dipped where speech sits while a line plays.
+    let bed = `[${k}:a]`;
+    if (spans.length) {
+      const on = speakingExpression(spans);
+      f.push(
+        `[${k}:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[bp][bd]`,
+        `[bp]volume='1-${on}':eval=frame[bplain]`,
+        `[bd]equalizer=f=${VOICE_DIP.hz}:t=o:w=${VOICE_DIP.octaves}:g=-${VOICE_DIP.db},volume='${on}':eval=frame[bdip]`,
+        `[bplain][bdip]amix=inputs=2:normalize=0:dropout_transition=0[bed]`,
+      );
+      bed = "[bed]";
+    }
     f.push(
-      `[${k}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
+      `${bed}aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,${hush ? `volume='${hushExpression(hush)}':eval=frame,` : ""}afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
     );
     m = "[mus]";
   }
@@ -450,21 +525,6 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
   }
 
-  const timed = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
-  const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
-  // A line starts a beat after a short lead-in, so the cut lands first. Footage sound stays on its picture.
-  for (const v of voices) v.at = own ? v.at : footage.length ? fix(timed.beats[v.beat].start) : fix(timed.beats[v.beat].start + 0.15);
-
-  const allWords = [];
-  for (const v of voices) {
-    // Captions in the video's language (a translated video speaks its new language).
-    const heard = v.listen
-      ? sliceWords(realWords(await words(v.listen.file, data.language)), v.listen.offset, v.seconds)
-      : footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
-    const placed = v.text ? alignWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
-    for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
-  }
-
   const mood = data.music?.mood ?? "none";
   let music = null;
   let track = null;
@@ -478,13 +538,43 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
   }
 
+  // E3: the music's beats, downbeats, sections and bar energy (null for a track with no steady beat).
+  const beatTimes = music ? await (deps.beats ?? measureBeats)(music.file, Infinity, runImpl) : null;
+  const planned = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
+  // Cuts move later onto a beat only when the spec asks, and never on the owner's own sound or footage.
+  const snap = beatTimes && data.music?.snap === true && !own && !footage.length;
+  const timed = snap ? { beats: snapCuts(planned.beats, beatTimes), total: 0 } : planned;
+  if (snap) timed.total = Math.max(planned.total, fix(timed.beats.at(-1).start + timed.beats.at(-1).seconds));
+  const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
+  // A line starts a beat after a short lead-in, so the cut lands first. Footage sound stays on its picture.
+  for (const v of voices) v.at = own ? v.at : footage.length ? fix(timed.beats[v.beat].start) : fix(timed.beats[v.beat].start + 0.15);
+
+  const allWords = [];
+  const guessed = new Set(); // beats whose word times are spread by length, not heard
+  for (const v of voices) {
+    // Captions in the video's language (a translated video speaks its new language).
+    const heard = v.listen
+      ? sliceWords(realWords(await words(v.listen.file, data.language)), v.listen.offset, v.seconds)
+      : footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
+    if (v.text && heard.length !== splitWords(v.text, data.language).length) guessed.add(v.beat);
+    const placed = v.text ? alignWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
+    for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
+  }
+
+  // E13: each beat learns when its on-screen words are said (locks, stress, said).
+  // S22: then the picture cuts that asked for a J- or L-cut move onto a word gap; the sound stays put.
+  const locked = lockWords(timed.beats, allWords, data.language);
+  const cutBeats = own || footage.length ? locked : splitCuts(locked, allWords, { language: data.language, guessed });
+
   const spec = {
     ...full,
     durationSeconds: fix(duration),
-    data: { ...data, beats: timed.beats },
+    data: { ...data, beats: cutBeats },
     audio: {
       words: allWords,
-      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null }),
+      pauses: speechPauses(allWords),
+      music: beatTimes ? cutTo(beatTimes, duration) : null,
+      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full) }),
       track: track ? { id: track.id, title: track.title, mood } : null,
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
     },
@@ -493,7 +583,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
   if (own) spec.audio.levels = await (deps.levels ?? audioLevels)(voices[0].file, 30, voices[0].seconds);
 
   // Sound effects on the beats' cuts (earshot, free, on the runner). Off unless the spec asks.
-  const cues = planSfx(timed.beats, data.sfx, duration, { voiced: voices.length > 0 || footage.length > 0 });
+  const cues = planSfx(cutBeats, data.sfx, duration, { voiced: voices.length > 0 || footage.length > 0 });
   const { sfx, warning } = await renderSfx(cues, dir, deps.sfx ?? {});
   if (warning) console.warn(warning);
   if (cues.length) spec.audio.sfx = { kit: sfxOptions(data.sfx)?.kit ?? null, cues: sfx.map((s) => ({ sound: s.sound, role: s.role, cut: s.cut })), warning };
@@ -502,8 +592,17 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const mixFile = join(dir, "mix.wav");
   spec.audio.mix = "assets/mix.wav";
   const loud = data.loudness ?? {};
-  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9) }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  // Never on the owner's own sound or footage.
+  const hush = music && !own && !footage.length ? hushSpan(voices, data.music?.hush) : null;
+  if (hush) spec.audio.hush = { start: hush[0], end: hush[1] };
+  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
   return { spec, mix: mixFile };
+}
+
+/** One-line captions for a video in another language than English (its words are often longer); English keeps its two-line captions. */
+export function singleLine(spec = {}) {
+  const l = lang(spec.data?.language);
+  return l && l !== "en" ? (LINE_LETTERS[spec.size] ?? LINE_LETTERS["9:16"]) : null;
 }
 
 /** Puts the mix on the rendered (silent) video without re-encoding the picture. */
