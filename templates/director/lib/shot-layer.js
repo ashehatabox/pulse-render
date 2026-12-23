@@ -298,7 +298,7 @@
     wob.appendChild(anc);
     mover.style.overflow = "hidden";
     var grade = STOCKS[bb.stock];
-    if (grade && grade !== "none") gsap.set(mover, { filter: grade });
+    if (grade && grade !== "none" && !ctx.graded) gsap.set(mover, { filter: grade });
     gsap.set([mover, wob], { transformOrigin: origin });
 
     var extras = [];
@@ -400,6 +400,7 @@
     return p;
   }
 
-  var api = { LENSES: LENSES, MOVES: MOVES, STOCKS: Object.keys(STOCKS), SETUPS: Object.keys(SETUPS), SIDES: SIDES, bible: bible, shot: shot, plan: plan, room: room, wobble: wobble, settle: settle, lightCss: lightCss, hazeCss: hazeCss, goboCss: goboCss, cadenceEase: cadenceEase, apply: apply };
+  var gradeCss = function (stock) { var g = STOCKS[stock]; return g && g !== "none" ? g : ""; };
+  var api = { gradeCss: gradeCss, LENSES: LENSES, MOVES: MOVES, STOCKS: Object.keys(STOCKS), SETUPS: Object.keys(SETUPS), SIDES: SIDES, bible: bible, shot: shot, plan: plan, room: room, wobble: wobble, settle: settle, lightCss: lightCss, hazeCss: hazeCss, goboCss: goboCss, cadenceEase: cadenceEase, apply: apply };
   G.PulseShot = api;
 })(typeof window !== "undefined" ? window : globalThis);

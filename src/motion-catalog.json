@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 414,
+ "count": 433,
  "items": [
   {
    "id": "shot.macro",
@@ -12577,6 +12577,649 @@
    "added": "2026-12-17",
    "engine": "css",
    "renderCost": "under 1 s per output second (one static gradient)"
+  },
+  {
+   "id": "template.list-panel",
+   "name": "List beside a panel (style sweep)",
+   "kind": "template",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "product",
+     "text",
+     "place"
+    ]
+   },
+   "use": {
+    "pattern": "list-panel"
+   },
+   "safe": "data.pattern = \"list-panel\" + b.item = \"<the owner's item>\" (≤ 24 characters) on 2–6 photo beats ≥ 1.8 s in a row from the first beat; options data.listPanel = { mode: \"list\" | \"card\", numbers: true | false, grid: true | false }. List mode: a numbered list on the left (44% of the width on 9:16, 38% on square) grows one row per beat, the current row lit (accent chip, full ink) and the earlier ones dimmed; the beat's photo sits in a rounded panel on the right that the next photo slides up into (0.55 s power3.out), with the order number in its corner. Card mode (the info-card panel): one card per item with the big order number, the item and b.itemNote (≤ 70 characters, needs ≥ 2.4 s), and a segmented bar that fills one segment per item. The beat right after the last item (≥ 2 s, not the end card) is the end grid: the panel steps back and every item lands as a numbered tile (2 columns on 9:16, 2–3 on square). Content sits at 26.5–69% of the height on 9:16 (words in the left column, clear of the right UI column) and 38–93% on square (keep square headlines to two short lines). Numbers are only the order of the beats; words only the owner's. Not with stickers, recipes or other whole-video patterns on these beats. Tested 9:16 list mode five items + grid (Enchanted Loaf), 1:1 card mode three items + grid (North Spoke demo brand).",
+   "source": "Style-sweep reels (\"10 animation styles\": a numbered list filling in on the left, the clip panel on the right, ending on a grid of all of them; reel notes §4d B in claude/free-video-styles-log.md) — idea only, no footage, text or layout copied. Code is our own (templates/director/lib/list-panel.js): an #fx host (z 6) on the brand ground, rows measured after appending and fitted to the column with one font size, highlight by a cross-fade of two stacked chips, photos slid in by yPercent inside an overflow-clipped rounded panel, grid cells from a pure layout function (tested).",
+   "differsFrom": "template.ranking — ranking drops each item into the owner's numbered slot on a board over full-frame photos; list-panel keeps a growing list beside a framed media panel (or one info card per item) and ends on a grid of every item, so it carries a style sweep, a tool list or a menu (unlike template.collect's thumbnail rail or template.recap's one-word moments).",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-18",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.1–6.9 s per output second (9:16 five items + grid 129 s for 18.6 s; 1:1 card mode 92 s for 15.2 s)"
+  },
+  {
+   "id": "template.layer-buildup",
+   "name": "Layer build-up (raw to finished)",
+   "kind": "template",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "detail"
+    ]
+   },
+   "use": {
+    "pattern": "layer-buildup"
+   },
+   "safe": "data.pattern = \"layer-buildup\"; an optional hook beat ≥ 2 s without b.layer, then 2–7 beats with b.layer = crop | grade | light | haze | vignette | grain | glow (each once, ≥ 1.8 s; ≥ 2.6 s with b.why, ≤ 60 characters), all on the same photo (the first pattern beat's picture is used throughout); optional b.layerLabel (≤ 16 characters) renames a step; data.buildup = { labels: [raw, finished], numbers, light: \"left\" | \"right\" } (light falls back to data.shotBible.light.side). The hook shows the raw photo and the finished one side by side across a hard cream divider with two labels (default \"Raw\" / \"Finished\"), then the divider slides away; every step switches one layer on over the same frame (0.8 s; the crop 1.1 s) under an accent pill with the step's order and name (54.5% of the height on 9:16, 66% on square) and the why line on a dark panel under it; a segmented bar on a dark backing (65.5% / 86%) fills one segment per step. The beat after the last step (≥ 2.4 s, not the end card) is the recap: the frame dims and every step lands as a list; its own headline can carry the owner's question. A soft top shade keeps the headline readable over bright photos. Numbers are only the step order. Not with stickers, recipes or other whole-video patterns on these beats. Tested 9:16 hook + six steps + recap (North Spoke demo brand, light right), 1:1 hook + five steps + recap (Enchanted Loaf).",
+   "source": "3D \"from here to here\" build-up reels (a rainy alley built up in 8 numbered steps, ending on a recap and a question; reel notes §4d A in claude/free-video-styles-log.md) — idea only, no footage or layout copied; on the owner's own photo at $0. Code is our own (templates/director/lib/layer-buildup.js): one full-frame stack per frame (a camera wrapper scaled about the focus point for the crop, the photo with one filter tween for the grade, a blurred screen copy for the glow, static gradient layers in screen / multiply blend for the light, haze with a light cone and the vignette, a static tiled grain texture that jumps 12 times a second from a seeded LCG), switched on by opacity; the hook's finished stack clipped by an inset() string from a proxy.",
+   "differsFrom": "template.process-reveal — process-reveal cuts between different process photos that speed up to a held reveal; layer-buildup keeps ONE photo and adds one named render layer per beat (crop, grade, light, haze, vignette, grain, glow) with a reason line and a step bar, opening on a raw | finished split (unlike the before-after template's single wipe) and closing on a recap list.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9
+   },
+   "added": "2026-12-18",
+   "engine": "css",
+   "renderCost": "local 2-CPU 7.2–10 s per output second (9:16 six steps 239 s for 23.8 s; 1:1 five steps 143 s for 19.8 s): the glow and haze layers are the heavy part"
+  },
+  {
+   "id": "look.kinetic-type",
+   "name": "Kinetic type",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "product",
+     "problem-fix",
+     "tip",
+     "ranked-list",
+     "pain-point"
+    ]
+   },
+   "use": {
+    "look": "kinetic-type"
+   },
+   "safe": "data.look = \"kinetic-type\" (src/looks.js LOOKS). The words are the hero: style bold, the type card (data.typeCard = \"slam\", templates/director/lib/type-card.js) turns every line into a big centred word stack (12–22 units, one to three words a line, the *emphasis* word on an accent block) slammed in word by word; on photo beats a 55% brand-ground plane comes up under the words so the photo reads as an insert. Clean 30 fps camera, no haze, no handheld; cuts whip or zoom; recipes outside wordmask / snap / behind / punch fall back to drift. Pacing 1.2–3 s a picture beat; frame 0 is a statement or a photo with its words already up. Lines ≤ 9 words (≤ 6 reads best); every beat should carry a line. Words only from the owner. Works with any Format whose beats carry short lines (problem → fix list, pain point, ranked list, hyper-specific tip); weaker for long quiet story films (use analog-film).",
+   "source": "Our own (run 81, Video styles run 7). Kinetic typography as the main visual (Video styles plan §2 trends: AutoAE, Graphic Design Junction 2026; promptempire.film tip reels, ideas only); per-word slam timing from S6 (pop 200–300 ms).",
+   "differsFrom": "look.analog-film — analog-film keeps the photo as the hero under one warm stock, grain, a 24 fps handheld camera and a small serif headline in a deep top band, cutting with dissolves and light leaks; kinetic-type makes the words the hero (huge slammed word stacks over a brand plane), a clean 30 fps camera and snapping whip / zoom cuts",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 9
+   },
+   "added": "2026-12-19",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 4.6–6.9 s per output second (9:16 21.3 s in 147 s, 1:1 21.4 s in 98 s): no heavier than a plain Director video"
+  },
+  {
+   "id": "look.analog-film",
+   "name": "Analog film",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "place",
+     "people",
+     "product",
+     "story",
+     "process",
+     "day-in-the-life"
+    ]
+   },
+   "use": {
+    "look": "analog-film"
+   },
+   "safe": "data.look = \"analog-film\" (src/looks.js LOOKS). One warm tungsten stock on every picture (the Look grade reaches every photo, also inside list-panel / layer-buildup), a 24 fps stepped camera with handheld realism 2, haze 1, the vignette vendor layer and the film layer (grain 12 new frames a second, flicker, gate weave); style cinematic with its scope bars in place from frame 0; the deep shade (data.lookShade = \"deep\") puts a deeper top band under every line over a photo and a heavier head (10.5 units on square). Cuts dissolve, light leak or film burn; recipes rack / dolly / filmstrip, others fall back to drift. Pacing 2.4–5 s a picture beat; frame 0 is the warmest picture with its line already up. Best with a shot bible (light setup + side, weight) from the Director brain. Works with story, process and day-in-the-life Formats; too slow for fast-cut lists (use kinetic-type).",
+   "source": "Our own (runs 80–81, Video styles runs 6–7), built from E1 vendor layers (HyperFrames vignette, Apache-2.0) and the E11 shot layer. Analog/retro film grammar (Video styles plan §2 trends: Opus Clip \"documentary realism\", \"phone-first cinematic\"; Creative Bloq grit and grain 2026), ideas only.",
+   "differsFrom": "look.kinetic-type — kinetic-type makes huge slammed words the hero over a brand plane with crisp 30 fps whip / zoom cuts; analog-film keeps the photos as the hero under one warm film stock, live grain, gate weave, a 24 fps handheld camera and a small serif line in a deep band, melting through dissolves and light leaks",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-19",
+   "engine": "css",
+   "renderCost": "local 2-CPU 6.9–10.8 s per output second (9:16 21.6 s in 234 s with a shot bible, 1:1 20.6 s in 142 s): the live grain, weave and depth blur are the heavy part; under the 2× budget"
+  },
+  {
+   "id": "look.cut-paper",
+   "name": "Cut-paper collage",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "place",
+     "process",
+     "problem-fix",
+     "story",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "cut-paper"
+   },
+   "safe": "data.look = \"cut-paper\" (src/looks.js LOOKS). The whole video on one sheet of brand-tinted paper (the brand ground mixed 90% toward cream, fibres, soft blotches) in #fx over the pictures (templates/director/lib/paper-collage.js; data.lookWorld = \"collage\"): every photo beat tears its photo out as a print (torn edge on a torn cream backing, two strips of tape, a cast shadow, tilted 1.5–4.5°) slapped onto a growing pile in stop-motion (four held steps in 0.34 s), breathing in held steps (8 a second) while read; the three latest prints stay on the pile. One torn block of the brand accent hops at every cut (held steps). Statement beats with a line get a torn sheet of the brand ground behind the words, in before the words and stepped out as they leave. Style scrapbook (lines on cream strips, washi-tape kicker) so words read on paper and on prints; no top/bottom shade. Recipes, stickers and transitions under the paper are covered (recipes fall back to drift). Pacing 1.6–4 s a beat; frame 0 is the first print already taped down with its line. Words only from the owner. Works with problem → fix lists, process speedruns, recaps and stories; less fitting for slow luxury films (use analog-film).",
+   "source": "Our own (run 82, Video styles run 8). Cut-out craft and mixed-media collage as a 2026 motion trend (Video styles plan §2: AutoAE, Creative Bloq \"tactile rebellion\"), Look 3 in §3 (paper textures, torn edges, 12 fps stop-motion holds, tape); HyperFrames registry paper-collage-reveal / torn-paper-rip / stop-motion-cadence and Lemo-Opuscar papercut / vintage-collage seen as references only. Code is our own: seeded torn polygons as static clip-paths, GSAP steps() eases for the stop-motion holds.",
+   "differsFrom": "look.kinetic-type — kinetic-type makes huge slammed words the hero over a flat brand plane with crisp 30 fps whip / zoom cuts on the real photos; cut-paper puts the whole video on one textured paper sheet, the photos torn out as taped prints piling up in stepped stop-motion, words on cream paper strips (and unlike look.hand-drawn, nothing is drawn or boils: it is cut, taped and moved by hand in held steps)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-21",
+   "engine": "css",
+   "renderCost": "local 2-CPU 6.4–11.3 s per output second (1:1 16 s in 103 s, 9:16 18.6 s in 211 s): the stacked torn clip-paths are the heavy part (a blur drop-shadow made it 20 s per output s — replaced by a crisp offset shadow); under the 2× budget"
+  },
+  {
+   "id": "look.hand-drawn",
+   "name": "Hand-drawn",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "process",
+     "how-it-works",
+     "tip",
+     "problem-fix",
+     "story",
+     "explainer"
+    ]
+   },
+   "use": {
+    "look": "hand-drawn"
+   },
+   "safe": "data.look = \"hand-drawn\" (src/looks.js LOOKS). The whole video on one sketchbook page (off-white tinted toward the brand ground, a faint dot grid) in #fx over the pictures (templates/director/lib/hand-drawn.js; data.lookWorld = \"drawn\"): every photo beat draws a marker frame (four strokes overshooting their corners, drawn on one after another), the photo appears inside it in three held steps, and the frame, the photo's edge and an accent marker loop round the focus point BOIL (three seeded versions swapped 12 times a second from the timeline time). Between two photo beats a thick marker scribble in the brand's dark colour scrawls over the frame and is pulled away to show the next drawing. Statement beats get a boiling accent underline stroke. Style editorial with the head and kicker in the brand ground colour on the page (8.6 units on 9:16), no top/bottom shade. Recipes, stickers and transitions under the page are covered (recipes fall back to drift). Pacing 2.2–4.5 s a photo beat (the loop needs ≥ 1.9 s); frame 0 is the first photo already framed and circled. Words only from the owner. Works with explainers, tips, process and problem → fix Formats; less fitting for fast-cut recaps (use kinetic-type or cut-paper).",
+   "source": "Our own (run 82, Video styles run 8). Hand-drawn / whiteboard / sketchnote grammar (Video styles plan §2: hand-drawn life redrawn ~12 times a second with a seed from floor(t·12); §3 Look 4: boiling outlines, scribble wipes, marker circle; HyperFrames hw-boil / hw-scribble-transition and Lemo-Opuscar urban-sketch / marker-paper seen as references only). Code is our own: seeded wobble polygons as clip-path strings and SVG path geometry switched from one clock proxy, strokes drawn by stroke-dashoffset.",
+   "differsFrom": "look.cut-paper — cut-paper tears the photos into taped prints that pile up on textured paper and moves them in held stop-motion steps; hand-drawn keeps one photo at a time inside a boiling marker frame on a dotted sketchbook page, circles its focus in the accent and changes photos with a scribble wipe (and unlike look.kinetic-type, the words stay a normal headline in the brand's dark ink on paper)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-21",
+   "engine": "css",
+   "renderCost": "local 2-CPU 4.7–6.4 s per output second (1:1 15.4 s in 73 s, 9:16 17 s in 108 s): no heavier than a plain Director video"
+  },
+  {
+   "id": "look.fast-cut",
+   "name": "Fast-cut stack",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "product",
+     "ranked-list",
+     "problem-fix",
+     "recap",
+     "list",
+     "launch"
+    ]
+   },
+   "use": {
+    "look": "fast-cut"
+   },
+   "safe": "data.look = \"fast-cut\" (src/looks.js LOOKS). The whole video in #fx over the pictures (templates/director/lib/fast-stack.js; data.lookWorld = \"stack\"): every photo beat is chopped into hard cuts of 0.6–0.8 s (0.7 / 0.6 / 0.8 s pattern), or onto the music's beats at least 0.55 s apart when the worker gives data.music.beats (E3); each cut re-frames the beat's own photo (wide, a 1.7× detail on the focus point, an offset medium, a 2.1× tight crop) and lands with a 1.07 → 1 punch in 0.16 s. Every other cut stacks a framed inset layer (light-ink border, hard ground-tone shadow, ±3°) of another photo of the video (or a tight crop of the same one) in an upper-right or lower-left corner inside the 9:16 safe band. The line is cut into phrases of one or two words (≤ 16 characters; a small word like \"the\" never ends a phrase), one per cut, every phrase shown in order, filling up to 84% of the width (cap 18 units on 9:16 photos, 22 on statements), cycling three brand colours: light ink with a dark outline, the ground colour on an accent block, the ground colour on a light-ink block; a dark radial band sits behind it on photos. Statement beats cut phrases on a ground that swaps with a deeper tone. No headline cards (the phrases are the words), no top/bottom shade; captions use the slam skin. Recipes and transitions under it are covered (recipes fall back to drift). Pacing 1.8–4 s a beat (3–5 cuts); frame 0 is the first cut with its first phrase. Words only from the owner. Works with ranked lists, problem → fix lists, recaps and launches; too busy for calm story films (use analog-film or bold-minimal).",
+   "source": "Our own (run 85, Video styles run 11). Look 13 in the Video styles plan §3 (\"brainrot stack\" grammar from Opus Clip's 2026 short-form aesthetics: cuts every 0.6–0.8 s, three-colour phrase captions, stacked layers, made brand-safe); beat snapping from E3 / S9 (bar-level cut density). Ideas only; code is our own (hard cuts as tl.set opacity switches, a fixed or beat-snapped cut list, seeded crop list).",
+   "differsFrom": "look.kinetic-type — kinetic-type holds the whole line as one big centred word stack slammed in word by word over a 55% brand plane, with whip / zoom cuts between photo beats; fast-cut chops every beat itself into hard 0.6–0.8 s re-framings of the photo, stacks framed inset layers on alternate cuts and shows the line one or two words at a time in three cycling brand colours (and unlike look.cut-paper, nothing is torn or held in stop-motion: hard digital cuts with a punch)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 5.4–7.0 s per output second (9:16 20.4 s in 143 s, 1:1 20.0 s in 107 s): hard cuts are cheap; no heavier than a plain Director video"
+  },
+  {
+   "id": "look.bold-minimal",
+   "name": "Bold minimal",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "product",
+     "tip",
+     "problem-fix",
+     "process",
+     "offer",
+     "how-it-works"
+    ]
+   },
+   "use": {
+    "look": "bold-minimal"
+   },
+   "safe": "data.look = \"bold-minimal\" (src/looks.js LOOKS). The whole video in #fx over the pictures (templates/director/lib/bold-planes.js; data.lookWorld = \"planes\"): one scene per beat on a solid plane (the brand ground, alternating with a 7% lifted tone of it; no texture, gradient or grain). A photo beat shows its photo in one hard-edged window (9:16: 8 units from each side, 48.5–84.5% down; square: under the type, 49–93%; wide: the right 42%) that pushes in from 1.06 to 1 over the beat. The line is set oversized and left-aligned in the brand's body font at 800, one to three words a row, fit once at build to the column (up to 18 units on 9:16 photo beats, 15 on square, 21 on statements), the type box in the 9:16 safe band (15.5–46.5% down), rows rising out of their own masks 0.06 s apart; the kicker in small spaced capitals after a small accent square (a square alone when there is no kicker). The one accent: the *emphasis* word and that square. Scenes change on one shared axis (Material shared-axis X): the old scene slides 14 units left and fades in 0.24 s ending on the cut, the new one comes in from 14 units right in 0.46 s, always the same direction. No headline cards, no top/bottom shade; captions use the karaoke skin. Recipes and transitions under it are covered (recipes fall back to drift). Pacing 2.2–5 s a beat; frame 0 is the first scene finished. Words only from the owner. Works with tips, problem → fix lists, process steps and offers; less fitting for energetic recaps (use fast-cut or kinetic-type).",
+   "source": "Our own (run 85, Video styles run 11). Look 5 in the Video styles plan §3 (solid brand planes, oversized type, shared-axis pushes, one accent; \"bold minimalism\" in the 2026 motion trends: AutoAE, Graphic Design Junction); the shared-axis X pattern from Material Design motion (public guidance, idea only). Code is our own.",
+   "differsFrom": "look.kinetic-type — kinetic-type centres huge uppercase word stacks slammed in word by word over the full-bleed photo under a 55% plane, cutting with whips and zooms; bold-minimal keeps the photo in one clean hard-edged window on a solid brand plane, sets the line left-aligned and oversized in rows that rise calmly, uses one accent and moves every scene on the same sideways axis (and unlike look.hand-drawn and look.cut-paper, there is no texture, paper or drawing at all)",
+   "scores": {
+    "polish": 9,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 4.4–5.2 s per output second (9:16 21.4 s in 111 s, 1:1 21.0 s in 92 s): lighter than a plain Director video (solid planes, one window)"
+  },
+  {
+   "id": "caption.karaoke",
+   "name": "Pill karaoke",
+   "kind": "caption",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "karaoke"
+   },
+   "safe": "A cream pill (the brand's light ink) holding up to six words (34 characters), the words in a soft grey of the brand ground; each word fills to the dark ground colour as it is said (0.06-0.14 s a word). Entry 0.3 s rise + 0.96 -> 1 scale on cubic-bezier(0.22, 1, 0.36, 1); exit 0.12 s ease-in. Set with data.captionSkin = \"karaoke\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "overlay.captions - captions keep the dark translucent pill with the spoken word recoloured in the accent; karaoke turns it inside out: a solid cream pill whose grey words fill dark one by one, sitting higher in the safe band",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.6 s per output second on 9:16 (15.5 s in 102 s), 5.7 on 1:1 (11.4 s in 65 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.slam",
+   "name": "Kinetic slam",
+   "kind": "caption",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "people"
+    ]
+   },
+   "use": {
+    "captionSkin": "slam"
+   },
+   "safe": "One word at a time, huge (11 units, uppercase, the brand body font at 800) in the light ink with a hard dark drop and a soft shade; each word slams in from 1.6x scale in 0.2 s on cubic-bezier(0.12, 0.9, 0.25, 1.06) (about 2% overshoot) and cuts out in 0.08 s as the next lands; the stressed word (beat.stress, else the group's longest) in the accent. Fast by design (a word every ~0.4 s at 2.5 words a second): for punchy reels, not calm films. Set with data.captionSkin = \"slam\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "text.beat - beat flashes the owner's on-screen line word by word in one spot on the cut beats; slam is the captions of the spoken voice, one huge word per spoken word, timed to the speech",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 7.4 s per output second on 9:16 (15.5 s in 115 s), 5.8 on 1:1 (11.4 s in 66 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.accent",
+   "name": "Sans with a serif accent word",
+   "kind": "caption",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "place"
+    ]
+   },
+   "use": {
+    "captionSkin": "accent"
+   },
+   "safe": "Up to four words (24 characters) in heavy white sans with a soft dark shade, no box; one word per chunk (the stressed word, else the longest of 5+ letters) set in the brand's head font, italic, in the accent, 16% larger. Words rise from their own masks (yPercent 105 -> 0, 0.4 s, 0.05 s apart) on cubic-bezier(0.16, 1, 0.3, 1); they lift out in 0.14 s. Set with data.captionSkin = \"accent\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "overlay.captions - captions light the spoken word in the accent on a dark pill; accent has no box and fixes one meaning-word per chunk in an italic serif accent while the rest stays white sans (the 'bold sans + italic serif accent word' caption look)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 7.5 s per output second on 9:16 (15.5 s in 117 s), 6.1 on 1:1 (11.4 s in 70 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.mono",
+   "name": "Mono boxed words",
+   "kind": "caption",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "minimal",
+     "bold"
+    ],
+    "bestFor": [
+     "text",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "mono"
+   },
+   "safe": "One or two words at a time (16 characters), each in its own square-cornered dark box in a monospaced face (uppercase, slight tracking); each word pops in when it is said (0.82 -> 1 scale, 0.2 s, cubic-bezier(0.3, 1.25, 0.6, 1), about 4% overshoot) and its box flips to the accent while it is spoken (a cross-faded copy). Set with data.captionSkin = \"mono\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "caption.chips - chips are rounded pills in the body font, up to five words a line; mono is one or two square monospaced boxes at a time, uppercase, for crisp UI/text Looks",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.8 s per output second on 9:16 (15.5 s in 106 s), 5.9 on 1:1 (11.4 s in 67 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.outline",
+   "name": "Bold outline, lower band",
+   "kind": "caption",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "outline"
+   },
+   "safe": "Two to four words (22 characters) in very heavy uppercase, filled in the accent when it is bright enough (else a caption yellow #f4c543) with a thick black outline painted under the fill and a soft drop; words grow in one after another (0.6 -> 1 scale, 0.3 s, 0.06 s apart, cubic-bezier(0.2, 1.3, 0.4, 1)). No box: reads on any photo through its outline. Set with data.captionSkin = \"outline\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "caption.slam - slam is one huge light word at a time with the stressed word in the accent; outline keeps short phrases together, all filled and outlined like a meme / gaming caption",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 7.0 s per output second on 9:16 (15.5 s in 109 s), 6.1 on 1:1 (11.4 s in 69 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.glow",
+   "name": "Neon glow",
+   "kind": "caption",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "text",
+     "place"
+    ]
+   },
+   "use": {
+    "captionSkin": "glow"
+   },
+   "safe": "Up to four words in the brand's head font, italic, on a soft round dark shade; words wait dim (a pale accent at 42%) and light up when said into a glowing copy (a white core and two accent glows); the chunk focuses in from a blur (0.36 s, cubic-bezier(0.25, 0.8, 0.25, 1)) and fades out in 0.14 s. Set with data.captionSkin = \"glow\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "text.neon - neon switches on the owner's headline as a glowing tube with a flicker; glow is the spoken captions, each word lighting as it is said on a soft dark shade",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.5 s per output second on 9:16 (15.5 s in 101 s), 6.3 on 1:1 (11.4 s in 72 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "caption.chips",
+   "name": "Word chips",
+   "kind": "caption",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "text",
+     "people",
+     "product"
+    ]
+   },
+   "use": {
+    "captionSkin": "chips"
+   },
+   "safe": "Up to five words (30 characters) as separate rounded chips (dark ground at 84%, light ink); each chip pops in when its word is said (0.7 -> 1 scale, 0.2 s, cubic-bezier(0.3, 1.3, 0.6, 1)) and the chip being said turns to the accent (a cross-faded copy, dark or light text by contrast), so the line builds up word by word. Set with data.captionSkin = \"chips\" (or a Look's captionSkin). Captions only for spoken words the card doesn't already show (same filter as overlay.captions). Placed inside the 9:16 safe band: the bottom edge at 1248 px of 1920 (35% up from the bottom; 10% on square and wide), so platform buttons never cover it; it can meet a mid-frame sticker (36-58%), so skip stickers that sit low on beats with a voice line. Colours and fonts from the brand (ground, ink, accent, --body, --head). Deterministic; colour changes are cross-fades of stacked copies. Tested run 83 (local, voice words stood in by evenly spaced times): 9:16 15.5 s on Enchanted Loaf photos (boule, batard, muffins) and 1:1 11.4 s on the North Spoke demo brand (bike photos), 3 + 2 voiced beats each.",
+   "source": "Video styles plan E4 and section 6.10 caption skins (pill karaoke, kinetic slam, bold sans + italic serif accent word, mono boxed words, outlined lower-band words, neon glow, word chips; ideas seen across short-form editors and reels, no layout copied); entry durations and custom Bezier eases from the S6 caption-motion numbers (pop 200 ms, spring 300 ms, word-grow 400 ms; custom Bezier over stock ease). Code is our own (templates/director/lib/caption-skins.js): chunks re-split evenly from the voice groups, a pure cubic-Bezier ease function, stacked copies cross-faded by opacity.",
+   "differsFrom": "text.chips - text.chips are tag pills of the owner's words popping in on a beat; caption chips are the spoken voice, one chip per word appearing when it is said, the current one lit in the accent",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8
+   },
+   "added": "2026-12-22",
+   "engine": "gsap",
+   "renderCost": "local 2-CPU 6.8 s per output second on 9:16 (15.5 s in 105 s), 6.3 on 1:1 (11.4 s in 72 s): no heavier than the default captions (a plain Director video is about 6.4)"
+  },
+  {
+   "id": "look.designed-board",
+   "name": "Designed board",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "product",
+     "process",
+     "how-it-works",
+     "problem-fix",
+     "story",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "designed-board"
+   },
+   "safe": "data.look = \"designed-board\" (src/looks.js LOOKS). The whole video is ONE continuous camera over ONE designed board in #fx over the pictures (templates/director/lib/designed-board.js; data.lookWorld = \"board\"; data.board = cork (default) | slate | blueprint | paper, each tinted by the brand ground). No cuts: every photo beat is a station: its photo pinned as a print (light border, an accent pin, a 0-3 degree tilt, a hard offset shadow), its line on an index card (the brand's head font, dark on cream, an accent margin rule; fit once at build: up to 8.5 units on 9:16, 7.6 on square, 11 on statements), its kicker (only when the owner gives one) as an ink stamp that slams onto the print (1.7 -> 1 in 0.16 s) with a small camera shake. A statement beat is a station with one big index card (the kicker in small capitals above the line). The stations sit in a snake (2 columns on 9:16 with the next row peeking in under the station, 3 on square), so the camera travels a short way (0.95 s power2.inOut, starting 0.6 s before the beat) while a string in the brand accent draws on pin to pin along the trip; on each station the camera drifts 1.6 units toward the next one. A spotlight fixed to the frame darkens the edges; visited prints and cards dim to 0.32. When the last beat is >= 2.8 s the video ends on a pull-back to the whole board (1.0-1.4 s, power3.inOut; dims ease back). Word locks (E13): card words come in as they are said; the stamp lands on its heard kicker word (a lock from \"kicker\"), else the beat's first number/accent lock, else 0.35 s after the camera arrives. 9:16: print 15.5-46% down, card 48.5-64.5% (inside the safe band); square: print top-left 8-62%, card overlapping its lower right 60-90%. No headline cards, no top/bottom shade; captions use the mono skin. Recipes and transitions under it are covered (recipes fall back to drift). Pacing 2.4-5 s a beat; frame 0 is the first station pinned with its card (its stamp slams at ~0.4-0.55 s). Words only from the owner. Works with process / how-it's-made, problem -> fix lists, recaps, explainers and story Formats; less fitting for fast beat-cut recaps (use fast-cut).",
+   "source": "Our own (run 86, Video styles run 12). Look 17 in the Video styles plan section 3 (one continuous camera over one designed board; photos, stamps and labels landing on the narrator's word). Method and rules from cinematic-skill (github.com/Moh4696/cinematic-skill, MIT, read 2026-12-22): one hero per line, hits on the spoken word, string pin to pin that the camera follows, visited items dim, a composed final pull-back, labels at least 3% of the frame's height; no code copied (it is Skia/Python). Code is our own (CSS boards from gradients, SVG string drawn by dash offset, seeded layout).",
+   "differsFrom": "look.cut-paper - cut-paper slaps torn prints onto one growing pile in stop-motion and cuts between beats; designed-board never cuts: one camera glides across a large board where every beat has its own place, joined by a drawn string, with ink stamps slammed on the narrator's word and a pull-back to the whole board at the end (and unlike look.hand-drawn there is no drawing, and unlike look.bold-minimal the planes are a textured board seen through a moving camera)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 5.9 s per output second on 9:16 (23.4 s in 139 s), 4.1 on 1:1 (20.2 s in 82 s): no heavier than a plain Director video (CSS boards, no filters on moving layers beyond the Look grade)"
+  },
+  {
+   "id": "shot.drawn-scene",
+   "name": "Drawn scene",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "story",
+     "how-it-works",
+     "people",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "scene": true
+   },
+   "safe": "beat.scene = {layout: desk | window | street | stage, time: day | night, props: [{kind, x, y, size, depth: sky | far | mid | near | fg, number, text}] (only: true replaces the layout's set), character: {pose: stand | wave | point | cheer | think | shrug | hips, action: idle | walk | wave | talk | turn, expr: happy | smile | laugh | surprised | think | wink | sad | worried | determined | sleepy | love | star | angry | calm | shocked | proud, turnExpr, x, look -1..1, size} or false, camera: {move: hold | push-in | pull-back | truck-left | truck-right | rise | settle, why}, boil: true} on any beat (templates/director/lib/drawn-scene.js). The scene covers the beat's picture in #fx (z 6) from the beat's start (frame 0 on beat 0) until the next beat, cross-fading 0.3 s; the beat still needs a media id (it is hidden). Five depth layers (sky 0.12, far 0.35, mid 0.65, near 1.0, fg 1.5): the camera move scales/translates each by its factor about the frame centre, so the foreground moves most (parallax); fog between far and mid, floor lines on near. Props (20, SVG, brand-tinted: lines in the brand's dark colour, fills in its light colour, the accent once or twice): desk, laptop, calendar (shows `number` only when the owner gives 1-4 digits), cup (steam), clock (shows the owner's `text`, max 5 chars), window (sun or moon), lamp (light cone at night), plant (sways), chart (bars, no numbers), phone, box, arrow, bubble (the owner's `text`, max 24 chars), shelf, door, tree (sways), hill, building, cloud, grass. Doodle character: a parts sheet (head, torso, arms with elbow pivots, legs with knee pivots, hands, feet, scarf), poses from parts, loops from the beat's local time (idle breath lifts the scarf, walk travels 22% of the width, wave, talk opens the mouth, turn looks into the lens at ~1 s with turnExpr). Boil: the lines redraw 12x a second (one seeded feTurbulence per scene). When the beat has a line, the top of the set falls to the brand's dark colour (34% on 9:16, 52% on square) so the white headline reads; on square the set sits 26% lower. Headline cards, captions and word locks are the Director's own, unchanged. Not inside a Look world (collage, drawn, stack, planes, board). Never a living person or a copied character; words and numbers only from the owner. TESTED: 9:16 Enchanted Loaf 'day 100' story (night desk with calendar 100, push-in; window day shrug; a photo beat between; street walk with truck-right; stage wave + turn to the lens with a speech bubble), 1:1 North Spoke problem -> fix (desk point + talk with truck-left; night window pull-back; street cheer + rise with a flip clock).",
+   "source": "Our own (run 87, Video styles run 13). E16 in the Video styles plan section 6.1 (prop kit, scene layouts, depth layers for a virtual camera, doodle character as a parts sheet with an expression sheet, a breath idle that lifts loose parts, a turn into the lens as payoff). Ideas from the reels in the plan's brackets (C, H, Y, RR, EEEE, finetoon.ai, clipcat.app) and r/AfterEffects 1yn0024 (more layers, fog thickening toward the back, foreground things passing); no code or art copied.",
+   "differsFrom": "look.hand-drawn - hand-drawn frames the owner's photos in marker on a sketchbook page; drawn-scene replaces a beat's picture with a whole drawn set in five depth layers (props, a doodle character with poses, loops and 16 expressions) seen through a virtual camera with real parallax, so a story can be told with no photo at all (and unlike shot.sketch it never turns into the photo)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 7.6 s per output second on 9:16 (20.4 s with four scenes in 155 s), 5.2 on 1:1 (16.2 s with three scenes in 84 s): about 1.2x a plain Director video, from the 12x/s boil filter (boil: false removes it)"
+  },
+  {
+   "id": "look.pov-doodle",
+   "name": "POV doodle",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "story",
+     "day-in-the-life",
+     "problem-fix",
+     "how-it-works",
+     "recap",
+     "tip"
+    ]
+   },
+   "use": {
+    "look": "pov-doodle"
+   },
+   "safe": "data.look = \"pov-doodle\" (src/looks.js LOOKS; data.sceneStyle = \"doodle\", templates/director/lib/drawn-scene.js). Every beat without its own beat.scene gets one from autoScene() (fixed cycle by beat index): photo beats show the owner's photo INSIDE a flat two-tone drawn set as a taped print on the wall (60% of the short side, tilted 1.4-1.6 degrees, two accent tape strips), the doodle character beside it pointing, thinking or cheering toward it, one prop in front (plant, cup or lamp); line-only beats are title panels (the caption box fills the wall down to the floor, no character). The whole video sits inside a comic panel (a 1.1-unit ruled border inset 2.2 units); the headline sits in a solid caption box in the brand's dark colour (28% on 9:16, 46% on square; 64% / 88% on title panels). Lines boil 12x a second (stronger than shot.drawn-scene), the character's pose is stepped on twos (12 poses a second) and the camera snaps between three held framings per beat (push-in, truck, pull-back; a 0.12-of-a-third snap, then a hold) instead of gliding. beat.count (1-4 digits, only the owner's number) adds a hand-lettered accent tag (beat.countLabel, default \"Day\") that pops on at 0.25 s; no count, no tag. Style bold, caption skin karaoke, recipes fall back to drift, dissolves only (scenes cross-fade 0.3 s). Pacing 2.2-4.5 s a beat. Frame 0 is the first panel drawn with its line up. Works with any Format and any brand (the photos carry the content); best for day-in-the-life / 'Day N' series, tips and problem -> fix lists. TESTED: 9:16 Enchanted Loaf Day N story (four photo beats with counts 1/12/48/100 + a title panel; hook 8, read 8, brand 8, orig 9, polish 8; the title panel was white on paper until the caption box grew to fill the wall), 1:1 North Spoke problem -> fix list (three photo beats + a title panel; 8/9/8/9/8).",
+   "source": "Our own (run 88, Video styles run 14). Look 'POV doodle' in the Video styles plan section 6.3 (drawn-scene Looks; reel C 'your life as a <role>', day/week count), built on E16 (shot.drawn-scene). Cadence on twos and sticky holds from plan section 6.5. No code or art copied.",
+   "differsFrom": "shot.drawn-scene - drawn-scene is one beat's drawn set with smooth parallax glides and fog; pov-doodle turns the whole video into one flat comic panel with a solid caption box, the owner's photo taped inside the set on every beat, poses on twos and a camera that snaps between held framings (and unlike look.hand-drawn the photo lives in a drawn room with a character, not framed in marker on a page; greyscale test: panel border + flat floor + figure vs. dotted page + boiling frames)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 10.3 s per output second on 9:16 (19.2 s in 198 s), 6.4 on 1:1 (15.2 s in 97 s): about 1.35x a plain Director video, from the stronger 12x/s boil filter over the whole set"
+  },
+  {
+   "id": "look.neon-silhouette",
+   "name": "Neon silhouette",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "story",
+     "brand-film",
+     "process",
+     "behind-the-scenes",
+     "quote"
+    ]
+   },
+   "use": {
+    "look": "neon-silhouette"
+   },
+   "safe": "data.look = \"neon-silhouette\" (src/looks.js LOOKS; data.sceneStyle = \"silhouette\", templates/director/lib/drawn-scene.js). Always night: every beat without its own beat.scene gets a dark room (autoScene, fixed cycle) where the owner's photo is the glass of the one lit window (56% of the short side, base 64% down so its top sits under the headline at ~29% on 9:16; brightness 1.08, a soft accent glow round it), a neon-tinted glow on the wall and a light pool on the floor; every prop and the character are flat black silhouettes (no inner lines, no face) with a thin neon rim line on the side facing the window; one prop (lamp, plant or cup). Line-only beats have no window and no figure: the glow on the dark wall and one prop, so the line has the wall to itself. No boil, slow camera (push-in, settle or hold at 0.6x the drawn-scene amplitude), each move with its reason. Style cinematic (scope bars), caption skin glow, recipes fall back to drift, dissolves only. Pacing 2.8-5.5 s a beat. Frame 0 is the lit window with the photo in it and the figure standing. Works with any Format and any brand; best for quiet stories, behind-the-scenes, process and brand films; less fitting for fast lists (use fast-cut). TESTED: 1:1 Enchanted Loaf quiet night story (four photo beats; hook 9, read 8, brand 8, orig 9, polish 8), 9:16 North Spoke process steps (three photo beats + a statement; 9/8/8/9/8; the first render put the window top under the headline and the window bars across the statement: window lowered to 64% and dropped on line-only beats).",
+   "source": "Our own (run 88, Video styles run 14). Look 'Neon silhouette lo-fi' in the Video styles plan section 6.3 (reel C: black figure, window light, lamp cone, quiet), built on E16 (shot.drawn-scene) with the owner's photo as the window. No code or art copied.",
+   "differsFrom": "look.analog-film - analog-film shows the owner's photos full frame under one warm film stock; neon-silhouette never shows a photo full frame: it is a dark drawn room where the photo is the only light (a lit window) and a black figure with a neon rim stands in front of it (and unlike shot.drawn-scene there are no lines, faces or boil, only flat silhouettes and light)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 9
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 7.1 s per output second on 9:16 (16.8 s in 120 s), 5.7 on 1:1 (16.8 s in 95 s): no boil, so close to a plain Director video"
   }
  ]
 }

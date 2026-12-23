@@ -14,16 +14,170 @@
 //   recipes      allowed shot recipes besides drift/statement/footage/end (the Look's motion whitelist)
 //   pacing       { min, max } seconds a picture beat may hold, and hook: one line about frame 0
 //   typePair     { head, body } only used when the brand has no fonts of its own (the brand's fonts always win)
+//   film         { grain 0–1, flicker 0–1, weave 0–1 }: live film grain (12 new frames a second), exposure flicker and gate
+//                weave over the whole frame (the Director's "film" layer)
+//   type         "slam": the kinetic type card — every line as a big centred word stack, words slammed in one by one,
+//                photos as inserts behind a brand plane (templates/director/lib/type-card.js; data.typeCard)
+//   shade        "deep": a deeper top band under every line over a photo and a heavier head weight (data.lookShade)
+//   world        "collage" | "drawn" | "stack" | "planes" | "board" (board: lib/designed-board.js one camera over one
+//                designed board, data.board = cork | slate | blueprint | paper) (stack: lib/fast-stack.js hard 0.6–0.8 s cuts + three-colour
+//                phrases; planes: lib/bold-planes.js solid planes, oversized type, shared-axis pushes):
+//                "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
+//                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
+//                loop and scribble wipes (lib/hand-drawn.js); data.lookWorld
+//   scene        "doodle" | "silhouette": the whole video in the E16 drawn world (lib/drawn-scene.js; data.sceneStyle):
+//                every beat without its own beat.scene gets one, with the owner's photo INSIDE the set (a taped print
+//                on the wall, or the glass of a lit window). doodle = POV doodle (flat paper set in a comic panel, caption
+//                box, boil, poses on twos, the camera snapping between held framings, a counter tag from beat.count);
+//                silhouette = Neon silhouette lo-fi (night, black silhouettes with a neon rim, the photo the only light)
+//   treatment    one picture treatment for every photo and clip (E17): "gradient-map" | "dither-1bit" | "riso-2ink",
+//                or { kind, palette?, cell?, grain?, amount? } (templates/director/lib/treatment.js)
 // The worker expands it into plain spec fields before the template sees it, so the template reads one place:
-// data.style, data.ground, data.layers, data.shotBible (stock, cadence, air, realism from the Look; light, weather and
+// data.style, data.ground, data.layers, data.treatment, data.shotBible (stock, cadence, air, realism from the Look; light, weather and
 // weight stay the Director brain's own decisions), data.captionSkin, beat transitions and recipes.
 // Anything the Look doesn't set falls back to today's behaviour.
 
 /** Registered Looks (catalog kind "look"). Looks 1–4 land here as they pass their showcase checks. */
-export const LOOKS = {};
+export const LOOKS = {
+  // Look 1 — Kinetic type: the words are the hero. Brand planes and one-word-a-line stacks, photos as short crisp
+  // inserts, cuts that snap (whip / zoom) rather than melt, a clean 30 fps camera with no handheld and no haze.
+  "kinetic-type": {
+    style: "bold",
+    type: "slam",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["whip", "zoom"],
+    recipes: ["wordmask", "snap", "behind", "punch"],
+    captionSkin: "mono",
+    pacing: { min: 1.2, max: 3, hook: "frame 0 is a full-frame word or a statement card, never a plain photo" },
+  },
+  // Look 2 — Analog film: one warm tungsten stock across every picture, a 24 fps stepped camera with a little handheld,
+  // light haze, a vignette and live film grain over everything; cuts dissolve or flash through a light leak / film burn.
+  "analog-film": {
+    style: "cinematic",
+    shade: "deep",
+    stock: "tungsten-500",
+    cadence: 24,
+    air: 1,
+    realism: 2,
+    layers: [{ vendor: "vignette", place: "over" }],
+    film: { grain: 0.5, flicker: 0.04, weave: 1 },
+    transitions: ["dissolve", "leak", "burn"],
+    recipes: ["rack", "dolly", "filmstrip"],
+    captionSkin: "accent",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the warmest, most human picture with the headline already up" },
+  },
+  // Look 3 — Cut-paper collage: one sheet of brand-tinted paper; every photo torn out as a taped print slapped onto a
+  // growing pile in stop-motion (held steps on twelves), a torn accent block hopping at each cut, words on cream strips.
+  "cut-paper": {
+    style: "scrapbook",
+    world: "collage",
+    stock: "faded-print",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 1.6, max: 4, hook: "frame 0 is the first print already taped on the paper with its line up" },
+  },
+  // Look 4 — Hand-drawn: one sketchbook page; marker frames drawn on and boiling twelve times a second, an accent loop
+  // round each photo's focus, scribble wipes between photos, words in the brand's ground colour on the page.
+  "hand-drawn": {
+    style: "editorial",
+    world: "drawn",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first drawing already framed and circled with its line up" },
+  },
+  // Look 13 — Fast-cut stack: every photo beat chopped into hard 0.6–0.8 s cuts of its own photo (wide, detail, offset,
+  // tight), snapped to the music's beats when the worker has them; every other cut stacks a framed inset layer of a
+  // contrasting crop; the line cut into one- or two-word phrases, one per cut, in three brand colours.
+  "fast-cut": {
+    style: "bold",
+    world: "stack",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 1.8, max: 4, hook: "frame 0 is the first cut with its first phrase already up" },
+  },
+  // Look 5 — Bold minimal: one solid brand plane per beat, the photo in one hard-edged window, the line oversized and
+  // left-aligned, one accent (the emphasis word and a small square), scenes moving on one shared sideways axis.
+  "bold-minimal": {
+    style: "minimal",
+    world: "planes",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.2, max: 5, hook: "frame 0 is the first plane finished: oversized line and its photo window" },
+  },
+  // Look 17 — Designed board: one continuous camera over one designed board (cork, slate, blueprint or paper, tinted
+  // by the brand); each photo pinned as a print with its line on an index card, kickers slammed on as ink stamps on the
+  // narrator's word, a string drawn pin to pin as the camera travels, a pull-back to the whole board at the end.
+  "designed-board": {
+    style: "editorial",
+    world: "board",
+    board: "cork",
+    stock: "daylight-250",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first print pinned with its card; its stamp slams at ~0.5 s" },
+  },
+  // Look 18 — POV doodle: the whole video inside a drawn comic panel. Flat two-tone paper sets, the owner's photo taped
+  // on the wall as a print, a doodle character pointing at it, lines boiling, poses on twos, the camera snapping between
+  // three held framings, a solid caption box for the line and a hand-lettered counter tag ("Day 100") from the owner.
+  "pov-doodle": {
+    style: "bold",
+    scene: "doodle",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first panel drawn: the print on the wall, the character pointing, the line up" },
+  },
+  // Look 19 — Neon silhouette lo-fi: night only. A black figure and black furniture against a dark room whose one light is
+  // the owner's photo glowing in the window; a neon rim line in the brand accent, a light pool on the floor, a slow
+  // camera, no boil, no faces, quiet captions.
+  "neon-silhouette": {
+    style: "cinematic",
+    scene: "silhouette",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "glow",
+    pacing: { min: 2.8, max: 5.5, hook: "frame 0 is the lit window with the photo in it and the figure already standing" },
+  },
+};
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
 const SHADERS = ["glowfield"];
+const TREATMENTS = ["gradient-map", "dither-1bit", "riso-2ink"];
+const clamp01 = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 const ALWAYS = new Set(["drift", "statement", "footage", "end", "hero"]);
 
 /** The Look a spec asks for, normalised (null when it names none or an unknown id). */
@@ -51,6 +205,13 @@ export function resolveLook(look, looks = LOOKS) {
     recipes: list(raw.recipes, 24),
     pacing: raw.pacing && typeof raw.pacing === "object" ? { min: Number(raw.pacing.min) || undefined, max: Number(raw.pacing.max) || undefined, hook: typeof raw.pacing.hook === "string" ? raw.pacing.hook : undefined } : null,
     typePair: raw.typePair && typeof raw.typePair === "object" ? raw.typePair : null,
+    film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
+    type: raw.type === "slam" ? "slam" : undefined,
+    shade: raw.shade === "deep" ? "deep" : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board"].includes(raw.world) ? raw.world : undefined,
+    board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
+    scene: ["doodle", "silhouette"].includes(raw.scene) ? raw.scene : undefined,
+    treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
 
@@ -77,7 +238,14 @@ export function applyLook(spec, looks = LOOKS) {
   if (L.realism !== undefined) bible.realism = L.realism;
   if (Object.keys(bible).length) out.shotBible = bible;
   if (L.captionSkin) out.captionSkin = L.captionSkin;
+  if (L.treatment && !data.treatment) out.treatment = L.treatment;
   if (L.pacing) out.lookPacing = L.pacing;
+  if (L.type && !data.typeCard) out.typeCard = L.type;
+  if (L.shade && !data.lookShade) out.lookShade = L.shade;
+  if (L.world && !data.lookWorld) out.lookWorld = L.world;
+  if (L.board && !data.board) out.board = L.board;
+  if (L.scene && !data.sceneStyle) out.sceneStyle = L.scene;
+  if (L.film && !data.film) out.film = L.film;
   const beats = Array.isArray(data.beats) ? data.beats : [];
   let k = 0;
   out.beats = beats.map((b, i) => {
