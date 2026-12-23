@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CLEAN, blinks, cleanCuts, edgeWindows, readFaces } from "../src/clean-cuts.js";
+import { CLEAN, blinks, cleanCuts, edgeWindows, readFaces, soundEnds, wavSamples } from "../src/clean-cuts.js";
 
 /** 30 fps of open eyes and a steady picture, with blinks (start, end) and bursts of movement (time). */
 function look(from, to, { shut = [], burst = [] } = {}) {
@@ -45,6 +45,47 @@ test("the last word is heard to its end, and the next word doesn't leak in", () 
   assert.ok(e2 >= 3.66 - 0.001 && e2 <= 3.86 + 0.001, String(e2));
   // Words run together with no gap: no clean place, so nothing moves.
   assert.deepEqual(cleanCuts(f, { heard: { 0: [word(1.2, 1.6), word(3.7, 4.2), word(4.2, 4.9)] }, lengths: { f0: 10 } }).moved, []);
+});
+
+/** A voice (a loud tone) between the given times, over a quiet room. */
+function voice(seconds, spans, room = 0.002) {
+  const rate = 8000;
+  const samples = Float32Array.from({ length: seconds * rate }, (_, i) => Math.sin(i * 0.7) * (spans.some(([a, b]) => i / rate >= a && i / rate < b) ? 0.3 : room));
+  return { samples, rate };
+}
+
+test("a line's last word is heard until the voice stops, not until whisper says so", () => {
+  const words = [word(1.2, 1.6), word(3.3, 3.7), word(4.6, 5)];
+  // The voice goes on to 4.05; a short dip inside the word isn't its end.
+  const ends = soundEnds(words, voice(6, [[1.2, 1.6], [3.3, 3.76], [3.8, 4.05], [4.6, 5]]), 0);
+  assert.deepEqual(ends.map((w) => w.sound ?? null), [null, 4.06, null]);
+  const r = cleanCuts([beat(0, 1, 2.85)], { heard: { 0: ends }, lengths: { f0: 10 } });
+  const end = r.footage[0].from + r.footage[0].seconds;
+  assert.ok(end >= 4.06 + CLEAN.after - 0.001 && end <= 4.6 - CLEAN.before + 0.001, String(end));
+  // The same words from a listen window that starts later in the clip.
+  assert.equal(soundEnds([word(13.3, 13.7)], voice(6, [[3.3, 4.05]]), 10)[0].sound, 14.06);
+  // Music under the words: the level never falls, so whisper's end stays.
+  assert.equal(soundEnds(words, voice(6, [[0, 6]]))[1].sound, undefined);
+  // The clip stops mid-word.
+  assert.equal(soundEnds([word(3.3, 3.7)], voice(4, [[3.3, 4]]))[0].sound, 4);
+});
+
+test("a WAV is read by its chunks; anything else is left alone", () => {
+  const data = Buffer.alloc(8);
+  [16384, 0, -16384, 0].forEach((v, i) => data.writeInt16LE(v, i * 2));
+  const head = Buffer.alloc(24);
+  head.write("fmt ", 0, "latin1");
+  head.writeUInt32LE(16, 4);
+  head.writeUInt16LE(1, 8);
+  head.writeUInt16LE(2, 10);
+  head.writeUInt32LE(48000, 12);
+  head.writeUInt16LE(16, 22);
+  const size = (id, n) => { const b = Buffer.alloc(8); b.write(id, 0, "latin1"); b.writeUInt32LE(n, 4); return b; };
+  const wav = Buffer.concat([size("RIFF", 0), Buffer.from("WAVE"), head, size("LIST", 2), Buffer.from("ab"), size("data", 8), data]);
+  const r = wavSamples(wav);
+  assert.equal(r.rate, 48000);
+  assert.deepEqual([...r.samples], [0.5, -0.5]);
+  assert.equal(wavSamples(Buffer.from("not a wav")), null);
 });
 
 test("neither side of a cut lands in a blink", () => {

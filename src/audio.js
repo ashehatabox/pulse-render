@@ -26,7 +26,7 @@ import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords
 import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 import { lockWords, speechPauses } from "./word-locks.js";
 import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
-import { cleanCuts, edgeWindows, readFaces } from "./clean-cuts.js";
+import { cleanCuts, edgeWindows, readFaces, soundEndsIn } from "./clean-cuts.js";
 import { splitCuts } from "./split-cuts.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -507,7 +507,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       const listen = join(dir, `fl${f.beat}.wav`);
       await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), win.start, win.seconds, listen, runImpl);
       // The words in the clip's own time.
-      heard[f.beat] = realWords(await words(listen, data.language)).map((w) => ({ ...w, start: w.start + win.start, end: w.end + win.start }));
+      heard[f.beat] = await soundEndsIn(listen, realWords(await words(listen, data.language)).map((w) => ({ ...w, start: w.start + win.start, end: w.end + win.start })), win.start);
     }
     // S22: an edge that clips a word or lands in a blink moves a few frames. Not on a screen recording: nobody is in it.
     if (full.template !== "screen-demo" && data.cleanCuts !== false) {
