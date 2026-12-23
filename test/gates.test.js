@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
+import { END_HOLD_MAX, barelyOver, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
 
 // ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
 const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
@@ -240,4 +240,12 @@ test("a flat text card may stand still under its spoken line, not under silence,
   assert.equal(run(card({ voiceover: "" })), false);
   assert.equal(run(card({ visual: "photo" })), false);
   assert.equal(run(card({ seconds: 6 }), 13.6), false);
+});
+
+test("a letter's tail two pixels past its mask isn't cut-off text; a quarter of a letter is", () => {
+  const x = (bottom) => ({ code: "text_box_overflow", severity: "error", time: 13.5, selector: "#cards > div > span", text: "opening,", message: "Text extends outside its nearest visual/container box.", rect: { width: 407.7, height: 101 }, overflow: { bottom } });
+  assert.equal(barelyOver(x(2.21)), true);
+  assert.equal(barelyOver(x(25)), false);
+  assert.equal(barelyOver({ ...x(2), overflow: undefined }), false);
+  assert.deepEqual([summarizeCheck({ layout: { findings: [x(2.21)] } }).pass, summarizeCheck({ layout: { findings: [x(25)] } }).pass], [true, false]);
 });

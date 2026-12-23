@@ -261,6 +261,12 @@ function saidNow(x, beats, words) {
 const place = (x) => `${x?.selector}|${x?.time ?? x?.times?.[0]}`;
 const said = (x) => `${bare(x?.text)}|${x?.time ?? x?.times?.[0]}`;
 
+/** The words rise out of masks cut close to their line, and a tail may pass one by a pixel or two. Nobody sees that; a cut-off letter is far more. */
+export const barelyOver = (x) => {
+  const over = Object.values(x?.overflow ?? {}).map(Number).filter(Number.isFinite);
+  return x?.code === "text_box_overflow" && over.length > 0 && Math.max(...over) <= Math.max(3, 0.05 * (Number(x.rect?.height) || 0));
+};
+
 /** A caption is heard while it is read and changes with the voice, so the check's reading floor isn't for it. */
 const captionUnread = (x) => x?.code === "line_unread" && typeof x.selector === "string" && x.selector.startsWith("#caps");
 
@@ -274,7 +280,7 @@ export function summarizeCheck(report, max = 8, beats = [], words = []) {
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x)) continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x)) continue;
       if (name === "layout" && under.has(place(x))) continue;
       if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];
