@@ -26,6 +26,7 @@ import { normalizeSpec, timingOf } from "./spec.js";
 import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
 import { ensureFonts } from "./lang.js";
+import { MEASURE, measureReferences } from "./measure.js";
 import { applyClipEdits, expandStoryFilm } from "./story-film.js";
 
 const { values: args } = parseArgs({
@@ -185,6 +186,13 @@ async function local() {
     console.log(JSON.stringify({ ok: true, out, clips: clips.map((c) => ({ id: c.id, seconds: c.seconds, words: c.words.length, scenes: c.scenes.length, file: c.file, sheet: c.sheet })) }));
     return;
   }
+  if (spec.template === MEASURE) {
+    const measured = await measureReferences(spec, urls, fetchImpl, await mkdtemp(join(tmpdir(), "pulse-measure-")));
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, "measured.json"), JSON.stringify(measured, null, 2));
+    console.log(JSON.stringify({ ok: true, out, measured }));
+    return;
+  }
   const result = await makeVideo(spec, urls, out, fetchImpl);
   await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound, timing: timingOf(result.spec, result.info.durationSeconds), checks: result.checks, covers: coverList(result.covers) }, null, 2));
   await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
@@ -218,6 +226,12 @@ async function fromPulse() {
       const footage = clips.map(({ file, sheet, ...c }) => c);
       await report(args.callback, { renderId: args.render, status: "done", prepared: true, footage, durationSeconds: 0, width: 0, height: 0, hasAudio: false, bytes: 0, runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
       console.log("Prepared.");
+      return;
+    }
+    if (spec.template === MEASURE) {
+      const measured = await measureReferences(spec, manifest.media ?? {}, fetch, await mkdtemp(join(tmpdir(), "pulse-measure-")));
+      await report(args.callback, { renderId: args.render, status: "done", prepared: true, measured, durationSeconds: 0, width: 0, height: 0, hasAudio: false, bytes: 0, runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
+      console.log("Measured.");
       return;
     }
     const out = await mkdtemp(join(tmpdir(), "pulse-out-"));

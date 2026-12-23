@@ -28,7 +28,9 @@ export async function fetchManifest(manifestUrl, renderId, secret, fetchImpl = f
   // A render uploads one video; preparing footage uploads each cleaned clip (f0, f0-sheet, …) instead.
   const prepare = m?.spec?.template === "prepare-footage";
   const media = (m?.spec?.media ?? []).map((x) => x && x.id).filter(Boolean);
-  const ok = prepare ? media.length > 0 && media.every((id) => m.uploads?.[id]) : Boolean(m?.uploads?.video);
+  // Measuring a reference video (E20) uploads nothing: only numbers come back.
+  const measure = m?.spec?.template === "measure-reference";
+  const ok = measure ? media.length > 0 : prepare ? media.length > 0 && media.every((id) => m.uploads?.[id]) : Boolean(m?.uploads?.video);
   if (!m || !m.spec || !ok) throw new Error("Pulse sent an incomplete manifest.");
   return m;
 }
