@@ -18210,7 +18210,7 @@
           nm.className = "crname";
           nm.textContent = c.name;
           nm.style.fontSize = ((c.name.length > 14 ? (wide ? 6 : 6.6) : wide ? 7.2 : 8.4) * u).toFixed(1) + "px";
-          nm.style.color = S.brand.ink;
+          nm.style.color = LIGHT;
           nm.style.marginTop = (0.9 * u).toFixed(1) + "px";
           mk.appendChild(nm);
           pr.appendChild(ro);
@@ -20084,7 +20084,7 @@
         box.appendChild(band);
         const row = document.createElement("div");
         row.className = "srow";
-        Object.assign(row.style, { top: (0.5 * H - fs * 0.6).toFixed(1) + "px", height: (fs * 1.2).toFixed(1) + "px", width: ww.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", lineHeight: (fs * 1.2).toFixed(1) + "px", color: S.brand.ink || "#fbf6ec", textShadow: "0 " + (0.02 * fs).toFixed(1) + "px " + (0.12 * fs).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
+        Object.assign(row.style, { top: (0.5 * H - fs * 0.6).toFixed(1) + "px", height: (fs * 1.2).toFixed(1) + "px", width: ww.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", lineHeight: (fs * 1.2).toFixed(1) + "px", color: LIGHT, textShadow: "0 " + (0.02 * fs).toFixed(1) + "px " + (0.12 * fs).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
         word.split("").forEach((c) => {
           const s = document.createElement("span");
           s.className = "sl";
@@ -20499,7 +20499,7 @@
         const mk = (t) => {
           const w = document.createElement("div");
           w.className = "mw";
-          Object.assign(w.style, { top: "0px", height: (fs * 1.6).toFixed(1) + "px", lineHeight: (fs * 1.6).toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: S.brand.ink || "#fbf6ec" });
+          Object.assign(w.style, { top: "0px", height: (fs * 1.6).toFixed(1) + "px", lineHeight: (fs * 1.6).toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", color: LIGHT });
           w.textContent = t;
           goo.appendChild(w);
           return w;
@@ -22085,7 +22085,7 @@
         const ys = wide ? (head ? [0.56, 0.67] : [0.44, 0.56]) : head ? [0.5, 0.59] : [0.38, 0.47];
         const host = document.createElement("div");
         host.className = "pullfx";
-        const ink = S.brand.ink || "#fbf6ec";
+        const ink = LIGHT;
         // A soft shade behind both lines, so the dim one stays legible as a shape on a busy photo.
         const shade = document.createElement("div");
         const sc = ((ys[0] + ys[1]) / 2) * H;
@@ -22641,7 +22641,7 @@
         const SM = 0.7;
         const host = document.createElement("div");
         host.className = "bilifx";
-        const ink = S.brand.ink || "#fbf6ec";
+        const ink = LIGHT;
         const acc = S.brand.accent || "#d99a4e";
         const shade = document.createElement("div");
         const shH = d + 0.22 * Math.min(W, H);
@@ -23366,7 +23366,7 @@
         const at = i === 0 ? 0.3 : b.start + 0.3;
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
         if (out - 0.35 - (at + 1.9) < reading(raw)) return;
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const g = DARK;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
         const mixc = (h1, h2, f) => {
           const p = parseInt(h1.slice(1), 16);
@@ -24036,7 +24036,7 @@
         const lastIn = at + 1.0 + (rows.length - 1) * 0.5;
         if (out - 0.3 - lastIn < reading(allWords)) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const g = DARK;
         const maxC = Math.max(...rows.map((p) => p[0].length + p[1].length));
         const bw = 0.84 * W;
         const fs = Math.min((wide ? 6.2 : 7.2) * u, (bw - 4 * u) / (0.54 * maxC + 4.5));
@@ -24606,7 +24606,7 @@
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
         const sw = at + 0.65 + reading(A);
         if (out - 0.3 - (sw + 1.25) < reading(Z)) return;
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const ink = LIGHT;
         const n = Math.max(A.length, Z.length);
         // Even cells (Libre Caslon capitals are ~0.85 em wide), so every letter has a known place without measuring.
         const cell = Math.min(0.11 * W, ((wide ? 0.62 : 0.86) * W) / n);
@@ -25448,9 +25448,9 @@
         const writeT = writes.reduce((s, v) => s + v, 0) + 0.1 * (rows.length - 1);
         const wEnd = w0 + writeT;
         if (out - 0.3 - wEnd < Math.max(1.2, reading(rows.join(" ")) - writeT * 0.5)) return;
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const g = DARK;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const ink = LIGHT;
         const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
         const mixc = (h1, h2, f) => "rgb(" + hx(h1).map((v, q) => Math.round(v + (hx(h2)[q] - v) * f)).join(", ") + ")";
         const cw = (wide ? 0.58 : 0.84) * W;
@@ -26831,8 +26831,8 @@
         const n = lines.length;
         const landAt = (k) => at + 0.3 + 0.55 * k;
         if (out - 0.3 - (landAt(n - 1) + 0.4) < Math.max(1.2, reading(lines.join(" ")) - 0.55 * (n - 1))) return;
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
         const rgba = (h, a2) => "rgba(" + hx(h).join(", ") + ", " + a2 + ")";
         // Libre Caslon bold mixed case ≈ 0.72 em a character.
@@ -27717,8 +27717,8 @@
         if (out - 0.3 - pillIn < 1 || out - 0.3 - lastIn < Math.max(2.35, reading(plain.join(" ") + " " + title) - 0.3 * (n - 1))) return;
         const u = Math.min(W, H) / 100;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         // Sizes in units of the font size: padding, title, rows, pill.
         const units = 1.3 + (title ? 1.45 : 0) + n * 1.42 + 2.6;
         const maxLen = Math.max(...plain.map((q) => q.length), title ? title.length * 0.85 : 0);
@@ -28233,8 +28233,8 @@
         const lastIn = dropAt(n - 1) + 0.45 + 0.3;
         if (out - 0.3 - lastIn < Math.max(1.2, reading(tiers.join(" ")) - 0.42 * (n - 1))) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const hx = (h) => [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16));
         const mixh = (a, c, f) => "#" + hx(a).map((v, q) => Math.round(v + (hx(c)[q] - v) * f).toString(16).padStart(2, "0")).join("");
         const lum = (h) => { const c = hx(h); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; };
@@ -30666,8 +30666,8 @@
         const nw = cols.concat(rows.map((q) => q[0])).join(" ").split(/\s+/).filter(Boolean).length;
         if (out - 0.3 - lastIn < Math.max(1.2, 1 + Math.max(0, nw - 3) * 0.25 - 0.3 * (n - 1))) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const lfs = (wide ? 0.047 : 0.056) * W;
         const hfs = (wide ? 0.03 : 0.036) * W;
         const ms = 1.25 * lfs;
@@ -31174,8 +31174,8 @@
         const nw = signs.join(" ").split(/\s+/).filter(Boolean).length;
         if (out - 0.3 - lastIn < Math.max(1.2, 1 + Math.max(0, nw - 3) * 0.25 - 0.32 * (n - 1))) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        const g = DARK;
+        const ink = LIGHT;
         const wood = darker(acc, 0.52);
         const host = document.createElement("div");
         host.className = "signfx";
