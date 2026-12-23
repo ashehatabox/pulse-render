@@ -449,6 +449,36 @@ export const LOOKS = {
     captionSkin: "karaoke",
     pacing: { min: 2.6, max: 6, hook: "frame 0 is the first panel in place in the sky, bubbles already rising" },
   },
+  // Look 29 — Sci-fi HUD: one near-black console in a single line colour (the brand accent): a wireframe globe turning,
+  // a radar sweep, segmented level bars and a beat counter; each photo in a targeting frame whose brackets lock on, a
+  // reticle on the product, one scan pass; the line typed on in spaced capitals with a caret; scan-band cuts.
+  "scifi-hud": {
+    style: "minimal",
+    world: "hud",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.2, max: 5.5, hook: "frame 0 is the first target locked: frame, reticle, typed line" },
+  },
+  // Look 30 — Bento grid: the whole video is one grid of rounded tiles that reflows at every beat: the beat's photo
+  // grows into the hero tile, the last one shrinks aside, the next waits small; a dark text tile and an accent tile
+  // with the running number move with them. Equal gutters, one radius, no borders or shadows.
+  "bento-grid": {
+    style: "minimal",
+    world: "bento",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first arrangement complete: hero photo, two side photos, the line" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -500,7 +530,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

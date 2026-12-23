@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 453,
+ "count": 455,
  "items": [
   {
    "id": "shot.macro",
@@ -13941,6 +13941,78 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 11.6 s per output second on 9:16 (18.0 s in 209 s), 9.7 on 1:1 (18.0 s in 174 s); a plain Director video on the same machine 10.2 (9:16), so about 1.14x: inside the 2x budget"
+  },
+  {
+   "id": "look.scifi-hud",
+   "name": "Sci-fi HUD",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "tips",
+     "problem",
+     "launch",
+     "behind",
+     "recap",
+     "list"
+    ]
+   },
+   "use": {
+    "look": "scifi-hud"
+   },
+   "safe": "data.look = \"scifi-hud\" (src/looks.js LOOKS; data.lookWorld = \"hud\", templates/director/lib/scifi-hud.js). One near-black console in #fx z 6 for the whole video (root class look-hud hides the Director's pictures and headline cards), every line drawn in ONE colour: the brand accent (lifted toward white when its luminance is under 0.28). A faint 6u grid and a vignette; a thin wireframe globe turning (five parallels, six meridian ellipses whose widths follow the spin, a dashed tilted orbit with a satellite dot), a radar (three rings, a cross, a conic sweep turning 120 degrees a second), a row of segmented level bars refilling on each beat (no figures), a meta strip with the brand name and the beat counter '01 / 05' (the only figure) and the brand's web address. Each photo in a targeting frame: hairline box, four corner brackets that lock on from 7u out (0.42 s expo.out), a reticle (dashed ring turning, inner ring, four ticks, centre dot) settling on the focus point, one bright scan pass down the photo, fine scanlines, an accent colour wash, a slightly desaturated grade and a slow push 1.03 -> 1.1. The line on a notched dark pane with a hairline accent border, in the body font at 600, spaced upper case, *emphasis* in the accent with an underline bar, typed on word by word with a blinking block caret; the kicker as a bracketed tag '[ KICKER ]'. Cuts: a bright scan band sweeps down the frame while the old frame flickers off in steps and the new one flickers on. 9:16: meta at 15.2%, text pane 18.3-31.3% (bottom-aligned), photo 32.5-64% (all inside the 288-1248 px band), radar and globe 66-94%, bars at 90%; square: meta at 3.4%, pane 10-30%, photo left 32-92%, radar and globe in the right column; 16:9: photo left, pane right. Statements: the pane alone, large. Caption skin mono, recipes fall back to drift. Pacing 2.2-5.5 s. Frame 0 is the first target locked. Any Format, any brand. TESTED: 9:16 Enchanted Loaf tips list (first render: the typed line at 6u read small at phone size -> pane 15.5% of the height, base 8.4u; long lines then ran into the photo -> measured shrink-to-fit), 1:1 North Spoke problem -> fix (first render: line forced to three small lines -> best line count picked; the web address collided with the brand name -> moved to the frame's bottom-left on square/wide). Final renders: lock-on, reticle, scan pass, typed line, scan-band flicker cuts all read; globe and radar turn continuously.",
+   "source": "Our own (run 101, Video styles run 27). Look 'Sci-fi HUD' from the Video styles plan's Next steps / section 6.3 code-made Looks (thin gold wireframe globe, radar rings, readouts on black; readouts only from the owner's words and numbers), after the general vocabulary of film interface graphics: ideas only, every shape drawn by us in SVG/CSS, one colour from the brand. No film, game or product UI copied; no invented figures, coordinates or codes.",
+   "differsFrom": "look.blueprint-explainer - blueprint draws the photos as white line work on a blue drafting sheet with dimension lines and a lettered callout; scifi-hud keeps the photo (graded, scanlined) inside a targeting frame on a black console with live instruments (turning wireframe globe, radar sweep, level bars) in one accent colour, words typed on with a caret, scan-band cuts (greyscale test: a dark frame with a reticle, rings and a globe vs. a light line drawing on a grid); also differs from look.neon-silhouette (night room with black figures, a lit window), style.tech (a card-level grid/crosshair extra on any Director video, no world) and look.designed-board (a camera travelling a pinboard)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 7.1 s per output second on 9:16 (19.8 s in 141 s), 6.3 on 1:1 (17.0 s in 107 s); a plain Director video on these containers 9.6-10.2 (runs 98-100), so below plain: inside the 2x budget"
+  },
+  {
+   "id": "look.bento-grid",
+   "name": "Bento grid",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "recap",
+     "launch",
+     "offer",
+     "behind"
+    ]
+   },
+   "use": {
+    "look": "bento-grid"
+   },
+   "safe": "data.look = \"bento-grid\" (src/looks.js LOOKS; data.lookWorld = \"bento\", templates/director/lib/bento-grid.js). The whole video is ONE grid of rounded tiles (radius 3.4u, gutters 1.8u, no borders or shadows) on a light paper tone from the brand in #fx z 6 that never cuts but REFLOWS at every beat (root class look-bento hides the Director's pictures and headline cards). Every photo has its own tile for the whole video; per beat one of four arrangements in turn (9:16 a 6 x 10 grid, square/wide 8 x 6) gives the beat's photo the hero tile, the photo before a side tile and the next a small one; a dark text tile (brand's darkest tone, light words, *emphasis* and kicker in the accent) and an accent tile with the beat's running number (01, 02 ... the only figure) move with them. All tiles glide and resize together (clip-path inset strings, 0.7 s expo.inOut starting 0.35 s before the beat), photos re-frame inside their tiles (cover pose x/y/scale in step) and push slowly 1 -> 1.07 over the video; tiles an arrangement doesn't use fold into their centre (0.3 s) and unfold where they come back. Words rise 0.045 s apart after each reflow and leave 0.4 s before the next; the line is fit to its tile at build (measured, shrunk until it fits). Statements: the text tile takes the hero place with large type. 9:16: grid 15-86%, the text tile always within rows 0-6 (inside the 288-1248 px band); square: grid 4-96%. Caption skin chips, recipes fall back to drift. Pacing 2.4-5.5 s. Frame 0 is the first arrangement complete. Any Format, any brand. TESTED: 9:16 Enchanted Loaf tips list, 1:1 North Spoke problem -> fix (first renders: tiles opened holes mid-reflow because GSAP's clip-path string interpolation jumped -> one rect proxy per tile sets its clip and its photo's pose in onUpdate; leaving and arriving tiles fold/unfold in step with the others; words left too early and the line was small in flat tiles -> best line count per tile, measured shrink, words in 0.1 s after the beat; statements balanced with text-wrap). Final renders: one continuous reflow per beat, no empty frames.",
+   "source": "Our own (run 101, Video styles run 27). Look 'Bento grid' in the Video styles plan section 6.3 '3D and layout Looks' (sources MMMM, getnixel: several pieces playing at once as one portfolio grid), after the general vocabulary of bento-box product pages: ideas only, every arrangement ours, colours from the brand. CSS/GSAP only.",
+   "differsFrom": "look.designed-board - designed-board pins prints and index cards on a cork/slate board and TRAVELS a camera from one to the next with a string drawn between them; bento-grid never moves a camera: one tidy grid of rounded tiles that re-arranges in place at every beat, the beat's photo growing into the hero tile while the others shrink aside (greyscale test: equal gutters and tiles changing size vs. scattered pinned prints); also differs from look.neobrutalist-poster (bordered stickers with hard shadows stamping in on one poster), look.video-essay (one composed collage frame per beat, hard cuts) and look.memphis-80s (one photo in a changing window among dancing shapes)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 6.1 s per output second on 9:16 (19.8 s in 121 s), 5.6 on 1:1 (17.0 s in 96 s); plain Director 9.6-10.2 on these containers: the cheapest Look so far"
   }
  ]
 }
