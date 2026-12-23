@@ -39,6 +39,7 @@ export function fillTemplate(html, spec) {
     .replace("<!--__MEDIA_IMAGES__-->", mediaImages(spec))
     .replace("<!--__CUTOUTS__-->", cutouts(spec))
     .replace("<!--__VENDOR_LAYERS__-->", vendorLayers(spec))
+    .replace("<!--__THREE__-->", threeScript(spec))
     .replaceAll("__WIDTH__", String(spec.width))
     .replaceAll("__HEIGHT__", String(spec.height))
     .replaceAll("__DURATION__", String(spec.durationSeconds));
@@ -119,6 +120,14 @@ export function mediaImages(spec) {
     .filter((m) => m.kind === "image" && files[m.id] && /^[A-Za-z0-9_-]+$/.test(m.id))
     .map((m, k) => `<img id="m-${m.id}" class="full clip" src="${files[m.id]}" alt="" data-start="0" data-duration="${D}" data-track-index="${1 + k}" />`)
     .join("\n      ");
+}
+
+/**
+ * Three.js (vendor/three, MIT) is loaded only by videos whose Look draws a 3D world (Look 7 "3D showcase",
+ * data.lookWorld = "stage"); every other video keeps its page light.
+ */
+export function threeScript(spec) {
+  return spec?.data?.lookWorld === "stage" ? '<script src="vendor/three/three.min.js"></script>' : "";
 }
 
 /**
