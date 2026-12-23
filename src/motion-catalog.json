@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 448,
+ "count": 450,
  "items": [
   {
    "id": "shot.macro",
@@ -13761,6 +13761,78 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 8.2 s per output second on 9:16 (18.2 s in 150 s), 7.3 on 1:1 (18.0 s in 131 s); in the range of the earlier Looks and the plain Director on this machine: inside the 2x budget"
+  },
+  {
+   "id": "look.engraved-documentary",
+   "name": "Engraved documentary",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "story",
+     "history",
+     "process",
+     "behind",
+     "recap",
+     "brand"
+    ]
+   },
+   "use": {
+    "look": "engraved-documentary"
+   },
+   "safe": "data.look = \"engraved-documentary\" (src/looks.js LOOKS; data.lookWorld = \"engrave\", templates/director/lib/engraved-doc.js). The whole video is a book of plates in #fx z 6 (root class look-engrave hides the Director's pictures and headline cards), one page per beat, on parchment (the brand's light colour toward an old warm paper) with seeded foxing spots and a laid-paper texture. Every photo is a LINE ENGRAVING: the grey photo multiplied by two hatch families (28 degrees for the mid-tones, a crossing -52 degree family that shows only in the shadows, period 0.9u) and thresholded with CSS contrast(16), so lines thicken where the photo is dark; the black is inked in the brand's darkest tone (lighten blend) and multiplied onto the paper. The hero (a soft oval round the focus point, 30% of the plate) is printed again in ONE spot colour (the accent pulled 72% toward a deep red) over its own paper: the only colour in the video. Plates sit in a double rule with a hatched band. The kicker (owner's words) as a small-capitals title line between rules; the line under the plate in the head font at 400, *emphasis* italic in the spot colour, punctuation kept on its word. 9:16: kicker 15.7%, plate 20-54%, caption 55.5-64.5% (inside the 288-1248 px band), a wordless oval vignette of the hero enlarged 2.1x at 69.5-90.5% and a tailpiece; square/wide: plate left (47% / 50% of the width), kicker and line in the right column. Statements are title cards: the line centred between rules with a diamond. Piece by piece: the next page prints over the old one in 7 stepped bands (0.42 s centred on the cut), the plate prints in from the top in 12 steps (0.7 s), the caption rises word by word (0.07 s apart), the vignette fades in, the spot colour is printed last (on beat.stress.at when given, else 1.25 s in). A slow sine push 1 -> 1.05 about the focus point. Caption skin outline, recipes fall back to drift. Pacing 2.8-6.5 s. Frame 0 is the first plate fully printed, spot colour included. Any Format, any brand. TESTED: 9:16 Enchanted Loaf day story with a title card (first render: the crossing hatch made a dot grid, a space before full stops, the lower third empty -> softer crossing family, punctuation kept on its word, an oval vignette of the hero; hook 8, read 8, brand 8, orig 9, polish 8), 1:1 North Spoke problem -> fix (text column one word per line, the spot printed as a solid blob on dark bricks -> plate 47% wide, the spot copy lifted 1.5x; 8/8/8/9/8).",
+   "source": "Our own (run 97, Video styles run 23). Look 'Engraved documentary' in the Video styles plan section 6.3 (old print / engraving scenes on parchment, one red spot colour on the hero only, serif captions, title cards, each scene animated piece by piece; sources finetoon.ai, prompts.soul there), after the general grammar of 19th-century line engraving and book plates: ideas only, no print, plate or wording copied. CSS/GSAP only: a line screen made of two repeating-linear-gradient hatches multiplied over the grey photo and thresholded with a static contrast filter, a lighten-blend ink, a static radial mask for the spot copy, stepped inset() clips driven from proxies.",
+   "differsFrom": "look.museum-catalogue - museum shows the colour photo as a matted plate on parchment with hairlines and a bloom; engraved-documentary redraws every photo as black hatched line engraving with one red spot colour on the hero, double-rule plates with a hatched band, foxed old paper, pages printed over each other in stepped bands (greyscale test: dense hatch lines vs. a continuous-tone photo); also differs from look.receipt-flipbook (1-bit dots on thermal strips) and look.risograph (two-ink halftone dots out of register)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 9.7 s per output second on 9:16 (19.6 s in 191 s), 9.2 on 1:1 (16.2 s in 149 s); in the range of the earlier Looks and the plain Director on these containers: inside the 2x budget"
+  },
+  {
+   "id": "look.blueprint-explainer",
+   "name": "Blueprint explainer",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "minimal",
+     "editorial"
+    ],
+    "bestFor": [
+     "how-it-works",
+     "process",
+     "tips",
+     "explainer",
+     "list",
+     "launch"
+    ]
+   },
+   "use": {
+    "look": "blueprint-explainer"
+   },
+   "safe": "data.look = \"blueprint-explainer\" (src/looks.js LOOKS; data.lookWorld = \"blueprint\", templates/director/lib/blueprint.js). One drafting sheet per beat in #fx z 6 (root class look-blueprint hides the Director's pictures and headline cards): the brand's deepest tone pulled 68% toward a blueprint blue, a fine (2.5u) and a coarse (12.5u) grid, a border with margin ticks and a title block (the brand name and the owner's kicker in spaced capitals, no numbers). Every photo becomes LINE WORK: the grey photo colour-dodged by a blurred negative of itself (edges only), inverted and lifted, its black turned clear by an SVG colour matrix (luminance to alpha), over the sheet's grid, so only its outlines show in drafting white. Grammar of a technical drawing: the line work is plotted in left to right behind a pen (0.75 s); dimension lines with arrowheads and extension lines draw on round the drawing (stroke-dashoffset, NO figures); a detail circle in the brand accent is drawn round the focus point (kept inside the drawing) with a leader to the owner's line, lettered in spaced capitals (body font 700), *emphasis* in the accent and underlined; a wordless DETAIL VIEW (the line work redrawn 2.3x about the focus point, its blur scaled with the zoom, in its own accent-rimmed circle with a dashed outer ring) pops in after the callout. Cuts are detail views: the next sheet opens out of the last sheet's detail circle (circle() clip from a proxy, 0.55 s centred on the cut). Statements are general-note boxes with corner ticks. 9:16: title block 15.5-20.5%, drawing 24-53%, callout line 55.5-64.5% (inside the 288-1248 px band), detail view centred at 81.5% (radius 25% of the width); square/wide: drawing left (48% of the width), title block top right, line in the right column, detail view bottom right. Caption skin mono, recipes fall back to drift. Pacing 2.6-6 s. Frame 0 is the first sheet finished. Any Format, any brand. TESTED: 9:16 North Spoke how-it-works steps (first renders: the line work showed as black boxes because a blend inside a transformed layer saw no grid; the next sheet showed through the callout circle of the one before and hid part of the drawing and the detail view; words came late -> luminance-to-alpha line work, the next sheet hidden until it opens, the sheet's pieces start with the cut; hook 8, read 8, brand 8, orig 9, polish 8), 1:1 Enchanted Loaf tips list (title block clipped the brand name -> both cells fit their text; smooth crusts make sparse detail views; 8/8/8/9/8).",
+   "source": "Our own (run 97, Video styles run 23). Look 'Blueprint explainer' in the Video styles plan section 6.3 (line drawings on a blue grid, callouts; sources section 4c, C, QQQQ there), after the general grammar of technical drawings (dimension lines, detail circles and detail views, title blocks, general notes): ideas only, nothing copied. CSS/GSAP/SVG only: a colour-dodge sketch inside a static filter ending in an SVG luminance-to-alpha colour matrix, SVG paths drawn by stroke-dashoffset, inset() and circle() clips from proxies.",
+   "differsFrom": "look.designed-board - designed-board's blueprint board pins the colour photos as prints with index cards under one continuous camera; blueprint-explainer redraws every photo as white line work on its own drafting sheet with dimension lines, a detail circle, a lettered callout and an enlarged detail view, and opens each sheet out of the last detail circle (greyscale test: thin white outlines and dimension arrows vs. full-tone pinned prints); also differs from look.hand-drawn (boiling marker frames round colour photos on paper) and look.video-essay (photos on grid paper with drawn annotations)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 11.0 s per output second on 9:16 (16.2 s in 178 s), 9.7 on 1:1 (15.6 s in 151 s); in the range of the earlier Looks and the plain Director on these containers: inside the 2x budget"
   }
  ]
 }
