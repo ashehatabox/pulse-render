@@ -9,6 +9,7 @@
     <script src="lib/shot-layer.js"></script>
     <script src="lib/treatment.js"></script>
     <script src="lib/list-panel.js"></script>
+    <script src="lib/format-devices.js"></script>
     <script src="lib/type-card.js"></script>
     <script src="lib/layer-buildup.js"></script>
     <script src="lib/paper-collage.js"></script>
@@ -2908,6 +2909,9 @@
       const D = S.durationSeconds;
       const data = S.data || {};
       const B = data.beats || [];
+      // Format devices (lib/format-devices.js): beat.rung / beat.trial / beat.again are drawn as the time ladder, the lab
+      // dashboard and the locked-repeat tag; their label travels as the beat's kicker too, so it comes off the kicker here.
+      const DEVICES = window.PulseDevices && data.devices !== false ? window.PulseDevices.prepare(B) : null;
       const A = S.audio || { groups: [] };
       const root = document.documentElement;
       const box = document.getElementById("root");
@@ -13585,6 +13589,9 @@
           if (SHOT) {
             const plainIn = !first && (!b.transition || b.transition === "dissolve");
             window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: b.again ? { ...BIBLE, realism: 0, weight: "none" } : BIBLE, sh: SHOT, plainIn, cut: sameAgain(i), width: S.width, graded: GRADED });
+          } else if (pic && b.again && DEVICES && DEVICES.again) {
+            // template.locked-repeat: a running gag's frame never moves, so every repeat is the same frame (one fixed crop).
+            tl.set(pic, { scale: 1.06, xPercent: 0, yPercent: 0 }, mStart);
           } else if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
             drifts += 1;
@@ -29282,6 +29289,8 @@
       if (LOOKWORLD === "memphis") window.PulseMemphis.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "still") window.PulseStill.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      // template.time-ladder, template.lab-dashboard, template.locked-repeat: over any picture or Look world, in #cards.
+      if (DEVICES) window.PulseDevices.build({ tl, gsap, S, B, el, endIdx, endAt, data, P: DEVICES });
       // E16 drawn scenes (lib/drawn-scene.js): beat.scene = {layout, time, props, character, camera, boil} covers that beat's
       // picture in #fx (z 6) with a five-layer drawn set (sky, far, mid, near, foreground) and a doodle character.
       if (window.PulseScene && !LOOKWORLD) window.PulseScene.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
