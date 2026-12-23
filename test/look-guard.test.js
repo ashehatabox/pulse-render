@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { guardLook, lookLoses, lookNeeds } from "../src/look-guard.js";
+import { applyLook, LOOKS } from "../src/looks.js";
+
+const quiet = () => {};
+const media = [{ id: "p0", kind: "image" }, { id: "f0", kind: "video" }, { id: "before", kind: "image" }, { id: "after", kind: "image" }];
+const spec = (beats, o = {}) => ({ template: "director", type: o.type ?? 5, media, data: { style: "editorial", beats, look: o.look ?? "cut-paper", ...o.data } });
+const end = { visual: "end", media: null, recipe: "end" };
+const photo = { visual: "photo", media: "p0", recipe: "drift" };
+const clip = { visual: "footage", media: "f0", recipe: "footage" };
+
+test("a photo video keeps every Look", () => {
+  for (const look of Object.keys(LOOKS)) assert.equal(guardLook(spec([photo, end], { look }), LOOKS, quiet).data.look, look);
+});
+
+test("a clip is never put inside a Look that only draws photos", () => {
+  const s = spec([photo, clip, end]);
+  const out = guardLook(s, LOOKS, quiet);
+  assert.equal(out.data.look, undefined);
+  assert.deepEqual(out.data.lookLeftOff, { look: "cut-paper", loses: ["clips", "footage"] });
+  assert.equal(applyLook(out).data.lookWorld, undefined);
+  assert.equal(s.data.look, "cut-paper", "the spec it was given is untouched");
+  // Every Look with its own picture world, whatever its name.
+  for (const [look, l] of Object.entries(LOOKS)) if (l.world || l.scene) assert.deepEqual(lookLoses(spec([clip], { look })), ["clips", "footage"], look);
+  // Kinetic type: over a stock clip yes, over the owner talking no.
+  assert.deepEqual(lookLoses(spec([{ ...clip, visual: "stock" }], { look: "kinetic-type" })), []);
+  assert.deepEqual(lookLoses(spec([clip], { look: "kinetic-type" })), ["footage"]);
+});
+
+test("a before/after keeps its reveal", () => {
+  const sweep = { visual: "after", media: "before", media2: "after", recipe: "sweep" };
+  const s = spec([{ visual: "before", media: "before", recipe: "macro" }, sweep, end], { look: "analog-film", type: 11 });
+  // What happened without the guard: the reveal became a drift over the before photo.
+  assert.deepEqual([applyLook(s).data.beats[1].recipe, applyLook(s).data.beats[1].media], ["drift", "before"]);
+  const out = applyLook(guardLook(s, LOOKS, quiet));
+  assert.equal(out.data.beats[1].recipe, "sweep");
+});
+
+test("the 3D move stays where it is the video, and may go where it is one shot of many", () => {
+  const depth = { visual: "photo", media: "p0", recipe: "depth" };
+  assert.deepEqual(lookNeeds(spec([depth, end], { type: 1 })), ["depth"]);
+  assert.deepEqual(lookNeeds(spec([photo, depth, end], { type: 5 })), []);
+});
+
+test("designed slides and story films stay as they are", () => {
+  assert.deepEqual(lookNeeds(spec([{ ...photo, visual: "slide", fit: "contain" }], { type: 9 })), ["slides"]);
+  assert.deepEqual(lookNeeds(spec([photo], { type: 17, data: { pattern: "story-film" } })), ["story"]);
+});
+
+test("a Look that says it keeps clips gets them; other templates pass through", () => {
+  const looks = { mine: { world: "collage", keeps: ["clips", "footage"] } };
+  assert.equal(guardLook(spec([clip], { look: "mine" }), looks, quiet).data.look, "mine");
+  const other = { template: "slideshow", data: { look: "cut-paper", beats: [clip] }, media };
+  assert.equal(guardLook(other, LOOKS, quiet), other);
+});
