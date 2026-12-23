@@ -242,6 +242,17 @@ The video essay draws `beat.chart` and `beat.map` where the voice captions go, a
 A chart beat carries its own words, so no captions play over it there. In the other Looks the chart isn't drawn and the
 captions stay.
 
+## Shots and patterns that leave the line no room
+
+- `src/pattern-guard.js`: pov-montage, process-reveal, pingpong and peek draw only the opening line, or the opening and the
+  last one. On a plan with a line on every photo the others were never drawn, so there the pattern is left off
+  (`data.patternLeftOff` {pattern, beats}). A plan with silent pictures in between keeps it.
+- `src/line-room.js`: about twenty shots turn the photo into an object (a coin, a record sleeve, a served slice) that
+  reaches up to the line in 1:1 and 16:9. The catalog says so in each one's limits ("on square/wide (keep onScreen
+  empty)"); a beat with a line gets a plain drift there. **A new shot with that limit only has to say it in those words.**
+
+Pulse keeps both off the Director's shelf for the same plans (`motion-directory.ts`).
+
 ## Which videos a Look may join (`src/look-guard.js`)
 
 A Look with its own picture world draws copies of the photos over the normal picture,

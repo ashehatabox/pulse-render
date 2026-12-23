@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+import { crowdedShots, giveLineRoom, noLineWhenWide } from "../src/line-room.js";
+import { normalizeSpec } from "../src/spec.js";
+
+const { items } = JSON.parse(await readFile(new URL("../src/motion-catalog.json", import.meta.url), "utf8"));
+const beat = (o = {}) => ({ visual: "photo", recipe: "vinyl", media: "p0", onScreen: "But ours are *shaped* by hand", ...o });
+const spec = (size, beats) => ({ template: "director", ...{ "9:16": { width: 1080, height: 1920 }, "4:5": { width: 1080, height: 1350 }, "1:1": { width: 1080, height: 1080 }, "16:9": { width: 1920, height: 1080 } }[size], data: { beats } });
+
+test("the catalog's own limits name the shots, in each of the ways it words them", () => {
+  const found = crowdedShots(items);
+  // Seen running into the line in stills.
+  for (const r of ["vinyl", "serve", "coin", "cradle", "screensaver", "billiards", "rolypoly"]) assert.ok(found.has(r), r);
+  // Worded differently: "keep it empty on square", "short or empty on square".
+  for (const r of ["layers", "popup", "maze", "bracket"]) assert.ok(found.has(r), r);
+  for (const r of ["drift", "macro", "depth", "hero", "arch", "stamp", "quarter", "whack", "notes", "mind"]) assert.ok(!found.has(r), r);
+  assert.equal(noLineWhenWide("Keep onScreen empty (the header is the beat's text) and no sticker"), false);
+  assert.equal(noLineWhenWide(undefined), false);
+});
+
+test("in square and wide a line gets the plain shot, a beat with no line keeps its object", () => {
+  for (const size of ["1:1", "16:9"]) {
+    const s = spec(size, [beat(), beat({ onScreen: "" }), beat({ recipe: "macro" })]);
+    assert.deepEqual(giveLineRoom(s).data.beats.map((b) => b.recipe), ["drift", "vinyl", "macro"], size);
+    assert.equal(s.data.beats[0].recipe, "vinyl", "the spec it was given is untouched");
+  }
+  for (const size of ["9:16", "4:5"]) {
+    const s = spec(size, [beat()]);
+    assert.equal(giveLineRoom(s), s, size);
+  }
+  const other = { ...spec("1:1", [beat()]), template: "slideshow" };
+  assert.equal(giveLineRoom(other), other);
+  assert.equal(giveLineRoom(undefined), undefined);
+});
+
+test("a spec as Pulse sends it carries the frame's size by the time this runs", async () => {
+  const raw = JSON.parse(await readFile(new URL("./fixtures/director-spec.json", import.meta.url), "utf8"));
+  const s = normalizeSpec({ ...raw, size: "1:1", media: [{ id: "p0", kind: "image" }], data: { ...raw.data, beats: [beat({ start: 0, seconds: 5, recipe: "coin" }), ...raw.data.beats] } });
+  assert.ok(s.data.beats.some((b) => b.recipe === "coin"));
+  assert.ok(!giveLineRoom(s).data.beats.some((b) => b.recipe === "coin"));
+});

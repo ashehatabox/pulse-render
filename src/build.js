@@ -11,6 +11,8 @@ import { guardLook } from "./look-guard.js";
 import { captionCards } from "./card-captions.js";
 import { clearCharts } from "./chart-captions.js";
 import { tidyLines } from "./emphasis.js";
+import { giveLineRoom } from "./line-room.js";
+import { guardPattern } from "./pattern-guard.js";
 import { lendPhotos } from "./text-cards.js";
 import { placeGraphics } from "./heard.js";
 import { checkCustomBeats } from "./custom-motion.js";
@@ -240,7 +242,7 @@ export function vendorLayers(spec, names = vendorNames()) {
 export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch, opts = {}) {
   // E5: a Look (data.look) becomes plain spec fields (style, ground, layers, shot bible, transitions) first,
   // unless it would hide part of what the video is made of (look-guard.js).
-  spec = lendPhotos(applyLook(guardLook(tidyLines(spec))));
+  spec = lendPhotos(applyLook(guardLook(giveLineRoom(guardPattern(tidyLines(spec))))));
   const src = join(TEMPLATES_DIR, spec.template);
   if (!existsSync(join(src, "index.html"))) throw new Error(`There's no template called "${spec.template}".`);
   await cp(src, workDir, { recursive: true });
