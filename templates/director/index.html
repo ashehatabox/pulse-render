@@ -16,6 +16,7 @@
     <script src="lib/fast-stack.js"></script>
     <script src="lib/bold-planes.js"></script>
     <script src="lib/designed-board.js"></script>
+    <script src="lib/drawn-scene.js"></script>
     <script src="lib/caption-skins.js"></script>
     <script src="lib/word-locks.js"></script>
     <style>
@@ -29045,6 +29046,9 @@
       if (LOOKWORLD === "stack") window.PulseStack.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "planes") window.PulsePlanes.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      // E16 drawn scenes (lib/drawn-scene.js): beat.scene = {layout, time, props, character, camera, boil} covers that beat's
+      // picture in #fx (z 6) with a five-layer drawn set (sky, far, mid, near, foreground) and a doodle character.
+      if (window.PulseScene && !LOOKWORLD) window.PulseScene.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       // template.wins: data.pattern = "wins" + b.win = "<one line>" (3–18 characters, the owner's own words: "First market
       // stall") on 2–5 photo beats, and a last photo beat WITHOUT a win (the "cake"). The New Year "accomplishment cake"
       // Reels (one little flag stuck into a cake per win of the year, each introduced with a line, ending on the wide shot

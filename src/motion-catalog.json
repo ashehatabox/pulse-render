@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 430,
+ "count": 431,
  "items": [
   {
    "id": "shot.macro",
@@ -13114,6 +13114,41 @@
    "added": "2026-12-22",
    "engine": "css",
    "renderCost": "local 2-CPU 5.9 s per output second on 9:16 (23.4 s in 139 s), 4.1 on 1:1 (20.2 s in 82 s): no heavier than a plain Director video (CSS boards, no filters on moving layers beyond the Look grade)"
+  },
+  {
+   "id": "shot.drawn-scene",
+   "name": "Drawn scene",
+   "kind": "shot",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "story",
+     "how-it-works",
+     "people",
+     "place",
+     "text"
+    ]
+   },
+   "use": {
+    "scene": true
+   },
+   "safe": "beat.scene = {layout: desk | window | street | stage, time: day | night, props: [{kind, x, y, size, depth: sky | far | mid | near | fg, number, text}] (only: true replaces the layout's set), character: {pose: stand | wave | point | cheer | think | shrug | hips, action: idle | walk | wave | talk | turn, expr: happy | smile | laugh | surprised | think | wink | sad | worried | determined | sleepy | love | star | angry | calm | shocked | proud, turnExpr, x, look -1..1, size} or false, camera: {move: hold | push-in | pull-back | truck-left | truck-right | rise | settle, why}, boil: true} on any beat (templates/director/lib/drawn-scene.js). The scene covers the beat's picture in #fx (z 6) from the beat's start (frame 0 on beat 0) until the next beat, cross-fading 0.3 s; the beat still needs a media id (it is hidden). Five depth layers (sky 0.12, far 0.35, mid 0.65, near 1.0, fg 1.5): the camera move scales/translates each by its factor about the frame centre, so the foreground moves most (parallax); fog between far and mid, floor lines on near. Props (20, SVG, brand-tinted: lines in the brand's dark colour, fills in its light colour, the accent once or twice): desk, laptop, calendar (shows `number` only when the owner gives 1-4 digits), cup (steam), clock (shows the owner's `text`, max 5 chars), window (sun or moon), lamp (light cone at night), plant (sways), chart (bars, no numbers), phone, box, arrow, bubble (the owner's `text`, max 24 chars), shelf, door, tree (sways), hill, building, cloud, grass. Doodle character: a parts sheet (head, torso, arms with elbow pivots, legs with knee pivots, hands, feet, scarf), poses from parts, loops from the beat's local time (idle breath lifts the scarf, walk travels 22% of the width, wave, talk opens the mouth, turn looks into the lens at ~1 s with turnExpr). Boil: the lines redraw 12x a second (one seeded feTurbulence per scene). When the beat has a line, the top of the set falls to the brand's dark colour (34% on 9:16, 52% on square) so the white headline reads; on square the set sits 26% lower. Headline cards, captions and word locks are the Director's own, unchanged. Not inside a Look world (collage, drawn, stack, planes, board). Never a living person or a copied character; words and numbers only from the owner. TESTED: 9:16 Enchanted Loaf 'day 100' story (night desk with calendar 100, push-in; window day shrug; a photo beat between; street walk with truck-right; stage wave + turn to the lens with a speech bubble), 1:1 North Spoke problem -> fix (desk point + talk with truck-left; night window pull-back; street cheer + rise with a flip clock).",
+   "source": "Our own (run 87, Video styles run 13). E16 in the Video styles plan section 6.1 (prop kit, scene layouts, depth layers for a virtual camera, doodle character as a parts sheet with an expression sheet, a breath idle that lifts loose parts, a turn into the lens as payoff). Ideas from the reels in the plan's brackets (C, H, Y, RR, EEEE, finetoon.ai, clipcat.app) and r/AfterEffects 1yn0024 (more layers, fog thickening toward the back, foreground things passing); no code or art copied.",
+   "differsFrom": "look.hand-drawn - hand-drawn frames the owner's photos in marker on a sketchbook page; drawn-scene replaces a beat's picture with a whole drawn set in five depth layers (props, a doodle character with poses, loops and 16 expressions) seen through a virtual camera with real parallax, so a story can be told with no photo at all (and unlike shot.sketch it never turns into the photo)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 7.6 s per output second on 9:16 (20.4 s with four scenes in 155 s), 5.2 on 1:1 (16.2 s with three scenes in 84 s): about 1.2x a plain Director video, from the 12x/s boil filter (boil: false removes it)"
   }
  ]
 }
