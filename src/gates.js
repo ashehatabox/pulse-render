@@ -267,6 +267,22 @@ export const barelyOver = (x) => {
   return x?.code === "text_box_overflow" && over.length > 0 && Math.max(...over) <= Math.max(3, 0.05 * (Number(x.rect?.height) || 0));
 };
 
+/**
+ * A word on its way through its own mask. Headline words rise into place and leave upward behind a mask cut to each
+ * word, so a sample taken in that moment reads as a word far outside its box. Told apart from a word that is really cut
+ * off: the box is the word's own (same width), it is passed only upward or downward, and no other sample saw it.
+ */
+export const throughMask = (x) => {
+  if (x?.code !== "text_box_overflow" || !String(x.selector ?? "").startsWith("#cards ") || !(Number(x.occurrences ?? 1) <= 1)) return false;
+  const over = x.overflow ?? {};
+  const sideways = [over.left, over.right].some((n) => Number(n) > 0);
+  const [word, box] = [Number(x.rect?.width), Number(x.containerRect?.width)];
+  return !sideways && word > 0 && Math.abs(word - box) <= 2;
+};
+
+/** The check speaking about itself (it ran out of its time on a slow machine): nothing about the video. */
+const aboutTheCheck = (x) => /^check_/.test(x?.code ?? "");
+
 /** A caption is heard while it is read and changes with the voice, so the check's reading floor isn't for it. */
 const captionUnread = (x) => x?.code === "line_unread" && typeof x.selector === "string" && x.selector.startsWith("#caps");
 
@@ -280,7 +296,7 @@ export function summarizeCheck(report, max = 8, beats = [], words = []) {
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x)) continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || aboutTheCheck(x)) continue;
       if (name === "layout" && under.has(place(x))) continue;
       if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];

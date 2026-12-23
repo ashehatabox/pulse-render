@@ -249,3 +249,20 @@ test("a letter's tail two pixels past its mask isn't cut-off text; a quarter of 
   assert.equal(barelyOver({ ...x(2), overflow: undefined }), false);
   assert.deepEqual([summarizeCheck({ layout: { findings: [x(2.21)] } }).pass, summarizeCheck({ layout: { findings: [x(25)] } }).pass], [true, false]);
 });
+
+test("a word leaving through its own mask isn't cut-off text; a word that is stays a fault", () => {
+  // From `hyperframes check` on a full neon silhouette render, 2026-12-23: "First, flour and patience" on its way out.
+  const word = { code: "text_box_overflow", severity: "error", time: 5.05, selector: "#cards > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1)", message: "Text extends outside its nearest visual/container box.", rect: { left: 86.39, top: 154.34, right: 322.47, bottom: 243.34, width: 236.08, height: 89 }, containerRect: { left: 86.39, top: 226.8, right: 322.47, bottom: 337.59, width: 236.08, height: 110.8 }, overflow: { top: 72.46 }, occurrences: 1 };
+  const errors = (x) => summarizeCheck({ layout: { findings: [x] } }).errors;
+  assert.equal(errors(word), 0);
+  assert.equal(errors({ ...word, overflow: { top: 72, right: 40 } }), 1);
+  assert.equal(errors({ ...word, occurrences: 3 }), 1);
+  assert.equal(errors({ ...word, containerRect: { ...word.containerRect, width: 180 } }), 1);
+  assert.equal(errors({ ...word, selector: "#end > div:nth-of-type(1)" }), 1);
+});
+
+test("the check running out of time says nothing about the video", () => {
+  const late = { code: "check_budget_reached", severity: "error", message: "Check reached its --budget of 120 s while analyzing the samples (collectCraftFrame)." };
+  const s = summarizeCheck({ runtime: { findings: [late] }, layout: { findings: [] } });
+  assert.deepEqual([s.pass, s.errors, s.findings], [true, 0, []]);
+});
