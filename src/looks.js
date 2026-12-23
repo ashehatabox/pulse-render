@@ -314,6 +314,36 @@ export const LOOKS = {
     captionSkin: "outline",
     pacing: { min: 3.6, max: 8, hook: "frame 0 is the first still with its one region already moving and the quiet line up" },
   },
+  // Look 16 — Museum catalogue: one catalogue page per beat on parchment, one ink, 1 px hairlines as the only border,
+  // one soft accent bloom; each photo a numbered plate in a hairline frame, unveiled from the bottom; the line in the
+  // head font at 400; a faint Roman numeral; pages slide in from the right like a catalogue being leafed through.
+  "museum-catalogue": {
+    style: "minimal",
+    world: "museum",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 3, max: 6.5, hook: "frame 0 is the first catalogue page finished: rail, plate I and its line" },
+  },
+  // Look 21 — Receipt flipbook (scout S20): each beat a strip of thermal paper on the brand's dark counter, the photo
+  // printed 1-bit, the line in mono upper case; animated on threes (10 steps a second) like a stack of slightly
+  // different receipts flipped by hand; strips tear off and the next feeds out of the slot, printing line by line.
+  "receipt-flipbook": {
+    style: "bold",
+    world: "receipt",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first strip printed: brand, photo in 1-bit, the line" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -365,7 +395,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

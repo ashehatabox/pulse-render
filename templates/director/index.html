@@ -23,6 +23,8 @@
     <script src="lib/picture-book.js"></script>
     <script src="lib/riso-print.js"></script>
     <script src="lib/cinemagraph.js"></script>
+    <script src="lib/museum-plate.js"></script>
+    <script src="lib/receipt-flip.js"></script>
     <!--__THREE__-->
     <script src="lib/showcase-3d.js"></script>
     <script src="lib/designed-board.js"></script>
@@ -663,6 +665,16 @@
       .docline { font-weight: 600; line-height: 1.18; text-wrap: balance; text-shadow: 0 0.04em 0.35em rgba(0,0,0,0.6), 0 0 0.08em rgba(0,0,0,0.5); }
       .docline em, .doctitle em { font-style: normal; }
       .doctitle { color: var(--ink); font-family: var(--head); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+      /* Look parts "museum" (lib/museum-plate.js) and "receipt" (lib/receipt-flip.js): their own pages and strips in #fx. */
+      .look-museum .pic, .look-museum .vid, .look-museum #glow, .look-receipt .pic, .look-receipt .vid, .look-receipt #glow { visibility: hidden !important; }
+      .museline { font-family: var(--head); font-weight: 400; line-height: 1.16; letter-spacing: -0.005em; text-wrap: balance; }
+      .museword { display: inline-block; }
+      .museem { font-style: italic; }
+      .musenum { font-family: var(--head); font-weight: 400; letter-spacing: -0.03em; white-space: nowrap; }
+      .muserail { font-family: var(--body); font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; }
+      .musepage { font-family: var(--body); letter-spacing: 0.08em; white-space: nowrap; }
+      .rcptmono, .rcpturl { white-space: nowrap; overflow: hidden; }
+      .rcptline { overflow-wrap: anywhere; }
       /* Look parts "riso" (lib/riso-print.js) and "still" (lib/cinemagraph.js): their own sheets and stills in #fx. */
       .look-riso .pic, .look-riso .vid, .look-riso #glow, .look-still .pic, .look-still .vid, .look-still #glow { visibility: hidden !important; }
       .risotype { font-family: var(--body); }
@@ -3063,9 +3075,9 @@
       const LOOKDEEP = data.lookShade === "deep";
       // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
       // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
-      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) ? data.lookWorld : "";
+      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) || (data.lookWorld === "museum" && !!window.PulseMuseum) || (data.lookWorld === "receipt" && !!window.PulseReceipt) ? data.lookWorld : "";
       // Look parts "stack" (lib/fast-stack.js) and "planes" (lib/bold-planes.js) set their own words: no headline cards.
-      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still";
+      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still" || LOOKWORLD === "museum" || LOOKWORLD === "receipt";
       if (LOOKWORLD) box.classList.add("look-paper", "look-" + LOOKWORLD, S.width >= S.height * 0.9 ? "look-wide" : "look-tall");
       if (LOOKDEEP) box.classList.add("look-deep");
       if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
@@ -29108,6 +29120,8 @@
       if (LOOKWORLD === "poster") window.PulsePoster.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "book") window.PulseBook.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "riso") window.PulseRiso.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "museum") window.PulseMuseum.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "receipt") window.PulseReceipt.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "still") window.PulseStill.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       // E16 drawn scenes (lib/drawn-scene.js): beat.scene = {layout, time, props, character, camera, boil} covers that beat's
