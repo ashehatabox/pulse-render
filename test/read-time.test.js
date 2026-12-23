@@ -63,3 +63,12 @@ test("a line stays until a late cut begins: the template's table names real tran
   // These start to change the picture as early as a dissolve does, so their lines leave as before.
   for (const name of ["dissolve", "double", "blinds", "fold", "grid", "shatter", "spot"]) assert.equal(table[name], undefined, name);
 });
+
+test("a repeated frame (beat.again) cuts on its beat, and only when it really is the same photo", () => {
+  const b = (id, start, again, media = "p0") => ({ start, seconds: 2, media, recipe: "drift", onScreen: id, ...(again ? { again: { label: id } } : {}) });
+  const spec = (beats) => ({ template: "director", media: [{ id: "p0", kind: "image" }, { id: "p1", kind: "image" }], data: { beats } });
+  const leads = (beats) => holdLines(spec(beats)).data.beats.map((x) => x.picLead);
+  assert.deepEqual(leads([b("Mon", 0, true), b("Tue", 2, true), b("Wed", 4, true), b("Then", 6, false, "p1")]).slice(0, 3), [undefined, 0, 0]);
+  assert.notEqual(leads([b("Mon", 0, true), b("Tue", 2, true, "p1")])[1], 0);
+  assert.notEqual(leads([b("Mon", 0, false), b("Tue", 2, false)])[1], 0);
+});

@@ -176,6 +176,10 @@ stays underneath. Nothing gets longer. Named transitions, split cuts, clips,
 whole-video patterns and Looks with their own picture world keep their timing.
 Pulse gives wordy beats more seconds in the plan (`read-time.ts` there).
 
+`beat.again` (a running gag: the same photo again, right after itself) cuts hard
+on its beat: `picLead` 0, no dissolve, no colour wipe, no handheld drift, so only
+the label and the line change.
+
 A named transition starts later than a dissolve: a whip or a zoom leaves the old
 photo alone until 0.2 s before the cut. The line before it now stays until then
 (`LATE_CUTS` in the Director template: when each transition first changes the

@@ -60,6 +60,11 @@ export function holdLines(full) {
     const prev = beats[i - 1];
     if (!b || !prev?.onScreen || kinds[b.media] !== "image" || b.split || b.recipe === "unwrap") return b;
     if (!PLAIN.has(String(b.transition ?? "")) || kinds[prev.media] === "video") return b;
+    // A running gag's frame again: the same photo, so it cuts on its beat and the line before it stays to the end.
+    if (b.again && prev.again && b.media === prev.media) {
+      moved = true;
+      return { ...b, picLead: 0 };
+    }
     const spare = Number(prev.seconds) - EXIT - landsAt(prev, i === 1, data.language) - readHold(wordsIn(prev.onScreen, data.language));
     const lead = Math.round(Math.min(LEAD, Math.max(LEAD_MIN, spare)) * 100) / 100;
     if (!(lead < LEAD)) return b;

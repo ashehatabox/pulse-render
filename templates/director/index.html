@@ -2817,9 +2817,9 @@
       set("--accent-ground", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.accent : S.brand.ink);
       const lightGround = lum(S.brand.ground) > 0.5;
       const onAccent = (x) => contrast(S.brand.accent, x);
-      const plain = onAccent("#141414") >= onAccent("#ffffff") ? "#141414" : "#ffffff";
+      const plainOn = onAccent("#141414") >= onAccent("#ffffff") ? "#141414" : "#ffffff";
       // 3:1 was let through for the ground colour: dark words on a mid red, where white reads at 5:1.
-      set("--cta-ink", onAccent(S.brand.ground) >= Math.min(4.5, onAccent(plain)) ? S.brand.ground : plain);
+      set("--cta-ink", onAccent(S.brand.ground) >= Math.min(4.5, onAccent(plainOn)) ? S.brand.ground : plainOn);
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       // style.tile: cream glaze, a faint grout, the motifs painted from the accent, words in a deep brown made from the accent.
       set("--tl-glaze", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#f6efe2");
@@ -3214,6 +3214,8 @@
       };
       // Named transitions that leave the old photo alone until just before the cut (seconds before it, measured frame by
       // frame). The next photo is in the page 0.6 s early for every cut, so the line used to leave as if it dissolved.
+      // beat.again (a running gag): the same photo again, right after itself. Only what changed is new: no dissolve, no wipe.
+      const AGAIN = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.again && p.again && b.media && b.media === p.media && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
       const LATE_CUTS = { zoom: 0.2, blackout: 0.1, whip: 0.2, bounce: 0, leak: 0.35, switch: 0.35, ripple: 0.3, spin: 0.3, pixel: 0.2, pass: 0.25, frost: 0.3, shake: 0.05, twirl: 0.3, goo: 0.3, reeded: 0.35, bokeh: 0.2, drape: 0.25, glitch: 0.4, ink: 0.4, luma: 0.4, halftone: 0.4 };
       const lateCut = (i) => {
         const late = LATE_CUTS[String((B[i + 1] || {}).transition || "")];
@@ -3231,6 +3233,7 @@
         return late !== null ? n.start - late : m ? Number(m.getAttribute("data-start")) : n.start;
       };
       // shot.arch: seconds into its beat at which the arch opens to the full photo.
+      const sameAgain = (i) => AGAIN(B, i);
       const archOpen = (b) => Math.min(2.2, Math.max(1.3, b.seconds * 0.45));
       const leaveAt = (i) => {
         const b = B[i];
@@ -6609,6 +6612,8 @@
           tl.fromTo(node, { filter: "brightness(1.32)" }, { filter: "brightness(1)", duration: 0.5, ease: "expo.out", immediateRender: false }, t0);
         };
         const fadeIn = (node, blur) => {
+          // A repeated frame cuts hard to itself: a dissolve or a blur would show a change that isn't one.
+          if (sameAgain(i)) return tl.set(node, { opacity: 1 }, t0);
           if (spotIn) return spot(node);
           if (ringsIn) return rings(node);
           if (pleatIn) return pleat(node);
@@ -13439,7 +13444,7 @@
           const SHOT = BIBLE && pic && r === "drift" && b.shot && typeof b.shot === "object" && !subjIn && !portalIn && b.fit !== "contain" ? window.PulseShot.shot(b.shot) : null;
           if (SHOT) {
             const plainIn = !first && (!b.transition || b.transition === "dissolve");
-            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: BIBLE, sh: SHOT, plainIn, width: S.width, graded: GRADED });
+            window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: b.again ? { ...BIBLE, realism: 0, weight: "none" } : BIBLE, sh: SHOT, plainIn, cut: sameAgain(i), width: S.width, graded: GRADED });
           } else if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
             drifts += 1;
@@ -15510,7 +15515,7 @@
       let changes = 0;
       B.forEach((b, i) => {
         const n = B[i + 1];
-        if (!n || i + 1 === endIdx) return;
+        if (!n || i + 1 === endIdx || sameAgain(i + 1)) return;
         const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
         changes += 1;
         if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN || LISTP || BUILDUP || LOOKWORLD) return;
