@@ -3333,6 +3333,9 @@
       // frame). The next photo is in the page 0.6 s early for every cut, so the line used to leave as if it dissolved.
       // beat.again (a running gag): the same photo again, right after itself. Only what changed is new: no dissolve, no wipe.
       const AGAIN = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.again && p.again && b.media && b.media === p.media && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
+      // The owner's clip running straight on into the next beat (a punch-in inside one take): the person is mid-sentence, so
+      // no brand wipe goes across their face and no dissolve shows them twice. The picture cuts in closer, that's all.
+      const RUNS_ON = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.visual === "footage" && p.visual === "footage" && b.media && b.media === p.media && Math.abs(Number(p.from || 0) + Number(p.seconds) - Number(b.from || 0)) <= 0.05 && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
       const LATE_CUTS = { zoom: 0.2, blackout: 0.1, whip: 0.2, bounce: 0, leak: 0.35, switch: 0.35, ripple: 0.3, spin: 0.3, pixel: 0.2, pass: 0.25, frost: 0.3, shake: 0.05, twirl: 0.3, goo: 0.3, reeded: 0.35, bokeh: 0.2, drape: 0.25, glitch: 0.4, ink: 0.4, luma: 0.4, halftone: 0.4 };
       const lateCut = (i) => {
         const late = LATE_CUTS[String((B[i + 1] || {}).transition || "")];
@@ -3350,7 +3353,7 @@
         return late !== null ? n.start - late : m ? Number(m.getAttribute("data-start")) : n.start;
       };
       // shot.arch: seconds into its beat at which the arch opens to the full photo.
-      const sameAgain = (i) => AGAIN(B, i);
+      const sameAgain = (i) => AGAIN(B, i) || RUNS_ON(B, i);
       const archOpen = (b) => Math.min(2.2, Math.max(1.3, b.seconds * 0.45));
       // A text card straight into the end card: nothing but the brand's ground is behind either, so its words leave a little
       // later and the name starts sooner. Four empty frames there failed the "no gaps" check and the video rendered twice.

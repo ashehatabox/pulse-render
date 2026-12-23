@@ -176,7 +176,8 @@ speech level (at most 8 dB up or 10 dB down; a clip where nobody speaks only com
 down, to 6 dB under the voices), and the room's own sound, taken from the quietest
 steady half second between the words, runs on under a card and fades after the
 last clip. No tone is made when there is music behind the voice or no sound at
-all. Cuts, captions and lengths don't change. The spec reports it as
+all. The picture of a punch-in inside one take is a plain cut too: no brand wipe and
+no dissolve in the middle of a sentence. Cuts, captions and lengths don't change. The spec reports it as
 `audio.joins` {gains: {clip: dB}, tone: [{after, seconds}]}.
 
 ## Time to read a line (`src/read-time.js`)
