@@ -87,3 +87,16 @@ test("readBack: looks again later in the beat, adds up what it sees, and says no
   assert.equal(await readBack("v.mp4", beats, { runImpl, ready: async () => false }), null);
   assert.equal(await readBack("v.mp4", beats, { runImpl: async () => { throw new Error("no"); }, ready: async () => true }), null);
 });
+
+test("readBack: a line on a card that is gone by a quarter of a long beat is still found", async () => {
+  let at = 0;
+  const runImpl = async (cmd, args) => {
+    if (cmd === "ffmpeg") {
+      at = Number(args[args.indexOf("-ss") + 1]);
+      return "";
+    }
+    return tsv(at < 11.3 ? [[0.4, "Pick up Sunday"]] : [[0.5, "xx"]]);
+  };
+  const line = (seconds) => [{ start: 10, seconds, visual: "photo", onScreen: "Pick up Sunday" }];
+  assert.equal((await readBack("v.mp4", line(7), { runImpl, ready: async () => true }))[0].share, 1);
+});

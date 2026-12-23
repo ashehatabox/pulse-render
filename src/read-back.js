@@ -18,6 +18,8 @@ import { run } from "./render.js";
 export const READ_SHARE = 0.6;
 /** Where in a beat to look, best moment first: settled, then later (words that wait for the voice), then earlier. */
 const LOOKS_AT = [0.62, 0.82, 0.42, 0.25];
+/** Then once this many seconds into the beat: a silent film shows its line on a card first and the picture after, so in a long beat the card is gone by a quarter of it. */
+const EARLY = 0.9;
 /** Frames read per video at most (about half a second each). */
 const MAX_READS = 40;
 /** Looks (by their `world`) that show a line a word or two at a time: a few moments of a beat never hold all of it. */
@@ -145,10 +147,10 @@ export async function readBack(videoFile, beats, { groups = [], runImpl = run, r
       const words = wordsOf(x.line);
       const got = words.map(() => false);
       const share = () => got.filter(Boolean).length / got.length;
-      for (const k of LOOKS_AT) {
+      for (const into of [...LOOKS_AT.map((k) => x.seconds * k), ...(x.seconds * 0.25 > EARLY + 0.2 ? [EARLY] : [])]) {
         if (reads >= MAX_READS) return out; // out of time: nothing is said about this beat and the rest
         reads += 1;
-        const at = x.start + x.seconds * k;
+        const at = x.start + into;
         (await readPicture(videoFile, words, { at, caption: captionAt(groups, at), dir, runImpl })).forEach((f, i) => (got[i] ||= f));
         if (share() >= READ_SHARE) break;
       }

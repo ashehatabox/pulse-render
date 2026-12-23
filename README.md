@@ -246,7 +246,8 @@ never fail a render; Pulse's review reads them.
   film for broadcast needs a proper one.
 - **Lines shown** (gate `lines-shown`, a note, never a failure, `src/read-back.js`):
   each beat's line is looked for in the finished picture with `tesseract`, at up
-  to four moments of its beat. A line with under 60% of its words found is
+  to four moments of its beat, and in a long beat once more 0.9 s in (a silent
+  film shows its card first). A line with under 60% of its words found is
   named with its time: missing, covered (often by the captions) or hard to see.
   The voice caption on screen at that moment doesn't count as the line. Not
   read: the end card, one word on its own, scripts other than Latin, and the
