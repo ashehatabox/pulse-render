@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
+import { holdLines } from "./read-time.js";
 import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
@@ -87,6 +88,8 @@ export function beatVideos(spec, lead = 0.2) {
  * A split cut (src/split-cuts.js) was placed between two spoken words, so its
  * picture changes there and not `lead` earlier: the photo starts `splitLead`
  * before the cut, and the one before it stays `under` it while it dissolves in.
+ * A photo that waits for the line before it to be read (`picLead`, read-time.js)
+ * works the same way.
  */
 export function beatImages(spec, lead = 0.6, splitLead = 0.1, under = 0.5) {
   const beats = spec.data?.beats ?? [];
@@ -100,8 +103,8 @@ export function beatImages(spec, lead = 0.6, splitLead = 0.1, under = 0.5) {
     .map((b, i) => {
       if (!isImage(b)) return "";
       // shot.unwrap hard-cuts to its wrapping paper on the beat, so its photo must not start early (it would show before the paper).
-      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : b.split ? splitLead : lead));
-      const until = i === lastImage && holdToEnd ? D : Math.min(D || Infinity, Number(b.start) + Number(b.seconds) + (beats[i + 1]?.split ? under : 0));
+      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : b.split ? splitLead : (b.picLead ?? lead)));
+      const until = i === lastImage && holdToEnd ? D : Math.min(D || Infinity, Number(b.start) + Number(b.seconds) + (beats[i + 1]?.split ? under : lead - (beats[i + 1]?.picLead ?? lead)));
       const len = Math.max(0.1, until - start);
       // A photo of a person is cropped around them (photo-faces.js); the template reads the picture's own object-position.
       const at = b.crop && [b.crop.x, b.crop.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1) ? ` style="object-position: ${Number((b.crop.x * 100).toFixed(1))}% ${Number((b.crop.y * 100).toFixed(1))}%"` : "";
@@ -267,6 +270,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   full = captionCards(full);
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
+  // A photo waits while the line before it still needs to be read (after the 3D moves: those beats play a clip, not a photo).
+  full = holdLines(full);
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");

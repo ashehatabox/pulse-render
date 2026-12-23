@@ -109,7 +109,7 @@
         text-shadow: none;
       }
       .card.onground:not(.solo) .head em {
-        color: var(--accent);
+        color: var(--accent-ground, var(--accent));
       }
       /* A product cut-out floats over the ground, with a soft shadow under it. */
       .cut {
@@ -241,6 +241,13 @@
         vertical-align: top;
         padding-bottom: 0.1em;
         margin-right: 0.24em;
+      }
+      /* An italic letter leans out of its box (the f of "leaf", the d of "hand"): room for it inside the mask, taken back outside. */
+      body:not(.style-playful) .mask:has(em) {
+        padding-left: 0.08em;
+        margin-left: -0.08em;
+        padding-right: 0.12em;
+        margin-right: 0.12em;
       }
       .wd {
         display: inline-block;
@@ -3197,6 +3204,8 @@
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
         return m ? Number(m.getAttribute("data-start")) : n.start;
       };
+      // shot.arch: seconds into its beat at which the arch opens to the full photo.
+      const archOpen = (b) => Math.min(2.2, Math.max(1.3, b.seconds * 0.45));
       const leaveAt = (i) => {
         const b = B[i];
         return Math.max(b.start + 0.8, Math.min(b.start + b.seconds, nextMediaAt(i)) - 0.35);
@@ -14286,7 +14295,7 @@
           tl.to(pic, { y: -H * 0.1, opacity: 0, duration: 0.4, ease: OUT }, out);
         } else if (r === "povcut" && pic) {
           // template.pov-montage: a hard cut in, a small camera move; long beats get a punch-in cut to the focus halfway.
-          shadeOn.push([t0, t1]);
+          // The words stand on the brand ground in its own ink (card.onground), so no shade greys the page.
           tl.set(pic, { opacity: 1, filter: "blur(0px)" }, first ? 0 : t0);
           tl.set(pic, { transformOrigin: origin }, 0);
           const MOVES = [
@@ -15401,8 +15410,10 @@
           pic.parentNode.insertBefore(wrap, pic);
           wrap.appendChild(pic);
           const aw = wideFrame ? 0.3 * W : 0.6 * W;
-          const top = wideFrame ? 0.2 * H : 0.31 * H;
-          const bot = wideFrame ? 0.82 * H : 0.69 * H;
+          // A line of about four rows reaches past 31% on a tall frame: the arch stands lower under it.
+          const low = !wideFrame && H > W * 1.3 && String(b.onScreen || "").length + (b.kicker ? 14 : 0) > 40 ? 0.06 : 0;
+          const top = (wideFrame ? 0.2 : 0.31 + low) * H;
+          const bot = (wideFrame ? 0.82 : 0.69 + low) * H;
           const cx = wideFrame ? 0.66 * W : 0.5 * W;
           const L = cx - aw / 2;
           const R = W - (cx + aw / 2);
@@ -15427,7 +15438,7 @@
           pa.setAttribute("stroke-dasharray", "1");
           sv.appendChild(pa);
           el("fx").appendChild(sv);
-          const open = t0 + Math.min(2.2, Math.max(1.3, b.seconds * 0.45));
+          const open = t0 + archOpen(b);
           tl.set(pic, { transformOrigin: origin, filter: "blur(0px)" }, 0);
           if (first) {
             tl.set(pic, { opacity: 1 }, 0);
@@ -15594,7 +15605,7 @@
       // Bright photos (measured before the render) get the deeper band while their line is up.
       // A picture treatment re-draws photos on the brand's light paper or ramp after they were measured: every line gets it.
       const TREATED = !!(TREAT && TREAT.treatment);
-      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -15635,7 +15646,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && baseRecipe(b, i) === "tree") ? " onground" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i))) ? " onground" : "");
         if (RTL) c.dir = "rtl";
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
@@ -16718,6 +16729,22 @@
         const fillAt = i === 0 ? 0.35 : t0 + 0.15 + (r === "reveal" ? 0.85 : 0) + (kick ? 0.15 : 0) + 0.75 + nWords * 0.075;
         c.querySelectorAll(".fillin").forEach((u) => tl.fromTo(u, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: 0.7, ease: "power2.inOut" }, fillAt));
         const gone = pinned ? endAt : PROC && i === 0 ? t1 : Math.min(t1, leaveAt(i) + 0.3);
+        // shot.arch: until the arch opens the line stands on the brand ground, so it is set in the brand's ink (light words on
+        // a cream ground could not be read for the first 1.5 s) and turns light as the photo fills the frame.
+        if (r === "arch" && lum(S.brand.ground) > 0.3) {
+          const turn = t0 + archOpen(b) + 0.3;
+          c.querySelectorAll(".head, .kicker, .head em").forEach((n) => {
+            const cs = getComputedStyle(n);
+            // A style that puts its words on their own strips (dark words already) keeps them.
+            const m = (cs.color.match(/[\d.]+/g) || []).map(Number);
+            if (m.length < 3 || (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 < 0.6) return;
+            const light = cs.color;
+            const shadow = cs.textShadow;
+            gsap.set(n, { color: S.brand.ink, textShadow: "none" });
+            tl.to(n, { color: light, duration: 0.25, ease: "none" }, turn);
+            tl.set(n, { textShadow: shadow }, turn + 0.1);
+          });
+        }
         // text.jelly: once the line has landed the emphasis word makes one squash-and-stretch hop on its baseline: it
         // squashes (0.13 s), stretches up and leaps ~0.3 em (0.24 s power2.out), falls (0.2 s power2.in), squashes on
         // landing (0.09 s), rebounds a little (0.1 em) and settles (back.out(1.15)). About 1.1 s, once; then it is still.
