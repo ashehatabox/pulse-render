@@ -91,7 +91,39 @@
     "}",
   ].join("\n");
 
-  var SHADERS = { glowfield: FRAG_GLOWFIELD };
+  // "silk" (run 89, Look 6 Shader worlds): slow folds of brand-tinted light, like a sheet of satin moving in a breeze.
+  // A twice domain-warped value noise bends a set of soft diagonal bands; the crests take the accent, the brightest
+  // fold edges catch a thin ink sheen, the troughs stay the brand ground. Same vignette and dither as glowfield.
+  var FRAG_SILK = [
+    "precision highp float;",
+    "uniform vec2 uRes; uniform float uTime; uniform float uSpeed; uniform float uAmount;",
+    "uniform vec3 uGround; uniform vec3 uAccent; uniform vec3 uInk;",
+    "float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }",
+    "float noise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);",
+    "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }",
+    "void main() {",
+    "  float a = uRes.x / uRes.y;",
+    "  vec2 st = gl_FragCoord.xy / uRes;",
+    "  vec2 p = vec2(st.x * a, st.y) * 1.4;",
+    "  float t = uTime * uSpeed * 6.2832;",
+    "  vec2 q = vec2(noise(p + vec2(0.0, t * 0.16)), noise(p + vec2(5.2, 1.3) - vec2(t * 0.12, 0.0)));",
+    "  vec2 r = vec2(noise(p + 1.8 * q + vec2(1.7, 9.2) + t * 0.08), noise(p + 1.8 * q + vec2(8.3, 2.8) - t * 0.1));",
+    "  float f = noise(p + 2.0 * r);",
+    "  float w = (p.x * 0.8 + p.y * 1.6) + f * 2.4 + r.x * 1.6;",
+    "  float band = 0.5 + 0.5 * sin(w * 3.1416 + t * 0.35);",
+    "  float crest = smoothstep(0.45, 1.0, band);",
+    "  float edge = pow(smoothstep(0.82, 1.0, band), 3.0);",
+    "  vec3 col = mix(uGround, uAccent, (crest * 0.62 + f * 0.12) * uAmount);",
+    "  col = mix(col, uInk, edge * 0.22 * uAmount);",
+    "  col = mix(col, uGround * 0.82, (1.0 - band) * 0.35);",
+    "  vec2 c = st - 0.5;",
+    "  col *= 1.0 - 0.5 * dot(c, c);",
+    "  col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;",
+    "  gl_FragColor = vec4(col, 1.0);",
+    "}",
+  ].join("\n");
+
+  var SHADERS = { glowfield: FRAG_GLOWFIELD, silk: FRAG_SILK };
 
   /**
    * Mounts a ground into `host` (an absolutely positioned, full-frame element).

@@ -25,7 +25,9 @@
 //                "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
 //                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
 //                loop and scribble wipes (lib/hand-drawn.js); data.lookWorld
-//   scene        "doodle" | "silhouette": the whole video in the E16 drawn world (lib/drawn-scene.js; data.sceneStyle):
+//                "float": lib/float-world.js — the Look's WebGL ground is the only backdrop and each photo floats over it as
+//                one rounded card that rises out of depth and recedes into the ground when the next arrives (Look 6)
+//   scene        "doodle" | "silhouette" | "pixel" (pixel: a side-scroller drawn through one fixed pixel grid, Look 20): the whole video in the E16 drawn world (lib/drawn-scene.js; data.sceneStyle):
 //                every beat without its own beat.scene gets one, with the owner's photo INSIDE the set (a taped print
 //                on the wall, or the glass of a lit window). doodle = POV doodle (flat paper set in a comic panel, caption
 //                box, boil, poses on twos, the camera snapping between held framings, a counter tag from beat.count);
@@ -172,10 +174,41 @@ export const LOOKS = {
     captionSkin: "glow",
     pacing: { min: 2.8, max: 5.5, hook: "frame 0 is the lit window with the photo in it and the figure already standing" },
   },
+  // Look 6 — Shader worlds: no full-frame photo at all. A slow brand-tinted WebGL ground (silk folds) is the world, and each
+  // photo floats over it as one rounded card that rises out of depth, bobs, and recedes into the ground as the next
+  // arrives. Calm, clean 30 fps, dissolve-free (the cards carry the change).
+  "shader-worlds": {
+    style: "editorial",
+    world: "float",
+    ground: { shader: "silk", amount: 0.85, speed: 0.09 },
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "glow",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first card floating over the moving ground with its line up" },
+  },
+  // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
+  // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
+  // character step at 8 frames a second; the camera trucks with the walker.
+  "pixel-world": {
+    style: "bold",
+    scene: "pixel",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first screen of the world: billboard, walker, dialogue box with the line" },
+  },
 };
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
-const SHADERS = ["glowfield"];
+const SHADERS = ["glowfield", "silk"];
 const TREATMENTS = ["gradient-map", "dither-1bit", "riso-2ink"];
 const clamp01 = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 const ALWAYS = new Set(["drift", "statement", "footage", "end", "hero"]);
@@ -208,9 +241,9 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
-    scene: ["doodle", "silhouette"].includes(raw.scene) ? raw.scene : undefined,
+    scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
