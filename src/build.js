@@ -3,8 +3,16 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
+import { holdLines } from "./read-time.js";
 import { directorDepth } from "./depth.js";
+import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
+import { guardLook } from "./look-guard.js";
+import { captionCards } from "./card-captions.js";
+import { clearCharts } from "./chart-captions.js";
+import { tidyLines } from "./emphasis.js";
+import { lendPhotos } from "./text-cards.js";
+import { placeGraphics } from "./heard.js";
 import { checkCustomBeats } from "./custom-motion.js";
 import { probe } from "./render.js";
 import { fileURLToPath } from "node:url";
@@ -81,6 +89,8 @@ export function beatVideos(spec, lead = 0.2) {
  * A split cut (src/split-cuts.js) was placed between two spoken words, so its
  * picture changes there and not `lead` earlier: the photo starts `splitLead`
  * before the cut, and the one before it stays `under` it while it dissolves in.
+ * A photo that waits for the line before it to be read (`picLead`, read-time.js)
+ * works the same way.
  */
 export function beatImages(spec, lead = 0.6, splitLead = 0.1, under = 0.5) {
   const beats = spec.data?.beats ?? [];
@@ -94,10 +104,12 @@ export function beatImages(spec, lead = 0.6, splitLead = 0.1, under = 0.5) {
     .map((b, i) => {
       if (!isImage(b)) return "";
       // shot.unwrap hard-cuts to its wrapping paper on the beat, so its photo must not start early (it would show before the paper).
-      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : b.split ? splitLead : lead));
-      const until = i === lastImage && holdToEnd ? D : Math.min(D || Infinity, Number(b.start) + Number(b.seconds) + (beats[i + 1]?.split ? under : 0));
+      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : b.split ? splitLead : (b.picLead ?? lead)));
+      const until = i === lastImage && holdToEnd ? D : Math.min(D || Infinity, Number(b.start) + Number(b.seconds) + (beats[i + 1]?.split ? under : lead - (beats[i + 1]?.picLead ?? lead)));
       const len = Math.max(0.1, until - start);
-      const one = `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
+      // A photo of a person is cropped around them (photo-faces.js); the template reads the picture's own object-position.
+      const at = b.crop && [b.crop.x, b.crop.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1) ? ` style="object-position: ${Number((b.crop.x * 100).toFixed(1))}% ${Number((b.crop.y * 100).toFixed(1))}%"` : "";
+      const one = `<img id="bi${i}" class="pic clip"${at} src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
       // A split screen's second photo (the Director's "split" recipe).
       const two = b.media2 && files[b.media2] && kinds[b.media2] === "image" ? `\n      <img id="bi${i}b" class="pic pic2 clip" src="${files[b.media2]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${61 + i}" />` : "";
       // shot.triptych's third photo.
@@ -226,8 +238,9 @@ export function vendorLayers(spec, names = vendorNames()) {
  * written, e.g. stretch beats to fit the voiceover; it returns { spec, mix }.
  */
 export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fetch, opts = {}) {
-  // E5: a Look (data.look) becomes plain spec fields (style, ground, layers, shot bible, transitions) first.
-  spec = applyLook(spec);
+  // E5: a Look (data.look) becomes plain spec fields (style, ground, layers, shot bible, transitions) first,
+  // unless it would hide part of what the video is made of (look-guard.js).
+  spec = lendPhotos(applyLook(guardLook(tidyLines(spec))));
   const src = join(TEMPLATES_DIR, spec.template);
   if (!existsSync(join(src, "index.html"))) throw new Error(`There's no template called "${spec.template}".`);
   await cp(src, workDir, { recursive: true });
@@ -255,9 +268,19 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
   if (spec.template === "screen-demo") full.sizes = await videoSizes(spec, workDir, files, opts.probe ?? probe);
   if (spec.template === "director") full = checkCustomBeats(await (opts.cutouts ?? directorCutouts)(full, workDir));
+  // A photo of a person is framed on them (before the 3D moves are made from it).
+  if (spec.template === "director") full = await (opts.faces ?? directorFaces)(full, workDir);
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
+  // Graphics from the owner's spoken words get their video times now that the cuts are final (heard.js).
+  if (full.data?.beats?.some((b) => b?.graphic)) full = { ...full, data: { ...full.data, beats: placeGraphics(full.data.beats) } };
+  // A drawn chart keeps its labels and source clear of the voice captions.
+  full = clearCharts(full);
+  // A text card whose voice line says more than it shows keeps its captions.
+  full = captionCards(full);
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
+  // A photo waits while the line before it still needs to be read (after the 3D moves: those beats play a clip, not a photo).
+  full = holdLines(full);
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");

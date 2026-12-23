@@ -59,6 +59,7 @@ copied into every project as `assets/fonts/`.
 | `prepare-footage` | 7 and other V3 types, step 1 (no video made): each of the owner's clips (media `f0…`, kind video) is cleaned (H.264, 30 fps, short GOP, ≤1920 px, ≤180 s, or `data.maxSeconds` up to 900 s for a long video cut into shorts) and uploaded to `uploads.<id>`, a contact sheet to `uploads.<id>-sheet` (6 frames across, one row when they fit; frames 560 px wide for type 10 so the words on a recorded screen can be read, 240 px otherwise); the callback carries `prepared: true` and `footage[]` {id, seconds, width, height, hasAudio, words[], scenes[]} | V3 |
 | `faceless-narrated` + footage beats | 7 Owner footage edit: beats with visual `footage`, media `f<n>`, `from` (seconds into the clip; written as `data-media-start`); with `data.footageAudio` each beat plays its own part of the clip's sound, captioned | V3 |
 | `faceless-narrated` + `data.punchIn` | 3 Talking to camera: footage beats of the owner talking, hard jump cuts that switch between a wide and a close frame on the face (scale 1.0 / 1.22, centred at 32% height), their own sound and captions | V3 |
+| any footage beat with its own sound (not `screen-demo`) | Clean cuts (`src/clean-cuts.js`): just before the sound is cut, an edge that clips a word, or puts a blink on the last or first frame, moves up to 0.5 s to a clean place (words from the padded whisper window, with the end of a line taken from the sound itself, since whisper often ends its last word 0.2-0.4 s early; eyes and movement around each edge from MediaPipe's Face Landmarker, Apache 2.0, CPU, model downloaded at run time). A clean edge and a join inside one take never move. A moved beat carries `nudged` {head, tail} in seconds; `data.cleanCuts: false` turns it off; without the model the cuts follow the words alone | V3 |
 | `screen-demo` | 10 Screen demo: footage beats from the owner's screen recording, shown whole inside a panel; a step with `focus` {x, y} (a point in the recording, 0–1) zooms in until the button can be read (about 2.4× for a desktop recording in 9:16) and moves it toward the middle without passing the picture's edge (the worker passes each clip's size as `sizes`); a step without one gets a small zoom toward a different part; their own sound (`footageAudio`), captions, a headline per step above the screen, end card | V3 |
 | any footage template + `data.greenScreen` | 12 Green-screen: {person: clip media id, background: picture media id, side}. Before the build, MediaPipe's selfie segmenter (Apache 2.0, CPU, no key; model downloaded at run time; needs libegl1/libgles2) makes a person mask (biggest shape only, bottom edge faded) and ffmpeg stands the person in front of the picture at the video's size; the result replaces the clip. Tall videos stack headline, picture (fit to width, a tall one scrolls), captions and the person; wide and square put the picture on the left and the person on the right (a landscape clip is cut to 3:4 around its middle) | V3 |
 | (any template) + `data.language` | 14 Translated video and any non-English video: captions are read with the multilingual whisper model in that language; Arabic, Hebrew, Persian and Urdu captions and headlines read right to left. Chinese, Japanese and Thai script lines are cut into words with `Intl.Segmenter`, shown without spaces and grouped by characters (14 per line, breaking after a comma or full stop). The worker installs `fonts-noto-cjk` or `fonts-noto-core` on the runner only when the video's language needs them and fontconfig has none (`src/lang.js`). Type 14 uses `faceless-narrated` with footage beats under Gemini voice lines (`vo<beat>`) made by Pulse | V3 |
@@ -78,6 +79,13 @@ any script runs.
   `bf_emma`, `am_michael`, `bm_george`, speed 0.85–1.1) through `hyperframes tts`.
   When `data.voice.engine` is `gemini`, Pulse sends the lines as audio media
   `vo<beat>` made on the workspace's own key; the worker holds no AI key.
+  Kokoro reads "$12" as "dollar twelve", "5:00" as "five zero zero" and short
+  forms by their letters ("Dec." as "deck", "48 hrs"), so an English line is
+  spelled out for it first (`src/sayable.js`: money, clock times, years, phone
+  numbers, days, months, measures, ranges, fractions, addresses). Check a new
+  rule on the voice's own phonemes (`kokoro_onnx.tokenizer.Tokenizer().phonemize`):
+  a word reader writes figures back and hides the fault. The caption keeps
+  what was written.
 - **Timing:** a beat stretches when its line is longer (plus 0.35 s), and the
   video gets longer; nothing is cut off. Lines start 0.15 s into their beat.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
@@ -103,9 +111,15 @@ any script runs.
   Locally: `pip install "earshot @ git+https://github.com/Leonxlnx/earshot@v1.0.0"`
   and `EARSHOT_BIN=earshot`.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
-  words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
+  words (`src/heard-line.js`: the two are lined up word by word, so "24-hour"
+  heard as "24" and "hour" keeps its time and the rest of the line too; only a
+  word that wasn't recognised is guessed, between its neighbours, and carries
+  `guess`); `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
   words) for the templates; a video in another spaced language gets one-line
   captions (`LINE_LETTERS`, 27 letters in 9:16, long groups split evenly). Type 13 uses the owner's own audio as the voice.
+- **Word model:** `words.py` uses a model already on disk without asking its host
+  again (it runs once per spoken line), and the first download waits and retries
+  when the host answers that it is busy.
 - **Word locks (Video styles E13, `src/word-locks.js`):** every beat gets
   `locks` (its on-screen and kicker words matched to when they are heard:
   `{ text, w, at, end, kind: number|accent|word, from }`, video seconds),
@@ -131,6 +145,112 @@ any script runs.
   a named transition, a cut on the music (`onBeat`), the end card, footage, the owner's own sound or a
   language without spaces, it stays straight. A moved beat carries `split`
   { kind, from, to }, and its photo dissolves in at the cut instead of 0.6 s before.
+
+## Photos of people (Director videos, `src/photo-faces.js`)
+
+Each photo is read once for faces (MediaPipe's Face Landmarker, CPU). When the plan
+chose no focus, a person is cropped into the frame and the camera aims at them:
+`crop` {x, y} (the picture's object-position, 0–1) and `focusX/Y`. A face under a
+fifth of the photo's height only moves the crop, because what the person does is
+usually below their face. The beat also carries `face` {x, y, w, h, yaw} (shares of
+the photo; yaw in degrees, negative toward the left). Inside a Look's own picture
+world and for 3D moves there is one focus and no crop. Before-and-after photos,
+slides and cut-outs are left alone. Only numbers are kept and nobody is recognised;
+without the model the framing stays as it was.
+
+## The emphasis word (`src/emphasis.js`)
+
+A plan marks the word that matters with asterisks. Every drawing goes through a line word by word and reads `*word*` with
+`. , ! ? ; :` after it, nothing else, so `*walk in*?` or `*loaf*'s` printed its asterisks in kinetic type, bold-minimal,
+designed-board and the video essay. Before anything is drawn each mark is put on one whole word: the one with a number, else the
+longest. Only the marks change, never the words. Where no word can be marked (Japanese, Chinese or Thai inside a line) the
+mark goes.
+
+## Time to read a line (`src/read-time.js`)
+
+A photo starts to dissolve in 0.6 s before its beat, and the line before it is
+gone by then. When that line still needs reading (one second whole, plus a
+quarter for each word after the third, counted from when its last word lands or
+is said), the photo waits: `beat.picLead`, 0.15 to 0.6 s. The photo before it
+stays underneath. Nothing gets longer. Named transitions, split cuts, clips,
+whole-video patterns and Looks with their own picture world keep their timing.
+Pulse gives wordy beats more seconds in the plan (`read-time.ts` there).
+
+`beat.again` (a running gag: the same photo again, right after itself) cuts hard
+on its beat: `picLead` 0, no dissolve, no colour wipe, no handheld drift, so only
+the label and the line change.
+
+A named transition starts later than a dissolve: a whip or a zoom leaves the old
+photo alone until 0.2 s before the cut. The line before it now stays until then
+(`LATE_CUTS` in the Director template: when each transition first changes the
+picture, measured on stills every 0.05 s). A new transition that isn't in the
+table counts as a dissolve.
+
+Headline words come in as they are said, but none waits long: the first at most
+0.7 s, each next at most 0.9 s after the one before
+(`templates/director/lib/word-locks.js`). A word said later than that comes in
+with the line and pulses when it is said.
+
+## Colours on a light brand
+
+Most saved brand kits have a cream page and dark ink. In the Director template,
+`DARK` and `LIGHT` are the brand's own dark and light colours: use them for
+anything that needs one or the other (a dark card, words straight on a photo, ink
+on paper), never `S.brand.ground` or `S.brand.ink`, which swap from brand to
+brand. Before a new item goes in, look at it with a cream kit
+(`ground: "#fbf6ec", ink: "#111111"`) as well as a dark one.
+
+A shot that shrinks its photo to an object (a coin, a record sleeve, a stamp)
+leaves the brand's own ground under the line, and every saved kit's ground is
+cream. Add it to `ON_GROUND` in the Director template (`PAGE_FX` for an opener
+drawn in `#fx`), so the line gets its shade whatever the photo looked like;
+`test/ground-shots.test.js` names one that was forgotten.
+
+## Captions on text cards (`src/card-captions.js`)
+
+A text card used to have no captions, because it carries the words. When its voice line says more than it shows (two or
+more words that matter), the captions now play under it, so the line isn't lost with the sound off. Only where the card
+ends above the caption row: no Look, caption skin or whole-video pattern; up to 48 letters in 9:16, 30 in 1:1 and 4:5;
+the bold style up to five words in 9:16. The worker marks the caption groups with `overCard`. To see it in stills:
+`node scripts/look-stills.js … --looks none --captions`.
+
+## Captions and drawn charts (`src/chart-captions.js`)
+
+The video essay draws `beat.chart` and `beat.map` where the voice captions go, and they covered the labels and the source.
+A chart beat carries its own words, so no captions play over it there. In the other Looks the chart isn't drawn and the
+captions stay.
+
+## Which videos a Look may join (`src/look-guard.js`)
+
+A Look with its own picture world draws copies of the photos over the normal picture,
+so a clip came out as an empty card; and every Look swaps the shots it doesn't know for
+a drift. Before a Look is applied, what the video is made of (`clips`, `footage` = the
+owner in their own clip, `depth` in type 1, `compare` = a before/after reveal, `slides`
+shown whole, `story`, `rtl` = words read right to left) is held against what the Look keeps. A Look that would lose any
+of it is left off and `data.lookLeftOff` says why. `cards` = a plain text card between
+photos, which only poster reel loses. Today only analog film keeps clips
+and footage, and kinetic type keeps stock clips; the Looks that
+set their own words (kinetic type, fast-cut, bold-minimal, designed-board) don't keep `rtl`. A Look that learns to show a clip says
+so with `keeps: ["clips", "footage"]` in `LOOKS`, and `use.keeps` in the catalog so Pulse
+picks it. Pulse makes the same check when it chooses.
+
+`words` = a video with no photo or clip on any beat. Liquid glass, 3D showcase and documentary came out blank, or with a blank
+first card, on one, so they stay off it; every other Look may have it. In a video that does have photos, liquid glass and 3D
+showcase skipped plain text cards (the line was spoken and never shown), so `src/text-cards.js` lends each card the photo
+beside it.
+
+To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>` (`--read` also names the beats whose line can't be read back; `--small` names text that is never larger than 28 px on a 1080-wide frame, too small for a phone)
+(a few seconds a Look; try one plan with a text card between photos and one with words only before a new Look goes in).
+
+## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
+
+`beat.graphic` {kind count | list | name | callout, text, label?, value?, n?, items?,
+clipAt, clipEnd} comes with times in seconds into the owner's clip. Once the cuts are
+final it gets `at` (video seconds it opens), `said` (its words have been heard) and
+`hold` (seconds until just before the cut). One whose words were cut away, or with under
+a second to read (0.6 s for a list item, since a list stays up), is taken off; a list goes as a whole. No template draws it yet. The
+catalog item that does says `use.graphics: ["count", "list", …]`, and Pulse sends none
+before that.
 
 ## The key beat as a GIF (Video styles E22, `src/loop.js`)
 
@@ -163,6 +283,39 @@ never fail a render; Pulse's review reads them.
   with their times; the template lint and info findings are left out. About
   35 s on a 12 s video. `PULSE_NO_LAYOUT_CHECK=1` skips it, `PULSE_NO_CHECKS=1`
   skips all checks.
+- **No strobe** (gate `no-strobe`, hard): the whole picture may not flash more
+  than three times in a second (WCAG 2.3.1), read from each frame's average, and
+  neither may a quarter of it or more, nor a saturated red (`src/flashes.js`,
+  S39; the picture in small cells at 30 fps). A screen, not a certified test: a
+  film for broadcast needs a proper one.
+- **Lines shown** (gate `lines-shown`, a note, never a failure, `src/read-back.js`):
+  each beat's line is looked for in the finished picture with `tesseract`, at up
+  to four moments of its beat, and in a long beat once more 0.9 s in (a silent
+  film shows its card first). A line with under 60% of its words found is
+  named with its time: missing, covered (often by the captions) or hard to see.
+  The voice caption on screen at that moment doesn't count as the line. Not
+  read: the end card, one word on its own, scripts other than Latin, and the
+  fast-cut Look (its lines come in pieces). A
+  runner installs `tesseract` when it's missing; without it there is no note.
+- **Voice said** (gate `voice-said`, a note, never a failure): a made voice that
+  says another line, stops early, adds words, or whose figure isn't heard as
+  written is named with its time (`audio.misreads`). Names and single words are
+  left alone, since the reader mishears them as often as a voice misreads them.
+- **Stimulation** (`checks.stimulation`, S26, `src/stimulation.js`): picture
+  changes a minute (hard cuts plus beats that dissolve or wipe in), flashes,
+  the share of the time the picture moves fast (optical flow over 10% of the
+  width a second), colour changes, lightness, saturation, loudness jumps, jumps
+  on a cut, and the share of quiet. A record only; Pulse holds videos planned
+  as calm (`data.calm: true`, for young children or winding down) to limits,
+  and here a calm video may hold still for 6 s before `no-freeze` fails. About
+  8 s on a 30 s video. The method comes from arXiv 2611.21637 (ideas only).
+
+## Heavy videos (`capBitrate` in `src/render.js`)
+
+Film grain redrawn on every frame made a 32 s video 61 MB, and Pulse stops at
+100 MB when it posts one. A render over 14 Mbps is encoded once more at up to
+12 Mbps before the sound goes on (about 80 s for that sample on two cores);
+other videos aren't touched.
 
 ## Cover frames (Video styles E22, `src/cover.js`)
 

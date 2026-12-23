@@ -41,6 +41,7 @@ export function wordGaps(words = []) {
   for (let i = 1; i < words.length; i++) {
     const gap = words[i].start - words[i - 1].end;
     if (gap < -0.001) continue; // the words overlap: any cut here is inside one
+    if (words[i].guess || words[i - 1].guess) continue; // where this word starts or ends was worked out, not heard
     out.push({ t: fix(words[i - 1].end + gap / 2), gap: fix(Math.max(0, gap)) });
   }
   return out;

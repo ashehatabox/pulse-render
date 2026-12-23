@@ -427,6 +427,7 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
   const cuts = [];
   const windows = {};
   const r = await prepareAudio({ ...spec, data: { ...spec.data, music: { mood: "none" } }, files: { f0: "assets/media/f0.mp4", f1: "assets/media/f0.mp4" } }, work, {
+    faces: async () => ({}),
     // Whisper on a cut file hears only the words wholly inside it, in the file's own time.
     words: async (file) => {
       const [from, seconds] = windows[file];
@@ -438,14 +439,43 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
       execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", out]);
     },
   });
-  // Each beat: the part it plays, then a wider window (1.5 s each side) for whisper.
-  assert.deepEqual(cuts, [[0, 2.6], [0, 4.1], [2.6, 4.4], [1.1, 7.4], [2, 3], [0.5, 6]]);
+  // Each beat first gets a wider window (1.5 s each side) for whisper, then the part it plays. These cuts are clean, so none moves.
+  assert.deepEqual(cuts, [[0, 4.1], [1.1, 7.4], [0.5, 6], [0, 2.6], [2.6, 4.4], [2, 3]]);
   assert.equal(r.spec.audio.voice, "footage");
   const byBeat = (b) => r.spec.audio.words.filter((w) => w.beat === b).map((w) => w.w);
   assert.deepEqual(byBeat(0), ["Hello"]);
   assert.deepEqual(byBeat(1), ["sourdough", "there."]);
   assert.deepEqual(byBeat(2), ["sourdough", "there."]);
   assert.ok(r.mix);
+});
+
+test("prepareAudio: a footage cut that clips a word moves with its sound, its captions and its beat (S22); a screen recording's doesn't", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+  const work = await mkdtemp(join(tmpdir(), "fc-"));
+  await mkdir(join(work, "assets", "media"), { recursive: true });
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=10", "-c:a", "aac", join(work, "assets", "media", "f0.mp4")]);
+  const beats = [{ start: 0, seconds: 3, visual: "footage", media: "f0", from: 1 }, { start: 3, seconds: 3, visual: "footage", media: "f0", from: 6 }, { start: 6, seconds: 3, visual: "end" }];
+  const full = { template: "director", type: 7, size: "9:16", durationSeconds: 9, media: [{ id: "f0", kind: "video" }], files: { f0: "assets/media/f0.mp4" }, data: { footageAudio: true, music: { mood: "none" }, beats } };
+  const said = [{ w: "Hello", start: 1.2, end: 1.6 }, { w: "sourdough", start: 3.6, end: 4.2 }, { w: "Next", start: 6.2, end: 6.6 }];
+  const from = {};
+  const deps = {
+    faces: async () => ({}),
+    words: async (file) => said.filter((w) => w.start >= from[file][0] && w.end <= from[file][0] + from[file][1]).map((w) => ({ ...w, start: w.start - from[file][0], end: w.end - from[file][0] })),
+    cut: async (file, at, seconds, out) => {
+      from[out] = [at, seconds];
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(at), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", out]);
+    },
+  };
+  const { spec } = await prepareAudio(full, work, deps);
+  const [a, b, end] = spec.data.beats;
+  assert.equal(a.from, 1);
+  assert.ok(a.seconds >= 3.26 && a.seconds < 3.4, String(a.seconds));
+  assert.ok(Math.abs(b.start - a.seconds) < 0.002 && b.seconds === 3 && b.from === 6);
+  assert.ok(Math.abs(spec.durationSeconds - (end.start + end.seconds)) < 0.002);
+  assert.deepEqual(a.nudged, { head: 0, tail: Number((a.seconds - 3).toFixed(3)) });
+  assert.ok(spec.audio.words.find((w) => w.w === "sourdough").end <= a.seconds);
+  assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, a.seconds]);
+  const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, deps);
+  assert.equal(screen.spec.data.beats[0].seconds, 3);
 });
 
 test("footage words: a word on a cut goes whole to the beat that has most of it", () => {

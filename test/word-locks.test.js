@@ -73,3 +73,17 @@ test("word locks: the Director and the type card are wired (and can be switched 
   assert.match(html, /window\.PulseWordLocks\.punch\(/);
   assert.match(typeCard, /WL\.plan\(/);
 });
+
+test("no word waits long for the voice: a late one comes in with the line and only pulses when it is said", () => {
+  // "Then a *tin* turned up" while the voice says "In 1968, a baker pulled a tin…": "Then a" stood alone for three seconds.
+  const line = ["Then", "a", "tin", "turned", "up"];
+  const p = WL.plan({ texts: line, beat: { start: 10, seconds: 5, locks: [{ text: "tin", at: 13, end: 13.3, kind: "accent" }] }, w0: 10.3, step: 0.075, last: 14 });
+  assert.ok(p.delays.at(-1) < 0.5, JSON.stringify(p.delays));
+  assert.deepEqual(p.marks, [{ k: 2, at: 13, kind: "accent" }]);
+  // An empty card: the quote is said two seconds in.
+  const q = WL.plan({ texts: ["Keep", "going"], beat: { start: 10, seconds: 5, locks: [{ text: "Keep", at: 12.3, end: 12.5 }, { text: "going", at: 12.6, end: 13 }] }, w0: 10.3, step: 0.075, last: 14 });
+  assert.ok(q.delays.at(-1) < 0.5, JSON.stringify(q.delays));
+  // Words said one after another still land on the voice.
+  const v = WL.plan({ texts: ["Keep", "going"], beat: { start: 10, seconds: 5, locks: [{ text: "Keep", at: 10.8, end: 11 }, { text: "going", at: 11.5, end: 12 }] }, w0: 10.3, step: 0.075, last: 14 });
+  assert.deepEqual(v.delays, [0.32, 1.02]);
+});

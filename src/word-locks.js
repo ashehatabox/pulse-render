@@ -45,11 +45,11 @@ export function screenWords(text = "", language = "") {
   let accent = false;
   for (const raw of splitWords(String(text), language)) {
     const opens = raw.startsWith("*");
-    const closes = raw.replace(/[.,!?;:…]+$/u, "").endsWith("*");
+    const closes = raw.replace(/[.,!?;:…؟،؛。！？、]+$/u, "").endsWith("*");
     if (opens) accent = true;
     const n = normWord(raw);
     const keep = n && (isNumber(n) || (n.length >= 3 && !joinWord(n, language)));
-    if (keep) out.push({ text: raw.replace(/\*/g, "").replace(/[.,!?;:…]+$/u, ""), n, accent });
+    if (keep) out.push({ text: raw.replace(/\*/g, "").replace(/[.,!?;:…؟،؛。！？、]+$/u, ""), n, accent });
     if (closes) accent = false;
   }
   return out;

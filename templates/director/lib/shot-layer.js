@@ -354,12 +354,12 @@
     if (haze) extras.push(haze);
 
     // The extra layers appear and leave with the picture.
-    var lead = ctx.first ? 0 : ctx.plainIn ? ctx.mStart : ctx.t0;
+    var lead = ctx.first ? 0 : ctx.cut ? ctx.t0 : ctx.plainIn ? ctx.mStart : ctx.t0;
     var fadeLen = ctx.first ? 0 : ctx.plainIn ? Math.max(0.35, Math.min(0.7, ctx.t0 - ctx.mStart + 0.15)) : 0.3;
     gsap.set(extras, { opacity: 0 });
     if (rack) gsap.set(rack, { opacity: 0 });
     if (spot) gsap.set(spot, { opacity: 0 });
-    if (ctx.first) tl.set(extras, { opacity: 1 }, 0);
+    if (ctx.first || ctx.cut) tl.set(extras, { opacity: 1 }, lead);
     else tl.fromTo(extras, { opacity: 0 }, { opacity: 1, duration: fadeLen, ease: "power2.out", immediateRender: false }, lead);
     if (rack) {
       // Rack focus: the whole frame starts soft and the focus pulls onto the subject.

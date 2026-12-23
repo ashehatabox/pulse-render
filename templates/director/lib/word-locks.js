@@ -11,6 +11,9 @@
  * This file turns them into times the Director's headline card and the kinetic type card use:
  *   - each on-screen word that is heard comes in just before it is said (lead 0.18 s), the words between locks keep
  *     their style's stagger but never land after the next locked word, and nothing moves backwards in time;
+ *   - no word waits long: the first is in within FIRST_WAIT of the card, and each next one within MAX_WAIT of the word
+ *     before it. A word said later than that comes in at the style's own pace and only pulses when it is said, so half a
+ *     line ("Then a …") or an empty card never stands there waiting for the voice;
  *   - a heard number or *accent* word gets a small pulse (scale 1 → 1.1 → 1) on the word itself when it is said;
  *   - beat.stress gets a gentle camera punch-in on a still photo shot (1 → 1.07, 0.3 s), about the focus point;
  *   - with beat.job the whole line is in by 3 s after the beat starts (the job's window), however late the voice is.
@@ -22,6 +25,8 @@
 
   var LEAD = 0.18; // a word starts its entrance this long before it is said, so it is readable as it is heard
   var JOB_WINDOW = 3.0; // beat.job: the line is in within this many seconds of the beat's start
+  var FIRST_WAIT = 0.7; // the card's first word waits at most this long for the voice
+  var MAX_WAIT = 0.9; // and each next word at most this long after the one before it
   var ENTRY = 0.5; // about how long a word's entrance takes to read as landed (used for the job window)
 
   /** Lower-case letters and digits only (same rule as the worker's normWord). */
@@ -99,16 +104,19 @@
     last = Math.max(w0, last);
     // Target start for each word: locked words just before they are said; the others follow the previous word.
     var start = [];
+    var waits = {};
     var prev = w0 - step;
     for (var k = 0; k < texts.length; k++) {
       var t = hit[k] ? hit[k].at - LEAD : prev + step;
+      if (hit[k] && t > (k ? Math.max(prev, w0) + MAX_WAIT : w0 + FIRST_WAIT)) t = prev + step; // said too late to wait for
+      else if (hit[k]) waits[k] = true;
       t = Math.max(t, w0, prev + 0.04); // never before the card, never backwards, a little apart
       start.push(t);
       prev = t;
     }
     // An unlocked word may not wait past the next locked word: pull runs of free words back before it.
     for (var j = texts.length - 1; j >= 0; j--) {
-      if (hit[j]) continue;
+      if (waits[j]) continue;
       var nx = j + 1 < texts.length ? start[j + 1] : Infinity;
       if (start[j] > nx - 0.04) start[j] = Math.max(w0, nx - 0.04);
     }
@@ -148,7 +156,7 @@
     return +at.toFixed(3);
   }
 
-  var api = { LEAD: LEAD, JOB_WINDOW: JOB_WINDOW, norm: norm, same: same, locksOf: locksOf, match: match, plan: plan, stagger: stagger, punch: punch };
+  var api = { LEAD: LEAD, FIRST_WAIT: FIRST_WAIT, MAX_WAIT: MAX_WAIT, JOB_WINDOW: JOB_WINDOW, norm: norm, same: same, locksOf: locksOf, match: match, plan: plan, stagger: stagger, punch: punch };
   G.PulseWordLocks = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -51,6 +51,21 @@ export function endsSentence(word) {
   return /[.!?…。！？।॥]["')\]」』）]?$/.test(word ?? "");
 }
 
+const SHORT_FORMS = /^["'(\[]?(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|hrs?|mins?|secs?|wks?|yrs?|mos?|lbs?|oz|kg|g|mm|cm|km|ft|sq|ml|tbsp|tsp|approx|vs|etc|no|ave|rd|blvd|[ap]\.m|e\.g|i\.e|u\.s)\.$/i;
+const TITLES = /^["'(\[]?(?:dr|mr|mrs|ms|st|prof)\.$/i;
+
+/**
+ * A word whose full stop belongs to its short form, not to a sentence ("Dec."
+ * before "24", "9 a.m." before "with"): the line goes on. English only, and
+ * only when the next word goes on in lower case or with a figure; a title or a
+ * saint ("Dr. Nguyen", "St. John's") always goes on.
+ */
+export function goesOn(word, next, language) {
+  const l = lang(language);
+  if ((l && l !== "en") || !next) return false;
+  return TITLES.test(word ?? "") ? /^\p{L}/u.test(next) : SHORT_FORMS.test(word ?? "") && /^[\p{Ll}\d$&]/u.test(next);
+}
+
 /**
  * Words that finish the phrase before them and shouldn't open a caption on
  * their own: Hindi (and Marathi/Nepali) put the helping verb last ("बनाते हैं").
@@ -70,7 +85,7 @@ export function tailWord(word, language) {
  * a full caption line shouldn't end on one, so it opens the next line instead.
  * Only bare words count; "and," or "the." end a phrase and stay.
  */
-const JOIN_WORDS = /^["'(\[]?(and|or|but|nor|so|because|the|a|an|to|of|for|with|from|at|into|onto|as|than|if|when|while|our|your|my|their|its)$/i;
+const JOIN_WORDS = /^["'(\[]?(and|or|but|nor|so|because|the|a|an|to|of|for|with|from|at|into|onto|as|than|if|when|while|until|our|your|my|their|its)$/i;
 export function joinWord(word, language) {
   const l = lang(language);
   return (l === "" || l === "en") && JOIN_WORDS.test(word ?? "");
@@ -87,6 +102,42 @@ const FONT_PACKAGES = [
   { langs: ["zh", "ja", "ko"], pkg: "fonts-noto-cjk" },
   { langs: ["hi", "mr", "ne", "bn", "pa", "gu", "ta", "te", "kn", "ml", "si", "th", "lo", "my", "km", "am", "hy", "ka", "he", "ar", "fa", "ur"], pkg: "fonts-noto-core" },
 ];
+
+/** Scripts a line can hold beside its main language, and the language that stands for each when fonts are looked up. */
+const SCRIPTS = [
+  ["ar", /\p{Script=Arabic}/u],
+  ["he", /\p{Script=Hebrew}/u],
+  ["hi", /\p{Script=Devanagari}/u],
+  ["bn", /\p{Script=Bengali}/u],
+  ["pa", /\p{Script=Gurmukhi}/u],
+  ["gu", /\p{Script=Gujarati}/u],
+  ["ta", /\p{Script=Tamil}/u],
+  ["te", /\p{Script=Telugu}/u],
+  ["th", /\p{Script=Thai}/u],
+  ["ko", /\p{Script=Hangul}/u],
+  ["ja", /[\p{Script=Hiragana}\p{Script=Katakana}]/u],
+  ["zh", /\p{Script=Han}/u],
+];
+
+/**
+ * The languages whose fonts a video needs: its own, plus any other script its words use (an English line with an
+ * Arabic dish name, a Hindi caption in a Latin plan). Each font package is asked for once.
+ */
+export function fontLanguages(spec) {
+  const beats = Array.isArray(spec?.data?.beats) ? spec.data.beats : [];
+  const labels = (b) => [...(Array.isArray(b?.chart?.items) ? b.chart.items.map((x) => x?.label) : []), b?.chart?.source, b?.countLabel, ...(Array.isArray(b?.scene?.props) ? b.scene.props.map((x) => x?.text) : [])];
+  const text = [spec?.brand?.name, spec?.brand?.cta, spec?.data?.cta, ...beats.flatMap((b) => [b?.onScreen, b?.kicker, b?.voiceover, ...labels(b)])].filter((x) => typeof x === "string").join(" ");
+  const own = lang(spec?.data?.language);
+  const out = own ? [own] : [];
+  const have = new Set([fontPackage(own)]);
+  for (const [l, re] of SCRIPTS) {
+    if (re.test(text) && !have.has(fontPackage(l))) {
+      out.push(l);
+      have.add(fontPackage(l));
+    }
+  }
+  return out;
+}
 
 /** The font package a language needs beyond the default Latin fonts, or null. */
 export function fontPackage(language) {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { endsSentence, ensureFonts, fontPackage, joinWord, lang, noSpaces, splitWords, wordGap } from "../src/lang.js";
+import { endsSentence, ensureFonts, fontLanguages, fontPackage, joinWord, lang, noSpaces, splitWords, wordGap } from "../src/lang.js";
 import { alignWords, captionGroups, whisperModel } from "../src/audio.js";
 
 test("lang: two-letter code from the spec value", () => {
@@ -134,4 +134,15 @@ test("joinWord: bare English joining words only", () => {
   for (const w of ["and,", "the.", "bread", "sand", "a?"]) assert.equal(joinWord(w, "en"), false, w);
   assert.equal(joinWord("and", "es"), false);
   assert.equal(joinWord("and", "en-GB"), true);
+});
+
+test("fontLanguages: the video's language plus any other script its words use, each package once", () => {
+  const spec = (data, brand = {}) => ({ brand, data });
+  assert.deepEqual(fontLanguages(spec({ beats: [{ onScreen: "Fresh bread" }] })), []);
+  // An English line with an Arabic dish name: without this its letters drew as boxes on the runner.
+  assert.deepEqual(fontLanguages(spec({ beats: [{ onScreen: "Try our *كنافة*" }] })), ["ar"]);
+  assert.deepEqual(fontLanguages(spec({ language: "ar", beats: [{ onScreen: "خبز 新鮮 हर दिन" }] })), ["ar", "zh"]);
+  assert.deepEqual(fontLanguages(spec({ language: "ja", beats: [{ onScreen: "焼きたて" }] })), ["ja"]);
+  assert.deepEqual(fontLanguages(spec({ beats: [{ chart: { items: [{ label: "빵" }] } }] }, { name: "Demo" })), ["ko"]);
+  assert.deepEqual(fontLanguages({}), []);
 });

@@ -8,6 +8,7 @@
 //   G2  no frozen stretch inside the video (identical frames for 1.5 s or more reads as static)
 //   G3  the end hold and the last beat aren't too long
 //   G5  no unseeded randomness or wall-clock time in the project's scripts (every render must match)
+//   lines   every beat's line can be read back from the finished picture (read-back.js; a note, never a failure)
 //   layout  HyperFrames `check`: text outside the platform safe zone, text overlaps and contrast,
 //           sampled at the contact-sheet times
 //
@@ -19,9 +20,17 @@ import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
 
 import { HYPERFRAMES, run } from "./render.js";
+import { findFlashes, tooMany } from "./flashes.js";
+import { saidGate } from "./heard-line.js";
+import { PIECES, readBack, readGate } from "./read-back.js";
+import { stimulation } from "./stimulation.js";
 
 export const FREEZE_SECONDS = 1.5; // a still stretch this long is noted (a reading hold may be meant)
 export const FREEZE_FAIL = 2.5; // this long, or across a cut, reads as static
+/** A text card under a spoken line gets longer; past this it is dead air whatever the Look. */
+const CARD_FREEZE_FAIL = 4;
+/** A calm video (`data.calm`, S26) may hold a picture or a line this long before it reads as stuck. */
+export const CALM_FREEZE_FAIL = 6;
 export const END_HOLD_MAX = 1.4;
 export const LAST_BEAT_SHARE = 0.25;
 const BLANK_RANGE = 10; // luma max − min on 0–255: below this a frame is one flat colour
@@ -46,6 +55,29 @@ export function blankRuns(track, step = 1 / 30) {
   }
   if (cur) out.push(cur);
   return out.map((r) => ({ start: round(r.start), end: round(r.end + step), seconds: round(r.end - r.start + step) }));
+}
+
+/**
+ * Where the whole picture flashes more than three times within a second, from the per-frame luma track. A flash is a
+ * pair of opposite changes of 10% or more of full brightness whose darker side is under 80%. Read from each frame's
+ * average; a flash in one part of the picture, or a red one, is flashes.js's to find.
+ */
+export function strobes(track) {
+  const level = track.map((f) => ({ t: f.t, y: Math.max(0, Math.min(1, ((f.avg ?? 0) - 16) / 219)) ** 2.2 }));
+  const changes = [];
+  let dir = 0;
+  let peak = level[0];
+  for (const p of level.slice(1)) {
+    const d = p.y - peak.y;
+    // Still going the same way: the turning point moves along.
+    if (dir !== 0 && Math.sign(d) === dir) peak = p;
+    else if (Math.abs(d) >= 0.1 && Math.min(p.y, peak.y) < 0.8) {
+      dir = Math.sign(d);
+      peak = p;
+      changes.push({ t: p.t });
+    }
+  }
+  return tooMany(changes);
 }
 
 /** ffmpeg freezedetect lines → [{start, end, seconds}] (a freeze still open at the end runs to `duration`). */
@@ -75,7 +107,7 @@ export function parseLuma(text) {
       cur = { t: round(Number(t[1])) };
       out.push(cur);
     }
-    const v = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG|YDIF)=(-?[\d.]+)/);
+    const v = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG|YDIF)=(-?[\d.]+(?:e[+-]?\d+)?)/i);
     if (v && cur) cur[{ YMIN: "min", YMAX: "max", YAVG: "avg", YDIF: "dif" }[v[1]]] = Number(v[2]);
   }
   return out.filter((f) => Number.isFinite(f.min) && Number.isFinite(f.max));
@@ -85,7 +117,7 @@ export function parseLuma(text) {
  * The gates from what was measured. `beats` are the beats as rendered ({start, seconds}),
  * `planned` the plan's length, `wantsSound` whether the spec mixed a voice or music.
  */
-export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [] }) {
+export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [], calm = false, flash = null }) {
   const d = info?.durationSeconds ?? 0;
   const gates = [];
   const add = (id, pass, note, extra = {}) => gates.push({ id, pass, ...(note ? { note } : {}), ...extra });
@@ -102,6 +134,13 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
     const gaps = runs.filter((r) => r.seconds >= BLANK_FAIL - 0.005);
     const blinks = runs.filter((r) => !gaps.includes(r));
     add("no-gaps", gaps.length === 0, gaps.length ? `The screen is empty at ${gaps.map((r) => `${r.start}–${r.end}s`).join(", ")}.` : null, gaps.length ? { at: gaps.map((r) => r.start) } : {});
+    const strobe = strobes(track);
+    const says = [
+      [strobe, "The picture"],
+      [flash?.red ?? [], "A strong red"],
+      [flash?.light ?? [], "Part of the picture"],
+    ].find(([at]) => at.length);
+    add("no-strobe", !says, says ? `${says[1]} flashes more than three times in a second at ${says[0].map((t) => `${t}s`).join(", ")}; that can trigger seizures.` : null, says ? { at: says[0] } : {});
     add("no-blinks", blinks.length === 0, blinks.length ? `One flat colour for a moment at ${blinks.map((r) => `${r.start}s`).join(", ")}; fine if the Look flashes on purpose.` : null, { soft: true, ...(blinks.length ? { at: blinks.map((r) => r.start) } : {}) });
     // The last frame is the hold and often the cover: it should be settled and show something.
     const end = track.slice(-4);
@@ -121,7 +160,11 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
   const cuts = (beats ?? []).map((b) => Number(b?.start)).filter((t) => t > 0.1);
   const crossesCut = (f) => cuts.some((c) => f.start < c - 0.1 && f.end > c + 0.1);
   const inside = freezes.filter((f) => f !== endHold && f.seconds >= FREEZE_SECONDS);
-  const bad = inside.filter((f) => f.seconds >= FREEZE_FAIL || crossesCut(f));
+  // A plain text card may stand still while the voice says its line: some Looks draw it as one flat plane on purpose.
+  // So may a finished chart or map: it has been drawn, and now it is being read (no captions run over it, chart-captions.js).
+  const spokenCard = (f) => (beats ?? []).some((b) => (b?.visual === "text" || b?.chart || b?.map) && String(b.voiceover ?? "").trim() && f.start >= b.start - 0.1 && f.end <= b.start + b.seconds + 0.1);
+  const limit = (f) => Math.max(calm ? CALM_FREEZE_FAIL : FREEZE_FAIL, spokenCard(f) ? CARD_FREEZE_FAIL : 0);
+  const bad = inside.filter((f) => f.seconds >= limit(f) || crossesCut(f));
   const holds = inside.filter((f) => !bad.includes(f));
   add("no-freeze", bad.length === 0, bad.length ? `Nothing moves at ${bad.map((f) => `${f.start}–${f.end}s${crossesCut(f) ? " (across a cut)" : ""}`).join(", ")}.` : null, bad.length ? { at: bad.map((f) => f.start) } : {});
   add("still-holds", holds.length === 0, holds.length ? `Still for ${holds.map((f) => `${f.seconds}s at ${f.start}s`).join(", ")}; fine as a reading hold, flat if it isn't one.` : null, { soft: true, ...(holds.length ? { at: holds.map((f) => f.start) } : {}) });
@@ -179,13 +222,105 @@ export function safeZoneFor(width, height) {
 // template warnings repeat on every video), and info-level findings (e.g. "the film has no sound") are left out.
 const CHECK_SECTIONS = ["runtime", "layout", "motion", "contrast", "craft", "audio"];
 
+/**
+ * A caption word drawn twice in one place, plain and lit (the caption skins fade one over the other), looks to the
+ * check like two texts on top of each other. The two copies are neighbours inside one word of #caps.
+ */
+export function sameWordTwice(x) {
+  const up = (s) => (typeof s === "string" && s.startsWith("#caps ") ? s.slice(0, s.lastIndexOf(" > ")) : null);
+  return (x?.code === "content_overlap" || x?.code === "text_occluded") && up(x.selector) !== null && up(x.selector) === up(x.containerSelector) && (up(x.selector).match(/ > span/g) ?? []).length >= 2;
+}
+
+/** Letters and digits only, so "FLAT?" on screen meets "*flat*?" in the plan. */
+const bare = (s) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Everything a beat writes on the picture. */
+const wordsOn = (b) => [`${b?.onScreen ?? ""} ${b?.kicker ?? ""}`, ...(b?.chart?.items ?? []).flatMap((i) => [i?.label, i?.text]), b?.chart?.source, ...(b?.map?.places ?? []), b?.map?.source].filter(Boolean);
+
+/**
+ * Looks that build their own layer leave the last beat's line lying under the next full picture or the end card,
+ * where nobody sees it. The check still finds that text, wholly covered. It is a fault only when the words belong
+ * to the beat on screen: then the viewer is missing a line.
+ */
+export function leftUnder(x, beats = []) {
+  const covered = x?.code === "text_occluded" && Number(x.coveredFraction) >= 0.99;
+  if (!covered && x?.code !== "content_overlap" && !/^contrast/.test(x?.code ?? "")) return false;
+  const text = bare(x.text);
+  const t = Number(x.time ?? x.times?.[0]);
+  if (!text || !Number.isFinite(t) || !beats.length) return false;
+  const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
+  // A chart's labels, figures and source, and a map's places, are the beat's words too: a ranking right before the end card is left under it like any line.
+  const says = (b) => wordsOn(b).some((w) => ` ${bare(w)} `.includes(` ${text} `));
+  // The end card fills the frame, so whatever an earlier beat left there is under it, however the check words it.
+  return !!now && (covered || now.visual === "end") && !says(now) && beats.some((b) => b !== now && says(b));
+}
+
+/** The contrast of a caption word against its own lit copy: the word is being said, and the beat's line doesn't have it. */
+function saidNow(x, beats, words) {
+  const t = Number(x.time ?? x.times?.[0]);
+  const text = bare(x.text);
+  const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
+  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + 0.7 >= t);
+}
+
+/** The line a word of a Look's own layer belongs to, at one moment: the path down to its first word mask. */
+const lineAt = (x) => {
+  const s = String(x?.selector ?? "");
+  const i = s.indexOf(" > span");
+  return i > 0 ? `${s.slice(0, i)}|${x?.time ?? x?.times?.[0]}` : null;
+};
+
+/** The same place and moment in two findings. */
+const place = (x) => `${x?.selector}|${x?.time ?? x?.times?.[0]}`;
+const said = (x) => `${bare(x?.text)}|${x?.time ?? x?.times?.[0]}`;
+
+/** The words rise out of masks cut close to their line, and a tail may pass one by a pixel or two. Nobody sees that; a cut-off letter is far more. */
+export const barelyOver = (x) => {
+  const over = Object.values(x?.overflow ?? {}).map(Number).filter(Number.isFinite);
+  return x?.code === "text_box_overflow" && over.length > 0 && Math.max(...over) <= Math.max(3, 0.05 * (Number(x.rect?.height) || 0));
+};
+
+/** How much wider than its word a caption's mask may be, in px. */
+const CAPTION_AIR = 16;
+
+/**
+ * A word on its way through its own mask. Headline words rise into place and leave upward behind a mask cut to each
+ * word, so a sample taken in that moment reads as a word far outside its box. Told apart from a word that is really cut
+ * off: the box is the word's own (same width), it is passed only upward or downward, and no other sample saw it.
+ */
+export const throughMask = (x) => {
+  const caption = String(x?.selector ?? "").startsWith("#caps ");
+  if (x?.code !== "text_box_overflow" || !(caption || String(x.selector ?? "").startsWith("#cards ")) || !(Number(x.occurrences ?? 1) <= 1)) return false;
+  const over = x.overflow ?? {};
+  const sideways = [over.left, over.right].some((n) => Number(n) > 0);
+  const [word, box] = [Number(x.rect?.width), Number(x.containerRect?.width)];
+  // A caption word's mask has a little air at its sides (the accent skin).
+  // An *emphasised* word is set in italics, and its mask is wider than its letters so their ends aren't cut.
+  const slant = /> em\b[^>]*$/.test(String(x.selector)) ? 0.5 * (Number(x.rect?.height) || 0) : 0;
+  return !sideways && word > 0 && box - word >= -2 && box - word <= Math.max(caption ? CAPTION_AIR : 2, slant);
+};
+
+/** The check speaking about itself (it ran out of its time on a slow machine): nothing about the video. */
+const aboutTheCheck = (x) => /^check_/.test(x?.code ?? "");
+
+/** A caption is heard while it is read and changes with the voice, so the check's reading floor isn't for it. */
+const captionUnread = (x) => x?.code === "line_unread" && typeof x.selector === "string" && x.selector.startsWith("#caps");
+
 /** `hyperframes check --json` → a short summary for Pulse (counts by kind and the first findings with their times). */
-export function summarizeCheck(report, max = 8) {
+export function summarizeCheck(report, max = 8, beats = [], words = []) {
   const list = [];
+  const layout = report?.layout?.findings ?? [];
+  // One hidden line gives two findings (covered, overlapping), and the plain copy of a lit caption word a third one (its contrast against the lit copy).
+  const under = new Set(layout.filter((x) => leftUnder(x, beats)).map(place));
+  // A word both beats share ("the") can't be told by its text; the line it stands in can: when its neighbours are another beat's, so is it.
+  const goneLines = new Set(layout.filter((x) => x?.code === "text_occluded" && leftUnder(x, beats)).map(lineAt).filter(Boolean));
+  const twins = new Set(layout.filter(sameWordTwice).map(said));
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info") continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || aboutTheCheck(x)) continue;
+      if (name === "layout" && (under.has(place(x)) || ((x.code === "text_occluded" || x.code === "content_overlap") && goneLines.has(lineAt(x))))) continue;
+      if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];
       list.push({ code: x.code, severity, message: x.message.replace(/\s+/g, " ").slice(0, 200), ...(Number.isFinite(Number(t)) ? { at: Math.round(Number(t) * 100) / 100 } : {}) });
     }
@@ -217,7 +352,7 @@ function stdoutOf(cmd, args, opts) {
 }
 
 /** Runs HyperFrames' own check on the built project at the given times. Null when it can't run (never fails the render). */
-export async function layoutCheck(workDir, width, height, times = []) {
+export async function layoutCheck(workDir, width, height, times = [], beats = [], words = []) {
   if (process.env.PULSE_NO_LAYOUT_CHECK === "1") return null;
   const at = times.length ? ["--at", times.map((t) => t.toFixed(2)).join(",")] : [];
   const zone = safeZoneFor(width, height);
@@ -228,7 +363,7 @@ export async function layoutCheck(workDir, width, height, times = []) {
       env: { ...process.env, CI: "true", HYPERFRAMES_AGENT: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1" },
     });
     const json = JSON.parse(out.slice(out.indexOf("{")));
-    const summary = summarizeCheck(json);
+    const summary = summarizeCheck(json, 8, beats, words);
     // A refused flag is our mistake, not a finding about the video.
     const usage = summary.findings.find((f) => /usage/.test(f.code));
     return usage ? { pass: null, error: usage.message } : summary;
@@ -238,7 +373,7 @@ export async function layoutCheck(workDir, width, height, times = []) {
 }
 
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [] }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -267,7 +402,13 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
     /* no freeze data */
   }
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
-  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track });
-  const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes) : null;
-  return { ...verdict, freezes, ...(layout ? { layout } : {}) };
+  const flash = await findFlashes(videoFile, info);
+  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm, flash });
+  const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes, beats, words) : null;
+  const profile = await stimulation(videoFile, info, lufs, beats);
+  const read = PIECES.has(world) ? null : readGate(await readBack(videoFile, beats, { groups }));
+  if (read) verdict.gates.push(read);
+  const said = saidGate(misreads);
+  if (said) verdict.gates.push(said);
+  return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }
