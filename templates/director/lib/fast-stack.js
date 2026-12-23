@@ -107,7 +107,8 @@
     Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", backgroundColor: ground });
     el("fx").appendChild(host);
     var z = 10;
-    var capY = wide ? 0.7 * H : 0.56 * H;
+    // With voice captions (bottom band, up to 1248 px on 9:16) the phrases sit higher so the two never overlap.
+    var capY = wide ? (o.caps ? 0.56 * H : 0.7 * H) : (o.caps ? 0.44 * H : 0.56 * H);
     var srcOf = function (i) { return el("bi" + i).getAttribute("src"); };
 
     var photoDiv = function (i, f, w, h) {

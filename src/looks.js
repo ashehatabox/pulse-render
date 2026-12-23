@@ -25,7 +25,9 @@
 //                "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
 //                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
 //                loop and scribble wipes (lib/hand-drawn.js); data.lookWorld
-//   scene        "doodle" | "silhouette": the whole video in the E16 drawn world (lib/drawn-scene.js; data.sceneStyle):
+//                "float": lib/float-world.js — the Look's WebGL ground is the only backdrop and each photo floats over it as
+//                one rounded card that rises out of depth and recedes into the ground when the next arrives (Look 6)
+//   scene        "doodle" | "silhouette" | "pixel" (pixel: a side-scroller drawn through one fixed pixel grid, Look 20): the whole video in the E16 drawn world (lib/drawn-scene.js; data.sceneStyle):
 //                every beat without its own beat.scene gets one, with the owner's photo INSIDE the set (a taped print
 //                on the wall, or the glass of a lit window). doodle = POV doodle (flat paper set in a comic panel, caption
 //                box, boil, poses on twos, the camera snapping between held framings, a counter tag from beat.count);
@@ -172,10 +174,330 @@ export const LOOKS = {
     captionSkin: "glow",
     pacing: { min: 2.8, max: 5.5, hook: "frame 0 is the lit window with the photo in it and the figure already standing" },
   },
+  // Look 6 — Shader worlds: no full-frame photo at all. A slow brand-tinted WebGL ground (silk folds) is the world, and each
+  // photo floats over it as one rounded card that rises out of depth, bobs, and recedes into the ground as the next
+  // arrives. Calm, clean 30 fps, dissolve-free (the cards carry the change).
+  "shader-worlds": {
+    style: "editorial",
+    world: "float",
+    ground: { shader: "silk", amount: 0.85, speed: 0.09 },
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "glow",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first card floating over the moving ground with its line up" },
+  },
+  // Look 15 — Liquid glass: every photo full frame under ONE frosted glass pane that carries the line (a blurred,
+  // magnified copy of the photo inside it, bright rims, one sheen) and a clear bead riding its edge; the pane flows to
+  // its next place as one drop while the next photo spreads out of it. Calm, clean 30 fps.
+  "liquid-glass": {
+    style: "editorial",
+    world: "glass",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first photo full frame with its glass pane formed and the line on it" },
+  },
+  // Look 7 — 3D showcase: one long gallery hall in real 3D (Three.js; CSS fallback). Each photo's product (its cut-out)
+  // stands on a plinth as a lit plane with thickness and a real shadow, turning slowly against the camera's arc while
+  // one key light sweeps across it; between beats the camera dollies down the hall past the video's photos hung as
+  // framed prints (the gallery tunnel). Clean 30 fps, calm, a museum wall label for the words.
+  "showcase-3d": {
+    style: "editorial",
+    world: "stage",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.6, max: 5, hook: "frame 0 is the first product on its lit plinth in the hall with its wall label up" },
+  },
+  // Look 8 — Video-essay collage: one sans-serif on a sheet of brand-tinted grid paper; each beat a composed frame cut
+  // in hard (a short push), then annotated in reading order: a hand-drawn loop round the photo's detail, a magnifier
+  // insert on every second photo, marker bands behind the emphasis word; chart beats (beat.chart) and map beats
+  // (beat.map, schematic only) from the owner's own numbers and places, each with its one annotation and source line.
+  "video-essay": {
+    style: "minimal",
+    world: "essay",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first composed frame: the line set, the print down, its loop drawing by 0.6 s" },
+  },
+  // Look 9 — Documentary: every photo full frame under one grade, moving very slowly (push in, drift, hold in turn, each
+  // with its reason), quiet 0.9 s cross-fades, a minimal lower third (accent rule, spaced kicker, the line), statements
+  // as quiet intertitles. No grain, no letterbox, no headline cards.
+  documentary: {
+    style: "editorial",
+    world: "doc",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 3.2, max: 6, hook: "frame 0 is the first photo full frame with its lower third already up" },
+  },
+  // Look 10 — Neobrutalist poster: one poster per beat on an off-white dotted sheet; thick borders in the brand's darkest
+  // tone, hard offset shadows, tilted candy planes (tints of the brand's colours), upper-case words in white cards, a
+  // tilted label pill, a star sticker and a giant outlined numeral; atoms stamp in one after another, and a stripe block
+  // slams across the frame on each cut.
+  "neobrutalist-poster": {
+    style: "bold",
+    world: "poster",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 1.8, max: 4, hook: "frame 0 is the first poster finished: numeral, plane, photo card, word card, pill and star" },
+  },
+  // Look 11 — Picture book: one storybook page (pastel sky, drawn sun and clouds, rolling hills) that never cuts; every
+  // shape outlined in soft charcoal and boiling 8 times a second; each photo the page's picture in a rounded capped card,
+  // the line in a rounded caption card in the head font; beats turn like pages (a 2-D squash).
+  "picture-book": {
+    style: "playful",
+    world: "book",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first page finished: the picture card on the hill with its caption" },
+  },
+  // Look 12 — Risograph: one printed sheet per beat on brand-tinted grid paper, exactly two inks (the brand's accent and
+  // its darkest tone); every photo printed as two plates through a halftone screen, the dark plate out of register and
+  // wobbling six times a second; heavy upper-case type in the dark ink with an accent overprint; cuts behind a flat
+  // accent plane sweeping across the frame.
+  risograph: {
+    style: "bold",
+    world: "riso",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2, max: 4.5, hook: "frame 0 is the first sheet printed: line in two inks, photo in two plates" },
+  },
+  // Look 14 — Cinemagraph calm: every photo full frame and locked; only one soft round region round the focus point
+  // lives (breathing, a slow glint, drifting light motes) in whole loops; one quiet line in the head font; 1.2 s
+  // cross-fades. The calmest Look (S26 calm mode).
+  cinemagraph: {
+    style: "minimal",
+    world: "still",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 3.6, max: 8, hook: "frame 0 is the first still with its one region already moving and the quiet line up" },
+  },
+  // Look 16 — Museum catalogue: one catalogue page per beat on parchment, one ink, 1 px hairlines as the only border,
+  // one soft accent bloom; each photo a numbered plate in a hairline frame, unveiled from the bottom; the line in the
+  // head font at 400; a faint Roman numeral; pages slide in from the right like a catalogue being leafed through.
+  "museum-catalogue": {
+    style: "minimal",
+    world: "museum",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 3, max: 6.5, hook: "frame 0 is the first catalogue page finished: rail, plate I and its line" },
+  },
+  // Look 21 — Receipt flipbook (scout S20): each beat a strip of thermal paper on the brand's dark counter, the photo
+  // printed 1-bit, the line in mono upper case; animated on threes (10 steps a second) like a stack of slightly
+  // different receipts flipped by hand; strips tear off and the next feeds out of the slot, printing line by line.
+  "receipt-flipbook": {
+    style: "bold",
+    world: "receipt",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first strip printed: brand, photo in 1-bit, the line" },
+  },
+  // Look 22 — Silent film: one old projection gate on black, toned monochrome, flicker, dust and weave stepped 18 times
+  // a second; every line is an intertitle card first (double hairline border, corner diamonds, the head font centred),
+  // then the photo through an iris that opens on the detail and closes before the next card.
+  "silent-film": {
+    style: "minimal",
+    world: "silent",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 3.2, max: 7, hook: "frame 0 is the first intertitle: the brand name over the opening line" },
+  },
+  // Look 23 — Memphis 80s: flat pastel ground, candy colours turned round the wheel from the brand accent, the photo in
+  // a geometric window that changes every beat, squiggles, zigzags, dots and triangles dancing round it, a terrazzo
+  // floor, big tilting words; a candy disc swoops across each cut.
+  "memphis-80s": {
+    style: "bold",
+    world: "memphis",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first composition finished: line, window and parts dancing" },
+  },
+  // Look 24 — Engraved documentary: a book of plates on old parchment; every photo printed as a line engraving in the
+  // brand's darkest ink, the hero printed again in one spot colour (the only colour), serif captions, title cards;
+  // each page printed piece by piece (page, plate, caption, then the spot colour).
+  "engraved-documentary": {
+    style: "editorial",
+    world: "engrave",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 2.8, max: 6.5, hook: "frame 0 is the first plate fully printed, its spot colour on the hero, the caption under it" },
+  },
+  // Look 25 — Blueprint explainer: a drafting sheet in the brand's deepest tone with a grid; every photo plotted as white
+  // line work, dimension lines and a detail circle drawn on, the owner's line as a lettered callout; the next sheet
+  // opens out of the last detail circle (a detail view).
+  "blueprint-explainer": {
+    style: "minimal",
+    world: "blueprint",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first sheet finished: line drawing, dimensions, the callout lettered" },
+  },
+  // Look 26 — Ink cartoon: the owner's photo as a flat-tone cartoon cel (five brand tones) with thick, uneven, boiling
+  // ink outlines, in a comic panel with a long flat shadow; caption boxes; everything on 12 fps steps.
+  "ink-cartoon": {
+    style: "bold",
+    world: "ink",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first panel finished: cel, outline and caption box" },
+  },
+  // Look 27 — Poster reel (scout S12): a new full-frame editorial poster for every line, the genre turning through
+  // Swiss grid, big circle, magazine cover, monolith and split blocks; one accent and one upper-case type system hold
+  // them together; print meta only from the brand (name, address, the poster's running number); hard cuts with a smash
+  // push-in.
+  "poster-reel": {
+    style: "bold",
+    world: "reel",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 1.8, max: 4.5, hook: "frame 0 is the first poster finished: layout, photo and line" },
+  },
+  // Look 28 — Frutiger Aero: one continuous bright sky-to-grass world (2000s gloss) with slow light rays and soap
+  // bubbles rising through it; each photo in a glossy aqua panel with its reflection; the line on a white glass pill,
+  // the kicker on an accent gel button; panels float up and away in a burst of bubbles.
+  "frutiger-aero": {
+    style: "minimal",
+    world: "aero",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first panel in place in the sky, bubbles already rising" },
+  },
+  // Look 29 — Sci-fi HUD: one near-black console in a single line colour (the brand accent): a wireframe globe turning,
+  // a radar sweep, segmented level bars and a beat counter; each photo in a targeting frame whose brackets lock on, a
+  // reticle on the product, one scan pass; the line typed on in spaced capitals with a caret; scan-band cuts.
+  "scifi-hud": {
+    style: "minimal",
+    world: "hud",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.2, max: 5.5, hook: "frame 0 is the first target locked: frame, reticle, typed line" },
+  },
+  // Look 30 — Bento grid: the whole video is one grid of rounded tiles that reflows at every beat: the beat's photo
+  // grows into the hero tile, the last one shrinks aside, the next waits small; a dark text tile and an accent tile
+  // with the running number move with them. Equal gutters, one radius, no borders or shadows.
+  "bento-grid": {
+    style: "minimal",
+    world: "bento",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first arrangement complete: hero photo, two side photos, the line" },
+  },
+  // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
+  // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
+  // character step at 8 frames a second; the camera trucks with the walker.
+  "pixel-world": {
+    style: "bold",
+    scene: "pixel",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first screen of the world: billboard, walker, dialogue box with the line" },
+  },
 };
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
-const SHADERS = ["glowfield"];
+const SHADERS = ["glowfield", "silk"];
 const TREATMENTS = ["gradient-map", "dither-1bit", "riso-2ink"];
 const clamp01 = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 const ALWAYS = new Set(["drift", "statement", "footage", "end", "hero"]);
@@ -208,9 +530,9 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
-    scene: ["doodle", "silhouette"].includes(raw.scene) ? raw.scene : undefined,
+    scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }

@@ -37,13 +37,14 @@
   function kindOf(v) { return KINDS.indexOf(v) >= 0 ? v : "cork"; }
 
   /**
-   * Station origins (top-left, board pixels) in a snake, plus the board size. Pure (tests).
+   * Station origins (top-left, board pixels) in a snake, plus the board size. Pure (tests). Square/wide rows sit a full
+   * frame apart (audit 23: a four-line card from the row above hung into the next station at 0.92 H).
    * n stations, W × H frame. Returns { pos: [{x, y}], BW, BH, cols }.
    */
   function stations(n, W, H, seed) {
     var wide = W >= H * 0.9;
     var cols = Math.max(1, Math.min(n, wide ? 3 : 2));
-    var SX = (wide ? 0.97 : 0.98) * W, SY = (wide ? 0.92 : 0.66) * H, M = 0.1 * Math.min(W, H);
+    var SX = (wide ? 0.97 : 0.98) * W, SY = (wide ? 1.02 : 0.66) * H, M = 0.1 * Math.min(W, H);
     var r = lcg(seed || 17);
     var pos = [];
     for (var k = 0; k < n; k++) {

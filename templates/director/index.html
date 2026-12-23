@@ -15,6 +15,27 @@
     <script src="lib/hand-drawn.js"></script>
     <script src="lib/fast-stack.js"></script>
     <script src="lib/bold-planes.js"></script>
+    <script src="lib/float-world.js"></script>
+    <script src="lib/liquid-glass.js"></script>
+    <script src="lib/video-essay.js"></script>
+    <script src="lib/documentary.js"></script>
+    <script src="lib/poster-block.js"></script>
+    <script src="lib/picture-book.js"></script>
+    <script src="lib/riso-print.js"></script>
+    <script src="lib/cinemagraph.js"></script>
+    <script src="lib/museum-plate.js"></script>
+    <script src="lib/receipt-flip.js"></script>
+    <script src="lib/silent-film.js"></script>
+    <script src="lib/memphis-80s.js"></script>
+    <script src="lib/engraved-doc.js"></script>
+    <script src="lib/blueprint.js"></script>
+    <script src="lib/ink-cartoon.js"></script>
+    <script src="lib/poster-reel.js"></script>
+    <script src="lib/frutiger-aero.js"></script>
+    <script src="lib/scifi-hud.js"></script>
+    <script src="lib/bento-grid.js"></script>
+    <!--__THREE__-->
+    <script src="lib/showcase-3d.js"></script>
     <script src="lib/designed-board.js"></script>
     <script src="lib/drawn-scene.js"></script>
     <script src="lib/caption-skins.js"></script>
@@ -630,6 +651,102 @@
       .tcplane { position: absolute; inset: 0; background: var(--ground); }
       /* Look parts "collage" / "drawn" (lib/paper-collage.js, lib/hand-drawn.js): the video on paper; no shade bands. */
       .look-paper #shade, .look-paper #shade2 { display: none !important; }
+      /* Look part "float" (lib/float-world.js): the WebGL ground is the only backdrop; photos float as cards in #fx. */
+      .look-float .pic, .look-float .vid, .look-float #glow { visibility: hidden !important; }
+      /* Look part "glass" (lib/liquid-glass.js): full-frame photos and frosted glass panes drawn in #fx. */
+      .look-glass .pic, .look-glass .vid, .look-glass #glow { visibility: hidden !important; }
+      /* Look parts "essay" (lib/video-essay.js) and "doc" (lib/documentary.js): their own frames in #fx. */
+      .look-essay .pic, .look-essay .vid, .look-essay #glow, .look-doc .pic, .look-doc .vid, .look-doc #glow { visibility: hidden !important; }
+      .estype, .esbig, .eslabel, .esfig, .esplace, .essource { font-family: var(--body); }
+      .eskick { font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5em; white-space: nowrap; }
+      .eshead { font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+      .esw { display: inline-block; position: relative; white-space: nowrap; }
+      .esmark { position: absolute; left: -0.08em; right: -0.08em; top: 0.52em; bottom: 0.02em; z-index: 0; opacity: 0.8; }
+      .esem { position: relative; z-index: 1; }
+      .estype { isolation: isolate; }
+      .esbig { font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+      .eslabel { font-weight: 600; line-height: 1.1; }
+      .esfig { font-weight: 800; line-height: 1; }
+      .esplace { font-weight: 800; line-height: 1.05; }
+      .essource { font-weight: 500; font-style: italic; }
+      .doclt { color: #fff; font-family: var(--body); }
+      .dockick { font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.86; white-space: nowrap; }
+      .docline { font-weight: 600; line-height: 1.18; text-wrap: balance; text-shadow: 0 0.04em 0.35em rgba(0,0,0,0.6), 0 0 0.08em rgba(0,0,0,0.5); }
+      .docline em, .doctitle em { font-style: normal; }
+      .doctitle { color: var(--ink); font-family: var(--head); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+      /* Look parts "museum" (lib/museum-plate.js) and "receipt" (lib/receipt-flip.js): their own pages and strips in #fx. */
+      .look-museum .pic, .look-museum .vid, .look-museum #glow, .look-receipt .pic, .look-receipt .vid, .look-receipt #glow { visibility: hidden !important; }
+      .museline { font-family: var(--head); font-weight: 400; line-height: 1.16; letter-spacing: -0.005em; text-wrap: balance; }
+      .museword { display: inline-block; }
+      .museem { font-style: italic; }
+      .musenum { font-family: var(--head); font-weight: 400; letter-spacing: -0.03em; white-space: nowrap; }
+      .muserail { font-family: var(--body); font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; }
+      .musepage { font-family: var(--body); letter-spacing: 0.08em; white-space: nowrap; }
+      .rcptmono, .rcpturl { white-space: nowrap; overflow: hidden; }
+      .rcptline { overflow-wrap: anywhere; }
+      /* Look part "ink" (lib/ink-cartoon.js): one comic panel per beat in #fx. */
+      .look-ink .pic, .look-ink .vid, .look-ink #glow { visibility: hidden !important; }
+      .inkcap { font-family: var(--head); font-weight: 800; line-height: 1.12; text-transform: uppercase; text-wrap: balance; }
+      .inkword { display: inline-block; }
+      .inkkick { font-family: var(--body); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "engrave" (lib/engraved-doc.js) and "blueprint" (lib/blueprint.js): their own pages and sheets in #fx. */
+      .look-engrave .pic, .look-engrave .vid, .look-engrave #glow, .look-blueprint .pic, .look-blueprint .vid, .look-blueprint #glow { visibility: hidden !important; }
+      .engline { font-family: var(--head); font-weight: 400; line-height: 1.22; }
+      .engword { display: inline-block; margin-right: 0.27em; }
+      .engem { font-style: italic; }
+      .engkick { font-family: var(--head); font-weight: 400; font-variant: small-caps; letter-spacing: 0.16em; white-space: nowrap; }
+      .bpline { font-family: var(--body); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.18; }
+      .bpword { display: inline-block; margin-right: 0.34em; }
+      .bpkick, .bptitle { font-family: var(--body); font-weight: 600; text-transform: uppercase; letter-spacing: 0.22em; white-space: nowrap; }
+      /* Look parts "silent" (lib/silent-film.js) and "memphis" (lib/memphis-80s.js): their own gate and pages in #fx. */
+      .look-silent .pic, .look-silent .vid, .look-silent #glow, .look-memphis .pic, .look-memphis .vid, .look-memphis #glow { visibility: hidden !important; }
+      .silentline { font-family: var(--head); font-weight: 400; line-height: 1.22; text-wrap: balance; }
+      .silentem { font-style: italic; }
+      .silentkick { font-family: var(--body); font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "reel" (lib/poster-reel.js) and "aero" (lib/frutiger-aero.js): their own posters / world in #fx. */
+      .look-reel .pic, .look-reel .vid, .look-reel #glow, .look-aero .pic, .look-aero .vid, .look-aero #glow { visibility: hidden !important; }
+      .reelline { font-family: var(--head); font-weight: 800; line-height: 0.98; letter-spacing: -0.02em; text-transform: uppercase; }
+      .reelspaced { font-weight: 600; letter-spacing: 0.18em; line-height: 1.3; }
+      .reelword { display: inline-block; transform-origin: 50% 60%; }
+      .reelmeta { font-family: var(--body); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+      .reelbig, .reelmast { font-family: var(--head); font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; }
+      /* Look parts "hud" (lib/scifi-hud.js) and "bento" (lib/bento-grid.js): their own console / grid in #fx. */
+      .look-hud .pic, .look-hud .vid, .look-hud #glow, .look-bento .pic, .look-bento .vid, .look-bento #glow { visibility: hidden !important; }
+      .hudline { font-family: var(--body); font-weight: 600; line-height: 1.22; letter-spacing: 0.06em; text-transform: uppercase; text-wrap: balance; }
+      .hudword { display: inline-block; }
+      .hudmeta { font-family: var(--body); font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+      .bentoline { font-family: var(--head); font-weight: 700; line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; }
+      .bentoword { display: inline-block; }
+      .bentokick { font-family: var(--body); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+      .bentonum { font-family: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+      .aeroline { font-family: var(--body); font-weight: 700; line-height: 1.15; letter-spacing: -0.005em; }
+      .aeroword { display: inline-block; }
+      .aerokick { font-family: var(--body); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+      .memline { font-family: var(--head); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; }
+      .memword { display: inline-block; }
+      .memkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "riso" (lib/riso-print.js) and "still" (lib/cinemagraph.js): their own sheets and stills in #fx. */
+      .look-riso .pic, .look-riso .vid, .look-riso #glow, .look-still .pic, .look-still .vid, .look-still #glow { visibility: hidden !important; }
+      .risotype { font-family: var(--body); }
+      .risorow { font-weight: 900; text-transform: uppercase; line-height: 1.04; letter-spacing: -0.015em; white-space: nowrap; }
+      .risoem { padding: 0 0.08em; box-shadow: none; }
+      .risokick { display: inline-block; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.18em 0.5em; margin-bottom: 0.5em; white-space: nowrap; }
+      .stillline { color: #fff; }
+      .stillkick { font-family: var(--body); font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.82; margin-bottom: 0.5em; white-space: nowrap; }
+      .stilltext { font-family: var(--head); font-weight: 400; line-height: 1.2; text-wrap: balance; text-shadow: 0 0.04em 0.3em rgba(0,0,0,0.55); }
+      .stilltext em, .stilltitle em { font-style: italic; }
+      .stilltitle { color: var(--ink); font-family: var(--head); font-weight: 400; line-height: 1.22; text-wrap: balance; }
+      /* Look parts "poster" (lib/poster-block.js) and "book" (lib/picture-book.js): their own pages in #fx. */
+      .look-poster .pic, .look-poster .vid, .look-poster #glow, .look-book .pic, .look-book .vid, .look-book #glow { visibility: hidden !important; }
+      .pbcard { font-family: var(--body); font-weight: 900; text-transform: uppercase; line-height: 1.02; letter-spacing: -0.02em; white-space: nowrap; }
+      .pbcard em { font-style: normal; }
+      .pbnum { font-family: var(--body); font-weight: 900; letter-spacing: -0.05em; white-space: nowrap; }
+      .pbpill { font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+      .pbktext { font-family: var(--head); font-weight: 700; line-height: 1.16; text-wrap: balance; }
+      .pbktext em { font-style: normal; }
+      .pbkbadge { font-family: var(--body); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+      /* Look part "stage" (lib/showcase-3d.js): the 3D gallery hall drawn in #fx; pictures and cut-outs feed its textures. */
+      .look-stage .pic, .look-stage .vid, .look-stage #glow, .look-stage .cut { visibility: hidden !important; }
       .graded #shade, .graded #shade2 { z-index: 6; }
       /* Look part "stack" (lib/fast-stack.js): three-colour phrase captions, one phrase per hard cut. */
       .stkcap { position: absolute; left: 0; right: 0; z-index: 5; text-align: center; white-space: nowrap; font-family: var(--body); font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: -0.01em; }
@@ -3008,9 +3125,9 @@
       const LOOKDEEP = data.lookShade === "deep";
       // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
       // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
-      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "board" && !!window.PulseBoard) ? data.lookWorld : "";
+      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) || (data.lookWorld === "museum" && !!window.PulseMuseum) || (data.lookWorld === "receipt" && !!window.PulseReceipt) || (data.lookWorld === "silent" && !!window.PulseSilent) || (data.lookWorld === "memphis" && !!window.PulseMemphis) || (data.lookWorld === "engrave" && !!window.PulseEngrave) || (data.lookWorld === "blueprint" && !!window.PulseBlueprint) || (data.lookWorld === "ink" && !!window.PulseInk) || (data.lookWorld === "reel" && !!window.PulseReel) || (data.lookWorld === "aero" && !!window.PulseAero) || (data.lookWorld === "hud" && !!window.PulseHud) || (data.lookWorld === "bento" && !!window.PulseBento) ? data.lookWorld : "";
       // Look parts "stack" (lib/fast-stack.js) and "planes" (lib/bold-planes.js) set their own words: no headline cards.
-      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board";
+      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still" || LOOKWORLD === "museum" || LOOKWORLD === "receipt" || LOOKWORLD === "silent" || LOOKWORLD === "memphis" || LOOKWORLD === "engrave" || LOOKWORLD === "blueprint" || LOOKWORLD === "ink" || LOOKWORLD === "reel" || LOOKWORLD === "aero" || LOOKWORLD === "hud" || LOOKWORLD === "bento";
       if (LOOKWORLD) box.classList.add("look-paper", "look-" + LOOKWORLD, S.width >= S.height * 0.9 ? "look-wide" : "look-tall");
       if (LOOKDEEP) box.classList.add("look-deep");
       if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
@@ -29043,8 +29160,28 @@
       if (TYPECARD) window.PulseTypeCard.build({ tl, gsap, S, B, el, endIdx, data, recipeOf });
       if (LOOKWORLD === "collage") window.PulseCollage.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "drawn") window.PulseDrawn.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
-      if (LOOKWORLD === "stack") window.PulseStack.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "stack") window.PulseStack.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT, caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
       if (LOOKWORLD === "planes") window.PulsePlanes.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "float") window.PulseFloat.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "glass") window.PulseGlass.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "stage") window.PulseStage.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "essay") window.PulseEssay.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "doc") window.PulseDoc.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "poster") window.PulsePoster.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "book") window.PulseBook.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "riso") window.PulseRiso.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "museum") window.PulseMuseum.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "receipt") window.PulseReceipt.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "silent") window.PulseSilent.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "engrave") window.PulseEngrave.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "blueprint") window.PulseBlueprint.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "ink") window.PulseInk.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "reel") window.PulseReel.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "aero") window.PulseAero.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "hud") window.PulseHud.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "bento") window.PulseBento.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "memphis") window.PulseMemphis.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "still") window.PulseStill.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       // E16 drawn scenes (lib/drawn-scene.js): beat.scene = {layout, time, props, character, camera, boil} covers that beat's
       // picture in #fx (z 6) with a five-layer drawn set (sky, far, mid, near, foreground) and a doodle character.

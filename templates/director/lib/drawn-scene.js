@@ -41,6 +41,13 @@
  *   "silhouette"  Neon silhouette lo-fi: always night; every prop and the character a flat black silhouette with no inner
  *                 lines and no face, one neon rim line in the brand accent on the lit side; the owner's photo glows in
  *                 the window as the only light, with a light pool on the floor; slow camera, no boil, quiet.
+ *   "pixel"       Pixel-art world (run 89): a daylight side-scroller. The whole set — sky, hills, the owner's photo on a
+ *                 framed billboard, the walking character, even the headline box — is drawn through one fixed pixel grid
+ *                 (an SVG filter: a limited brand-tinted palette by posterize, then one sample per block of 0.75 units,
+ *                 ≈ 8 px at 1080) on the scene's own frame, so camera moves step across the grid instead of gliding;
+ *                 the camera and the character run at 8 frames a second (sticky holds); the camera trucks with the
+ *                 walker like a side-scrolling game, each move with its reason; the line sits in a quest dialogue box
+ *                 (stepped corners, a two-block border, a blinking caret). No boil, no fog. Our own art.
  */
 (function (G) {
   "use strict";
@@ -99,7 +106,7 @@
   function exprOf(e) { return EXPRS.indexOf(e) >= 0 ? e : "smile"; }
   function poseOf(p) { return POSES.indexOf(p) >= 0 ? p : "stand"; }
   function actionOf(a) { return ACTIONS.indexOf(a) >= 0 ? a : "idle"; }
-  var STYLES = ["doodle", "silhouette"];
+  var STYLES = ["doodle", "silhouette", "pixel"];
   function styleOf(v) { return STYLES.indexOf(v) >= 0 ? v : ""; }
 
   /**
@@ -116,11 +123,26 @@
       var poses = ["point", "think", "cheer"], exprs = ["happy", "think", "star"];
       var side = k === 1 ? 0.76 : 0.22;
       // A line-only beat is a title panel: the caption box fills the wall down to the floor (no character).
-      var props = photo ? [{ kind: "photo", x: 0.5 + (k === 1 ? -0.1 : 0.1), y: 0.6, size: 0.6, depth: "far" }] : [];
+      var props = photo ? [{ kind: "photo", x: 0.5 + (k === 1 ? -0.1 : 0.1), y: 0.645, size: 0.52, depth: "far" }] : [];
       props.push([{ kind: "plant", x: 0.92, y: 0.69, size: 0.16, depth: "fg" }, { kind: "cup", x: 0.1, y: 0.69, size: 0.09, depth: "fg" }, { kind: "lamp", x: 0.9, y: 0.66, size: 0.12, depth: "mid" }][k]);
       return { layout: "stage", only: true, props: props, title: !photo, character: photo ? { pose: poses[k], action: "idle", expr: exprs[k], x: side, look: side < 0.5 ? 1 : -1, size: 0.3 } : false,
         camera: { move: ["push-in", "truck-right", "pull-back"][k], why: ["snap in on the picture the line is about", "snap along to follow where the character points", "snap out to show the whole moment"][k] },
         count: count, countLabel: typeof b.countLabel === "string" ? b.countLabel.slice(0, 8) : "" };
+    }
+    if (style === "pixel") {
+      // A side-scroller: sky, clouds, a hill, the photo on a billboard in the middle distance, a tree on one side, grass
+      // in front; the character walks toward the billboard while the camera trucks with it. A line-only beat keeps the
+      // sky and the hill and the character cheering in the middle (the dialogue box carries the line).
+      var pprops = [{ kind: "cloud", x: [0.22, 0.74, 0.5][k], y: 0.2, size: 0.26, depth: "sky" }, { kind: "cloud", x: [0.8, 0.2, 0.12][k], y: 0.26, size: 0.18, depth: "sky" },
+        { kind: "hill", x: 0.5, y: 0.62, size: 1.5, depth: "far" }];
+      if (photo) pprops.push({ kind: "photo", x: k === 0 ? 0.57 : 0.43, y: 0.635, size: 0.5, depth: "mid" });
+      pprops.push({ kind: "tree", x: k === 0 ? 0.92 : 0.08, y: 0.7, size: 0.26, depth: "near" }, { kind: "grass", x: 0.5, y: 0.99, size: 1.3, depth: "fg" });
+      var walker = k === 0 ? 0.16 : 0.84;
+      return { layout: "street", only: true, pixel: true, title: !photo, props: pprops,
+        character: photo ? { pose: ["stand", "point", "wave"][k], action: k === 2 ? "idle" : "walk", expr: ["happy", "determined", "star"][k], x: walker, look: walker < 0.5 ? 1 : -1, size: 0.26 } : { pose: "cheer", action: "idle", expr: "laugh", x: 0.5, look: 0, size: 0.26 },
+        camera: photo ? { move: [k === 1 ? "truck-left" : "truck-right", k === 1 ? "truck-left" : "truck-right", "push-in"][k], why: ["scroll with the walker, like a side-scrolling game, toward the picture", "scroll with the walker the other way, so the world keeps opening up", "step in on the picture: the walker has arrived"][k] }
+          : { move: "hold", why: "hold still: the dialogue box carries the line" },
+        boil: false };
     }
     var x = [0.3, 0.72, 0.36][k];
     return { layout: "window", time: "night", only: true,
@@ -216,7 +238,7 @@
       case "laptop": return { w: 100, h: 64, svg: '<rect x="14" y="2" width="72" height="48" rx="4" fill="' + D + '"' + st + '/><rect x="21" y="9" width="58" height="34" rx="2" fill="' + (night ? A : mix(A, F, 0.55)) + '" opacity="0.9"/><path d="M28 20 H62 M28 28 H54 M28 36 H58" stroke="' + F + '" stroke-width="3" stroke-linecap="round" opacity="0.8"/><path d="M2 50 H98 L92 60 H8 Z" fill="' + S2 + '"' + st + '/>' };
       case "calendar": { var n = opt.number != null && /^\d{1,4}$/.test(String(opt.number)) ? String(opt.number) : ""; return { w: 80, h: 90, svg: '<rect x="4" y="10" width="72" height="76" rx="6" fill="' + F + '"' + st + '/><path d="M4 30 H76 V16 Q76 10 70 10 H10 Q4 10 4 16 Z" fill="' + A + '"' + st + '/><path d="M22 4 V18 M58 4 V18"' + st + '/>' + (n ? '<text x="40" y="72" text-anchor="middle" font-family="var(--head)" font-weight="700" font-size="' + (n.length > 2 ? 26 : 36) + '" fill="' + L + '">' + esc(n) + '</text>' : '<path d="M18 46 H62 M18 58 H52 M18 70 H58" stroke="' + S2 + '" stroke-width="4" stroke-linecap="round"/>') }; }
       case "cup": return { w: 60, h: 70, steam: true, svg: '<path d="M8 22 H46 L42 64 Q41 68 37 68 H17 Q13 68 12 64 Z" fill="' + A + '"' + st + '/><path d="M46 30 Q58 30 56 42 Q54 52 44 50" fill="none"' + st + '/><path d="M12 40 H44" stroke="' + F + '" stroke-width="4" opacity="0.7"/>' };
-      case "clock": { var tx = typeof opt.text === "string" ? opt.text.slice(0, 5) : ""; return { w: 110, h: 70, svg: '<rect x="4" y="6" width="102" height="60" rx="8" fill="' + D + '"' + st + '/><rect x="12" y="14" width="40" height="44" rx="4" fill="' + F + '"/><rect x="58" y="14" width="40" height="44" rx="4" fill="' + F + '"/>' + (tx ? '' : '<path d="M12 36 H98" stroke="' + D + '" stroke-width="2"/>') + (tx ? '<text x="55" y="48" text-anchor="middle" font-family="var(--head)" font-weight="700" font-size="28" fill="' + L + '" letter-spacing="2">' + esc(tx) + '</text>' : '') }; }
+      case "clock": { var tx = typeof opt.text === "string" ? opt.text.slice(0, 5) : ""; return { w: 110, h: 70, svg: '<rect x="4" y="6" width="102" height="60" rx="8" fill="' + D + '"' + st + '/><rect x="12" y="14" width="40" height="44" rx="4" fill="' + F + '"/><rect x="58" y="14" width="40" height="44" rx="4" fill="' + F + '"/>' + (tx ? '' : '<path d="M12 36 H98" stroke="' + D + '" stroke-width="2"/>') + (tx ? (function () { var parts = tx.indexOf(":") > 0 ? [tx.slice(0, tx.indexOf(":")), tx.slice(tx.indexOf(":") + 1)] : [tx.slice(0, Math.ceil(tx.length / 2)), tx.slice(Math.ceil(tx.length / 2))]; var fs = Math.max(parts[0].length, parts[1].length) > 2 ? 20 : 28; return '<text x="32" y="' + (36 + fs * 0.36) + '" text-anchor="middle" font-family="var(--head)" font-weight="700" font-size="' + fs + '" fill="' + L + '">' + esc(parts[0]) + '</text><text x="78" y="' + (36 + fs * 0.36) + '" text-anchor="middle" font-family="var(--head)" font-weight="700" font-size="' + fs + '" fill="' + L + '">' + esc(parts[1]) + '</text>'; })() : '') }; }
       case "window": { var sky = night ? mix(P.dark, "#0e1838", 0.5) : mix(P.light, "#bfe0ef", 0.55); var orb = night ? '<circle cx="72" cy="30" r="12" fill="' + mix(P.light, "#fff6d8", 0.5) + '"/><circle cx="77" cy="26" r="11" fill="' + sky + '"/><circle cx="28" cy="20" r="1.6" fill="#fff"/><circle cx="46" cy="44" r="1.2" fill="#fff"/><circle cx="20" cy="56" r="1.3" fill="#fff"/>' : '<circle cx="72" cy="30" r="12" fill="' + mix(A, "#ffd76a", 0.5) + '"/><path d="M14 70 Q34 52 52 66 Q70 54 90 70 V92 H10 Z" fill="' + mix(P.light, "#9dc98a", 0.5) + '"/>'; return { w: 100, h: 110, svg: '<rect x="6" y="6" width="88" height="88" fill="' + sky + '"/>' + orb + '<g' + (night ? ' stroke="' + S2 + '"' : '') + '><rect x="6" y="6" width="88" height="88" fill="none"' + (night ? st.replace(' stroke="' + L + '"', '') : st) + '/><path d="M50 6 V94 M6 50 H94"' + (night ? st.replace(' stroke="' + L + '"', '') : st) + '/></g><rect x="0" y="94" width="100" height="10" rx="2" fill="' + S2 + '"' + st + '/>' }; }
       case "lamp": return { w: 70, h: 140, cone: true, svg: '<path d="M14 4 H56 L66 36 H4 Z" fill="' + A + '"' + st + '/><path d="M35 36 V128"' + st + '/><path d="M16 136 Q35 124 54 136 Z" fill="' + D + '"' + st + '/>' };
       case "plant": return { w: 80, h: 120, sway: true, svg: '<g class="dsway"><path d="M40 82 Q36 50 20 30 Q38 36 42 62 Q46 30 64 18 Q54 44 46 82" fill="' + mix(P.light, "#5f9b5a", 0.6) + '"' + st + '/><path d="M40 82 Q28 60 8 58 Q26 52 40 70" fill="' + mix(P.light, "#4c8a4b", 0.6) + '"' + st + '/></g><path d="M18 82 H62 L56 116 H24 Z" fill="' + A + '"' + st + '/>' };
@@ -280,9 +302,9 @@
       case "think": return '<circle cx="' + (44 + 2) + '" cy="42" r="2.4" fill="' + L + '"/><circle cx="' + (60 + 2) + '" cy="42" r="2.4" fill="' + L + '"/>' + brow(42, 1.5) + brow(58, 0) + '<path d="M45 56 L55 54"' + st + '/>';
       case "wink": return eye(42) + arcE(58, true) + mouthSmile + brow(58, -1);
       case "sad": return eye(42) + eye(58) + brow(42, -2) + brow(58, 2) + '<path d="M44 57 Q50 52 56 57"' + st + '/>';
-      case "worried": return eye(42) + eye(58) + brow(42, -2.5) + brow(58, 2.5) + '<path d="M44 56 Q47 54 50 56 Q53 58 56 56"' + st + '/>';
+      case "worried": return eye(42) + eye(58) + brow(42, 2.5) + brow(58, -2.5) + '<path d="M44 56 Q47 54 50 56 Q53 58 56 56"' + st + '/>';
       case "determined": return eye(42) + eye(58) + brow(42, 2.5) + brow(58, -2.5) + '<path d="M44 55 H56"' + st + '/>';
-      case "angry": return eye(42) + eye(58) + brow(42, 3.5) + brow(58, -3.5) + '<path d="M44 57 Q50 53 56 57"' + st + '/>';
+      case "angry": return eye(42) + eye(58) + brow(42, -3.5) + brow(58, 3.5) + '<path d="M44 57 Q50 53 56 57"' + st + '/>';
       case "sleepy": return '<path d="M38 45 H46 M54 45 H62"' + st + '/>' + '<path d="M47 56 Q50 58 53 56"' + st + '/>';
       case "calm": return arcE(42, false) + arcE(58, false) + mouthSmile;
       case "love": return heart(42) + heart(58) + '<path d="M43 53 Q50 60 57 53"' + st + '/>';
@@ -315,7 +337,7 @@
 
     idx.forEach(function (i, n) {
       var b = B[i], sc = scenes[i], night = sc.time === "night" || STY === "silhouette";
-      var SIL = STY === "silhouette", DOO = STY === "doodle";
+      var SIL = STY === "silhouette", DOO = STY === "doodle", PIX = STY === "pixel";
       var lname = layoutOf(sc.layout), LY = LAYOUTS[lname];
       var P = { line: mix(dark, "#000000", 0.2), fill: mix(light, "#ffffff", 0.3), light: light, dark: dark, accent: accent,
         soft: mix(light, dark, 0.18), deep: mix(dark, accent, 0.18), night: night };
@@ -330,9 +352,25 @@
       host.setAttribute("data-why", String((sc.camera && sc.camera.why) || (mv === "hold" ? "hold still: nothing should pull the eye from the line" : "")).slice(0, 160));
       Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", opacity: i === 0 ? 1 : 0, visibility: i === 0 ? "visible" : "hidden" });
       el("fx").appendChild(host);
+      if (PIX) {
+        // One fixed pixel grid for the whole scene: posterize to a few levels per channel, keep one sample per block,
+        // grow it to fill the block. The grid is the scene's own frame, so moves inside step block by block.
+        var pb = Math.max(4, Math.round(0.75 * u / 2) * 2), pf = "dpix" + i;
+        var pfl = document.createElementNS(NS, "filter");
+        pfl.setAttribute("id", pf); pfl.setAttribute("filterUnits", "userSpaceOnUse"); pfl.setAttribute("primitiveUnits", "userSpaceOnUse");
+        pfl.setAttribute("x", "0"); pfl.setAttribute("y", "0"); pfl.setAttribute("width", String(W)); pfl.setAttribute("height", String(H));
+        pfl.setAttribute("color-interpolation-filters", "sRGB");
+        pfl.innerHTML = '<feComponentTransfer in="SourceGraphic" result="post">' + ["R", "G", "B"].map(function (c) { return '<feFunc' + c + ' type="discrete" tableValues="0 0.22 0.45 0.68 0.86 1"/>'; }).join("") + '</feComponentTransfer>' +
+          '<feFlood x="' + (pb / 2) + '" y="' + (pb / 2) + '" width="1" height="1" flood-color="#000" result="dot"/>' +
+          '<feComposite in="dot" width="' + pb + '" height="' + pb + '" result="cell"/><feTile in="cell" result="grid"/>' +
+          '<feComposite in="post" in2="grid" operator="in" result="samp"/><feMorphology in="samp" operator="dilate" radius="' + (pb / 2) + '"/>';
+        defs.appendChild(pfl);
+        host.style.filter = "url(#" + pf + ")";
+        host.setAttribute("data-pixel", String(pb));
+      }
       // Boil: one turbulence filter per scene, its seed switched 12×/s.
       var fid = "dboil" + i, turb = null;
-      if (sc.boil !== false && !SIL) {
+      if (sc.boil !== false && !SIL && !PIX) {
         var f = document.createElementNS(NS, "filter");
         f.setAttribute("id", fid); f.setAttribute("x", "-5%"); f.setAttribute("y", "-5%"); f.setAttribute("width", "110%"); f.setAttribute("height", "110%");
         turb = document.createElementNS(NS, "feTurbulence");
@@ -342,13 +380,18 @@
         f.appendChild(turb); f.appendChild(dm); defs.appendChild(f);
       }
       // Square / wide: the set sits lower (the headline card reaches ~44% there), the character a little smaller.
-      var dy = wide ? 0.26 : 0;
+      // Square pixel world: a kicker plus a line of three or more words needs a four-row dialogue box (audit 22), so the
+      // set falls a little lower under it.
+      // Audit 23: a long line without a kicker (24+ characters) also takes three rows and reached the box's bottom border.
+      var longPix = PIX && wide && typeof b.onScreen === "string" && b.onScreen.trim().split(/\s+/).length >= 3 && ((typeof b.kicker === "string" && !!b.kicker.trim()) || b.onScreen.trim().length >= 24);
+      var dy = wide ? (longPix || (PIX && sc.title) ? 0.345 : 0.26) : PIX ? 0.07 : 0;
       var floorY = (LY.floor + dy) * H;
       var wall = night ? mix(dark, "#101a33", 0.35) : mix(light, dark, 0.07);
       var floorC = night ? mix(dark, "#000000", 0.25) : mix(light, dark, 0.2);
       if (DOO) { wall = mix(light, "#ffffff", 0.4); floorC = mix(light, dark, 0.13); }
+      if (PIX) { wall = mix(light, mix(dark, "#5d9fe0", 0.7), 0.6); floorC = mix(mix(dark, "#6a8f3c", 0.6), light, 0.25); }
       if (SIL) { wall = mix(dark, "#000000", 0.5); floorC = mix(dark, "#000000", 0.66); }
-      if (lname === "street" && !DOO && !SIL) { wall = night ? mix(dark, "#0e1838", 0.55) : mix(light, "#bfe0ef", 0.5); floorC = night ? mix(dark, "#000000", 0.2) : mix(light, "#8f7f6a", 0.35); }
+      if (lname === "street" && !DOO && !SIL && !PIX) { wall = night ? mix(dark, "#0e1838", 0.55) : mix(light, "#bfe0ef", 0.5); floorC = night ? mix(dark, "#000000", 0.2) : mix(light, "#8f7f6a", 0.35); }
       var layers = {};
       LAYERS.forEach(function (ln, k) {
         var d = document.createElement("div");
@@ -381,7 +424,7 @@
         Object.assign(pool.style, { position: "absolute", left: (0.12 * W) + "px", top: (floorY + oy - 0.01 * H) + "px", width: W + "px", height: (0.24 * H) + "px", pointerEvents: "none", background: "radial-gradient(ellipse 40% 50% at 50% 0%, " + neon + "40 0%, rgba(0,0,0,0) 100%)" });
         layers.near.appendChild(pool);
       }
-      if (!DOO && !SIL) [["far", 0.28], ["mid", 0.16]].forEach(function (fg) {
+      if (!DOO && !SIL && !PIX) [["far", 0.28], ["mid", 0.16]].forEach(function (fg) {
         var fog = document.createElement("div");
         Object.assign(fog.style, { position: "absolute", inset: 0, background: "linear-gradient(180deg, " + mix(wall, night ? "#000000" : "#ffffff", 0.3) + "00 20%, " + (night ? "rgba(10,14,30," : "rgba(255,255,255,") + fg[1] + ") 70%, rgba(0,0,0,0) 100%)", pointerEvents: "none" });
         layers[fg[0]].appendChild(fog);
@@ -411,6 +454,7 @@
           Object.assign(ph.style, { position: "absolute", left: (x + d.photo.x / d.w * w).toFixed(1) + "px", top: (y + d.photo.y / d.h * h).toFixed(1) + "px", width: (d.photo.w / d.w * w).toFixed(1) + "px", height: (d.photo.h / d.h * h).toFixed(1) + "px",
             background: srcU ? 'url("' + srcU.replace(/"/g, "%22") + '") ' + (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "% / cover no-repeat, " + P.soft : P.soft });
           if (SIL) { ph.style.filter = "brightness(1.08) saturate(1.12)"; ph.style.boxShadow = "0 0 " + (5 * u).toFixed(1) + "px " + (1.2 * u).toFixed(1) + "px " + neon + "88"; }
+          if (PIX) { ph.style.boxShadow = "0 0 0 " + (1.5 * u).toFixed(1) + "px " + P.line + ", 0 0 0 " + (3 * u).toFixed(1) + "px " + accent + ", 0 0 0 " + (4.5 * u).toFixed(1) + "px " + P.line; }
           if (DOO) { ph.style.transform = "rotate(" + (i % 2 ? 1.6 : -1.4) + "deg)"; svg.style.transform = ph.style.transform; }
           layers[p.depth].appendChild(ph);
         }
@@ -438,7 +482,27 @@
         var rgb = rgbOf(dark).join(", ");
         Object.assign(band.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: ((wide ? 0.52 : 0.34) * H) + "px", zIndex: 9, pointerEvents: "none",
           background: "linear-gradient(180deg, rgba(" + rgb + ", 0.86) 0%, rgba(" + rgb + ", 0.7) 55%, rgba(" + rgb + ", 0) 100%)" });
-        if (DOO) Object.assign(band.style, { height: ((sc.title ? (wide ? 0.88 : 0.64) : wide ? 0.46 : 0.28) * H) + "px", background: dark, borderBottom: (0.9 * u).toFixed(1) + "px solid " + P.line });
+        if (PIX) {
+          // A quest dialogue box: solid dark, stepped (pixel) corners, a two-block light border, a blinking caret.
+          // 9:16: the box starts at 4.5% so the headline (from ~9%) sits inside it, not on its top border (audit 23).
+          var bx = 3.5 * u, by = (wide ? 0.035 : 0.045) * H, bw = W - 2 * bx, bh = (sc.title ? (wide ? 0.76 : 0.6) : wide ? (longPix ? 0.6 : 0.47) : 0.33) * H, c1 = 1.5 * u;
+          var stepPoly = function (c) { return "polygon(" + ["0px " + (2 * c) + "px", c + "px " + (2 * c) + "px", c + "px " + c + "px", (2 * c) + "px " + c + "px", (2 * c) + "px 0px", "calc(100% - " + (2 * c) + "px) 0px", "calc(100% - " + (2 * c) + "px) " + c + "px", "calc(100% - " + c + "px) " + c + "px", "calc(100% - " + c + "px) " + (2 * c) + "px", "100% " + (2 * c) + "px", "100% calc(100% - " + (2 * c) + "px)", "calc(100% - " + c + "px) calc(100% - " + (2 * c) + "px)", "calc(100% - " + c + "px) calc(100% - " + c + "px)", "calc(100% - " + (2 * c) + "px) calc(100% - " + c + "px)", "calc(100% - " + (2 * c) + "px) 100%", (2 * c) + "px 100%", (2 * c) + "px calc(100% - " + c + "px)", c + "px calc(100% - " + c + "px)", c + "px calc(100% - " + (2 * c) + "px)", "0px calc(100% - " + (2 * c) + "px)"].join(", ") + ")"; };
+          Object.assign(band.style, { left: (bx - 0.8 * u) + "px", top: (by - 0.8 * u) + "px", width: (bw + 1.6 * u) + "px", height: (bh + 1.6 * u) + "px", background: P.line, clipPath: stepPoly(c1) });
+          var inner = document.createElement("div");
+          Object.assign(inner.style, { position: "absolute", left: (1.5 * u) + "px", top: (1.5 * u) + "px", right: (1.5 * u) + "px", bottom: (1.5 * u) + "px", background: mix(light, "#ffffff", 0.5), clipPath: stepPoly(c1 * 0.75) });
+          var core = document.createElement("div");
+          Object.assign(core.style, { position: "absolute", left: (1.5 * u) + "px", top: (1.5 * u) + "px", right: (1.5 * u) + "px", bottom: (1.5 * u) + "px", background: mix(dark, "#000000", 0.25), clipPath: stepPoly(c1 * 0.5) });
+          inner.appendChild(core); band.appendChild(inner);
+          var caret = document.createElement("div");
+          Object.assign(caret.style, { position: "absolute", right: (4.5 * u) + "px", bottom: (3.6 * u) + "px", width: (3 * u) + "px", height: (2.2 * u) + "px", background: accent, clipPath: "polygon(0 0, 100% 0, 50% 100%)" });
+          band.appendChild(caret);
+          var ga = o.gsap || G.gsap;
+          ga.set(caret, { opacity: 1 });
+          for (var cb = t0 + 0.45; cb < nxt - 0.1; cb += 0.45) tl.set(caret, { opacity: Math.round((cb - t0) / 0.45) % 2 ? 0 : 1 }, cb);
+        }
+        // Square doodle: a line of three or more words stacks to three rows in the bold style (audit 22), so the band
+        // runs to 57.5% and the print below starts under it.
+        if (DOO) Object.assign(band.style, { height: ((sc.title ? (wide ? 0.88 : 0.64) : wide ? (b.onScreen.trim().split(/\s+/).length >= 3 ? 0.575 : 0.46) : 0.28) * H) + "px", background: dark, borderBottom: (0.9 * u).toFixed(1) + "px solid " + P.line });
         host.appendChild(band);
       }
       if (DOO) {
@@ -484,7 +548,7 @@
       var exprNow = exprOf(ch && ch.expr), turnExpr = exprOf(ch && ch.turnExpr || "happy");
       var proxy = { p: 0 };
       var stepper = function () {
-        var p = proxy.p, tt = p * dur, pc = DOO ? snapP(p) : p;
+        var p = proxy.p, tt = p * dur, pc = DOO ? snapP(p) : PIX ? Math.floor(tt * 8) / 8 / dur : p;
         LAYERS.forEach(function (ln) {
           var c = camera(mv, pc, DEPTHS[ln] * (SIL ? 0.6 : 1));
           layers[ln].style.transform = "translate(" + (c.x * W).toFixed(2) + "px, " + (c.y * H).toFixed(2) + "px) scale(" + c.s.toFixed(4) + ")";
@@ -492,7 +556,7 @@
         steams.forEach(function (sv, j) { sv.querySelectorAll("path").forEach(function (pp, q) { pp.setAttribute("stroke-dashoffset", (q * 20 + tt * 22 + j * 7).toFixed(2)); }); sv.style.opacity = (0.55 + 0.25 * Math.sin(tt * 2.1 + j)).toFixed(3); });
         sways.forEach(function (s) { s.g.setAttribute("transform", "rotate(" + (2.4 * Math.sin(tt * 1.7 + s.k)).toFixed(2) + " " + s.pivot + ")"); });
         if (ch) {
-          var a = pose(ch.pose, ch.action, DOO ? Math.floor(tt * 12) / 12 : tt);
+          var a = pose(ch.pose, ch.action, DOO ? Math.floor(tt * 12) / 12 : PIX ? Math.floor(tt * 8) / 8 : tt);
           var R = function (id, ang, px, py) { if (parts[id]) parts[id].setAttribute("transform", (px != null ? "translate(" + px + " " + py + ") " : "") + "rotate(" + ang.toFixed(2) + ")"); };
           R("aL", a.aL); R("aR", a.aR); R("eL", a.eL, 0, 24); R("eR", a.eR, 0, 24);
           R("hL", a.hL); R("hR", a.hR); R("kL", a.kL, 0, 38); R("kR", a.kR, 0, 38);
