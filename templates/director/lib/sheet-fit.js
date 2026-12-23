@@ -19,12 +19,13 @@
       var c = (wide ? 0.42 : 0.47) * H, h = (wide ? 0.64 : 0.38) * H;
       return { top: c - h / 2 + 2.4 * u, bottom: c + h / 2 - 2.4 * u };
     }
-    if (o.world !== "drawn") return null;
-    if (o.scene === "doodle") return { top: o.solo ? 4 * u : 0, bottom: (o.solo ? (wide ? 0.88 : 0.64) : wide ? (o.words >= 3 ? 0.575 : 0.46) : 0.28) * H - 1.6 * u };
+    // Upright, the drawn worlds make their band and box taller for a long line themselves (drawn-scene.js, motion library).
+    if (o.world !== "drawn" || !wide) return null;
+    if (o.scene === "doodle") return { top: o.solo ? 4 * u : 0, bottom: (o.solo ? 0.88 : o.words >= 3 ? 0.575 : 0.46) * H - 1.6 * u };
     if (o.scene === "pixel") {
       // The wide box comes in two heights, chosen in drawn-scene.js; the lower one is the safe bound for a short line.
-      var tall = wide && o.words >= 3 && (o.kicker || o.letters >= 24);
-      return { top: o.solo ? (wide ? 0.035 : 0.045) * H + 3 * u : 0, bottom: ((wide ? 0.035 : 0.045) + (o.solo ? (wide ? 0.76 : 0.6) : wide ? (tall ? 0.6 : 0.47) : 0.33)) * H - 4.4 * u };
+      var tall = o.words >= 3 && (o.kicker || o.letters >= 24);
+      return { top: o.solo ? 0.035 * H + 3 * u : 0, bottom: (0.035 + (o.solo ? 0.76 : tall ? 0.6 : 0.47)) * H - 4.4 * u };
     }
     return null;
   }

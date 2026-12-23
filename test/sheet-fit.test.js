@@ -14,18 +14,20 @@ test("sheet fit: the room of a line is inside the frame and only where a Look la
     for (const solo of [true, false])
       for (const o of [{ world: "drawn", scene: "doodle" }, { world: "drawn", scene: "pixel" }, { world: "collage" }]) {
         const r = SF.room({ ...o, solo, W, H, words: 5, letters: 30, kicker: true });
-        if (o.world === "collage" && !solo) { assert.equal(r, null); continue; }
+        if (o.world === "collage" ? !solo : W < H) { assert.equal(r, null); continue; }
         assert.ok(r.top >= 0 && r.bottom <= H && r.bottom - r.top > 0.15 * H, JSON.stringify([o, solo, W, H, r]));
       }
   assert.equal(SF.room({ world: "drawn", scene: "silhouette", solo: true, W: 1080, H: 1920 }), null);
   assert.equal(SF.room({ world: "float", solo: true, W: 1080, H: 1920 }), null);
 });
 
-test("sheet fit: the numbers are the ones the sheets are drawn with", () => {
+test("sheet fit: the room is never taller than the sheet that is drawn", () => {
   const drawn = readFileSync(new URL("../templates/director/lib/drawn-scene.js", import.meta.url), "utf8");
   const paper = readFileSync(new URL("../templates/director/lib/paper-collage.js", import.meta.url), "utf8");
-  assert.ok(drawn.includes("(sc.title ? (wide ? 0.88 : 0.64) : wide ? (b.onScreen.trim().split(/\\s+/).length >= 3 ? 0.575 : 0.46) : 0.28)"));
-  assert.ok(drawn.includes("(sc.title ? (wide ? 0.76 : 0.6) : wide ? (longPix ? 0.6 : 0.47) : 0.33)"));
+  const doodle = drawn.match(/if \(DOO\) Object\.assign\(band\.style, \{ height: \(\(sc\.title \? \(wide \? ([\d.]+) .*?length >= 3 \? ([\d.]+) : ([\d.]+)\)/).slice(1).map(Number);
+  assert.ok(doodle[0] >= 0.88 && doodle[1] >= 0.575 && doodle[2] >= 0.46, String(doodle));
+  const pixel = drawn.match(/bh = \(sc\.title \? \(wide \? ([\d.]+) .*?longPix \? ([\d.]+) : ([\d.]+)\)/).slice(1).map(Number);
+  assert.ok(pixel[0] >= 0.76 && pixel[1] >= 0.6 && pixel[2] >= 0.47, String(pixel));
   assert.ok(paper.includes("sh = wide ? 0.64 * H : 0.38 * H") && paper.includes("(wide ? 0.42 : 0.47) * H - sh / 2"));
 });
 
