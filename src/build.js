@@ -76,8 +76,12 @@ export function beatVideos(spec, lead = 0.2) {
  * Each starts `lead` seconds early (except the first) so a dissolve has a
  * picture under it. The last photo before the end beat stays on until the end
  * of the video, so the end card can sit over it.
+ *
+ * A split cut (src/split-cuts.js) was placed between two spoken words, so its
+ * picture changes there and not `lead` earlier: the photo starts `splitLead`
+ * before the cut, and the one before it stays `under` it while it dissolves in.
  */
-export function beatImages(spec, lead = 0.6) {
+export function beatImages(spec, lead = 0.6, splitLead = 0.1, under = 0.5) {
   const beats = spec.data?.beats ?? [];
   const files = spec.files ?? {};
   const kinds = Object.fromEntries((spec.media ?? []).map((m) => [m.id, m.kind]));
@@ -89,8 +93,8 @@ export function beatImages(spec, lead = 0.6) {
     .map((b, i) => {
       if (!isImage(b)) return "";
       // shot.unwrap hard-cuts to its wrapping paper on the beat, so its photo must not start early (it would show before the paper).
-      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : lead));
-      const until = i === lastImage && holdToEnd ? D : Number(b.start) + Number(b.seconds);
+      const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : b.split ? splitLead : lead));
+      const until = i === lastImage && holdToEnd ? D : Math.min(D || Infinity, Number(b.start) + Number(b.seconds) + (beats[i + 1]?.split ? under : 0));
       const len = Math.max(0.1, until - start);
       const one = `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
       // A split screen's second photo (the Director's "split" recipe).

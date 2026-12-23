@@ -18,6 +18,7 @@ import { parseArgs } from "node:util";
 
 import { prepareAudio, muxAudio, levelTrim, whisperHeard, heardLanguage } from "./audio.js";
 import { buildProject } from "./build.js";
+import { makeLoop } from "./loop.js";
 import { fetchManifest, report, upload } from "./pulse.js";
 import { loudness, probe, readBytes, renderProject, run, sheetTimes, stills } from "./render.js";
 import { checkVideo } from "./gates.js";
@@ -194,10 +195,15 @@ async function local() {
     return;
   }
   const result = await makeVideo(spec, urls, out, fetchImpl);
+  const loop = await loopOf(result, out).catch((e) => (console.warn(`No loop: ${e.message ?? e}`), null));
+  if (loop) console.log(`Loop: beat ${loop.beat}, ${loop.start}–${(loop.start + loop.seconds).toFixed(2)}s, ${loop.width}px at ${loop.fps} fps, ${Math.round(loop.bytes / 1024)} KB.`);
   await writeFile(join(out, "result.json"), JSON.stringify({ ...result.info, loudness: result.sound, timing: timingOf(result.spec, result.info.durationSeconds), checks: result.checks, covers: coverList(result.covers) }, null, 2));
   await writeFile(join(out, "spec.json"), JSON.stringify(result.spec, null, 2));
   console.log(JSON.stringify({ ok: true, out, ...result.info, loudness: result.sound }));
 }
+
+/** The GIF of the beat the best cover came from (E22), or null when there's none to make. */
+const loopOf = (r, outDir) => makeLoop(r.video, join(outDir, "loop.gif"), r.spec.data?.beats, r.covers?.[0]?.beat, r.info.durationSeconds);
 
 /** The covers as sent to Pulse: when each frame is and how it scored, best (the poster) first. */
 const coverList = (covers = []) => covers.map(({ t, beat, score }) => ({ t, beat, score }));
@@ -242,6 +248,15 @@ async function fromPulse() {
     for (const [k, c] of r.covers.slice(1).entries()) {
       const link = manifest.uploads[`cover${k + 2}`];
       if (link) await upload(link, await readBytes(c.file), "image/jpeg");
+    }
+    // E22: the key beat as a short GIF, only when Pulse sent a link for it. Extra: it never fails a render.
+    if (manifest.uploads.loop) {
+      try {
+        const loop = await loopOf(r, out);
+        if (loop) await upload(manifest.uploads.loop, await readBytes(loop.file), "image/gif");
+      } catch (e) {
+        console.warn(`No loop: ${String(e.message ?? e).slice(0, 200)}`);
+      }
     }
     if (manifest.uploads.sheet) await upload(manifest.uploads.sheet, await readBytes(r.sheet), "image/jpeg");
     await report(args.callback, { renderId: args.render, status: "done", ...r.info, loudness: r.sound, timing: timingOf(r.spec, r.info.durationSeconds), checks: compactChecks(r.checks), covers: coverList(r.covers), runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);

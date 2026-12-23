@@ -104,7 +104,8 @@ any script runs.
   and `EARSHOT_BIN=earshot`.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
-  words) for the templates. Type 13 uses the owner's own audio as the voice.
+  words) for the templates; a video in another spaced language gets one-line
+  captions (`LINE_LETTERS`, 27 letters in 9:16, long groups split evenly). Type 13 uses the owner's own audio as the voice.
 - **Word locks (Video styles E13, `src/word-locks.js`):** every beat gets
   `locks` (its on-screen and kicker words matched to when they are heard:
   `{ text, w, at, end, kind: number|accent|word, from }`, video seconds),
@@ -120,6 +121,24 @@ any script runs.
   or when the tool fails. `data.music.snap: true` moves a scene cut later onto
   a downbeat (else a beat) within 0.3 s, never earlier and never on footage or
   the owner's own sound; off by default, so timing is unchanged.
+- **Split cuts (Video styles S22, `src/split-cuts.js`):** a beat whose
+  `seam.av` is `{ kind: "j" | "l", offset 0.3–0.8 }` has its picture cut moved:
+  L = the picture arrives while the line before it finishes, J = its own line
+  starts over the picture before it. Only the picture moves; the voice, captions,
+  mix and length stay. The cut lands between two spoken words (a small pause near
+  the offset wins), never takes the picture from an on-screen word being said,
+  and leaves both beats at least 1.2 s. With no clean place, guessed word times,
+  a named transition, a cut on the music (`onBeat`), the end card, footage, the owner's own sound or a
+  language without spaces, it stays straight. A moved beat carries `split`
+  { kind, from, to }, and its photo dissolves in at the cut instead of 0.6 s before.
+
+## The key beat as a GIF (Video styles E22, `src/loop.js`)
+
+When the manifest carries an upload link `loop`, up to 3 s of the beat the best
+cover came from go up as a GIF of at most 2 MB (smaller and slower versions are
+tried in turn). It plays forward and its end dissolves into its start. Nothing is
+sent when the beat is too short or no version fits; it never fails a render.
+Locally it is `loop.gif` in the output folder.
 
 ## Checks on the finished video (Video styles E7, `src/gates.js`)
 

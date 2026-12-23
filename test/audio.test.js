@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
 import { readBeats } from "../src/music-beats.js";
-import { MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageSheet, footageVoices, jumpBeats, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -159,6 +159,33 @@ test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix
   assert.equal(j.streams[0].channels, 2);
   assert.ok(Math.abs(Number(j.format.duration) - 9) < 0.1, j.format.duration);
   void out;
+});
+
+test("prepareAudio: a J-cut moves only the picture (S22); guessed word times leave it straight", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+  const spec = normalizeSpec({
+    version: 1, type: 8, template: "director", durationSeconds: 8, renderId: "r-split",
+    data: {
+      beats: [
+        { start: 0, seconds: 4, visual: "photo", onScreen: "Slow *rise*", voiceover: "It rests all night" },
+        { start: 4, seconds: 4, visual: "photo", onScreen: "Then *fire*", voiceover: "And after that comes fire", seam: { kind: "curve", dir: "left", av: { kind: "j", offset: 0.5 } } },
+      ],
+      voice: { engine: "kokoro", voice: "af_heart", speed: 0.95 }, music: { mood: "none" }, captions: true,
+    },
+  });
+  const make = async (words) => {
+    const work = await mkdtemp(join(tmpdir(), "audio-split-"));
+    await mkdir(join(work, "assets"), { recursive: true });
+    return (await prepareAudio({ ...spec, files: {} }, work, { tts: async (t, v, s, out) => execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=2.5:sample_rate=24000", out]), words })).spec;
+  };
+  const even = (n) => Array.from({ length: n }, (_, i) => ({ w: `w${i}`, start: i * 0.4, end: i * 0.4 + 0.3 }));
+  const straight = await make(async () => []);
+  assert.deepEqual(straight.data.beats.map((b) => b.start), [0, 4]);
+  const split = await make(async (file) => even(/vo0/.test(file) ? 4 : 5));
+  assert.equal(split.data.beats[1].split.kind, "j");
+  assert.ok(split.data.beats[1].start > 4.3 && split.data.beats[1].start < 5);
+  // The line itself still starts where it did, and the video is as long as before.
+  assert.equal(split.audio.words.find((w) => w.beat === 1).start, 4.15);
+  assert.equal(split.durationSeconds, straight.durationSeconds);
 });
 
 test("prepareAudio: Gemini lines must come from Pulse; silent when no voice and no music", async () => {
@@ -552,6 +579,26 @@ test("captionGroups: an English line doesn't end on a joining word; it opens the
   assert.deepEqual(join(captionGroups(at("Every morning we bake sourdough and seeded loaves."), 6, { language: "en-US" })), ["Every morning we bake sourdough", "and seeded loaves."]);
   // A sentence's last word still finishes a full line ("… the rye." stays together).
   assert.deepEqual(join(captionGroups(at("Every morning we bake the rye."))), ["Every morning we bake the rye."]);
+});
+
+test("captionGroups: with `letters` every caption fits one line, split evenly, no word lost (E15)", () => {
+  const say = (text) => text.split(" ").map((w, i) => ({ w, start: i * 0.4, end: i * 0.4 + 0.35, beat: 0 }));
+  const lines = (text, language) => captionGroups(say(text), 6, { language, letters: 27 }).map((g) => g.words.map((w) => w.w).join(" "));
+  const es = "Nuestros panaderos preparan cuidadosamente cada masa durante toda la madrugada, siempre despacio.";
+  assert.ok(lines(es, "es").every((l) => l.length <= 27), lines(es, "es").join(" | "));
+  assert.equal(lines(es, "es").join(" "), es);
+  // No one-word stub when an even split exists.
+  assert.deepEqual(lines("Cada panadero prepara lentamente su masa.", "es"), ["Cada panadero prepara", "lentamente su masa."]);
+  assert.deepEqual(lines("la harina fermenta lentamente.", "es"), ["la harina", "fermenta lentamente."]);
+  // Devanagari vowel signs don't count as width.
+  assert.ok(lines("हम हर सुबह ताज़ी रोटी बनाते हैं।", "hi").length <= 2);
+  // One very long word stays whole on its own line.
+  assert.ok(lines("Die Donaudampfschifffahrtsgesellschaftskapitänsmütze passt", "de").includes("Donaudampfschifffahrtsgesellschaftskapitänsmütze"));
+  // Without the option nothing changes.
+  assert.equal(captionGroups(say("Nuestros panaderos preparan cuidadosamente cada masa."), 6, { language: "es" }).length, 1);
+  assert.equal(singleLine({ size: "9:16", data: {} }), null);
+  assert.equal(singleLine({ size: "9:16", data: { language: "en-GB" } }), null);
+  assert.equal(singleLine({ size: "16:9", data: { language: "es" } }), LINE_LETTERS["16:9"]);
 });
 
 test("captionGroups: a caption never runs across a hard cut, and a word after it isn't pulled back", () => {
