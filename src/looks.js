@@ -190,6 +190,21 @@ export const LOOKS = {
     captionSkin: "glow",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the first card floating over the moving ground with its line up" },
   },
+  // Look 15 — Liquid glass: every photo full frame under ONE frosted glass pane that carries the line (a blurred,
+  // magnified copy of the photo inside it, bright rims, one sheen) and a clear bead riding its edge; the pane flows to
+  // its next place as one drop while the next photo spreads out of it. Calm, clean 30 fps.
+  "liquid-glass": {
+    style: "editorial",
+    world: "glass",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first photo full frame with its glass pane formed and the line on it" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -241,7 +256,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
