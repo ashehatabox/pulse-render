@@ -43,7 +43,9 @@ export function tidyEmphasis(line) {
       const marked = /\*([^*]+)\*/.exec(w)?.[1] ?? "";
       // "*loaf*'s", "(*fresh*)" and "*word*؟" take the whole word; a mark deep inside a longer one is dropped.
       if (UNSPACED.test(plain) && plain !== marked) return plain;
-      if (letters(plain) - letters(marked) > 3) return plain;
+      // One half of a joined word ("hand-*scored*") is the whole word too: it stands as one on screen.
+      const half = /[-\u2010\u2011\u2013/]\*[^*]+\*|\*[^*]+\*[-\u2010\u2011\u2013/]/u.test(w);
+      if (!half && letters(plain) - letters(marked) > 3) return plain;
       const [, body, end] = /^(.*?)([.,!?;:]*)$/su.exec(plain);
       return body ? `*${body}*${end}` : plain;
     })

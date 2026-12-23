@@ -69,3 +69,10 @@ test("documentary: a title between titles is not cut short by a dissolve", () =>
   assert.match(src, /isPhoto\(t\) \? 0\.9 : 0\.3/);
   assert.doesNotMatch(src, /tNext - 0\.9 - 0\.5/);
 });
+
+test("documentary: a joined word stays on one row and keeps its emphasis", () => {
+  const w = globalThis.PulseDoc.words;
+  assert.equal(w("Each batard: hand-shaped", "#f00"), 'Each batard: <span style="white-space:nowrap">hand-shaped</span>');
+  assert.equal(w("and *hand-scored*", "#f00"), 'and <em style="color:#f00"><span style="white-space:nowrap">hand-scored</span></em>');
+  assert.equal(w("a <b> & *c*", "#f00"), 'a &lt;b&gt; &amp; <em style="color:#f00">c</em>');
+});

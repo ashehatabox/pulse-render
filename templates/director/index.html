@@ -606,6 +606,10 @@
         display: block;
         margin-right: 0;
       }
+      /* One word, one row: "hand-scored" broke at its hyphen and stood a row taller than the page (lib/sheet-fit.js takes the size down instead). */
+      .card.solo .wd {
+        white-space: nowrap;
+      }
       /* Film grain over everything, very light. */
       .grain {
         position: absolute;
@@ -3339,6 +3343,8 @@
       // The owner's clip running straight on into the next beat (a punch-in inside one take): the person is mid-sentence, so
       // no brand wipe goes across their face and no dissolve shows them twice. The picture cuts in closer, that's all.
       const RUNS_ON = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.visual === "footage" && p.visual === "footage" && b.media && b.media === p.media && Math.abs(Number(p.from || 0) + Number(p.seconds) - Number(b.from || 0)) <= 0.05 && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
+      // beat.turnCut (the story's turn): the video's one hard cut. Everything else dissolves, so this one is felt.
+      const TURNS = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.turnCut === true && !b.split && b.media && p.media && b.media !== p.media && ["drift", "macro"].includes(b.recipe || "drift") && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
       const LATE_CUTS = { zoom: 0.2, blackout: 0.1, whip: 0.2, bounce: 0, leak: 0.35, switch: 0.35, ripple: 0.3, spin: 0.3, pixel: 0.2, pass: 0.25, frost: 0.3, shake: 0.05, twirl: 0.3, goo: 0.3, reeded: 0.35, bokeh: 0.2, drape: 0.25, glitch: 0.4, ink: 0.4, luma: 0.4, halftone: 0.4 };
       const lateCut = (i) => {
         const late = LATE_CUTS[String((B[i + 1] || {}).transition || "")];
@@ -3356,7 +3362,8 @@
         return late !== null ? n.start - late : m ? Number(m.getAttribute("data-start")) : n.start;
       };
       // shot.arch: seconds into its beat at which the arch opens to the full photo.
-      const sameAgain = (i) => AGAIN(B, i) || RUNS_ON(B, i);
+      const sameAgain = (i) => AGAIN(B, i) || RUNS_ON(B, i) || (TURNS(B, i) && !!el("bi" + i) && !!el("bi" + (i - 1)));
+      const oneTurn = B.some((b, i) => TURNS(B, i) && sameAgain(i));
       const archOpen = (b) => Math.min(2.2, Math.max(1.3, b.seconds * 0.45));
       // A text card straight into the end card: nothing but the brand's ground is behind either, so its words leave a little
       // later and the name starts sooner. Four empty frames there failed the "no gaps" check and the video rendered twice.
@@ -15641,7 +15648,7 @@
       B.forEach((b, i) => {
         const n = B[i + 1];
         if (!n || i + 1 === endIdx || sameAgain(i + 1)) return;
-        const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && changes % SP.every === SP.every - 1);
+        const want = n.transition === "wipe" || (n.transition !== "dissolve" && SP.every > 0 && !oneTurn && changes % SP.every === SP.every - 1);
         changes += 1;
         if (!want || SP.wipes === "none" || TEXTONLY || STORY || POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL || n.transition === "twirl" || n.transition === "shake" || n.transition === "stutter" || n.transition === "flicker" || n.transition === "reeded" || n.transition === "goo" || n.transition === "pinch" || n.transition === "blink" || n.transition === "swirl" || n.transition === "bokeh" || n.transition === "drape" || n.transition === "subject" || n.transition === "portal" || WISH || n.recipe === "live" || n.recipe === "kaleido" || n.transition === "shatter" || n.recipe === "reflect" || n.recipe === "crop" || n.recipe === "sketch" || n.recipe === "negative" || n.recipe === "stamp" || n.transition === "melt" || n.transition === "crumple" || n.transition === "shred" || n.transition === "disintegrate" || (n.train && b.train) || n.recipe === "turntable" || n.transition === "ripple" || n.transition === "spin" || n.transition === "swing" || n.transition === "pixel" || n.transition === "luma" || n.transition === "halftone" || n.transition === "grid" || n.recipe === "fogwipe" || n.recipe === "equation" || n.transition === "scan" || n.transition === "pass" || n.transition === "frost" || n.transition === "smoke" || n.transition === "fold" || n.transition === "peel" || n.transition === "switch" || n.transition === "burn" || n.recipe === "pip" || n.recipe === "puzzle" || n.recipe === "tree" || n.transition === "glitch" || n.transition === "tiles" || n.recipe === "filmstrip" || n.transition === "double" || n.transition === "clock" || n.transition === "blinds" || n.recipe === "arch" || n.recipe === "unwrap" || n.recipe === "triptych" || n.transition === "zoom" || n.transition === "blackout" || n.transition === "leak" || n.transition === "ink" || n.transition === "whip" || n.transition === "bounce" || n.recipe === "wordmask" || n.recipe === "sunrise" || n.recipe === "silhouette" || n.transition === "bite" || n.recipe === "drop" || n.recipe === "scale" || n.transition === "lattice" || n.transition === "spot" || n.transition === "match" || n.transition === "pleat" || n.transition === "rings" || TWIST || WALK || CHAIN || COLLECT || SHAPES || DIVIDE || ASCEND || WIDEN || LISTP || BUILDUP || LOOKWORLD) return;
         const at = n.start;
@@ -16013,8 +16020,11 @@
         // A Look's own sheet, band or box behind the words has one size: the line fits on it (lib/sheet-fit.js).
         if ((LOOKWORLD || data.sceneStyle) && window.PulseSheetFit) {
           const said = b.onScreen.trim();
-          PulseSheetFit.fit(c, PulseSheetFit.room({ world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
+          const pic = LOOKWORLD === "float" && window.PulseFloat ? PulseFloat.cardBox(S.width, S.height) : LOOKWORLD === "drawn" && !data.sceneStyle && window.PulseDrawn ? PulseDrawn.frameRect(S.width, S.height) : null;
+          PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
         }
+        // A text card with nothing behind it fits the page itself: every row inside the frame (and the film bars), every word inside the card.
+        if (solo && window.PulseSheetFit) PulseSheetFit.fit(c, PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }), el("root") || document.body, S.width, S.height);
         // text.glass: a frosted-glass pane behind the line (backdrop blur, a light rim and one sheen); the words sit on it.
         const glass = b.textFx === "glass" && i !== 0 && !solo && !SP.zine && !SP.tape && !SP.pastel && !SP.retro;
         let glassP = null;

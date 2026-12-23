@@ -54,6 +54,10 @@ export function landsAt(beat, first, language) {
   return first ? 0 : Math.max(FIRST_IN + WORD_IN * Math.max(0, n - 1) + (beat.kicker ? 0.15 : 0), said);
 }
 
+/** The video's one hard cut (Pulse marks the turn); the same rule as TURNS in the Director template. */
+export const isTurnCut = (b, prev) =>
+  !!(b?.turnCut === true && !b.split && b.media && prev?.media && b.media !== prev.media && ["drift", "macro"].includes(b.recipe || "drift") && ["", "dissolve", "cut"].includes(String(b.transition ?? "")));
+
 /** Gives a photo a later start (`picLead`) where the line before it would otherwise leave before it can be read. */
 export function holdLines(full) {
   const data = full.data ?? {};
@@ -65,6 +69,11 @@ export function holdLines(full) {
   let moved = false;
   const out = beats.map((b, i) => {
     const prev = beats[i - 1];
+    // The story's turn (beat.turnCut) is a hard cut: the photo starts on its beat, with a line before it or without one.
+    if (!onBeat && isTurnCut(b, prev) && kinds[b.media] === "image" && kinds[prev.media] === "image") {
+      moved = true;
+      return { ...b, picLead: 0 };
+    }
     if (!b || !prev?.onScreen || kinds[b.media] !== "image" || b.split || b.recipe === "unwrap") return b;
     if (!PLAIN.has(String(b.transition ?? "")) || kinds[prev.media] === "video") return b;
     // A running gag's frame again: the same photo, so it cuts on its beat and the line before it stays to the end.

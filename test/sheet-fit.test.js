@@ -53,6 +53,44 @@ test("sheet fit: a line only gets smaller, only when it has to, and not past the
   delete globalThis.getComputedStyle;
 });
 
+test("sheet fit: a line over a photo ends above it, except where the photo stands beside it", () => {
+  require("../templates/director/lib/float-world.js");
+  require("../templates/director/lib/hand-drawn.js");
+  assert.match(readFileSync(new URL("../templates/director/lib/hand-drawn.js", import.meta.url), "utf8"), /y0 = \(wide \? 0\.82 : 0\.62\) \* H/);
+  for (const [W, H] of SIZES) {
+    const drawn = globalThis.PulseDrawn.frameRect(W, H), float = globalThis.PulseFloat.cardBox(W, H);
+    const d = SF.room({ world: "drawn", pic: drawn, solo: false, W, H });
+    const card = SF.room({ world: "drawn", pic: drawn, solo: true, W, H });
+    assert.ok(card.bottom < (W >= H ? 0.82 : 0.62) * H);
+    assert.ok(d.bottom < drawn.y && d.bottom > 0.35 * Math.min(W, H));
+    const f = SF.room({ world: "float", pic: float, solo: false, W, H });
+    if (W > H) assert.equal(f, null);
+    else assert.ok(f.bottom < float.y && f.bottom > 0.35 * Math.min(W, H));
+    assert.equal(SF.room({ world: "float", pic: float, solo: true, W, H }), null);
+  }
+});
+
+test("sheet fit: a plain text card stays on the page, under the film bars and inside its own width", () => {
+  for (const [W, H] of SIZES) {
+    const open = SF.page({ W, H, bars: false }), film = SF.page({ W, H, bars: true });
+    assert.ok(open.top > 0 && open.bottom < H && film.top > 0.09 * H + 1 && film.bottom < 0.91 * H - 1);
+  }
+  globalThis.getComputedStyle = (e) => ({ fontSize: e.style.fontSize });
+  const root = { getBoundingClientRect: () => ({ top: 0, height: 1080 }) };
+  const fit = (size, wide) => {
+    const f = fake(size, 1, 1080);
+    const word = { getBoundingClientRect: () => ({ width: parseFloat(f.head.style.fontSize) * wide }) };
+    const card = { ...f.card, getBoundingClientRect: () => ({ width: 900 }), querySelectorAll: (q) => (q === ".wd" ? [word] : [f.head]) };
+    SF.fit(card, SF.page({ W: 1080, H: 1080, bars: false }), root, 1080, 1080);
+    return parseFloat(f.head.style.fontSize);
+  };
+  assert.equal(fit(160, 5), 160);
+  const s = fit(160, 7);
+  assert.ok(s * 7 <= 901 && s * 7 > 840, String(s));
+  delete globalThis.getComputedStyle;
+  assert.match(html, /\.card\.solo \.wd \{\s*white-space: nowrap;/);
+});
+
 test("16:9: a text card stands in the middle, not half over the top edge", () => {
   // `.wide .card` sets a top for the photo headlines and is as strong as `.card.center`, so the middle is said again after it.
   const wide = html.indexOf(".wide .card {");

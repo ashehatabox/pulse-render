@@ -14,6 +14,11 @@
   /** The part of the frame (top and bottom, px) the line of a beat has to stay in, or null when nothing bounds it. Pure (tests). */
   function room(o) {
     var W = o.W, H = o.H, u = Math.min(W, H) / 100, wide = W >= H * 0.9;
+    // Shader worlds and hand-drawn hang the photo under the line: a third or fourth row ran across its edge. `pic` is the
+    // photo's own box, from the file that draws it; a photo beside the line (shader worlds in 16:9) leaves it alone.
+    if (o.pic && !o.solo) return W >= H * 1.2 && o.world === "float" ? null : { top: 0, bottom: o.pic.y - 2.4 * u };
+    // Hand-drawn draws its accent stroke under a text card at one height (hand-drawn.js y0): the last row stays above it.
+    if (o.world === "drawn" && !o.scene && o.solo) return { top: 0, bottom: (wide ? 0.82 : 0.62) * H - 1.5 * u };
     if (o.world === "collage") {
       if (!o.solo) return null;
       var c = (wide ? 0.42 : 0.47) * H, h = (wide ? 0.64 : 0.38) * H;
@@ -30,6 +35,19 @@
     return null;
   }
 
+  /** The page a plain text card stands on: a margin at the top and bottom, more under the film bars (9% of the height). Pure (tests). */
+  function page(o) {
+    var edge = (o.bars ? 0.09 * o.H : 0) + 0.05 * Math.min(o.W, o.H);
+    return { top: edge, bottom: o.H - edge, words: true };
+  }
+
+  /** The widest word against the room it has. */
+  function tooWide(card) {
+    var words = card.querySelectorAll(".wd"), have = card.getBoundingClientRect().width;
+    for (var i = 0; i < words.length; i++) if (words[i].getBoundingClientRect().width > have + 1) return true;
+    return false;
+  }
+
   /** Takes the card's line down until its words stand inside the room. `root` is the frame's element. */
   function fit(card, r, root, W, H) {
     var heads = card.querySelectorAll(".head");
@@ -38,12 +56,12 @@
     var size = parseFloat(getComputedStyle(heads[0]).fontSize);
     for (var n = 0; n < 24 && size > MIN * u; n++) {
       var a = card.firstElementChild.getBoundingClientRect(), z = heads[heads.length - 1].getBoundingClientRect();
-      if ((a.top - f.top) / k >= r.top && (z.bottom - f.top) / k <= r.bottom) return;
+      if ((a.top - f.top) / k >= r.top && (z.bottom - f.top) / k <= r.bottom && !(r.words && tooWide(card))) return;
       size = Math.max(MIN * u, size * 0.95);
       for (var j = 0; j < heads.length; j++) heads[j].style.fontSize = size.toFixed(1) + "px";
     }
   }
 
-  G.PulseSheetFit = { room: room, fit: fit, MIN: MIN };
+  G.PulseSheetFit = { room: room, page: page, fit: fit, MIN: MIN };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseSheetFit;
 })(typeof window !== "undefined" ? window : globalThis);

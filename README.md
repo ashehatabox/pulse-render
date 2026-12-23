@@ -193,6 +193,11 @@ the beat over the Director's headline, so there the line always stays until then
 (`picLead` 0.15).
 Pulse gives wordy beats more seconds in the plan (`read-time.ts` there).
 
+`beat.turnCut: true` (a told story's turn, one per video) is the video's one hard
+cut: between two different photos in a plain shot it starts on its beat
+(`picLead` 0), and the brand-colour wipes stay out of that video. A Look with its
+own picture world keeps its own cut and may read the same mark.
+
 `beat.again` (a running gag: the same photo again, right after itself) cuts hard
 on its beat: `picLead` 0, no dissolve, no colour wipe, no handheld drift, so only
 the label and the line change.

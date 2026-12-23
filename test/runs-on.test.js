@@ -15,5 +15,5 @@ test("director: a punch-in inside one take is a plain cut, a jump or another cli
   assert.equal(runsOn([f("f0", 1, 2), f("f1", 3, 2)], 1), false);
   assert.equal(runsOn([f("f0", 1, 2), f("f0", 3, 2, { transition: "wipe" })], 1), false, "the plan asked for it");
   assert.equal(runsOn([f("f0", 1, 2), { visual: "text", seconds: 2 }], 1), false);
-  assert.match(html, /const sameAgain = \(i\) => AGAIN\(B, i\) \|\| RUNS_ON\(B, i\);/);
+  assert.match(html, /const sameAgain = \(i\) => AGAIN\(B, i\) \|\| RUNS_ON\(B, i\)/);
 });

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { beatImages } from "../src/build.js";
-import { LEAD, LEAD_MIN, holdLines, landsAt, readHold } from "../src/read-time.js";
+import { LEAD, LEAD_MIN, holdLines, isTurnCut, landsAt, readHold } from "../src/read-time.js";
 
 const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
 const CATALOG = JSON.parse(readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items;
@@ -79,4 +79,17 @@ test("a repeated frame (beat.again) cuts on its beat, and only when it really is
   assert.deepEqual(leads([b("Mon", 0, true), b("Tue", 2, true), b("Wed", 4, true), b("Then", 6, false, "p1")]).slice(0, 3), [undefined, 0, 0]);
   assert.notEqual(leads([b("Mon", 0, true), b("Tue", 2, true, "p1")])[1], 0);
   assert.notEqual(leads([b("Mon", 0, false), b("Tue", 2, false)])[1], 0);
+});
+
+test("the story's turn (beat.turnCut) cuts hard, with or without a line before it, and the worker and the template agree on when", () => {
+  const b = (media, x = {}) => ({ start: 0, seconds: 3, media, recipe: "drift", onScreen: "A line", ...x });
+  const spec = (beats, data = {}) => ({ template: "director", media: [{ id: "p0", kind: "image" }, { id: "p1", kind: "image" }], data: { ...data, beats: beats.map((x, i) => ({ ...x, start: i * 3 })) } });
+  const lead = (beats, data) => holdLines(spec(beats, data)).data.beats[1].picLead;
+  assert.equal(lead([b("p0"), b("p1", { turnCut: true })]), 0);
+  assert.equal(lead([b("p0", { onScreen: "" }), b("p1", { turnCut: true })]), 0);
+  assert.notEqual(lead([b("p0"), b("p1", { turnCut: true })], { lookWorld: "collage" }), 0, "a Look's own pictures cut their own way");
+  const turns = new Function(`return ${/const TURNS = (\(list, i\) => \{.*\});\n/.exec(html)[1]}`)();
+  const cases = [{ turnCut: true }, {}, { turnCut: true, recipe: "iris" }, { turnCut: true, transition: "whip" }, { turnCut: true, transition: "cut" }, { turnCut: true, media: "p0" }, { turnCut: true, split: {} }, { turnCut: true, recipe: undefined }];
+  const said = cases.map((x) => [isTurnCut(b("p1", x), b("p0")), turns([b("p0"), b("p1", x)], 1)]);
+  assert.deepEqual(said, [true, false, false, false, true, false, false, true].map((v) => [v, v]));
 });
