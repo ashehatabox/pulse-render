@@ -17,6 +17,10 @@ const EXIT = 0.45;
 /** A line's words come in one after another: the first starts at 0.15 s, each takes about 0.75 s. */
 const FIRST_IN = 0.9;
 const WORD_IN = 0.075;
+/** How the headline's words follow the voice (templates/director/lib/word-locks.js: LEAD, FIRST_WAIT, MAX_WAIT). */
+const VOICE_LEAD = 0.18;
+const FIRST_WAIT = 0.7;
+const MAX_WAIT = 0.9;
 /** Transitions whose picture changes on the beat itself; a named one keeps its own timing. */
 const PLAIN = new Set(["", "dissolve", "wipe"]);
 
@@ -33,7 +37,14 @@ export const readHold = (words) => (words ? Math.min(2.5, 1 + 0.25 * Math.max(0,
 /** Seconds into its beat at which the whole line is on screen. The opening line stands there from the first frame. */
 export function landsAt(beat, first, language) {
   const n = wordsIn(beat.onScreen, language);
-  const said = Math.max(0, ...(beat.locks ?? []).filter((l) => l.from !== "kicker").map((l) => Number(l.at) - Number(beat.start) + 0.35).filter(Number.isFinite));
+  // The words the line waits for (the same limits as the template's word-locks.js: one said later than that doesn't hold the line up).
+  let said = 0;
+  let before = null;
+  for (const at of (beat.locks ?? []).filter((l) => l.from !== "kicker").map((l) => Number(l.at) - Number(beat.start) - VOICE_LEAD).filter(Number.isFinite).sort((a, b) => a - b)) {
+    if (at > (before === null ? 0.15 + FIRST_WAIT + WORD_IN * Math.max(0, n - 1) : before + MAX_WAIT)) continue;
+    before = at;
+    said = at + VOICE_LEAD + 0.35;
+  }
   return first ? 0 : Math.max(FIRST_IN + WORD_IN * Math.max(0, n - 1) + (beat.kicker ? 0.15 : 0), said);
 }
 

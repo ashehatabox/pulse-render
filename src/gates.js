@@ -234,6 +234,9 @@ export function sameWordTwice(x) {
 /** Letters and digits only, so "FLAT?" on screen meets "*flat*?" in the plan. */
 const bare = (s) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
+/** Everything a beat writes on the picture. */
+const wordsOn = (b) => [`${b?.onScreen ?? ""} ${b?.kicker ?? ""}`, ...(b?.chart?.items ?? []).flatMap((i) => [i?.label, i?.text]), b?.chart?.source, ...(b?.map?.places ?? []), b?.map?.source].filter(Boolean);
+
 /**
  * Looks that build their own layer leave the last beat's line lying under the next full picture or the end card,
  * where nobody sees it. The check still finds that text, wholly covered. It is a fault only when the words belong
@@ -246,7 +249,8 @@ export function leftUnder(x, beats = []) {
   const t = Number(x.time ?? x.times?.[0]);
   if (!text || !Number.isFinite(t) || !beats.length) return false;
   const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
-  const says = (b) => ` ${bare(b?.onScreen)} ${bare(b?.kicker)} `.includes(` ${text} `);
+  // A chart's labels, figures and source, and a map's places, are the beat's words too: a ranking right before the end card is left under it like any line.
+  const says = (b) => wordsOn(b).some((w) => ` ${bare(w)} `.includes(` ${text} `));
   // The end card fills the frame, so whatever an earlier beat left there is under it, however the check words it.
   return !!now && (covered || now.visual === "end") && !says(now) && beats.some((b) => b !== now && says(b));
 }
@@ -291,7 +295,9 @@ export const throughMask = (x) => {
   const sideways = [over.left, over.right].some((n) => Number(n) > 0);
   const [word, box] = [Number(x.rect?.width), Number(x.containerRect?.width)];
   // A caption word's mask has a little air at its sides (the accent skin).
-  return !sideways && word > 0 && box - word >= -2 && box - word <= (caption ? CAPTION_AIR : 2);
+  // An *emphasised* word is set in italics, and its mask is wider than its letters so their ends aren't cut.
+  const slant = /> em\b[^>]*$/.test(String(x.selector)) ? 0.5 * (Number(x.rect?.height) || 0) : 0;
+  return !sideways && word > 0 && box - word >= -2 && box - word <= Math.max(caption ? CAPTION_AIR : 2, slant);
 };
 
 /** The check speaking about itself (it ran out of its time on a slow machine): nothing about the video. */

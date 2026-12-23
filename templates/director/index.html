@@ -2785,7 +2785,7 @@
       const headFamily = S.brand.headFont || S.brand.font;
       if (headFamily) set("--head", '"' + headFamily + '", "Pulse Sans", serif');
       if (S.width > S.height) box.classList.add("wide");
-      // The CTA's text: the ground colour when it reads on the accent, else dark or white.
+      // The CTA's text: the ground colour when it reads well on the accent, else dark or white, whichever reads better.
       const lum = (hex) => {
         const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
         if (!m) return 1;
@@ -2816,7 +2816,10 @@
       // On the brand ground, kickers, emphasis and the link use the accent itself when it reads there (else the text colour).
       set("--accent-ground", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.accent : S.brand.ink);
       const lightGround = lum(S.brand.ground) > 0.5;
-      set("--cta-ink", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.ground : contrast(S.brand.accent, "#141414") >= contrast(S.brand.accent, "#ffffff") ? "#141414" : "#ffffff");
+      const onAccent = (x) => contrast(S.brand.accent, x);
+      const plain = onAccent("#141414") >= onAccent("#ffffff") ? "#141414" : "#ffffff";
+      // 3:1 was let through for the ground colour: dark words on a mid red, where white reads at 5:1.
+      set("--cta-ink", onAccent(S.brand.ground) >= Math.min(4.5, onAccent(plain)) ? S.brand.ground : plain);
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       // style.tile: cream glaze, a faint grout, the motifs painted from the accent, words in a deep brown made from the accent.
       set("--tl-glaze", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#f6efe2");
@@ -3209,6 +3212,14 @@
         if (el("bi" + i)) return "drift";
         return "statement";
       };
+      // Named transitions that leave the old photo alone until just before the cut (seconds before it, measured frame by
+      // frame). The next photo is in the page 0.6 s early for every cut, so the line used to leave as if it dissolved.
+      const LATE_CUTS = { zoom: 0.2, blackout: 0.1, whip: 0.2, bounce: 0, leak: 0.35, switch: 0.35, ripple: 0.3, spin: 0.3, pixel: 0.2, pass: 0.25, frost: 0.3, shake: 0.05, twirl: 0.3, goo: 0.3, reeded: 0.35, bokeh: 0.2, drape: 0.25, glitch: 0.4, ink: 0.4, luma: 0.4, halftone: 0.4 };
+      const lateCut = (i) => {
+        const late = LATE_CUTS[String((B[i + 1] || {}).transition || "")];
+        // Only between two photos, and after a shot every one of these transitions accepts (else it falls back to a dissolve).
+        return late === undefined || !el("bi" + i) || !el("bi" + (i + 1)) || !["drift", "macro"].includes(recipeOf(B[i], i)) ? null : late;
+      };
       // Overlays (cut-outs, cards) leave before the next picture starts to dissolve in under them.
       const nextMediaAt = (i) => {
         const n = B[i + 1];
@@ -3216,7 +3227,8 @@
         // Hard-cut patterns: the next picture only appears on its beat.
         if (POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
-        return m ? Number(m.getAttribute("data-start")) : n.start;
+        const late = lateCut(i);
+        return late !== null ? n.start - late : m ? Number(m.getAttribute("data-start")) : n.start;
       };
       // shot.arch: seconds into its beat at which the arch opens to the full photo.
       const archOpen = (b) => Math.min(2.2, Math.max(1.3, b.seconds * 0.45));

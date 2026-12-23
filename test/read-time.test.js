@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { beatImages } from "../src/build.js";
 import { LEAD, LEAD_MIN, holdLines, landsAt, readHold } from "../src/read-time.js";
 
+const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+const CATALOG = JSON.parse(readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items;
 const media = [{ id: "p0", kind: "image" }, { id: "p1", kind: "image" }, { id: "v0", kind: "video" }];
 const files = { p0: "a.jpg", p1: "b.jpg", v0: "c.mp4" };
 const full = (beats, data = {}) => ({ template: "director", durationSeconds: 20, media, files, data: { beats, ...data } });
@@ -21,10 +24,14 @@ test("holdLines: a photo waits while the line before it is still being read", ()
   assert.ok(out[2].picLead > LEAD_MIN && out[2].picLead <= LEAD, "three words on 3 s need a little");
 });
 
-test("holdLines: a line said late in its beat stays until it has been said", () => {
-  const b = { start: 10, seconds: 4, onScreen: "Hold *still*", locks: [{ text: "still", at: 12.6, end: 13, from: "onScreen" }] };
-  assert.ok(Math.abs(landsAt(b, false) - 2.95) < 1e-9);
-  assert.equal(landsAt({ ...b, locks: undefined }, true), 0, "the opening line is there from the first frame");
+test("landsAt: a line follows the voice, but doesn't wait for a word said much later", () => {
+  const b = { start: 10, seconds: 4, onScreen: "Hold *still*" };
+  const lock = (text, at) => ({ text, at, end: at + 0.3, from: "onScreen" });
+  const plain = landsAt(b, false);
+  assert.ok(Math.abs(landsAt({ ...b, locks: [lock("Hold", 10.8), lock("still", 11.5)] }, false) - 1.85) < 1e-9, "said soon after: waits for it");
+  assert.equal(landsAt({ ...b, locks: [lock("still", 12.6)] }, false), plain, "the card would stand half empty for two seconds");
+  assert.equal(landsAt({ ...b, locks: [lock("Hold", 10.4), lock("still", 12.6)] }, false), plain);
+  assert.equal(landsAt(b, true), 0, "the opening line is there from the first frame");
   assert.equal(readHold(7), 2);
 });
 
@@ -43,4 +50,16 @@ test("beatImages: a waiting photo starts later, over the photo before it", () =>
   const at = (id, k) => Number(new RegExp(`id="${id}"[^>]*${k}="([\\d.]+)"`).exec(html)[1]);
   assert.equal(at("bi1", "data-start"), 1.85);
   assert.equal(at("bi0", "data-duration"), 2.45, "the opening photo stays under the late dissolve");
+});
+
+test("a line stays until a late cut begins: the template's table names real transitions and never waits past the cut", () => {
+  const table = JSON.parse(/const LATE_CUTS = (\{[^}]*\});/.exec(html)[1].replace(/(\w+):/g, '"$1":'));
+  const known = new Set(CATALOG.filter((x) => x.kind === "transition").map((x) => x.use.transition));
+  for (const [name, late] of Object.entries(table)) {
+    assert.ok(known.has(name), name);
+    // Under the 0.6 s the next photo is on the page early, or the entry would take reading time away.
+    assert.ok(late >= 0 && late < LEAD, name);
+  }
+  // These start to change the picture as early as a dissolve does, so their lines leave as before.
+  for (const name of ["dissolve", "double", "blinds", "fold", "grid", "shatter", "spot"]) assert.equal(table[name], undefined, name);
 });

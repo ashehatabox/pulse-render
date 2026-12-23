@@ -289,3 +289,25 @@ test("a Look with its own layer: the next beats' lines wait under the picture, w
   assert.equal(summarizeCheck({ layout: { findings: [{ ...word, overflow: { right: 21 } }] } }, 8, beats).errors, 1);
   assert.equal(summarizeCheck({ layout: { findings: [{ ...word, occurrences: 2 }] } }, 8, beats).errors, 1);
 });
+
+test("leftUnder: a chart's labels, figures and source, and a map's places, are left under the end card like any line", () => {
+  // Every race and data drop ends chart → end card; each label counted as hidden text, so the video failed and rendered twice.
+  const beats = [
+    { start: 0, seconds: 4, visual: "text", onScreen: "Rye wins", chart: { kind: "bars", items: [{ label: "White loaf", text: "2 days" }], source: "Our kitchen notes" }, map: { kind: "pin", places: ["Toronto"] } },
+    { start: 4, seconds: 3, visual: "end", onScreen: "Which one?" },
+  ];
+  const hid = (text, at = 5) => leftUnder({ code: "text_occluded", coveredFraction: 1, text, time: at }, beats);
+  for (const t of ["White loaf", "2 days", "Our kitchen notes", "Toronto"]) assert.ok(hid(t), t);
+  assert.ok(!hid("2 days", 2), "on its own beat a covered figure is still a fault");
+  assert.ok(!hid("Which one?"));
+  assert.ok(!hid("Something else"));
+});
+
+test("an emphasised word leaving through its wider italic mask isn't cut-off text either", () => {
+  // Recorded 2026-12-23: the hook's "oven", 25 px up on its way out; the video would have been rendered twice.
+  const oven = { code: "text_box_overflow", severity: "error", message: "Text extends outside its nearest visual/container box.", time: 1.95, selector: "#cards > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(6) > span:nth-of-type(1) > em:nth-of-type(1)", rect: { left: 674.81, top: 251.48, right: 915.41, bottom: 306.48, width: 240.6, height: 55 }, containerRect: { left: 666, top: 276.77, right: 928.63, bottom: 402.34, width: 262.63, height: 125.58 }, overflow: { top: 25.29 }, occurrences: 1 };
+  const errors = (x) => summarizeCheck({ layout: { findings: [x] } }).errors;
+  assert.equal(errors(oven), 0);
+  assert.equal(errors({ ...oven, overflow: { top: 25.29, right: 9 } }), 1, "sideways is a real cut");
+  assert.equal(errors({ ...oven, selector: oven.selector.replace(" > em:nth-of-type(1)", "") }), 1, "an upright word has a mask of its own width");
+});
