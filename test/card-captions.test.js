@@ -23,6 +23,10 @@ test("only a card that ends above the caption row has room", () => {
   assert.equal(cardRoom(spec("9:16"), "Perfectly round only looks right until you taste one of ours"), false);
   assert.equal(cardRoom(spec("1:1"), CARDS[0][0]), false);
   assert.equal(cardRoom(spec("1:1"), CARDS[2][0]), true);
+  // Four words are four rows: the captions stood on the last one (render, 2026-12-23). Three rows end above them.
+  assert.equal(cardRoom(spec("1:1"), "That one sold *first*"), false);
+  assert.equal(cardRoom(spec("4:5"), "That one sold *first*"), true);
+  assert.equal(cardRoom(spec("1:1"), "It sold *first*"), true);
   assert.equal(cardRoom(spec("1:1", { style: "cinematic" }), CARDS[2][0]), false);
   assert.equal(cardRoom(spec("16:9"), "Short"), false);
   assert.equal(cardRoom(spec("9:16", { style: "bold" }), CARDS[0][0]), false);

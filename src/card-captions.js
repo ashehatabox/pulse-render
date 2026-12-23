@@ -36,6 +36,8 @@ export function cardRoom(spec, line) {
   // The bold style stacks its capitals almost one word a line; the cinematic bars cut a square frame's caption row.
   if (d.style === "bold") return upright && text.split(/\s+/).length <= 5;
   if (upright) return text.length <= 48;
+  // Up to four words stand one to a row, larger: the fourth row of a square card is where the captions are.
+  if (spec.size === "1:1" && text.split(/\s+/).length === 4) return false;
   return (spec.size === "1:1" || spec.size === "4:5") && d.style !== "cinematic" && text.length <= 30;
 }
 

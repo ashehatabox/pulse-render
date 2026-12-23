@@ -16649,7 +16649,8 @@
             tl.set(mks, { overflow: "hidden" }, w0 + 1.05 + nw * 0.05);
           }
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: ST(0.12) }, w0);
-          else tl.fromTo(words, { yPercent: 110, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
+          // 124, not 110: a tall letter (the "ld" of "sold") reaches over its row, and its tips showed under the mask while the word waited for the voice.
+          else tl.fromTo(words, { yPercent: 124, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
           // E13: a heard number or *accent* word pulses once (scale 1 → 1.1 → 1 on its mask) as it is said.
           if (LKP) LKP.marks.forEach((m) => {
             const wd = words[m.k];
