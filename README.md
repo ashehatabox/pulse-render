@@ -148,6 +148,28 @@ world and for 3D moves there is one focus and no crop. Before-and-after photos,
 slides and cut-outs are left alone. Only numbers are kept and nobody is recognised;
 without the model the framing stays as it was.
 
+## Which videos a Look may join (`src/look-guard.js`)
+
+A Look with its own picture world draws copies of the photos over the normal picture,
+so a clip came out as an empty card; and every Look swaps the shots it doesn't know for
+a drift. Before a Look is applied, what the video is made of (`clips`, `footage` = the
+owner in their own clip, `depth` in type 1, `compare` = a before/after reveal, `slides`
+shown whole, `story`) is held against what the Look keeps. A Look that would lose any
+of it is left off and `data.lookLeftOff` says why. Today only analog film keeps clips
+and footage, and kinetic type keeps stock clips. A Look that learns to show a clip says
+so with `keeps: ["clips", "footage"]` in `LOOKS`, and `use.keeps` in the catalog so Pulse
+picks it. Pulse makes the same check when it chooses.
+
+## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
+
+`beat.graphic` {kind count | list | name | callout, text, label?, value?, n?, items?,
+clipAt, clipEnd} comes with times in seconds into the owner's clip. Once the cuts are
+final it gets `at` (video seconds it opens), `said` (its words have been heard) and
+`hold` (seconds until just before the cut). One whose words were cut away, or with under
+a second to read, is taken off; a list goes as a whole. No template draws it yet. The
+catalog item that does says `use.graphics: ["count", "list", …]`, and Pulse sends none
+before that.
+
 ## The key beat as a GIF (Video styles E22, `src/loop.js`)
 
 When the manifest carries an upload link `loop`, up to 3 s of the beat the best
