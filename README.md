@@ -217,7 +217,7 @@ first card, on one, so they stay off it; every other Look may have it. In a vide
 showcase skipped plain text cards (the line was spoken and never shown), so `src/text-cards.js` lends each card the photo
 beside it.
 
-To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>` (`--read` also names the beats whose line can't be read back)
+To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>` (`--read` also names the beats whose line can't be read back; `--small` names text that is never larger than 28 px on a 1080-wide frame, too small for a phone)
 (a few seconds a Look; try one plan with a text card between photos and one with words only before a new Look goes in).
 
 ## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
