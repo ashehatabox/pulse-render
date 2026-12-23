@@ -174,6 +174,13 @@ never fail a render; Pulse's review reads them.
   and here a calm video may hold still for 6 s before `no-freeze` fails. About
   8 s on a 30 s video. The method comes from arXiv 2611.21637 (ideas only).
 
+## Heavy videos (`capBitrate` in `src/render.js`)
+
+Film grain redrawn on every frame made a 32 s video 61 MB, and Pulse stops at
+100 MB when it posts one. A render over 14 Mbps is encoded once more at up to
+12 Mbps before the sound goes on (about 80 s for that sample on two cores);
+other videos aren't touched.
+
 ## Cover frames (Video styles E22, `src/cover.js`)
 
 The poster is the best settled frame, not whatever is on screen at 1.5 s. Two

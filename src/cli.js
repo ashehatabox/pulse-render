@@ -20,7 +20,7 @@ import { prepareAudio, muxAudio, levelTrim, whisperHeard, heardLanguage } from "
 import { buildProject } from "./build.js";
 import { makeLoop } from "./loop.js";
 import { fetchManifest, report, upload } from "./pulse.js";
-import { loudness, probe, readBytes, renderProject, run, sheetTimes, stills } from "./render.js";
+import { capBitrate, loudness, probe, readBytes, renderProject, run, sheetTimes, stills } from "./render.js";
 import { checkVideo } from "./gates.js";
 import { makeCovers } from "./cover.js";
 import { normalizeSpec, timingOf } from "./spec.js";
@@ -95,9 +95,11 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   if (full.audio?.mix) {
     const silent = join(work, "silent.mp4");
     await renderProject(work, silent, spec.quality);
+    await capBitrate(silent);
     await muxAudio(silent, join(work, full.audio.mix), video);
   } else {
     await renderProject(work, video, spec.quality);
+    await capBitrate(video);
   }
   let info = await probe(video);
   let loud = info.hasAudio ? await loudness(video) : null;
