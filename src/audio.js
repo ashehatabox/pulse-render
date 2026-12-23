@@ -26,6 +26,7 @@ import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords
 import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
 import { lockWords, speechPauses } from "./word-locks.js";
 import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
+import { cleanCuts, edgeWindows, readFaces } from "./clean-cuts.js";
 import { splitCuts } from "./split-cuts.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -458,6 +459,21 @@ export function speedUpFor(lineSeconds, plannedSeconds) {
   return Math.round(Math.min(1.25, ratio / 1.1) * 100) / 100;
 }
 
+/** Looks at the owner's clips around the planned cuts and moves the ones that aren't clean (clean-cuts.js). */
+async function tidyCuts(footage, heard, full, workDir, dir, deps, runImpl) {
+  const files = {};
+  const lengths = {};
+  for (const id of new Set(footage.map((f) => f.media))) {
+    files[id] = join(workDir, full.files[id]);
+    lengths[id] = await (deps.clipSeconds ?? seconds)(files[id], runImpl).catch(() => 0);
+  }
+  const looks = await (deps.faces ?? readFaces)(edgeWindows(footage), files, dir, { runImpl }).catch((e) => {
+    console.warn(`Cuts follow the words only: ${String(e?.message ?? e).slice(0, 160)}`);
+    return {};
+  });
+  return cleanCuts(footage, { heard, looks, lengths });
+}
+
 /**
  * Makes the sound for a project already built in workDir (media downloaded,
  * `full.files` filled). Returns the updated spec (beats retimed, `audio` with
@@ -470,7 +486,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
   const runImpl = deps.run ?? run;
   const data = full.data ?? {};
-  const beats = Array.isArray(data.beats) ? data.beats : [];
+  let beats = Array.isArray(data.beats) ? data.beats : [];
   const voice = data.voice ?? null;
   const dir = join(workDir, "assets");
 
@@ -479,20 +495,40 @@ export async function prepareAudio(full, workDir, deps = {}) {
 
   // The owner's footage with its own sound (type 7): each footage beat plays the part of the clip it shows.
   const kinds = Object.fromEntries((full.media ?? []).map((m) => [m.id, m.kind]));
-  const footage = !own && data.footageAudio ? footageVoices(beats, full.files, kinds) : [];
+  let footage = !own && data.footageAudio ? footageVoices(beats, full.files, kinds) : [];
 
   const voices = [];
   const lineSeconds = {};
   if (footage.length) {
+    // Whisper hears a little more than each beat plays, so words on a cut aren't read in halves.
+    const heard = {};
     for (const f of footage) {
-      const file = join(dir, `fa${f.beat}.wav`);
-      const clip = join(workDir, full.files[f.media]);
-      await (deps.cut ?? cutAudio)(clip, f.from, f.seconds, file, runImpl);
-      // Whisper hears a little more than the beat plays, so words on a cut aren't read in halves.
       const win = listenWindow(f.from, f.seconds);
       const listen = join(dir, `fl${f.beat}.wav`);
-      await (deps.cut ?? cutAudio)(clip, win.start, win.seconds, listen, runImpl);
-      voices.push({ beat: f.beat, file, at: f.at, seconds: f.seconds, text: null, listen: { file: listen, offset: win.offset } });
+      await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), win.start, win.seconds, listen, runImpl);
+      // The words in the clip's own time.
+      heard[f.beat] = realWords(await words(listen, data.language)).map((w) => ({ ...w, start: w.start + win.start, end: w.end + win.start }));
+    }
+    // S22: an edge that clips a word or lands in a blink moves a few frames. Not on a screen recording: nobody is in it.
+    if (full.template !== "screen-demo" && data.cleanCuts !== false) {
+      const { footage: clean, moved } = await tidyCuts(footage, heard, full, workDir, dir, deps, runImpl).catch((e) => {
+        console.warn(`Cuts left as planned: ${String(e?.message ?? e).slice(0, 160)}`);
+        return { footage, moved: [] };
+      });
+      if (moved.length) {
+        console.log(`Clean cuts: ${moved.map((m) => `beat ${m.beat} start ${m.head} s, end ${m.tail} s`).join("; ")}.`);
+        footage = clean;
+        beats = beats.map((b, i) => {
+          const f = clean.find((x) => x.beat === i);
+          const m = moved.find((x) => x.beat === i);
+          return m ? { ...b, from: f.from, seconds: f.seconds, nudged: { head: m.head, tail: m.tail } } : b;
+        });
+      }
+    }
+    for (const f of footage) {
+      const file = join(dir, `fa${f.beat}.wav`);
+      await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), f.from, f.seconds, file, runImpl);
+      voices.push({ beat: f.beat, file, at: f.at, seconds: f.seconds, text: null, heard: sliceWords(heard[f.beat], f.from, f.seconds) });
     }
   } else if (own) {
     const file = join(workDir, full.files[own.id]);
@@ -553,9 +589,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const guessed = new Set(); // beats whose word times are spread by length, not heard
   for (const v of voices) {
     // Captions in the video's language (a translated video speaks its new language).
-    const heard = v.listen
-      ? sliceWords(realWords(await words(v.listen.file, data.language)), v.listen.offset, v.seconds)
-      : footage.length ? realWords(await words(v.file, data.language)) : await words(v.file, data.language);
+    const heard = v.heard ?? (await words(v.file, data.language));
     if (v.text && heard.length !== splitWords(v.text, data.language).length) guessed.add(v.beat);
     const placed = v.text ? alignWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
