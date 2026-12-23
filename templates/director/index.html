@@ -16857,7 +16857,7 @@
       const groups = data.captions === false ? [] : (A.groups || []).filter((g) => {
         if (g.start >= endAt - 0.05) return false;
         const b = onAt(g.start + 0.01);
-        if (b && recipeOf(b, B.indexOf(b)) === "statement" && b.onScreen) return false;
+        if (b && recipeOf(b, B.indexOf(b)) === "statement" && b.onScreen && !g.overCard) return false;
         const said = plain(g.words.map((w) => w.w).join(""));
         return !(b && said && cardShown(b, B.indexOf(b)) && plain(b.onScreen).includes(said));
       });

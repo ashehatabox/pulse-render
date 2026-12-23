@@ -156,6 +156,14 @@ designed-board and the video essay. Before anything is drawn each mark is put on
 longest. Only the marks change, never the words. Where no word can be marked (Japanese, Chinese or Thai inside a line) the
 mark goes.
 
+## Captions on text cards (`src/card-captions.js`)
+
+A text card used to have no captions, because it carries the words. When its voice line says more than it shows (two or
+more words that matter), the captions now play under it, so the line isn't lost with the sound off. Only where the card
+ends above the caption row: no Look, caption skin or whole-video pattern; up to 48 letters in 9:16, 30 in 1:1 and 4:5;
+the bold style up to five words in 9:16. The worker marks the caption groups with `overCard`. To see it in stills:
+`node scripts/look-stills.js … --looks none --captions`.
+
 ## Captions and drawn charts (`src/chart-captions.js`)
 
 The video essay draws `beat.chart` and `beat.map` where the voice captions go, and they covered the labels and the source.

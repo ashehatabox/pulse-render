@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stills of one spec in every Look, without rendering a video: a few seconds a Look instead of five minutes.
 //
-//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]
+//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4] [--captions]
 //
 // Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
 // times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
@@ -16,11 +16,12 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
+import { captionGroups } from "../src/audio.js";
 import { buildProject } from "../src/build.js";
 import { LOOKS } from "../src/looks.js";
 import { normalizeSpec } from "../src/spec.js";
 
-const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, at: { type: "string" } } });
+const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" } } });
 if (!a.spec || !a.out) throw new Error("Usage: look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]");
 const load = () => {
   try {
@@ -29,16 +30,29 @@ const load = () => {
     return createRequire(join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "x.js"))("playwright");
   }
 };
+/** `--captions`: the voice captions as they would run, each line spread evenly over its beat (no voice is made). */
+const spoken = async (full) => ({
+  spec: {
+    ...full,
+    audio: {
+      groups: captionGroups(full.data.beats.flatMap((b) => {
+        const ws = String(b.voiceover ?? "").split(/\s+/).filter(Boolean);
+        const step = Math.min(0.4, (b.seconds - 0.4) / Math.max(1, ws.length));
+        return ws.map((w, k) => ({ w, start: b.start + 0.2 + k * step, end: b.start + 0.2 + (k + 1) * step }));
+      }), 6, { language: full.data.language }),
+    },
+  },
+});
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css" };
 const raw = JSON.parse(await readFile(a.spec, "utf8"));
 await mkdir(a.out, { recursive: true });
 const browser = await load().chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const remote = {};
 for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
-  const spec = normalizeSpec({ ...raw, data: { ...raw.data, look } });
+  const spec = normalizeSpec({ ...raw, data: { ...raw.data, look: look === "none" ? undefined : look } });
   const work = await mkdtemp(join(tmpdir(), "look-stills-"));
   const local = async (u) => (String(u).startsWith("local:") ? new Response(await readFile(join(a.media, String(u).slice(6))), { headers: { "content-type": "image/jpeg" } }) : fetch(u));
-  await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x });
+  await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
   const server = createServer(async (q, r) => {
     const path = decodeURIComponent(q.url.split("?")[0]);
     const body = await readFile(join(work, path === "/" ? "index.html" : path)).catch(() => null);

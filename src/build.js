@@ -7,6 +7,7 @@ import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
 import { guardLook } from "./look-guard.js";
+import { captionCards } from "./card-captions.js";
 import { clearCharts } from "./chart-captions.js";
 import { tidyLines } from "./emphasis.js";
 import { lendPhotos } from "./text-cards.js";
@@ -262,6 +263,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   if (full.data?.beats?.some((b) => b?.graphic)) full = { ...full, data: { ...full.data, beats: placeGraphics(full.data.beats) } };
   // A drawn chart keeps its labels and source clear of the voice captions.
   full = clearCharts(full);
+  // A text card whose voice line says more than it shows keeps its captions.
+  full = captionCards(full);
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
