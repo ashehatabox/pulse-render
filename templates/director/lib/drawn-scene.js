@@ -380,7 +380,10 @@
         f.appendChild(turb); f.appendChild(dm); defs.appendChild(f);
       }
       // Square / wide: the set sits lower (the headline card reaches ~44% there), the character a little smaller.
-      var dy = wide ? 0.26 : PIX ? 0.07 : 0;
+      // Square pixel world: a kicker plus a line of three or more words needs a four-row dialogue box (audit 22), so the
+      // set falls a little lower under it.
+      var longPix = PIX && wide && typeof b.onScreen === "string" && b.onScreen.trim().split(/\s+/).length >= 3 && typeof b.kicker === "string" && !!b.kicker.trim();
+      var dy = wide ? (longPix ? 0.345 : 0.26) : PIX ? 0.07 : 0;
       var floorY = (LY.floor + dy) * H;
       var wall = night ? mix(dark, "#101a33", 0.35) : mix(light, dark, 0.07);
       var floorC = night ? mix(dark, "#000000", 0.25) : mix(light, dark, 0.2);
@@ -480,7 +483,7 @@
           background: "linear-gradient(180deg, rgba(" + rgb + ", 0.86) 0%, rgba(" + rgb + ", 0.7) 55%, rgba(" + rgb + ", 0) 100%)" });
         if (PIX) {
           // A quest dialogue box: solid dark, stepped (pixel) corners, a two-block light border, a blinking caret.
-          var bx = 3.5 * u, by = (wide ? 0.035 : 0.085) * H, bw = W - 2 * bx, bh = (sc.title ? (wide ? 0.68 : 0.56) : wide ? 0.47 : 0.3) * H, c1 = 1.5 * u;
+          var bx = 3.5 * u, by = (wide ? 0.035 : 0.085) * H, bw = W - 2 * bx, bh = (sc.title ? (wide ? 0.68 : 0.56) : wide ? (longPix ? 0.6 : 0.47) : 0.3) * H, c1 = 1.5 * u;
           var stepPoly = function (c) { return "polygon(" + ["0px " + (2 * c) + "px", c + "px " + (2 * c) + "px", c + "px " + c + "px", (2 * c) + "px " + c + "px", (2 * c) + "px 0px", "calc(100% - " + (2 * c) + "px) 0px", "calc(100% - " + (2 * c) + "px) " + c + "px", "calc(100% - " + c + "px) " + c + "px", "calc(100% - " + c + "px) " + (2 * c) + "px", "100% " + (2 * c) + "px", "100% calc(100% - " + (2 * c) + "px)", "calc(100% - " + c + "px) calc(100% - " + (2 * c) + "px)", "calc(100% - " + c + "px) calc(100% - " + c + "px)", "calc(100% - " + (2 * c) + "px) calc(100% - " + c + "px)", "calc(100% - " + (2 * c) + "px) 100%", (2 * c) + "px 100%", (2 * c) + "px calc(100% - " + c + "px)", c + "px calc(100% - " + c + "px)", c + "px calc(100% - " + (2 * c) + "px)", "0px calc(100% - " + (2 * c) + "px)"].join(", ") + ")"; };
           Object.assign(band.style, { left: (bx - 0.8 * u) + "px", top: (by - 0.8 * u) + "px", width: (bw + 1.6 * u) + "px", height: (bh + 1.6 * u) + "px", background: P.line, clipPath: stepPoly(c1) });
           var inner = document.createElement("div");
@@ -495,7 +498,9 @@
           ga.set(caret, { opacity: 1 });
           for (var cb = t0 + 0.45; cb < nxt - 0.1; cb += 0.45) tl.set(caret, { opacity: Math.round((cb - t0) / 0.45) % 2 ? 0 : 1 }, cb);
         }
-        if (DOO) Object.assign(band.style, { height: ((sc.title ? (wide ? 0.88 : 0.64) : wide ? 0.46 : 0.28) * H) + "px", background: dark, borderBottom: (0.9 * u).toFixed(1) + "px solid " + P.line });
+        // Square doodle: a line of three or more words stacks to three rows in the bold style (audit 22), so the band
+        // runs to 57.5% and the print below starts under it.
+        if (DOO) Object.assign(band.style, { height: ((sc.title ? (wide ? 0.88 : 0.64) : wide ? (b.onScreen.trim().split(/\s+/).length >= 3 ? 0.575 : 0.46) : 0.28) * H) + "px", background: dark, borderBottom: (0.9 * u).toFixed(1) + "px solid " + P.line });
         host.appendChild(band);
       }
       if (DOO) {

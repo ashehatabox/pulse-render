@@ -283,6 +283,37 @@ export const LOOKS = {
     captionSkin: "chips",
     pacing: { min: 2.8, max: 6, hook: "frame 0 is the first page finished: the picture card on the hill with its caption" },
   },
+  // Look 12 — Risograph: one printed sheet per beat on brand-tinted grid paper, exactly two inks (the brand's accent and
+  // its darkest tone); every photo printed as two plates through a halftone screen, the dark plate out of register and
+  // wobbling six times a second; heavy upper-case type in the dark ink with an accent overprint; cuts behind a flat
+  // accent plane sweeping across the frame.
+  risograph: {
+    style: "bold",
+    world: "riso",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2, max: 4.5, hook: "frame 0 is the first sheet printed: line in two inks, photo in two plates" },
+  },
+  // Look 14 — Cinemagraph calm: every photo full frame and locked; only one soft round region round the focus point
+  // lives (breathing, a slow glint, drifting light motes) in whole loops; one quiet line in the head font; 1.2 s
+  // cross-fades. The calmest Look (S26 calm mode).
+  cinemagraph: {
+    style: "minimal",
+    world: "still",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 3.6, max: 8, hook: "frame 0 is the first still with its one region already moving and the quiet line up" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -334,7 +365,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

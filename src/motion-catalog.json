@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 442,
+ "count": 444,
  "items": [
   {
    "id": "shot.macro",
@@ -13545,6 +13545,78 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU 7.6 s per output second on 9:16 (19.0 s in 144 s), 6.7 on 1:1 (19.8 s in 132 s), boil included: about a plain Director video; inside the 2x budget"
+  },
+  {
+   "id": "look.risograph",
+   "name": "Risograph",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "process",
+     "how-it-works",
+     "offer",
+     "explainer"
+    ]
+   },
+   "use": {
+    "look": "risograph"
+   },
+   "safe": "data.look = \"risograph\" (src/looks.js LOOKS; data.lookWorld = \"riso\", templates/director/lib/riso-print.js). One printed sheet per beat in #fx z 6 (root class look-riso hides the Director's pictures and headline cards): brand-tinted paper (the brand's light colour toward white) with a faint grid in the dark ink and four registration marks in the corners (chrome). Exactly two inks: ink A = the brand accent, ink B = the brand's darkest tone pushed 30% toward black. Photos are printed as two plates: plate A (grey copy, contrast 1.35, screened with the accent: black -> ink, white -> paper) and plate B (contrast 2.3, only the deep shadows, screened with ink B), both multiplied onto the paper under a static halftone dot screen (1.05u); plate B sits 4-7 px out of register (seeded per sheet) and wobbles up to 1.5 px six times a second (seeded step, no clock); the print pushes in 1 -> 1.045 about the focus point. 9:16: line at 15.5-35.5%, print 37.5-64.5% (inside the 288-1248 px band), a flat accent foot block with a halftone fade and a dark rule at 68.5-88.5% (decor only); square: line 7.5-34.5%, print 38-92%. The line in the brand's body font at 900, upper case, ink B with an ink A copy 0.06 em down-right (overprint), *emphasis* on a flat accent block; kicker in a bordered small-caps label. Statements: the line huge over a flat accent plane (multiply, -2.2 deg) sized to the text. Cuts: a flat accent plane sweeps across the frame (0.24 s in, 0.3 s out, alternating direction), the sheet changes behind it and plate B lands into register in 0.3 s. Caption skin mono, recipes fall back to drift. Pacing 2-4.5 s. Frame 0 is the first sheet printed. Any Format, any brand. TESTED: 9:16 Enchanted Loaf problem -> fix list (first render: plates tinted with `lighten` read pink -> `screen`; empty lower third -> foot block; hook 8, read 9, brand 8, orig 9, polish 8), 1:1 North Spoke process steps (statement plane resized to its text after the first render; 8/9/8/9/8).",
+   "source": "Our own (run 94, Video styles run 20). Look 12 'Risograph' in the Video styles plan section 3; visual rules (two spot inks, halftone, misregistration, grid paper, registration marks, flat colour planes sweeping in) read from the cobalt-grid frame preset in github.com/heygen-com/hyperframes skills/hyperframes/assets/frame-presets (Apache-2.0) and the risograph entry of the Lemo-Opuscar style map (MIT data; plate-offset idea already ported in lib/treatment.js riso-2ink), ideas only: no preset file or wording copied; inks come from the brand. CSS/GSAP only (blend modes, static filters, static masks).",
+   "differsFrom": "look.neobrutalist-poster - neobrutalist-poster stacks bordered atoms with hard black offset shadows, candy tints and a star sticker on a dot grid; risograph prints each photo in exactly two flat inks through a halftone screen, out of register, with overprinted upper-case type on grid paper and a flat accent plane sweeping across each cut (greyscale test: halftone dots and doubled type edges vs. thick black outlines and offset shadows); also differs from the riso-2ink treatment, which only re-colours photos inside other Looks",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, measured with a second render running at the same time: 9.7 s per output second on 9:16 (21.0 s in 204 s), 8.5 on 1:1 (17.8 s in 151 s); about half alone, like a plain Director video: inside the 2x budget"
+  },
+  {
+   "id": "look.cinemagraph",
+   "name": "Cinemagraph calm",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal",
+     "cinematic"
+    ],
+    "bestFor": [
+     "story",
+     "bedtime",
+     "quiet",
+     "place",
+     "testimonial",
+     "brand"
+    ]
+   },
+   "use": {
+    "look": "cinemagraph"
+   },
+   "safe": "data.look = \"cinemagraph\" (src/looks.js LOOKS; data.lookWorld = \"still\", templates/director/lib/cinemagraph.js). Every photo full frame in #fx z 6 (root class look-still hides the Director's pictures and headline cards) under the Look's one grade (daylight-250 through paint) and LOCKED: no camera move. One region lives: a soft round window round the focus point (radius 24u, static radial mask) where the photo flows (12 horizontal bands, each a copy clipped to its band, sliding on a travelling sine, up to 0.45u) and breathes (1 -> 1.018 about the focus point, 0.25u lift), a slow warm glint crosses it once a cycle and nine seeded light motes drift up; every motion is a whole number of cycles (one per ~2.6 s) of the beat, so each beat loops cleanly (last frame = first). One quiet line: the head font at 400 (9:16 7u, square/wide 5.4u), lower left, bottom at 63% on 9:16 (1210 px, inside the band) / 90% square, *emphasis* italic in the accent, the kicker in tiny spaced capitals, over a soft shade; fades in 0.6 s after the beat starts, out 0.6 s before the next cross-fade; up from frame 0 on the first beat. Statements: the line centred on the brand ground, slow fades. Beats change by a 1.2 s cross-fade ending on the beat. No grain, letterbox, cuts or headline cards. Caption skin outline, recipes fall back to drift. Pacing 3.6-8 s. The calmest Look: suits S26 calm mode (bedtime, children's, winding down). Frame 0 is the first still with its region already moving. Any Format, any brand. TESTED: 9:16 North Spoke quiet story (first render: the region only breathed and could not be seen; line small -> band ripple, stronger glint, line 6.2u -> 7u, deeper shade; hook 8, read 8, brand 8, orig 8, polish 8), 1:1 Enchanted Loaf morning story (8/8/8/8/8).",
+   "source": "Our own (run 94, Video styles run 20). Look 14 'Cinemagraph calm' in the Video styles plan section 3 (one still with a single moving region, loop, almost no words; registry cinemagraph block noted there, not imported). Loop rule from the plan's E22 (every ambient motion a whole number of cycles per loop). CSS/GSAP only (static radial mask, static inset clips, transforms, opacity).",
+   "differsFrom": "look.documentary - documentary moves every photo (push in, drift, hold) with a lower third (accent rule, kicker, line) and 0.9 s cross-fades; cinemagraph locks the camera completely and makes one soft region of the photo flow, breathe and glint in whole loops while the rest stays still, with one quiet line and 1.2 s cross-fades (greyscale test: a frozen frame with one rippling patch vs. a slowly moving frame with a ruled lower third)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, measured with a second render running at the same time: 10.7 s per output second on 9:16 (19.4 s in 208 s), 9.1 on 1:1 (19.2 s in 175 s); about half alone: inside the 2x budget"
   }
  ]
 }
