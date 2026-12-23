@@ -17,6 +17,8 @@
     <script src="lib/bold-planes.js"></script>
     <script src="lib/float-world.js"></script>
     <script src="lib/liquid-glass.js"></script>
+    <script src="lib/video-essay.js"></script>
+    <script src="lib/documentary.js"></script>
     <!--__THREE__-->
     <script src="lib/showcase-3d.js"></script>
     <script src="lib/designed-board.js"></script>
@@ -638,6 +640,25 @@
       .look-float .pic, .look-float .vid, .look-float #glow { visibility: hidden !important; }
       /* Look part "glass" (lib/liquid-glass.js): full-frame photos and frosted glass panes drawn in #fx. */
       .look-glass .pic, .look-glass .vid, .look-glass #glow { visibility: hidden !important; }
+      /* Look parts "essay" (lib/video-essay.js) and "doc" (lib/documentary.js): their own frames in #fx. */
+      .look-essay .pic, .look-essay .vid, .look-essay #glow, .look-doc .pic, .look-doc .vid, .look-doc #glow { visibility: hidden !important; }
+      .estype, .esbig, .eslabel, .esfig, .esplace, .essource { font-family: var(--body); }
+      .eskick { font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5em; white-space: nowrap; }
+      .eshead { font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+      .esw { display: inline-block; position: relative; white-space: nowrap; }
+      .esmark { position: absolute; left: -0.08em; right: -0.08em; top: 0.52em; bottom: 0.02em; z-index: 0; opacity: 0.8; }
+      .esem { position: relative; z-index: 1; }
+      .estype { isolation: isolate; }
+      .esbig { font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+      .eslabel { font-weight: 600; line-height: 1.1; }
+      .esfig { font-weight: 800; line-height: 1; }
+      .esplace { font-weight: 800; line-height: 1.05; }
+      .essource { font-weight: 500; font-style: italic; }
+      .doclt { color: #fff; font-family: var(--body); }
+      .dockick { font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.86; white-space: nowrap; }
+      .docline { font-weight: 600; line-height: 1.18; text-wrap: balance; text-shadow: 0 0.04em 0.35em rgba(0,0,0,0.6), 0 0 0.08em rgba(0,0,0,0.5); }
+      .docline em, .doctitle em { font-style: normal; }
+      .doctitle { color: var(--ink); font-family: var(--head); font-weight: 500; line-height: 1.2; text-wrap: balance; }
       /* Look part "stage" (lib/showcase-3d.js): the 3D gallery hall drawn in #fx; pictures and cut-outs feed its textures. */
       .look-stage .pic, .look-stage .vid, .look-stage #glow, .look-stage .cut { visibility: hidden !important; }
       .graded #shade, .graded #shade2 { z-index: 6; }
@@ -3018,9 +3039,9 @@
       const LOOKDEEP = data.lookShade === "deep";
       // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
       // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
-      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) ? data.lookWorld : "";
+      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) ? data.lookWorld : "";
       // Look parts "stack" (lib/fast-stack.js) and "planes" (lib/bold-planes.js) set their own words: no headline cards.
-      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage";
+      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc";
       if (LOOKWORLD) box.classList.add("look-paper", "look-" + LOOKWORLD, S.width >= S.height * 0.9 ? "look-wide" : "look-tall");
       if (LOOKDEEP) box.classList.add("look-deep");
       if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
@@ -29058,6 +29079,8 @@
       if (LOOKWORLD === "float") window.PulseFloat.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "glass") window.PulseGlass.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "stage") window.PulseStage.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "essay") window.PulseEssay.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "doc") window.PulseDoc.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       // E16 drawn scenes (lib/drawn-scene.js): beat.scene = {layout, time, props, character, camera, boil} covers that beat's
       // picture in #fx (z 6) with a five-layer drawn set (sky, far, mid, near, foreground) and a doodle character.

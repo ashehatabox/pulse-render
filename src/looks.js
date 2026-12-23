@@ -221,6 +221,37 @@ export const LOOKS = {
     captionSkin: "accent",
     pacing: { min: 2.6, max: 5, hook: "frame 0 is the first product on its lit plinth in the hall with its wall label up" },
   },
+  // Look 8 — Video-essay collage: one sans-serif on a sheet of brand-tinted grid paper; each beat a composed frame cut
+  // in hard (a short push), then annotated in reading order: a hand-drawn loop round the photo's detail, a magnifier
+  // insert on every second photo, marker bands behind the emphasis word; chart beats (beat.chart) and map beats
+  // (beat.map, schematic only) from the owner's own numbers and places, each with its one annotation and source line.
+  "video-essay": {
+    style: "minimal",
+    world: "essay",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first composed frame: the line set, the print down, its loop drawing by 0.6 s" },
+  },
+  // Look 9 — Documentary: every photo full frame under one grade, moving very slowly (push in, drift, hold in turn, each
+  // with its reason), quiet 0.9 s cross-fades, a minimal lower third (accent rule, spaced kicker, the line), statements
+  // as quiet intertitles. No grain, no letterbox, no headline cards.
+  documentary: {
+    style: "editorial",
+    world: "doc",
+    stock: "daylight-250",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 3.2, max: 6, hook: "frame 0 is the first photo full frame with its lower third already up" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -272,7 +303,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
