@@ -145,10 +145,21 @@ export function summary({ info, cuts, raw, text, heard, loud, music }) {
   };
 }
 
+/** Whether tesseract is here; on a CI runner it is installed for this job only (a render never needs it). Never throws. */
+export async function ensureReader({ runImpl = run, env = process.env } = {}) {
+  const has = () => runImpl("tesseract", ["--version"], { quiet: true }).then(() => true, () => false);
+  if (await has()) return true;
+  if (env.CI !== "true") return false;
+  const install = () => runImpl("timeout", ["120", "sudo", "apt-get", "install", "-y", "-qq", "--no-install-recommends", "tesseract-ocr"], { quiet: true });
+  await install().catch(() => runImpl("timeout", ["120", "sudo", "apt-get", "update", "-qq"], { quiet: true }).then(install)).catch((e) => console.warn(`No text reading: ${String(e?.message ?? e).slice(0, 200)}`));
+  return has();
+}
+
 /** Reads the words on screen at up to 10 moments (the middle of the longest shots); null when tesseract isn't there. */
 async function onScreenText(file, shots, work, height, runImpl) {
   const at = [...shots].sort((a, b) => b.end - b.start - (a.end - a.start)).slice(0, 10).map((s) => (s.start + s.end) / 2);
   const out = [];
+  if (!(await ensureReader({ runImpl }))) return null;
   try {
     for (const [i, t] of at.entries()) {
       const img = join(work, `text-${i}.png`);

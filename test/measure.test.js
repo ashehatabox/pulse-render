@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { cutsOnBeat, frameDiffs, mainColours, measureReferences, readText, shotMotion, shotsOf, summary, textLook } from "../src/measure.js";
+import { cutsOnBeat, ensureReader, frameDiffs, mainColours, measureReferences, readText, shotMotion, shotsOf, summary, textLook } from "../src/measure.js";
 import { fetchManifest } from "../src/pulse.js";
 
 /** `n` tiny frames; `at(f)` gives the frame's grey level. */
@@ -61,4 +61,23 @@ test("measure: the job needs a video and its link, but no upload links", async (
   await assert.rejects(fetchManifest("https://x", "r1", "k", answer([])), /incomplete/);
   await assert.rejects(measureReferences({ media: [] }, {}, fetch, "/tmp"), /no video/);
   await assert.rejects(measureReferences({ media: [{ id: "f0", kind: "video" }] }, {}, fetch, "/tmp"), /no download link/);
+});
+
+test("measure: the text reader is installed on CI only, and only when missing", async () => {
+  let here = false;
+  const calls = [];
+  const runImpl = async (cmd, args) => {
+    calls.push(cmd === "timeout" ? args.slice(2, 4).join(" ") : cmd);
+    if (cmd === "tesseract" && !here) throw new Error("not found");
+    if (args.includes("install")) here = true;
+    return "";
+  };
+  assert.equal(await ensureReader({ runImpl, env: {} }), false);
+  assert.deepEqual(calls.splice(0), ["tesseract"]);
+  assert.equal(await ensureReader({ runImpl, env: { CI: "true" } }), true);
+  assert.deepEqual(calls.splice(0), ["tesseract", "apt-get install", "tesseract"]);
+  assert.equal(await ensureReader({ runImpl, env: { CI: "true" } }), true);
+  assert.deepEqual(calls.splice(0), ["tesseract"]);
+  const fail = async () => { throw new Error("no network"); };
+  assert.equal(await ensureReader({ runImpl: fail, env: { CI: "true" } }), false);
 });
