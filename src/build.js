@@ -4,6 +4,7 @@ import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
 import { directorDepth } from "./depth.js";
+import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
 import { checkCustomBeats } from "./custom-motion.js";
 import { probe } from "./render.js";
@@ -96,7 +97,9 @@ export function beatImages(spec, lead = 0.6, splitLead = 0.1, under = 0.5) {
       const start = Math.max(0, Number(b.start) - (i === 0 || b.recipe === "unwrap" ? 0 : b.split ? splitLead : lead));
       const until = i === lastImage && holdToEnd ? D : Math.min(D || Infinity, Number(b.start) + Number(b.seconds) + (beats[i + 1]?.split ? under : 0));
       const len = Math.max(0.1, until - start);
-      const one = `<img id="bi${i}" class="pic clip" src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
+      // A photo of a person is cropped around them (photo-faces.js); the template reads the picture's own object-position.
+      const at = b.crop && [b.crop.x, b.crop.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1) ? ` style="object-position: ${Number((b.crop.x * 100).toFixed(1))}% ${Number((b.crop.y * 100).toFixed(1))}%"` : "";
+      const one = `<img id="bi${i}" class="pic clip"${at} src="${files[b.media]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${1 + i}" />`;
       // A split screen's second photo (the Director's "split" recipe).
       const two = b.media2 && files[b.media2] && kinds[b.media2] === "image" ? `\n      <img id="bi${i}b" class="pic pic2 clip" src="${files[b.media2]}" alt="" data-start="${Number(start.toFixed(3))}" data-duration="${Number(len.toFixed(3))}" data-track-index="${61 + i}" />` : "";
       // shot.triptych's third photo.
@@ -246,6 +249,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
   if (spec.template === "screen-demo") full.sizes = await videoSizes(spec, workDir, files, opts.probe ?? probe);
   if (spec.template === "director") full = checkCustomBeats(await (opts.cutouts ?? directorCutouts)(full, workDir));
+  // A photo of a person is framed on them (before the 3D moves are made from it).
+  if (spec.template === "director") full = await (opts.faces ?? directorFaces)(full, workDir);
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);

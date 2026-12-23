@@ -107,6 +107,9 @@ any script runs.
   words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
   words) for the templates; a video in another spaced language gets one-line
   captions (`LINE_LETTERS`, 27 letters in 9:16, long groups split evenly). Type 13 uses the owner's own audio as the voice.
+- **Word model:** `words.py` uses a model already on disk without asking its host
+  again (it runs once per spoken line), and the first download waits and retries
+  when the host answers that it is busy.
 - **Word locks (Video styles E13, `src/word-locks.js`):** every beat gets
   `locks` (its on-screen and kicker words matched to when they are heard:
   `{ text, w, at, end, kind: number|accent|word, from }`, video seconds),
@@ -132,6 +135,18 @@ any script runs.
   a named transition, a cut on the music (`onBeat`), the end card, footage, the owner's own sound or a
   language without spaces, it stays straight. A moved beat carries `split`
   { kind, from, to }, and its photo dissolves in at the cut instead of 0.6 s before.
+
+## Photos of people (Director videos, `src/photo-faces.js`)
+
+Each photo is read once for faces (MediaPipe's Face Landmarker, CPU). When the plan
+chose no focus, a person is cropped into the frame and the camera aims at them:
+`crop` {x, y} (the picture's object-position, 0–1) and `focusX/Y`. A face under a
+fifth of the photo's height only moves the crop, because what the person does is
+usually below their face. The beat also carries `face` {x, y, w, h, yaw} (shares of
+the photo; yaw in degrees, negative toward the left). Inside a Look's own picture
+world and for 3D moves there is one focus and no crop. Before-and-after photos,
+slides and cut-outs are left alone. Only numbers are kept and nobody is recognised;
+without the model the framing stays as it was.
 
 ## The key beat as a GIF (Video styles E22, `src/loop.js`)
 
