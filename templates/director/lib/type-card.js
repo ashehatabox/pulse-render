@@ -14,20 +14,30 @@
 
   var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
 
-  /** The line split into display lines: an emphasis word stands alone, other words pack up to `max` characters. Pure (tests). */
+  /**
+   * The line split into display lines: an emphasis word stands alone, other words pack up to `max` characters. A line that
+   * would take more than four rows (five from ten words on) is packed again with wider rows, so no word is dropped and no
+   * two rows are put on one ("FERMENTED SLOWLY" ran off the picture, a live plan, 2026-12-23). Pure (tests).
+   */
   function lines(text, max) {
     max = max || 11;
-    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 9);
+    var words = String(text || "").split(/\s+/).filter(Boolean), most = words.length > 9 ? 5 : 4;
+    for (var k = 0; ; k++) {
+      var out = pack(words, max + k, 3 + (k >> 2));
+      if (out.length <= most || k > 80) return out;
+    }
+  }
+
+  function pack(words, max, each) {
     var out = [], cur = [];
     var len = function (ws) { return ws.reduce(function (n, w) { return n + w.replace(/\*/g, "").length; }, 0) + Math.max(0, ws.length - 1); };
     words.forEach(function (w) {
       var em = /^\*.+\*[.,!?;:]*$/.test(w);
       if (em) { if (cur.length) out.push(cur); out.push([w]); cur = []; return; }
-      if (cur.length && (len(cur.concat([w])) > max || cur.length >= 3)) { out.push(cur); cur = []; }
+      if (cur.length && (len(cur.concat([w])) > max || cur.length >= each)) { out.push(cur); cur = []; }
       cur.push(w);
     });
     if (cur.length) out.push(cur);
-    while (out.length > 4) { var a = out.pop(); out[out.length - 1] = out[out.length - 1].concat(a); }
     return out;
   }
 
@@ -82,7 +92,8 @@
       rows.forEach(function (r) { widest = Math.max(widest, r.scrollWidth); });
       var fs = base * maxW / widest;
       fs = Math.min(fs, maxH / (ls.length * 1.0));
-      fs = clamp(fs, 12 * u, 22 * u);
+      // The least size never wins over the width: a row wider than the picture loses its last word.
+      fs = Math.min(clamp(fs, 12 * u, 22 * u), base * (W - 12 * u) / widest);
       box.style.fontSize = fs.toFixed(1) + "px";
       var hgt = box.offsetHeight;
       box.style.top = (centre - hgt / 2).toFixed(1) + "px";

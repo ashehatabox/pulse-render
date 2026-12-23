@@ -141,7 +141,7 @@
       var head = document.createElement("div");
       Object.assign(head.style, { fontFamily: "var(--head)", fontWeight: 700, lineHeight: 1.08, textWrap: "balance", textShadow: "0 " + px(0.2 * u) + " " + px(1.2 * u) + " " + rgba(ground, 0.7) });
       var wordEls = [];
-      line.split(/\s+/).filter(Boolean).slice(0, 14).forEach(function (w, j) {
+      line.split(/\s+/).filter(Boolean).forEach(function (w, j) {
         var e = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
         if (j) head.appendChild(document.createTextNode(" "));
         var s = document.createElement("span");

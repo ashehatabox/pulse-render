@@ -62,3 +62,10 @@ test("video-essay and documentary expand to their parts and are catalogued", () 
     assert.ok(e && e.kind === "look" && e.use.look === id && !e.retired && e.engine && e.renderCost);
   }
 });
+
+test("documentary: a title between titles is not cut short by a dissolve", () => {
+  const src = readFileSync(new URL("../templates/director/lib/documentary.js", import.meta.url), "utf8");
+  // In a 2 s beat the title used to be gone after 1.1 s, with a black screen until the next one.
+  assert.match(src, /isPhoto\(t\) \? 0\.9 : 0\.3/);
+  assert.doesNotMatch(src, /tNext - 0\.9 - 0\.5/);
+});

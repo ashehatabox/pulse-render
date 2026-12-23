@@ -59,8 +59,12 @@
     var T = third(W, H), photoK = 0;
     shown.forEach(function (i, k) {
       var b = B[i], photo = isPhoto(i);
-      var tIn = k === 0 ? 0 : b.start - 0.9;
+      // A photo comes up over 0.9 s; between two titles there is nothing to dissolve, and 0.9 s of it left each title a second
+      // of a 2 s beat, then a black screen (a live plan with three in a row, 2026-12-23).
       var nx = shown[k + 1];
+      var after = function (t) { return isPhoto(t) ? 0.9 : 0.3; };
+      var lead = k > 0 && !photo && !isPhoto(shown[k - 1]) ? 0.3 : 0.9;
+      var tIn = k === 0 ? 0 : b.start - lead;
       var tNext = nx !== undefined ? B[nx].start : (o.endAt != null ? o.endAt : b.start + b.seconds);
       var sc = document.createElement("div");
       sc.className = "docscene";
@@ -97,7 +101,7 @@
           if (ln) for (var g = 0; g < 6 && ln.offsetHeight > 3.3 * parseFloat(ln.style.fontSize); g++) ln.style.fontSize = px(parseFloat(ln.style.fontSize) * 0.9);
           lt.style.top = px(T.bottom - lt.offsetHeight);
           var rule = lt.querySelector(".docrule");
-          var a0 = k === 0 ? 0 : b.start + 0.5, a1 = tNext - (nx !== undefined ? 0.9 : 0) - 0.45;
+          var a0 = k === 0 ? 0 : b.start + 0.5, a1 = tNext - (nx !== undefined ? 0.9 : 0.45);
           if (k === 0) gsap.set([lt, sh], { opacity: 1 });
           else {
             gsap.set([lt, sh], { opacity: 0 });
@@ -115,12 +119,12 @@
         it.innerHTML = (kick ? '<div class="dockick" style="font-size:' + px(2.8 * u) + ';margin-bottom:1.2em">' + esc(kick) + "</div>" : "") + esc(line).replace(/\*([^*]+)\*/g, '<em style="color:' + accent + '">$1</em>');
         sc.appendChild(it);
         it.style.top = px((H - it.offsetHeight) / 2 - (wide ? 0 : 0.04 * H));
-        if (k > 0) { gsap.set(it, { opacity: 0 }); tl.to(it, { opacity: 1, duration: 0.8, ease: "sine.out" }, b.start + 0.1); }
-        if (nx !== undefined) tl.to(it, { opacity: 0, duration: 0.5, ease: "sine.in" }, tNext - 0.9 - 0.5);
+        if (k > 0) { gsap.set(it, { opacity: 0 }); tl.to(it, { opacity: 1, duration: 0.5, ease: "sine.out" }, b.start - 0.1); }
+        if (nx !== undefined) tl.to(it, { opacity: 0, duration: isPhoto(nx) ? 0.5 : 0.25, ease: "sine.in" }, tNext - after(nx));
       }
       // Quiet cross-fade: the scene fades in over 0.9 s ending on its beat (the first is up from frame 0).
       if (k === 0) gsap.set(sc, { opacity: 1 });
-      else { gsap.set(sc, { opacity: 0 }); tl.to(sc, { opacity: 1, duration: 0.9, ease: "sine.inOut" }, tIn); }
+      else { gsap.set(sc, { opacity: 0 }); tl.to(sc, { opacity: 1, duration: lead, ease: "sine.inOut" }, tIn); }
       if (k > 0) { var prev = host.children[k - 1]; tl.set(prev, { opacity: 0 }, b.start + 0.02); }
     });
   }

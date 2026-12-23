@@ -16,6 +16,15 @@ test("type card: the emphasis word stands alone and other words pack into short 
   assert.ok(TC.lines("one two three four five six seven eight nine", 3).length <= 4);
 });
 
+test("type card: a long line keeps every word, one row each, and never two rows on one", () => {
+  // A live plan (2026-12-23): the last two rows were put together and "SLOWLY" ran off the picture.
+  assert.deepEqual(TC.lines("Each batard: hand-shaped, fermented *slowly*", 8), [["Each", "batard:"], ["hand-shaped,"], ["fermented"], ["*slowly*"]]);
+  assert.deepEqual(TC.lines("Where does this crusty *ridge* start?", 8), [["Where", "does"], ["this", "crusty"], ["*ridge*"], ["start?"]]);
+  const long = "one two three four five six seven eight nine ten eleven twelve *thirteen* fourteen fifteen";
+  assert.equal(TC.lines(long, 8).flat().join(" "), long);
+  assert.ok(TC.lines(long, 8).length <= 5);
+});
+
 test("type card: every beat with a line except the end card", () => {
   const B = [{ onScreen: "Hook" }, { media: "a" }, { media: "b", onScreen: "Line" }, { visual: "end", onScreen: "x" }];
   assert.deepEqual(TC.owned(B, 3), [0, 2]);

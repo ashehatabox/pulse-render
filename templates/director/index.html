@@ -38,6 +38,7 @@
     <script src="lib/showcase-3d.js"></script>
     <script src="lib/designed-board.js"></script>
     <script src="lib/drawn-scene.js"></script>
+    <script src="lib/sheet-fit.js"></script>
     <script src="lib/caption-skins.js"></script>
     <script src="lib/word-locks.js"></script>
     <style>
@@ -762,7 +763,7 @@
       .stkcap { position: absolute; left: 0; right: 0; z-index: 5; text-align: center; white-space: nowrap; font-family: var(--body); font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: -0.01em; }
       .stkcap span { display: inline-block; padding: 0.06em 0.16em; }
       .stk0 span { color: var(--ink); text-shadow: 0.05em 0.05em 0 rgba(0,0,0,0.85), -0.03em -0.03em 0 rgba(0,0,0,0.6), 0.03em -0.03em 0 rgba(0,0,0,0.6), -0.03em 0.03em 0 rgba(0,0,0,0.6); }
-      .stk1 span { color: var(--ground); background: var(--accent); box-shadow: 0.08em 0.08em 0 rgba(0,0,0,0.55); }
+      .stk1 span { color: var(--cta-ink); background: var(--accent); box-shadow: 0.08em 0.08em 0 rgba(0,0,0,0.55); }
       .stk2 span { color: var(--ground); background: var(--ink); box-shadow: 0.08em 0.08em 0 rgba(0,0,0,0.55); }
       /* Look part "planes" (lib/bold-planes.js): solid planes, oversized left-aligned type, one accent. */
       .pltype { color: var(--ink); font-family: var(--body); }
@@ -770,7 +771,7 @@
       .plsq { display: inline-block; width: 0.8em; height: 0.8em; background: var(--accent); margin-right: 0.7em; flex: none; }
       .plsq.plsolo { width: calc(var(--unit) * 3); height: calc(var(--unit) * 3); margin: 0 0 calc(var(--unit) * 2.4) 0; display: block; }
       .plhead { font-weight: 800; line-height: 0.98; letter-spacing: -0.035em; }
-      .plmask { overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+      .plmask { overflow: hidden; padding-bottom: 0.26em; margin-bottom: -0.26em; }
       .plrow { white-space: nowrap; width: max-content; }
       .plhead em { font-style: normal; color: var(--accent); }
       /* Look part "board" (lib/designed-board.js): one camera over one designed board; prints, index cards, stamps, string. */
@@ -2826,6 +2827,8 @@
       .wide .card.center,
       .wide .card.solo {
         right: calc(var(--unit) * 8);
+        /* Said again here: the rule above also moved the middle cards up, and half of every text card in 16:9 was over the top edge. */
+        top: 50%;
       }
       .wide .cut,
       .wide .sweep {
@@ -16007,6 +16010,11 @@
           c.appendChild(hr);
         }
         cards.appendChild(c);
+        // A Look's own sheet, band or box behind the words has one size: the line fits on it (lib/sheet-fit.js).
+        if ((LOOKWORLD || data.sceneStyle) && window.PulseSheetFit) {
+          const said = b.onScreen.trim();
+          PulseSheetFit.fit(c, PulseSheetFit.room({ world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
+        }
         // text.glass: a frosted-glass pane behind the line (backdrop blur, a light rim and one sheen); the words sit on it.
         const glass = b.textFx === "glass" && i !== 0 && !solo && !SP.zine && !SP.tape && !SP.pastel && !SP.retro;
         let glassP = null;
