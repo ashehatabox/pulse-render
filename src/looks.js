@@ -25,6 +25,11 @@
 //                "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
 //                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
 //                loop and scribble wipes (lib/hand-drawn.js); data.lookWorld
+//   scene        "doodle" | "silhouette": the whole video in the E16 drawn world (lib/drawn-scene.js; data.sceneStyle):
+//                every beat without its own beat.scene gets one, with the owner's photo INSIDE the set (a taped print
+//                on the wall, or the glass of a lit window). doodle = POV doodle (flat paper set in a comic panel, caption
+//                box, boil, poses on twos, the camera snapping between held framings, a counter tag from beat.count);
+//                silhouette = Neon silhouette lo-fi (night, black silhouettes with a neon rim, the photo the only light)
 //   treatment    one picture treatment for every photo and clip (E17): "gradient-map" | "dither-1bit" | "riso-2ink",
 //                or { kind, palette?, cell?, grain?, amount? } (templates/director/lib/treatment.js)
 // The worker expands it into plain spec fields before the template sees it, so the template reads one place:
@@ -137,6 +142,36 @@ export const LOOKS = {
     captionSkin: "mono",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the first print pinned with its card; its stamp slams at ~0.5 s" },
   },
+  // Look 18 — POV doodle: the whole video inside a drawn comic panel. Flat two-tone paper sets, the owner's photo taped
+  // on the wall as a print, a doodle character pointing at it, lines boiling, poses on twos, the camera snapping between
+  // three held framings, a solid caption box for the line and a hand-lettered counter tag ("Day 100") from the owner.
+  "pov-doodle": {
+    style: "bold",
+    scene: "doodle",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first panel drawn: the print on the wall, the character pointing, the line up" },
+  },
+  // Look 19 — Neon silhouette lo-fi: night only. A black figure and black furniture against a dark room whose one light is
+  // the owner's photo glowing in the window; a neon rim line in the brand accent, a light pool on the floor, a slow
+  // camera, no boil, no faces, quiet captions.
+  "neon-silhouette": {
+    style: "cinematic",
+    scene: "silhouette",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "glow",
+    pacing: { min: 2.8, max: 5.5, hook: "frame 0 is the lit window with the photo in it and the figure already standing" },
+  },
 };
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
@@ -175,6 +210,7 @@ export function resolveLook(look, looks = LOOKS) {
     shade: raw.shade === "deep" ? "deep" : undefined,
     world: ["collage", "drawn", "stack", "planes", "board"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
+    scene: ["doodle", "silhouette"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
@@ -208,6 +244,7 @@ export function applyLook(spec, looks = LOOKS) {
   if (L.shade && !data.lookShade) out.lookShade = L.shade;
   if (L.world && !data.lookWorld) out.lookWorld = L.world;
   if (L.board && !data.board) out.board = L.board;
+  if (L.scene && !data.sceneStyle) out.sceneStyle = L.scene;
   if (L.film && !data.film) out.film = L.film;
   const beats = Array.isArray(data.beats) ? data.beats : [];
   let k = 0;

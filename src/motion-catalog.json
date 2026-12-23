@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 431,
+ "count": 433,
  "items": [
   {
    "id": "shot.macro",
@@ -13149,6 +13149,77 @@
    "added": "2026-12-22",
    "engine": "css",
    "renderCost": "local 2-CPU 7.6 s per output second on 9:16 (20.4 s with four scenes in 155 s), 5.2 on 1:1 (16.2 s with three scenes in 84 s): about 1.2x a plain Director video, from the 12x/s boil filter (boil: false removes it)"
+  },
+  {
+   "id": "look.pov-doodle",
+   "name": "POV doodle",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "story",
+     "day-in-the-life",
+     "problem-fix",
+     "how-it-works",
+     "recap",
+     "tip"
+    ]
+   },
+   "use": {
+    "look": "pov-doodle"
+   },
+   "safe": "data.look = \"pov-doodle\" (src/looks.js LOOKS; data.sceneStyle = \"doodle\", templates/director/lib/drawn-scene.js). Every beat without its own beat.scene gets one from autoScene() (fixed cycle by beat index): photo beats show the owner's photo INSIDE a flat two-tone drawn set as a taped print on the wall (60% of the short side, tilted 1.4-1.6 degrees, two accent tape strips), the doodle character beside it pointing, thinking or cheering toward it, one prop in front (plant, cup or lamp); line-only beats are title panels (the caption box fills the wall down to the floor, no character). The whole video sits inside a comic panel (a 1.1-unit ruled border inset 2.2 units); the headline sits in a solid caption box in the brand's dark colour (28% on 9:16, 46% on square; 64% / 88% on title panels). Lines boil 12x a second (stronger than shot.drawn-scene), the character's pose is stepped on twos (12 poses a second) and the camera snaps between three held framings per beat (push-in, truck, pull-back; a 0.12-of-a-third snap, then a hold) instead of gliding. beat.count (1-4 digits, only the owner's number) adds a hand-lettered accent tag (beat.countLabel, default \"Day\") that pops on at 0.25 s; no count, no tag. Style bold, caption skin karaoke, recipes fall back to drift, dissolves only (scenes cross-fade 0.3 s). Pacing 2.2-4.5 s a beat. Frame 0 is the first panel drawn with its line up. Works with any Format and any brand (the photos carry the content); best for day-in-the-life / 'Day N' series, tips and problem -> fix lists. TESTED: 9:16 Enchanted Loaf Day N story (four photo beats with counts 1/12/48/100 + a title panel; hook 8, read 8, brand 8, orig 9, polish 8; the title panel was white on paper until the caption box grew to fill the wall), 1:1 North Spoke problem -> fix list (three photo beats + a title panel; 8/9/8/9/8).",
+   "source": "Our own (run 88, Video styles run 14). Look 'POV doodle' in the Video styles plan section 6.3 (drawn-scene Looks; reel C 'your life as a <role>', day/week count), built on E16 (shot.drawn-scene). Cadence on twos and sticky holds from plan section 6.5. No code or art copied.",
+   "differsFrom": "shot.drawn-scene - drawn-scene is one beat's drawn set with smooth parallax glides and fog; pov-doodle turns the whole video into one flat comic panel with a solid caption box, the owner's photo taped inside the set on every beat, poses on twos and a camera that snaps between held framings (and unlike look.hand-drawn the photo lives in a drawn room with a character, not framed in marker on a page; greyscale test: panel border + flat floor + figure vs. dotted page + boiling frames)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 10.3 s per output second on 9:16 (19.2 s in 198 s), 6.4 on 1:1 (15.2 s in 97 s): about 1.35x a plain Director video, from the stronger 12x/s boil filter over the whole set"
+  },
+  {
+   "id": "look.neon-silhouette",
+   "name": "Neon silhouette",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "story",
+     "brand-film",
+     "process",
+     "behind-the-scenes",
+     "quote"
+    ]
+   },
+   "use": {
+    "look": "neon-silhouette"
+   },
+   "safe": "data.look = \"neon-silhouette\" (src/looks.js LOOKS; data.sceneStyle = \"silhouette\", templates/director/lib/drawn-scene.js). Always night: every beat without its own beat.scene gets a dark room (autoScene, fixed cycle) where the owner's photo is the glass of the one lit window (56% of the short side, base 64% down so its top sits under the headline at ~29% on 9:16; brightness 1.08, a soft accent glow round it), a neon-tinted glow on the wall and a light pool on the floor; every prop and the character are flat black silhouettes (no inner lines, no face) with a thin neon rim line on the side facing the window; one prop (lamp, plant or cup). Line-only beats have no window and no figure: the glow on the dark wall and one prop, so the line has the wall to itself. No boil, slow camera (push-in, settle or hold at 0.6x the drawn-scene amplitude), each move with its reason. Style cinematic (scope bars), caption skin glow, recipes fall back to drift, dissolves only. Pacing 2.8-5.5 s a beat. Frame 0 is the lit window with the photo in it and the figure standing. Works with any Format and any brand; best for quiet stories, behind-the-scenes, process and brand films; less fitting for fast lists (use fast-cut). TESTED: 1:1 Enchanted Loaf quiet night story (four photo beats; hook 9, read 8, brand 8, orig 9, polish 8), 9:16 North Spoke process steps (three photo beats + a statement; 9/8/8/9/8; the first render put the window top under the headline and the window bars across the statement: window lowered to 64% and dropped on line-only beats).",
+   "source": "Our own (run 88, Video styles run 14). Look 'Neon silhouette lo-fi' in the Video styles plan section 6.3 (reel C: black figure, window light, lamp cone, quiet), built on E16 (shot.drawn-scene) with the owner's photo as the window. No code or art copied.",
+   "differsFrom": "look.analog-film - analog-film shows the owner's photos full frame under one warm film stock; neon-silhouette never shows a photo full frame: it is a dark drawn room where the photo is the only light (a lit window) and a black figure with a neon rim stands in front of it (and unlike shot.drawn-scene there are no lines, faces or boil, only flat silhouettes and light)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 9
+   },
+   "added": "2026-12-22",
+   "engine": "css",
+   "renderCost": "local 2-CPU 7.1 s per output second on 9:16 (16.8 s in 120 s), 5.7 on 1:1 (16.8 s in 95 s): no boil, so close to a plain Director video"
   }
  ]
 }

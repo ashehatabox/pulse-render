@@ -41,3 +41,18 @@ templates/director/lib/drawn-scene.js (`window.PulseScene`). Catalog: `shot.draw
 ## Tested (local, media outside the repo)
 - 9:16 Enchanted Loaf "day 100" story: four scenes + one photo beat, 20.4 s in 155 s (7.6 s per output second).
 - 1:1 North Spoke problem → fix: three scenes + one photo beat, 16.2 s in 84 s (5.2).
+
+## Scene Looks (run 88): Look 18 POV doodle, Look 19 Neon silhouette
+A Look's `scene` field (`"doodle"` | `"silhouette"`) becomes `data.sceneStyle`. Every beat without its own `beat.scene`
+gets one from `PulseScene.autoScene(style, beat, i)` (a fixed cycle by beat index), so the Look works with any Format
+and any brand: the owner's photo sits INSIDE the drawn world as a new prop kind `photo`.
+- **pov-doodle:** flat two-tone paper set inside a comic panel (ruled border), a solid caption box for the line, the photo
+  taped on the wall as a print with the character pointing / thinking / cheering at it, stronger boil, poses on twos
+  (12 a second), the camera snapping between three held framings (`snapP`). Line-only beats are title panels (the
+  caption box fills the wall). `beat.count` (only the owner's 1–4 digit number) adds a hand-lettered tag
+  (`beat.countLabel`, default "Day").
+- **neon-silhouette:** always night; black flat silhouettes (no lines, no face) with a neon rim on the window side; the
+  photo is the glass of the one lit window (glow on the wall, pool on the floor); no boil; slow camera (0.6× amplitude);
+  line-only beats keep the dark wall and one prop.
+- Tested: pov-doodle 9:16 Enchanted Loaf "Day N" story + 1:1 North Spoke problem → fix; neon-silhouette 1:1 Enchanted
+  Loaf quiet story + 9:16 North Spoke process steps (media outside the repo).
