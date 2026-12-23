@@ -163,6 +163,16 @@ never fail a render; Pulse's review reads them.
   with their times; the template lint and info findings are left out. About
   35 s on a 12 s video. `PULSE_NO_LAYOUT_CHECK=1` skips it, `PULSE_NO_CHECKS=1`
   skips all checks.
+- **No strobe** (gate `no-strobe`, hard): the whole picture may not flash more
+  than three times in a second (WCAG 2.3.1), read from each frame's average.
+- **Stimulation** (`checks.stimulation`, S26, `src/stimulation.js`): picture
+  changes a minute (hard cuts plus beats that dissolve or wipe in), flashes,
+  the share of the time the picture moves fast (optical flow over 10% of the
+  width a second), colour changes, lightness, saturation, loudness jumps, jumps
+  on a cut, and the share of quiet. A record only; Pulse holds videos planned
+  as calm (`data.calm: true`, for young children or winding down) to limits,
+  and here a calm video may hold still for 6 s before `no-freeze` fails. About
+  8 s on a 30 s video. The method comes from arXiv 2611.21637 (ideas only).
 
 ## Cover frames (Video styles E22, `src/cover.js`)
 

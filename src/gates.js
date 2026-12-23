@@ -19,9 +19,12 @@ import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
 
 import { HYPERFRAMES, run } from "./render.js";
+import { stimulation } from "./stimulation.js";
 
 export const FREEZE_SECONDS = 1.5; // a still stretch this long is noted (a reading hold may be meant)
 export const FREEZE_FAIL = 2.5; // this long, or across a cut, reads as static
+/** A calm video (`data.calm`, S26) may hold a picture or a line this long before it reads as stuck. */
+export const CALM_FREEZE_FAIL = 6;
 export const END_HOLD_MAX = 1.4;
 export const LAST_BEAT_SHARE = 0.25;
 const BLANK_RANGE = 10; // luma max − min on 0–255: below this a frame is one flat colour
@@ -46,6 +49,37 @@ export function blankRuns(track, step = 1 / 30) {
   }
   if (cur) out.push(cur);
   return out.map((r) => ({ start: round(r.start), end: round(r.end + step), seconds: round(r.end - r.start + step) }));
+}
+
+/** Light changes of a tenth of full brightness or more, in opposite directions, this many within a second: more than three flashes (WCAG 2.3.1). */
+const STROBE_CHANGES = 7;
+
+/**
+ * Where the whole picture flashes more than three times within a second, from the per-frame luma track. A flash is a
+ * pair of opposite changes of 10% or more of full brightness whose darker side is under 80%. Read from each frame's
+ * average, so a flash in one part of the picture isn't seen.
+ */
+export function strobes(track) {
+  const level = track.map((f) => ({ t: f.t, y: Math.max(0, Math.min(1, ((f.avg ?? 0) - 16) / 219)) ** 2.2 }));
+  const changes = [];
+  let dir = 0;
+  let peak = level[0];
+  for (const p of level.slice(1)) {
+    const d = p.y - peak.y;
+    // Still going the same way: the turning point moves along.
+    if (dir !== 0 && Math.sign(d) === dir) peak = p;
+    else if (Math.abs(d) >= 0.1 && Math.min(p.y, peak.y) < 0.8) {
+      dir = Math.sign(d);
+      peak = p;
+      changes.push(p.t);
+    }
+  }
+  const out = [];
+  for (let i = STROBE_CHANGES - 1; i < changes.length; i++) {
+    const start = changes[i - STROBE_CHANGES + 1];
+    if (changes[i] - start <= 1 && (!out.length || start - out.at(-1) > 1)) out.push(round(start));
+  }
+  return out;
 }
 
 /** ffmpeg freezedetect lines → [{start, end, seconds}] (a freeze still open at the end runs to `duration`). */
@@ -75,7 +109,7 @@ export function parseLuma(text) {
       cur = { t: round(Number(t[1])) };
       out.push(cur);
     }
-    const v = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG|YDIF)=(-?[\d.]+)/);
+    const v = line.match(/lavfi\.signalstats\.(YMIN|YMAX|YAVG|YDIF)=(-?[\d.]+(?:e[+-]?\d+)?)/i);
     if (v && cur) cur[{ YMIN: "min", YMAX: "max", YAVG: "avg", YDIF: "dif" }[v[1]]] = Number(v[2]);
   }
   return out.filter((f) => Number.isFinite(f.min) && Number.isFinite(f.max));
@@ -85,7 +119,7 @@ export function parseLuma(text) {
  * The gates from what was measured. `beats` are the beats as rendered ({start, seconds}),
  * `planned` the plan's length, `wantsSound` whether the spec mixed a voice or music.
  */
-export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [] }) {
+export function judge({ info, frames = [], freezes = [], beats = [], planned = null, wantsSound = false, scripts = [], track = [], calm = false }) {
   const d = info?.durationSeconds ?? 0;
   const gates = [];
   const add = (id, pass, note, extra = {}) => gates.push({ id, pass, ...(note ? { note } : {}), ...extra });
@@ -102,6 +136,8 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
     const gaps = runs.filter((r) => r.seconds >= BLANK_FAIL - 0.005);
     const blinks = runs.filter((r) => !gaps.includes(r));
     add("no-gaps", gaps.length === 0, gaps.length ? `The screen is empty at ${gaps.map((r) => `${r.start}–${r.end}s`).join(", ")}.` : null, gaps.length ? { at: gaps.map((r) => r.start) } : {});
+    const strobe = strobes(track);
+    add("no-strobe", strobe.length === 0, strobe.length ? `The picture flashes more than three times in a second at ${strobe.map((t) => `${t}s`).join(", ")}; that can trigger seizures.` : null, strobe.length ? { at: strobe } : {});
     add("no-blinks", blinks.length === 0, blinks.length ? `One flat colour for a moment at ${blinks.map((r) => `${r.start}s`).join(", ")}; fine if the Look flashes on purpose.` : null, { soft: true, ...(blinks.length ? { at: blinks.map((r) => r.start) } : {}) });
     // The last frame is the hold and often the cover: it should be settled and show something.
     const end = track.slice(-4);
@@ -121,7 +157,7 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
   const cuts = (beats ?? []).map((b) => Number(b?.start)).filter((t) => t > 0.1);
   const crossesCut = (f) => cuts.some((c) => f.start < c - 0.1 && f.end > c + 0.1);
   const inside = freezes.filter((f) => f !== endHold && f.seconds >= FREEZE_SECONDS);
-  const bad = inside.filter((f) => f.seconds >= FREEZE_FAIL || crossesCut(f));
+  const bad = inside.filter((f) => f.seconds >= (calm ? CALM_FREEZE_FAIL : FREEZE_FAIL) || crossesCut(f));
   const holds = inside.filter((f) => !bad.includes(f));
   add("no-freeze", bad.length === 0, bad.length ? `Nothing moves at ${bad.map((f) => `${f.start}–${f.end}s${crossesCut(f) ? " (across a cut)" : ""}`).join(", ")}.` : null, bad.length ? { at: bad.map((f) => f.start) } : {});
   add("still-holds", holds.length === 0, holds.length ? `Still for ${holds.map((f) => `${f.seconds}s at ${f.start}s`).join(", ")}; fine as a reading hold, flat if it isn't one.` : null, { soft: true, ...(holds.length ? { at: holds.map((f) => f.start) } : {}) });
@@ -238,7 +274,7 @@ export async function layoutCheck(workDir, width, height, times = []) {
 }
 
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [] }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], calm = false, lufs = null }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -267,7 +303,8 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
     /* no freeze data */
   }
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
-  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track });
+  const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm });
   const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes) : null;
-  return { ...verdict, freezes, ...(layout ? { layout } : {}) };
+  const profile = await stimulation(videoFile, info, lufs, beats);
+  return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }

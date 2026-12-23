@@ -26,7 +26,7 @@ import { makeCovers } from "./cover.js";
 import { normalizeSpec, timingOf } from "./spec.js";
 import { greenScreenPlan, makeGreenScreen } from "./greenscreen.js";
 import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from "./footage.js";
-import { ensureFonts } from "./lang.js";
+import { ensureFonts, fontLanguages } from "./lang.js";
 import { MEASURE, measureReferences } from "./measure.js";
 import { applyClipEdits, expandStoryFilm } from "./story-film.js";
 
@@ -66,7 +66,7 @@ async function localMedia(spec) {
 async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
   const work = await mkdtemp(join(tmpdir(), "pulse-render-"));
   // A video in Chinese, Japanese, Hindi… needs that script's fonts on the runner (installed only when missing).
-  if (spec.data?.language) await ensureFonts(spec.data.language);
+  for (const l of fontLanguages(spec)) await ensureFonts(l);
   // Type 12: cut the owner out of their clip and stand them in front of the picture first.
   const green = greenScreenPlan(spec);
   if (green) {
@@ -139,8 +139,11 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     planned: full.durationSeconds,
     wantsSound: Boolean(full.audio?.mix),
     sheetTimes: sheetTimes(info.durationSeconds, full.data?.beats),
+    calm: full.data?.calm === true,
+    lufs: loud?.lufs ?? null,
   }).catch((e) => ({ pass: null, error: String(e.message ?? e).slice(0, 300) }));
   if (checks) console.log(`Checks: ${checks.pass === false ? "FAIL" : checks.pass ? "pass" : "not run"} — ${(checks.gates ?? []).filter((g) => !g.pass).map((g) => `${g.id}: ${g.note ?? ""}`).join(" | ") || "all gates pass"}${checks.layout ? `; layout ${checks.layout.errors ?? "?"} errors, ${checks.layout.warnings ?? "?"} warnings` : ""}`);
+  if (checks?.stimulation) console.log(`Stimulation: ${Object.entries(checks.stimulation).map(([k, v]) => `${k} ${v}`).join(", ")}.`);
   return { video, poster, sheet, info, sound: loud, spec: full, checks, covers };
 }
 

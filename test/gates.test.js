@@ -35,6 +35,12 @@ lavfi.signalstats.YMAX=41`;
   assert.deepEqual(f[0], { t: 0, min: 16, max: 235, avg: 80.2 });
 });
 
+test("parseLuma: ffmpeg's tiny numbers (6.9e-05) are tiny, not 6.9", () => {
+  // The last frame of a settled end card, as ffmpeg printed it: it was read as a big move ("ends in the middle of a move").
+  const [f] = parseLuma("frame:957 pts:489984 pts_time:31.9\nlavfi.signalstats.YMIN=20\nlavfi.signalstats.YMAX=200\nlavfi.signalstats.YAVG=64.7453\nlavfi.signalstats.YDIF=6.94444e-05");
+  assert.ok(f.dif < 0.001, String(f.dif));
+});
+
 const INFO = { durationSeconds: 12, width: 1080, height: 1920, hasAudio: true };
 const BEATS = [{ start: 0, seconds: 3 }, { start: 3, seconds: 3 }, { start: 6, seconds: 3 }, { start: 9, seconds: 3 }];
 const LIVE = [0, 3, 6, 9, 11.8].map((t) => ({ t, min: 16, max: 230, avg: 90 }));
