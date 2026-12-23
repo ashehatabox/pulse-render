@@ -12,6 +12,12 @@ import { noSpaces } from "./lang.js";
 /** Seconds before its beat a photo starts to dissolve in, and the least it can wait down to. */
 export const LEAD = 0.6;
 export const LEAD_MIN = 0.15;
+/**
+ * Looks whose pictures are their own copies, changing on the beat itself, over the Director's headline: the photo under
+ * them is never seen, so waiting for its dissolve took the line away 0.95 s before anything on screen changed (stills of a
+ * live plan, 2026-12-23: cut-paper stood without words for half a second of a 2 s opening).
+ */
+const ON_THE_BEAT = new Set(["collage", "drawn", "float"]);
 /** The template starts to take a line away this long before the next photo comes in (leaveAt, then a 0.4 s exit). */
 const EXIT = 0.45;
 /** A line's words come in one after another: the first starts at 0.15 s, each takes about 0.75 s. */
@@ -52,8 +58,9 @@ export function landsAt(beat, first, language) {
 export function holdLines(full) {
   const data = full.data ?? {};
   const beats = data.beats ?? [];
-  // A Look with its own picture world and a whole-video pattern draw and time their lines themselves.
-  if (full.template !== "director" || data.lookWorld || data.pattern) return full;
+  // The other picture worlds and a whole-video pattern draw and time their lines themselves.
+  const onBeat = ON_THE_BEAT.has(data.lookWorld);
+  if (full.template !== "director" || (data.lookWorld && !onBeat) || data.pattern) return full;
   const kinds = Object.fromEntries((full.media ?? []).map((m) => [m.id, m.kind]));
   let moved = false;
   const out = beats.map((b, i) => {
@@ -64,6 +71,10 @@ export function holdLines(full) {
     if (b.again && prev.again && b.media === prev.media) {
       moved = true;
       return { ...b, picLead: 0 };
+    }
+    if (onBeat) {
+      moved = true;
+      return { ...b, picLead: LEAD_MIN };
     }
     const spare = Number(prev.seconds) - EXIT - landsAt(prev, i === 1, data.language) - readHold(wordsIn(prev.onScreen, data.language));
     const lead = Math.round(Math.min(LEAD, Math.max(LEAD_MIN, spare)) * 100) / 100;

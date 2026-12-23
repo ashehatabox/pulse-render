@@ -440,7 +440,7 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
     },
   });
   // Each beat first gets a wider window (1.5 s each side) for whisper, then the part it plays. These cuts are clean, so none moves.
-  assert.deepEqual(cuts, [[0, 4.1], [1.1, 7.4], [0.5, 6], [0, 2.6], [2.6, 4.4], [2, 3]]);
+  assert.deepEqual(cuts, [[0, 4.1], [1.1, 7.4], [0.5, 6], [0, 2.62], [2.58, 4.44], [1.98, 3.02]]);
   assert.equal(r.spec.audio.voice, "footage");
   const byBeat = (b) => r.spec.audio.words.filter((w) => w.beat === b).map((w) => w.w);
   assert.deepEqual(byBeat(0), ["Hello"]);
@@ -473,7 +473,7 @@ test("prepareAudio: a footage cut that clips a word moves with its sound, its ca
   assert.ok(Math.abs(spec.durationSeconds - (end.start + end.seconds)) < 0.002);
   assert.deepEqual(a.nudged, { head: 0, tail: Number((a.seconds - 3).toFixed(3)) });
   assert.ok(spec.audio.words.find((w) => w.w === "sourdough").end <= a.seconds);
-  assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, a.seconds]);
+  assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, Number((a.seconds + 0.02).toFixed(3))]);
   const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, deps);
   assert.equal(screen.spec.data.beats[0].seconds, 3);
 });

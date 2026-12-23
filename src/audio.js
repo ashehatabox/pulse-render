@@ -27,6 +27,7 @@ import { endsClause, endsSentence, goesOn, joinWord, lang, noSpaces, tailWord } 
 import { lockWords, speechPauses } from "./word-locks.js";
 import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
 import { cleanCuts, edgeWindows, readFaces, soundEndsIn } from "./clean-cuts.js";
+import { clipGains, clipLevels, planJoins, readWav, roomTone, toneGaps, writeTone } from "./join-sound.js";
 import { splitCuts } from "./split-cuts.js";
 import { misreadLine, placeWords } from "./heard-line.js";
 import { sayable } from "./sayable.js";
@@ -288,8 +289,10 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
-    const ms = Math.max(0, Math.round(v.at * 1000));
-    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,${evenVoice ? `${VOICE_EVEN},` : ""}adelay=${ms}|${ms}[v${i}]`);
+    // `lead`: the bit of the clip heard before the beat, under the crossfade. Room tone brings its own level and fades.
+    const ms = Math.max(0, Math.round((v.at - (v.lead ?? 0)) * 1000));
+    const tone = v.tone ? `volume=${v.gainDb}dB,afade=t=in:d=${fix(v.in)}:curve=qsin,afade=t=out:st=${fix(v.seconds - v.out)}:d=${fix(v.out)}:curve=qsin,` : "";
+    f.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,${tone}${evenVoice ? `${VOICE_EVEN},` : ""}adelay=${ms}|${ms}[v${i}]`);
   });
   let vo = null;
   if (voices.length) {
@@ -300,7 +303,7 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
   let m = null;
   if (music) {
     const k = voices.length;
-    const spans = voices.map((v) => [v.at, v.at + v.seconds]);
+    const spans = voices.filter((v) => !v.tone).map((v) => [v.at, v.at + v.seconds]);
     const out = Math.max(0, D - fadeOut);
     // Under a voice the bed is two copies crossfaded: plain in the pauses, dipped where speech sits while a line plays.
     let bed = `[${k}:a]`;
@@ -323,7 +326,7 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
   let fx = null;
   if (sfx.length) {
     const k = voices.length + (music ? 1 : 0);
-    const spans = voices.map((v) => [v.at, v.at + v.seconds]);
+    const spans = voices.filter((v) => !v.tone).map((v) => [v.at, v.at + v.seconds]);
     sfx.forEach((s, i) => {
       const ms = Math.max(0, Math.round(s.at * 1000));
       f.push(`[${k + i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[s${i}]`);
@@ -485,13 +488,17 @@ export async function prepareAudio(full, workDir, deps = {}) {
 
   const voices = [];
   const lineSeconds = {};
+  let joins = null; // how the owner's clips meet: the level of each and the room under a card
+  let tones = async () => [];
   if (footage.length) {
     // Whisper hears a little more than each beat plays, so words on a cut aren't read in halves.
     const heard = {};
+    const listened = {};
     for (const f of footage) {
       const win = listenWindow(f.from, f.seconds);
       const listen = join(dir, `fl${f.beat}.wav`);
       await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), win.start, win.seconds, listen, runImpl);
+      listened[f.beat] = { wav: await readWav(listen), offset: win.start };
       // The words in the clip's own time.
       heard[f.beat] = await soundEndsIn(listen, realWords(await words(listen, data.language)).map((w) => ({ ...w, start: w.start + win.start, end: w.end + win.start })), win.start);
     }
@@ -511,11 +518,31 @@ export async function prepareAudio(full, workDir, deps = {}) {
         });
       }
     }
+    // The beats' sounds overlap a little where they meet, at one level, and the room runs on under a card between them.
+    const parts = footage.map((f) => ({ ...f, ...listened[f.beat], words: heard[f.beat] }));
+    const levels = clipLevels(parts);
+    const gains = clipGains(levels);
+    const lengths = {};
+    for (const id of new Set(footage.map((f) => f.media))) lengths[id] = await seconds(join(workDir, full.files[id]), runImpl).catch(() => 0);
+    const meet = planJoins(footage, lengths);
     for (const f of footage) {
       const file = join(dir, `fa${f.beat}.wav`);
-      await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), f.from, f.seconds, file, runImpl);
-      voices.push({ beat: f.beat, file, at: f.at, seconds: f.seconds, text: null, heard: sliceWords(heard[f.beat], f.from, f.seconds) });
+      const m = meet.get(f.beat);
+      await (deps.cut ?? cutAudio)(join(workDir, full.files[f.media]), fix(f.from - m.lead), fix(f.seconds + m.lead + m.tail), file, runImpl, { fadeIn: m.in, fadeOut: m.out, gainDb: gains[f.media] ?? 0 });
+      voices.push({ beat: f.beat, file, at: f.at, lead: m.lead, seconds: f.seconds, text: null, heard: sliceWords(heard[f.beat], f.from, f.seconds) });
     }
+    joins = { gains, tone: [] };
+    tones = async (timedBeats) => {
+      const out = [];
+      for (const gap of toneGaps(footage, timedBeats)) {
+        const p = parts.find((x) => x.beat === gap.after);
+        const tone = roomTone(p.wav, p.words.map((w) => ({ ...w, start: w.start - p.offset, end: w.end - p.offset, ...(w.sound ? { sound: w.sound - p.offset } : {}) })), levels[p.media]?.speech ?? null);
+        if (!tone) continue;
+        out.push(await writeTone(gap, p.wav, tone, gains[p.media] ?? 0, join(dir, `tone${gap.after}.wav`), seedOf(`${full.renderId}:${gap.after}`)));
+        joins.tone.push({ after: gap.after, seconds: gap.seconds });
+      }
+      return out;
+    };
   } else if (own) {
     const file = join(workDir, full.files[own.id]);
     const s = Math.min(await seconds(file, runImpl), MAX_OWN_SECONDS);
@@ -601,6 +628,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full) }),
       ...(voices.some((v) => v.text) ? { misreads } : {}),
       track: track ? { id: track.id, title: track.title, mood } : null,
+      ...(joins ? { joins } : {}),
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
     },
   };
@@ -620,7 +648,11 @@ export async function prepareAudio(full, workDir, deps = {}) {
   // Never on the owner's own sound or footage.
   const hush = music && !own && !footage.length ? hushSpan(voices, data.music?.hush) : null;
   if (hush) spec.audio.hush = { start: hush[0], end: hush[1] };
-  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  const room = await tones(cutBeats).catch((e) => {
+    console.warn(`No room tone: ${String(e?.message ?? e).slice(0, 160)}`);
+    return [];
+  });
+  await renderMix({ voices: [...voices, ...room], music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
   return { spec, mix: mixFile };
 }
 

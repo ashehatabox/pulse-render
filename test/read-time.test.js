@@ -45,6 +45,14 @@ test("holdLines: named transitions, split cuts, clips, Looks with their own worl
   for (const d of [{ lookWorld: "planes" }, { pattern: "list-panel" }]) assert.equal(holdLines(full(opening, d)).data.beats[1].picLead, undefined);
 });
 
+test("holdLines: over a picture world that changes on the beat, the line stays until then, however short it is", () => {
+  for (const lookWorld of ["collage", "drawn", "float"]) {
+    const out = holdLines(full(opening, { lookWorld })).data.beats;
+    assert.deepEqual(out.map((b) => b.picLead), [undefined, LEAD_MIN, LEAD_MIN], lookWorld);
+    assert.equal(holdLines(full([opening[0], { ...opening[1], transition: "burn" }], { lookWorld })).data.beats[1].picLead, undefined);
+  }
+});
+
 test("beatImages: a waiting photo starts later, over the photo before it", () => {
   const html = beatImages(holdLines(full(opening)));
   const at = (id, k) => Number(new RegExp(`id="${id}"[^>]*${k}="([\\d.]+)"`).exec(html)[1]);

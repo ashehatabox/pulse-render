@@ -166,14 +166,30 @@ designed-board and the video essay. Before anything is drawn each mark is put on
 longest. Only the marks change, never the words. Where no word can be marked (Japanese, Chinese or Thai inside a line) the
 mark goes.
 
+## Where the owner's clips meet (`src/join-sound.js`)
+
+Beats that play a clip's own sound used to fade in and out one by one: a punch-in
+in the middle of a sentence dug a hole in the voice, and a card between two clips
+was dead silence. Now two parts of one take crossfade with themselves (0.04 s, not
+heard), a real cut is a short equal-power crossfade, clips are brought to one
+speech level (at most 8 dB up or 10 dB down; a clip where nobody speaks only comes
+down, to 6 dB under the voices), and the room's own sound, taken from the quietest
+steady half second between the words, runs on under a card and fades after the
+last clip. No tone is made when there is music behind the voice or no sound at
+all. Cuts, captions and lengths don't change. The spec reports it as
+`audio.joins` {gains: {clip: dB}, tone: [{after, seconds}]}.
+
 ## Time to read a line (`src/read-time.js`)
 
 A photo starts to dissolve in 0.6 s before its beat, and the line before it is
 gone by then. When that line still needs reading (one second whole, plus a
 quarter for each word after the third, counted from when its last word lands or
 is said), the photo waits: `beat.picLead`, 0.15 to 0.6 s. The photo before it
-stays underneath. Nothing gets longer. Named transitions, split cuts, clips,
-whole-video patterns and Looks with their own picture world keep their timing.
+stays underneath. Nothing gets longer. Named transitions, split cuts, clips and
+whole-video patterns keep their timing, and so do most Looks with their own
+picture world. Cut-paper, hand-drawn and shader worlds change their picture on
+the beat over the Director's headline, so there the line always stays until then
+(`picLead` 0.15).
 Pulse gives wordy beats more seconds in the plan (`read-time.ts` there).
 
 `beat.again` (a running gag: the same photo again, right after itself) cuts hard

@@ -146,10 +146,10 @@ export function sliceWords(words = [], offset = 0, seconds = 0) {
   });
 }
 
-/** Cuts one beat's sound from its clip into a WAV (48 kHz stereo). */
-export async function cutAudio(file, from, seconds, outFile, runImpl = run) {
+/** Cuts one beat's sound from its clip into a WAV (48 kHz stereo). `fadeIn` / `fadeOut` = [seconds, curve]; `gainDb` lifts or lowers it (src/join-sound.js). */
+export async function cutAudio(file, from, seconds, outFile, runImpl = run, { fadeIn = [0.04, "tri"], fadeOut = [0.08, "tri"], gainDb = 0 } = {}) {
   try {
-    await runImpl("ffmpeg", ["-y", "-v", "error", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", "-af", "afade=t=in:d=0.04,areverse,afade=t=in:d=0.08,areverse", outFile], { quiet: true });
+    await runImpl("ffmpeg", ["-y", "-v", "error", "-ss", String(from), "-t", String(seconds), "-i", file, "-vn", "-ac", "2", "-ar", "48000", "-af", `${gainDb ? `volume=${gainDb}dB,` : ""}afade=t=in:d=${fadeIn[0]}:curve=${fadeIn[1]},areverse,afade=t=in:d=${fadeOut[0]}:curve=${fadeOut[1]},areverse`, outFile], { quiet: true });
   } catch {
     // A clip with no sound: silence for that beat, so the edit still renders.
     await runImpl("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", String(seconds), outFile], { quiet: true });
