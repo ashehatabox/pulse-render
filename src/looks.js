@@ -19,7 +19,9 @@
 //   type         "slam": the kinetic type card — every line as a big centred word stack, words slammed in one by one,
 //                photos as inserts behind a brand plane (templates/director/lib/type-card.js; data.typeCard)
 //   shade        "deep": a deeper top band under every line over a photo and a heavier head weight (data.lookShade)
-//   world        "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
+//   world        "collage" | "drawn" | "stack" | "planes" (stack: lib/fast-stack.js hard 0.6–0.8 s cuts + three-colour
+//                phrases; planes: lib/bold-planes.js solid planes, oversized type, shared-axis pushes):
+//                "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
 //                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
 //                loop and scribble wipes (lib/hand-drawn.js); data.lookWorld
 //   treatment    one picture treatment for every photo and clip (E17): "gradient-map" | "dither-1bit" | "riso-2ink",
@@ -89,6 +91,35 @@ export const LOOKS = {
     captionSkin: "outline",
     pacing: { min: 2.2, max: 4.5, hook: "frame 0 is the first drawing already framed and circled with its line up" },
   },
+  // Look 13 — Fast-cut stack: every photo beat chopped into hard 0.6–0.8 s cuts of its own photo (wide, detail, offset,
+  // tight), snapped to the music's beats when the worker has them; every other cut stacks a framed inset layer of a
+  // contrasting crop; the line cut into one- or two-word phrases, one per cut, in three brand colours.
+  "fast-cut": {
+    style: "bold",
+    world: "stack",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 1.8, max: 4, hook: "frame 0 is the first cut with its first phrase already up" },
+  },
+  // Look 5 — Bold minimal: one solid brand plane per beat, the photo in one hard-edged window, the line oversized and
+  // left-aligned, one accent (the emphasis word and a small square), scenes moving on one shared sideways axis.
+  "bold-minimal": {
+    style: "minimal",
+    world: "planes",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.2, max: 5, hook: "frame 0 is the first plane finished: oversized line and its photo window" },
+  },
 };
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
@@ -125,7 +156,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: raw.world === "collage" || raw.world === "drawn" ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes"].includes(raw.world) ? raw.world : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }

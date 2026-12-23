@@ -33,5 +33,5 @@ test("template loads the type card and wires both parts", () => {
   assert.ok(html.includes('<script src="lib/type-card.js"></script>'));
   assert.ok(/data\.typeCard === "slam"/.test(html));
   assert.ok(/data\.lookShade === "deep"/.test(html));
-  assert.ok(/TYPECARD\) return false/.test(html));
+  assert.ok(/TYPECARD( \|\| LOOKTYPE)?\) return false/.test(html));
 });
