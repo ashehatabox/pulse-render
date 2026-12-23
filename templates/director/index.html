@@ -638,6 +638,8 @@
       /* Look parts "collage" / "drawn" (lib/paper-collage.js, lib/hand-drawn.js): the video on paper; no shade bands. */
       .look-paper #shade, .look-paper #shade2 { display: none !important; }
       .graded #shade, .graded #shade2 { z-index: 6; }
+      /* Patterns that put their photos in a layer of their own: the shade under the words lies over that layer. */
+      .shadetop #shade, .shadetop #shade2 { z-index: 7; }
       /* Look part "stack" (lib/fast-stack.js): three-colour phrase captions, one phrase per hard cut. */
       .stkcap { position: absolute; left: 0; right: 0; z-index: 5; text-align: center; white-space: nowrap; font-family: var(--body); font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: -0.01em; }
       .stkcap span { display: inline-block; padding: 0.06em 0.16em; }
@@ -1767,7 +1769,10 @@
       /* style.chalk: a chalkboard menu; a slate panel behind the lines, chalk-grain text, a chalk frame drawn round the panel. */
       .style-chalk .card:not(.solo) { background: radial-gradient(130% 90% at 28% 18%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 62%), rgba(31, 36, 33, 0.9); border-radius: calc(var(--unit) * 1.2); padding: calc(var(--unit) * 3.6) calc(var(--unit) * 4.8) calc(var(--unit) * 4.2); box-shadow: 0 calc(var(--unit) * 1.2) calc(var(--unit) * 4.5) rgba(0, 0, 0, 0.38); left: calc(var(--unit) * 6); right: auto; max-width: calc(100% - var(--unit) * 12); isolation: isolate; }
       .style-chalk .card .head { color: #f4f1e8; text-shadow: 0 0 0.05em rgba(255, 255, 255, 0.28); -webkit-mask-image: var(--chalk-mask); mask-image: var(--chalk-mask); -webkit-mask-size: calc(var(--unit) * 16); mask-size: calc(var(--unit) * 16); }
-      .style-chalk .card .head em { color: var(--accent); }
+      .style-chalk .card .head em { color: var(--em, var(--accent)); }
+      /* A text card stands on the brand ground, not on the slate: chalk white was lost on a cream one. */
+      .style-chalk .card.solo .head, .style-chalk .card.solo .kicker { color: var(--ink); text-shadow: none; }
+      .style-chalk .card.solo .head em { color: var(--accent-ground, var(--accent)); }
       .style-chalk .card .head em .ul { background: var(--accent); height: 0.075em; border-radius: 0.04em; rotate: -1.6deg; opacity: 0.95; }
       .style-chalk .card .kicker { color: #f4f1e8; text-shadow: none; letter-spacing: 0.24em; opacity: 0.9; -webkit-mask-image: var(--chalk-mask); mask-image: var(--chalk-mask); -webkit-mask-size: calc(var(--unit) * 16); mask-size: calc(var(--unit) * 16); }
       .chalkframe { position: absolute; left: calc(var(--unit) * 1.1); top: calc(var(--unit) * 1.1); width: calc(100% - var(--unit) * 2.2); height: calc(100% - var(--unit) * 2.2); overflow: visible; pointer-events: none; z-index: -1; -webkit-mask-image: var(--chalk-mask); mask-image: var(--chalk-mask); -webkit-mask-size: calc(var(--unit) * 16); mask-size: calc(var(--unit) * 16); }
@@ -2460,7 +2465,7 @@
       .peelflap { position: absolute; inset: 0; opacity: 0; }
       /* style.retro: two flat offset shadows (accent, deep accent), groove-in words, three racing stripes over the line, a warm faded grade. */
       .style-retro .card:not(.solo) .head { text-shadow: 0.045em 0.045em 0 var(--accent), 0.09em 0.09em 0 var(--retro-deep), 0 0.12em 0.6em rgba(0, 0, 0, 0.3); }
-      .style-retro .card:not(.solo) .head em { color: var(--ink); text-shadow: 0.045em 0.045em 0 var(--retro-deep), 0.09em 0.09em 0 rgba(0, 0, 0, 0.4); }
+      .style-retro .card:not(.solo) .head em { color: var(--photo-ink, #fff); text-shadow: 0.045em 0.045em 0 var(--retro-deep), 0.09em 0.09em 0 rgba(0, 0, 0, 0.4); }
       .style-retro .card:not(.solo) .head em .ul { background: var(--accent); }
       .style-retro .card:not(.solo) .mask { padding-right: 0.11em; margin-right: 0.13em; padding-bottom: 0.16em; }
       .style-retro .card:not(.solo) .kicker { letter-spacing: 0.22em; }
@@ -2840,7 +2845,10 @@
       set("--en-edge", darker(S.brand.accent, 0.8));
       set("--en-rim", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#fbf6ec");
       set("--en-ink", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#fbf6ec");
-      set("--en-em", darker(S.brand.accent, -0.22));
+      // The accent word is a lighter accent on the enamel plate; a deep red one stays too close to its own plate, so then it is cream.
+      const enEm = darker(S.brand.accent, -0.22);
+      const enHex = (c) => "#" + c.match(/\d+/g).map((n) => Math.min(255, Number(n)).toString(16).padStart(2, "0")).join("");
+      set("--en-em", contrast(enHex(enEm), enHex(darker(S.brand.accent, 0.5))) >= 3.5 ? enEm : "#ffe9c9");
       // style.gingham: the cloth is the accent woven over cream (two half-tone bands, the crossings darker), dark ink on the label.
       set("--gh-paper", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#fbf6ec");
       set("--gh-cloth", "#fbf6ec");
@@ -3266,6 +3274,7 @@
       // Audit 20 (run 86): the graded / treated wrappers carry the pictures' track index as a z-index, which put them OVER
       // the top shade and the deeper band (z auto) — analog-film's deep band never showed. Lift the shades over them (cards are z 7).
       if (GRADED || (TREAT && TREAT.treatment && !COVERED)) box.classList.add("graded");
+      if (["ascend", "collect", "daylight", "divide"].includes(data.pattern)) box.classList.add("shadetop");
       if (TREAT && TREAT.treatment) TREAT.wrappers.forEach((w) => {
         // a wrapper is drawn (and its filter run) only while its picture is on screen
         tl.set(w.el, { visibility: "hidden" }, 0);
@@ -15611,7 +15620,7 @@
       // Bright photos (measured before the render) get the deeper band while their line is up.
       // A picture treatment re-draws photos on the brand's light paper or ramp after they were measured: every line gets it.
       const TREATED = !!(TREAT && TREAT.treatment);
-      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -15652,7 +15661,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i))) ? " onground" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) ? " onground" : "");
         if (RTL) c.dir = "rtl";
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");

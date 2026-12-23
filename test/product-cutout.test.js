@@ -45,6 +45,6 @@ test("director template: a light page gets the brand's dark ink, not its ground"
 
 test("director template: words on the brand ground use its ink, with no shade behind them", () => {
   const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
-  assert.match(html, /\["tree", "turntable", "polaroid"\]\.includes\(baseRecipe\(b, i\)\)\) \? " onground"/);
-  assert.match(html, /\["statement", "end", "tree", "turntable", "polaroid"\]\.includes\(recipeOf\(b, i\)\) \? \[\[b\.start \+ \(recipeOf\(b, i\) === "arch"/);
+  assert.match(html, /DUMP \|\| \["tree", "turntable", "polaroid"\]\.includes\(baseRecipe\(b, i\)\)\)\) \? " onground"/);
+  assert.match(html, /\["statement", "end", "tree", "turntable", "polaroid", "dumpcut"\]\.includes\(recipeOf\(b, i\)\) \? \[\[b\.start \+ \(recipeOf\(b, i\) === "arch"/);
 });
