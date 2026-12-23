@@ -344,6 +344,36 @@ export const LOOKS = {
     captionSkin: "mono",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the first strip printed: brand, photo in 1-bit, the line" },
   },
+  // Look 22 — Silent film: one old projection gate on black, toned monochrome, flicker, dust and weave stepped 18 times
+  // a second; every line is an intertitle card first (double hairline border, corner diamonds, the head font centred),
+  // then the photo through an iris that opens on the detail and closes before the next card.
+  "silent-film": {
+    style: "minimal",
+    world: "silent",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 3.2, max: 7, hook: "frame 0 is the first intertitle: the brand name over the opening line" },
+  },
+  // Look 23 — Memphis 80s: flat pastel ground, candy colours turned round the wheel from the brand accent, the photo in
+  // a geometric window that changes every beat, squiggles, zigzags, dots and triangles dancing round it, a terrazzo
+  // floor, big tilting words; a candy disc swoops across each cut.
+  "memphis-80s": {
+    style: "bold",
+    world: "memphis",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first composition finished: line, window and parts dancing" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -395,7 +425,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
