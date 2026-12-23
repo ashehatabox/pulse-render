@@ -161,7 +161,7 @@
       var pn = document.createElement("div");
       pn.className = "musepage";
       pn.textContent = String(k + 1).padStart(2, "0") + " / " + String(shown.length).padStart(2, "0");
-      Object.assign(pn.style, { position: "absolute", left: px(L.foot.x - 40 * u), width: px(40 * u), top: px(L.foot.y), textAlign: "right", fontSize: px((wide ? 2 : 2.4) * u), color: P.soft, zIndex: 5, opacity: 0.8 });
+      Object.assign(pn.style, { position: "absolute", left: px(L.foot.x - 40 * u), width: px(40 * u), top: px(L.foot.y), textAlign: "right", fontSize: px((wide ? 2.6 : 2.8) * u), color: P.soft, zIndex: 5, opacity: 0.9 });
       pg.appendChild(pn);
       var line = typeof b.onScreen === "string" ? b.onScreen.trim() : "";
       if (photo) {

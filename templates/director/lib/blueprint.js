@@ -161,12 +161,12 @@
     var titleBlock = function (page, T, kick, at) {
       var tb = div(page, { left: px(T.x), top: px(T.y), width: px(T.w), height: px(T.h), border: px(HL * 1.4) + " solid " + rgba(P.line, 0.8), display: "flex", alignItems: "stretch" });
       if (wide) tb.style.flexDirection = "column";
-      var c1 = div(tb, { position: "relative", flex: wide ? "1 1 50%" : "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", [wide ? "borderBottom" : "borderRight"]: px(HL) + " solid " + rgba(P.line, 0.6), color: P.line, fontSize: px((wide ? 2.1 : 2.5) * u), padding: "0 " + px(1.6 * u), overflow: "hidden" }, "bptitle");
+      var c1 = div(tb, { position: "relative", flex: wide ? "1 1 50%" : "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", [wide ? "borderBottom" : "borderRight"]: px(HL) + " solid " + rgba(P.line, 0.6), color: P.line, fontSize: px((wide ? 2.6 : 2.8) * u), padding: "0 " + px(1.6 * u), overflow: "hidden" }, "bptitle");
       c1.textContent = brandName;
       // the brand name and kicker fit their cells: spaced capitals take about 0.9 em a letter
       var cellW = wide ? T.w - 3.2 * u : T.w * 0.5 - 3.2 * u;
       c1.style.fontSize = px(Math.min((wide ? 2.1 : 2.5) * u, cellW / Math.max(1, brandName.length * 0.92)));
-      var c2 = div(tb, { position: "relative", flex: "1 1 50%", display: "flex", alignItems: "center", justifyContent: "center", color: P.accent, fontSize: px((wide ? 2.1 : 2.5) * u), padding: "0 " + px(u), overflow: "hidden" }, "bpkick");
+      var c2 = div(tb, { position: "relative", flex: "1 1 50%", display: "flex", alignItems: "center", justifyContent: "center", color: P.accent, fontSize: px((wide ? 2.6 : 2.8) * u), padding: "0 " + px(u), overflow: "hidden" }, "bpkick");
       c2.textContent = kick || "";
       c2.style.fontSize = px(Math.min((wide ? 2.1 : 2.5) * u, cellW / Math.max(1, String(kick || "").length * 0.92)));
       if (at != null) { gsap.set(tb, { autoAlpha: 0 }); tl.to(tb, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, at); }

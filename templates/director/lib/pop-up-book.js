@@ -215,7 +215,7 @@
           var pad = 3 * u, fbox = div(fr, { left: px(pad), top: px(pad * 0.7), width: px(L.front.w - 2 * pad), height: px(L.front.h - 1.4 * pad), display: "flex", flexDirection: "column", justifyContent: "center" });
           var room = L.front.h - 1.4 * pad;
           if (kick) {
-            var kt = div(fr, { left: px(pad), top: px(-3.6 * u), height: px(4.2 * u), padding: "0 " + px(1.8 * u), lineHeight: px(4.2 * u), background: P.tab, color: P.onTab, fontSize: px(2.4 * u), borderRadius: px(0.8 * u) + " " + px(0.8 * u) + " 0 0" }, "popkick");
+            var kt = div(fr, { left: px(pad), top: px(-5.6 * u), height: px(6.4 * u), padding: "0 " + px(2.4 * u), lineHeight: px(6.4 * u), background: P.tab, color: P.onTab, fontSize: px(4 * u), borderRadius: px(0.8 * u) + " " + px(0.8 * u) + " 0 0" }, "popkick");
             kt.textContent = kick;
           }
           if (line) {
@@ -230,7 +230,7 @@
       } else {
         var sc = card(L.stTxt, true, { background: P.paper, borderRadius: px(1 * u), boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.1)" });
         var spad = 4 * u, sbox = div(sc, { left: px(spad), top: px(spad), width: px(L.stTxt.w - 2 * spad), height: px(L.stTxt.h - 2 * spad), display: "flex", flexDirection: "column", justifyContent: "center" });
-        if (kick) { var sk = div(sbox, { position: "relative", fontSize: px(2.6 * u), color: P.em, marginBottom: px(1.6 * u) }, "popkick"); sk.textContent = kick; }
+        if (kick) { var sk = div(sbox, { position: "relative", fontSize: px(4.2 * u), color: P.em, marginBottom: px(1.8 * u) }, "popkick"); sk.textContent = kick; }
         var sroom = L.stTxt.h - 2 * spad - (kick ? 4.4 * u : 0);
         var sfs = Math.max(4 * u, fit(line, L.stTxt.w - 2 * spad, sroom, (L.tall ? 11 : 9) * u, 5));
         var swd = words(sbox, line, sfs, P.ink);

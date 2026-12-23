@@ -200,8 +200,9 @@
       if (ph) ph.wrap.setAttribute("data-why", "poster " + num(k) + " (" + genre + "): a new layout for this line; the photo drifts until the hard cut");
       // the line
       var onAcc = photo && genre === "split";
-      var col = onAcc ? P.onAccent : (genre === "cover" || genre === "monolith" || genre === "circle" || !light) ? P.paper : P.dark;
-      var emc = onAcc ? (P.onAccent === "#ffffff" ? P.dark : P.paper) : (col === P.paper ? (lum(P.accent) > 0.12 ? P.accent : mixH(P.accent, "#ffffff", 0.4)) : P.accentInk);
+      var col = onAcc ? P.onAccent : ((photo && (genre === "cover" || genre === "monolith" || genre === "circle")) || !light) ? P.paper : P.dark;
+      var emc = onAcc ? (P.onAccent === "#ffffff" ? P.dark : P.paper) : (photo && (genre === "circle" || genre === "cover") ? mixH(P.accent, P.paper, 0.62) : col === P.paper ? (lum(P.accent) > 0.12 ? P.accent : mixH(P.accent, "#ffffff", 0.4)) : P.accentInk);
+      // (audit 24) circle sets its words over the accent disc and cover over the photo: a full-accent word vanished on both, so the emphasis is a pale accent tint there
       var box = L.text, wd = null;
       if (line && box) {
         var spaced = photo && genre === "monolith";

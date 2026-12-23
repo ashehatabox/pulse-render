@@ -132,7 +132,7 @@
       m.textContent = name;
       var rule = function (y, h) { div(pg, { left: px(lx(L.mast.x)), top: px(ly(y)), width: px(L.mast.w), height: px(h), background: P.rule }); };
       rule(L.date.y - 0.9 * u, 0.45 * u); rule(L.date.y - 0.3 * u, 0.15 * u); rule(L.date.y + L.date.h + 0.3 * u, 0.15 * u);
-      var dl = div(pg, { left: px(lx(L.date.x)), top: px(ly(L.date.y)), width: px(L.date.w), height: px(L.date.h), display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: px(Math.min(L.date.h * 0.72, 2.3 * u)), color: P.ink }, "pressmeta");
+      var dl = div(pg, { left: px(lx(L.date.x)), top: px(ly(L.date.y)), width: px(L.date.w), height: px(L.date.h), display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: px(Math.min(L.date.h * 0.86, 2.9 * u)), color: P.ink }, "pressmeta");
       dl.innerHTML = "<span>" + issue(k) + "</span><span>" + esc(url) + "</span>";
       // headline
       var hb = photo ? L.head : L.stHead;

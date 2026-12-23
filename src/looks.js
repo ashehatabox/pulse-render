@@ -433,6 +433,8 @@ export const LOOKS = {
     recipes: ["drift"],
     captionSkin: "slam",
     pacing: { min: 1.8, max: 4.5, hook: "frame 0 is the first poster finished: layout, photo and line" },
+    // audit 24: a text card between photos now prints its words dark on a light page (it took the photo layouts' cream)
+    keeps: ["cards"],
   },
   // Look 28 — Frutiger Aero: one continuous bright sky-to-grass world (2000s gloss) with slow light rays and soap
   // bubbles rising through it; each photo in a glossy aqua panel with its reflection; the line on a white glass pill,
