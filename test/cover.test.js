@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { coverScore, coverTimes, makeCovers, parseFrame, pickCovers } from "../src/cover.js";
 import { blankRuns, judge } from "../src/gates.js";
-import { mixGraph, speakingExpression, VOICE_DIP } from "../src/audio.js";
+import { hushExpression, hushSpan, mixGraph, speakingExpression, VOICE_DIP } from "../src/audio.js";
 
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
 const BEATS = [
@@ -119,4 +119,15 @@ test("mixGraph: the dip takes the speech band down under a line and leaves the p
   const dip = level(6, 1800) - level(2, 1800);
   assert.ok(Math.abs(dip - VOICE_DIP.db) < 0.5, `speech band dips ${dip} dB`);
   assert.ok(Math.abs(level(6, 90) - level(2, 90)) < 0.5, "the bass stays where it was");
+});
+
+test("the key line: the music is gone while it is spoken, back after it, and only when the plan names a spoken beat", () => {
+  const voices = [{ beat: 0, at: 0.15, seconds: 2 }, { beat: 2, at: 7.15, seconds: 1.8 }, { beat: 3, at: 10, seconds: 7 }];
+  assert.deepEqual(hushSpan(voices, 2), [7, 8.95]);
+  for (const beat of [undefined, null, 0, 1, 3, "2"]) assert.equal(hushSpan(voices, beat), null);
+  const at = (t) => Function("t", `const max=Math.max,min=Math.min;return ${hushExpression([7, 8.95])}`)(t);
+  assert.deepEqual([at(6), at(7), at(8), at(8.95), at(10)], [1, 0, 0, 0, 1]);
+  const plan = { voices: [{ at: 7.15, seconds: 1.8 }], music: { volume: 0.45 }, duration: 12 };
+  assert.ok(mixGraph({ ...plan, hush: [7, 8.95] }).includes(hushExpression([7, 8.95])));
+  assert.ok(!mixGraph(plan).includes(hushExpression([7, 8.95])));
 });

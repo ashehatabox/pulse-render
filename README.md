@@ -85,6 +85,8 @@ any script runs.
   dipped a further 3.5 dB around 1.8 kHz while a line is spoken so words stay
   clear (`VOICE_DIP`; pauses keep the full sound), made voices evened out
   (`VOICE_EVEN`, never on an owner's recording),
+  silent for the key line when `data.music.hush` names its beat (E21: out just
+  before the line, back after it; `audio.hush` {start, end}),
   fades, two-pass loudnorm to `data.loudness` (-14 LUFS, -1.5 dB TP), then a
   peak limiter 1 dB under the true-peak target (music-only mixes stay under it
   after the AAC encode). The render

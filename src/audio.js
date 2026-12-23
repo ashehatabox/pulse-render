@@ -246,11 +246,31 @@ export function speakingExpression(spans = []) {
     .reduce((acc, p) => (acc ? `max(${acc},${p})` : p), "");
 }
 
+/** The music leaves just before the key line and comes back after it (E21: `data.music.hush`). */
+export const HUSH = { lead: 0.15, down: 0.45, up: 0.7, maxSeconds: 6 };
+
+/**
+ * The stretch the music is silent for: around the line spoken on the beat the
+ * plan names. Null without a line there, for a line long enough to leave a
+ * hole, or on the first beat (the music has only just come in).
+ */
+export function hushSpan(voices = [], beat) {
+  if (!Number.isInteger(beat) || beat < 1) return null;
+  const v = voices.find((x) => x.beat === beat);
+  if (!v || !(v.seconds > 0) || v.seconds > HUSH.maxSeconds) return null;
+  return [fix(Math.max(0, v.at - HUSH.lead)), fix(v.at + v.seconds)];
+}
+
+/** The gain for that stretch: 1, down to 0 by its start, back to 1 after its end. */
+export function hushExpression([a, b]) {
+  return `1-max(0,min(1,min((t-${fix(a - HUSH.down)})/${HUSH.down},(${fix(b + HUSH.up)}-t)/${HUSH.up})))`;
+}
+
 /**
  * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
  * files in order, then the music (if any). Output label [mix].
  */
-export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false }) {
+export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false, hush = null }) {
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
@@ -281,7 +301,7 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
       bed = "[bed]";
     }
     f.push(
-      `${bed}aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
+      `${bed}aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,${hush ? `volume='${hushExpression(hush)}':eval=frame,` : ""}afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
     );
     m = "[mus]";
   }
@@ -539,7 +559,10 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const mixFile = join(dir, "mix.wav");
   spec.audio.mix = "assets/mix.wav";
   const loud = data.loudness ?? {};
-  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  // Never on the owner's own sound or footage.
+  const hush = music && !own && !footage.length ? hushSpan(voices, data.music?.hush) : null;
+  if (hush) spec.audio.hush = { start: hush[0], end: hush[1] };
+  await renderMix({ voices, music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
   return { spec, mix: mixFile };
 }
 
