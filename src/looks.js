@@ -418,6 +418,37 @@ export const LOOKS = {
     captionSkin: "chips",
     pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first panel finished: cel, outline and caption box" },
   },
+  // Look 27 — Poster reel (scout S12): a new full-frame editorial poster for every line, the genre turning through
+  // Swiss grid, big circle, magazine cover, monolith and split blocks; one accent and one upper-case type system hold
+  // them together; print meta only from the brand (name, address, the poster's running number); hard cuts with a smash
+  // push-in.
+  "poster-reel": {
+    style: "bold",
+    world: "reel",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 1.8, max: 4.5, hook: "frame 0 is the first poster finished: layout, photo and line" },
+  },
+  // Look 28 — Frutiger Aero: one continuous bright sky-to-grass world (2000s gloss) with slow light rays and soap
+  // bubbles rising through it; each photo in a glossy aqua panel with its reflection; the line on a white glass pill,
+  // the kicker on an accent gel button; panels float up and away in a burst of bubbles.
+  "frutiger-aero": {
+    style: "minimal",
+    world: "aero",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "karaoke",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first panel in place in the sky, bubbles already rising" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -469,7 +500,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
