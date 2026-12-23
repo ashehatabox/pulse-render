@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
+import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
 
 // ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
 const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
@@ -196,4 +196,30 @@ test("a caption word's own lit copy isn't an overlap; two different captions on 
   // Captions change with the voice: they aren't unread lines. A headline still can be.
   const unread = (selector) => ({ code: "line_unread", severity: "warning", message: "x is on screen 0.4 s", time: 1, selector });
   assert.deepEqual(summarizeCheck({ craft: { findings: [unread("#caps > div:nth-of-type(3)"), unread("#cards > h1")] } }).counts, { line_unread: 1 });
+});
+
+// Both recorded from full renders on 2026-12-23 (kinetic-type and fast-cut Looks), selectors shortened.
+test("text nobody sees isn't a fault: a lit caption word's plain copy, and a finished line under the end card", () => {
+  const word = (k) => `#caps > div:nth-of-type(3) > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(${k})`;
+  const caption = {
+    layout: { findings: [
+      { code: "text_occluded", severity: "error", time: 1.63, selector: word(1), containerSelector: word(2), text: "flat?", message: "Text is hidden beneath an opaque element.", coveredFraction: 1 },
+      { code: "content_overlap", severity: "warning", time: 1.63, selector: word(1), containerSelector: word(2), text: "FLAT?", message: "Two text blocks overlap and may render unreadable." },
+    ] },
+    contrast: { findings: [
+      { code: "contrast_aa_failure", severity: "error", time: 1.63, selector: "div > div:nth-of-type(12) > span", text: "flat?", message: "Contrast is 2.23:1; WCAG AA requires 3:1." },
+      { code: "contrast_aa_failure", severity: "error", time: 5, selector: "#cards > h1", text: "flat?", message: "Contrast is 2.1:1; WCAG AA requires 3:1." },
+    ] },
+  };
+  const beats = [{ start: 0, onScreen: "Why do croissants go *flat*?" }, { start: 13.1, onScreen: "Listen for the *crackle*" }, { start: 16.8, onScreen: "Order for the *weekend*" }];
+  // The headline's own contrast fault, at another moment, stays.
+  assert.deepEqual(summarizeCheck(caption, 8, beats).counts, { contrast_aa_failure: 1 });
+  const hidden = (time, text = "the crackle", covered = 1) => ({ code: "text_occluded", severity: "error", time, selector: "div.stackfx > span", containerSelector: "#cta", text, message: "Text is hidden beneath an opaque element.", coveredFraction: covered });
+  const pair = (time) => ({ layout: { findings: [hidden(time), { ...hidden(time), code: "content_overlap", severity: "warning" }] } });
+  assert.deepEqual(summarizeCheck(pair(18.17), 8, beats).counts, {});
+  // The same words hidden while their own beat plays are a real fault, and so is a line only partly covered.
+  assert.equal(summarizeCheck(pair(15), 8, beats).pass, false);
+  assert.equal(leftUnder(hidden(18.17, "the crackle", 0.6), beats), false);
+  assert.equal(leftUnder(hidden(18.17, "somebody else"), beats), false);
+  assert.equal(leftUnder(hidden(18.17)), false);
 });

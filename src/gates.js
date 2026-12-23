@@ -221,19 +221,47 @@ const CHECK_SECTIONS = ["runtime", "layout", "motion", "contrast", "craft", "aud
  */
 export function sameWordTwice(x) {
   const up = (s) => (typeof s === "string" && s.startsWith("#caps ") ? s.slice(0, s.lastIndexOf(" > ")) : null);
-  return x?.code === "content_overlap" && up(x.selector) !== null && up(x.selector) === up(x.containerSelector) && (up(x.selector).match(/ > span/g) ?? []).length >= 2;
+  return (x?.code === "content_overlap" || x?.code === "text_occluded") && up(x.selector) !== null && up(x.selector) === up(x.containerSelector) && (up(x.selector).match(/ > span/g) ?? []).length >= 2;
 }
+
+/** Letters and digits only, so "FLAT?" on screen meets "*flat*?" in the plan. */
+const bare = (s) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * Looks that build their own layer leave the last beat's line lying under the next full picture or the end card,
+ * where nobody sees it. The check still finds that text, wholly covered. It is a fault only when the words belong
+ * to the beat on screen: then the viewer is missing a line.
+ */
+export function leftUnder(x, beats = []) {
+  if (x?.code !== "text_occluded" || !(Number(x.coveredFraction) >= 0.99)) return false;
+  const text = bare(x.text);
+  const t = Number(x.time ?? x.times?.[0]);
+  if (!text || !Number.isFinite(t) || !beats.length) return false;
+  const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
+  const says = (b) => ` ${bare(b?.onScreen)} ${bare(b?.kicker)} `.includes(` ${text} `);
+  return !!now && !says(now) && beats.some((b) => b !== now && says(b));
+}
+
+/** The same place and moment in two findings. */
+const place = (x) => `${x?.selector}|${x?.time ?? x?.times?.[0]}`;
+const said = (x) => `${bare(x?.text)}|${x?.time ?? x?.times?.[0]}`;
 
 /** A caption is heard while it is read and changes with the voice, so the check's reading floor isn't for it. */
 const captionUnread = (x) => x?.code === "line_unread" && typeof x.selector === "string" && x.selector.startsWith("#caps");
 
 /** `hyperframes check --json` → a short summary for Pulse (counts by kind and the first findings with their times). */
-export function summarizeCheck(report, max = 8) {
+export function summarizeCheck(report, max = 8, beats = []) {
   const list = [];
+  const layout = report?.layout?.findings ?? [];
+  // One hidden line gives two findings (covered, overlapping), and the plain copy of a lit caption word a third one (its contrast against the lit copy).
+  const under = new Set(layout.filter((x) => leftUnder(x, beats)).map(place));
+  const twins = new Set(layout.filter(sameWordTwice).map(said));
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
       if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x)) continue;
+      if (name === "layout" && under.has(place(x))) continue;
+      if (/^contrast/.test(x.code) && twins.has(said(x))) continue;
       const t = x.time ?? x.times?.[0];
       list.push({ code: x.code, severity, message: x.message.replace(/\s+/g, " ").slice(0, 200), ...(Number.isFinite(Number(t)) ? { at: Math.round(Number(t) * 100) / 100 } : {}) });
     }
@@ -265,7 +293,7 @@ function stdoutOf(cmd, args, opts) {
 }
 
 /** Runs HyperFrames' own check on the built project at the given times. Null when it can't run (never fails the render). */
-export async function layoutCheck(workDir, width, height, times = []) {
+export async function layoutCheck(workDir, width, height, times = [], beats = []) {
   if (process.env.PULSE_NO_LAYOUT_CHECK === "1") return null;
   const at = times.length ? ["--at", times.map((t) => t.toFixed(2)).join(",")] : [];
   const zone = safeZoneFor(width, height);
@@ -276,7 +304,7 @@ export async function layoutCheck(workDir, width, height, times = []) {
       env: { ...process.env, CI: "true", HYPERFRAMES_AGENT: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1" },
     });
     const json = JSON.parse(out.slice(out.indexOf("{")));
-    const summary = summarizeCheck(json);
+    const summary = summarizeCheck(json, 8, beats);
     // A refused flag is our mistake, not a finding about the video.
     const usage = summary.findings.find((f) => /usage/.test(f.code));
     return usage ? { pass: null, error: usage.message } : summary;
@@ -316,7 +344,7 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   }
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
   const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm });
-  const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes) : null;
+  const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes, beats) : null;
   const profile = await stimulation(videoFile, info, lufs, beats);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }

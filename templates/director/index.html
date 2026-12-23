@@ -2798,7 +2798,7 @@
       // On the brand ground, kickers, emphasis and the link use the accent itself when it reads there (else the text colour).
       set("--accent-ground", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.accent : S.brand.ink);
       const lightGround = lum(S.brand.ground) > 0.5;
-      set("--cta-ink", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.ground : lum(S.brand.accent) > 0.4 ? "#141414" : "#ffffff");
+      set("--cta-ink", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.ground : contrast(S.brand.accent, "#141414") >= contrast(S.brand.accent, "#ffffff") ? "#141414" : "#ffffff");
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       // style.tile: cream glaze, a faint grout, the motifs painted from the accent, words in a deep brown made from the accent.
       set("--tl-glaze", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#f6efe2");
