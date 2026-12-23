@@ -256,6 +256,13 @@ function saidNow(x, beats, words) {
   return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + 0.7 >= t);
 }
 
+/** The line a word of a Look's own layer belongs to, at one moment: the path down to its first word mask. */
+const lineAt = (x) => {
+  const s = String(x?.selector ?? "");
+  const i = s.indexOf(" > span");
+  return i > 0 ? `${s.slice(0, i)}|${x?.time ?? x?.times?.[0]}` : null;
+};
+
 /** The same place and moment in two findings. */
 const place = (x) => `${x?.selector}|${x?.time ?? x?.times?.[0]}`;
 const said = (x) => `${bare(x?.text)}|${x?.time ?? x?.times?.[0]}`;
@@ -266,17 +273,22 @@ export const barelyOver = (x) => {
   return x?.code === "text_box_overflow" && over.length > 0 && Math.max(...over) <= Math.max(3, 0.05 * (Number(x.rect?.height) || 0));
 };
 
+/** How much wider than its word a caption's mask may be, in px. */
+const CAPTION_AIR = 16;
+
 /**
  * A word on its way through its own mask. Headline words rise into place and leave upward behind a mask cut to each
  * word, so a sample taken in that moment reads as a word far outside its box. Told apart from a word that is really cut
  * off: the box is the word's own (same width), it is passed only upward or downward, and no other sample saw it.
  */
 export const throughMask = (x) => {
-  if (x?.code !== "text_box_overflow" || !String(x.selector ?? "").startsWith("#cards ") || !(Number(x.occurrences ?? 1) <= 1)) return false;
+  const caption = String(x?.selector ?? "").startsWith("#caps ");
+  if (x?.code !== "text_box_overflow" || !(caption || String(x.selector ?? "").startsWith("#cards ")) || !(Number(x.occurrences ?? 1) <= 1)) return false;
   const over = x.overflow ?? {};
   const sideways = [over.left, over.right].some((n) => Number(n) > 0);
   const [word, box] = [Number(x.rect?.width), Number(x.containerRect?.width)];
-  return !sideways && word > 0 && Math.abs(word - box) <= 2;
+  // A caption word's mask has a little air at its sides (the accent skin).
+  return !sideways && word > 0 && box - word >= -2 && box - word <= (caption ? CAPTION_AIR : 2);
 };
 
 /** The check speaking about itself (it ran out of its time on a slow machine): nothing about the video. */
@@ -291,12 +303,14 @@ export function summarizeCheck(report, max = 8, beats = [], words = []) {
   const layout = report?.layout?.findings ?? [];
   // One hidden line gives two findings (covered, overlapping), and the plain copy of a lit caption word a third one (its contrast against the lit copy).
   const under = new Set(layout.filter((x) => leftUnder(x, beats)).map(place));
+  // A word both beats share ("the") can't be told by its text; the line it stands in can: when its neighbours are another beat's, so is it.
+  const goneLines = new Set(layout.filter((x) => x?.code === "text_occluded" && leftUnder(x, beats)).map(lineAt).filter(Boolean));
   const twins = new Set(layout.filter(sameWordTwice).map(said));
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
       if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || aboutTheCheck(x)) continue;
-      if (name === "layout" && under.has(place(x))) continue;
+      if (name === "layout" && (under.has(place(x)) || ((x.code === "text_occluded" || x.code === "content_overlap") && goneLines.has(lineAt(x))))) continue;
       if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];
       list.push({ code: x.code, severity, message: x.message.replace(/\s+/g, " ").slice(0, 200), ...(Number.isFinite(Number(t)) ? { at: Math.round(Number(t) * 100) / 100 } : {}) });

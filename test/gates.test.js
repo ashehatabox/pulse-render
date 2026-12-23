@@ -269,3 +269,23 @@ test("the check running out of time says nothing about the video", () => {
   const s = summarizeCheck({ runtime: { findings: [late] }, layout: { findings: [] } });
   assert.deepEqual([s.pass, s.errors, s.findings], [true, 0, []]);
 });
+
+test("a Look with its own layer: the next beats' lines wait under the picture, words they share with this beat included", () => {
+  const real = JSON.parse(readFileSync(new URL("./fixtures/hf-check-showcase.json", import.meta.url), "utf8"));
+  const beats = [
+    { start: 0, onScreen: "Stop picking the *roundest* loaf" },
+    { start: 2.7, onScreen: "Shaped by *hand*" },
+    { start: 5.7, onScreen: "The oven opens the *crust*" },
+    { start: 8.9, onScreen: "So no two *match*" },
+    { start: 11.9, onScreen: "Uneven is the *point*" },
+    { start: 14.9, visual: "end", onScreen: "Order for *Sunday*" },
+  ];
+  assert.equal(summarizeCheck(real, 8, beats).errors, 0);
+  // The line of the beat on screen, covered, is still a missing line, whatever words it shares with another beat.
+  const hidden = real.layout.findings.filter((x) => x.code === "text_occluded" && x.text === "the").slice(0, 1).map((x) => ({ ...x, selector: "div.stagefx > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1)" }));
+  assert.equal(summarizeCheck({ layout: { findings: [...real.layout.findings, ...hidden] } }, 8, beats).errors, 1);
+  // A caption cut at its side, or low in more than one sample, is really cut off.
+  const word = real.layout.findings.find((x) => x.code === "text_box_overflow" && x.text === "wants.");
+  assert.equal(summarizeCheck({ layout: { findings: [{ ...word, overflow: { right: 21 } }] } }, 8, beats).errors, 1);
+  assert.equal(summarizeCheck({ layout: { findings: [{ ...word, occurrences: 2 }] } }, 8, beats).errors, 1);
+});
