@@ -79,6 +79,10 @@ any script runs.
   `bf_emma`, `am_michael`, `bm_george`, speed 0.85–1.1) through `hyperframes tts`.
   When `data.voice.engine` is `gemini`, Pulse sends the lines as audio media
   `vo<beat>` made on the workspace's own key; the worker holds no AI key.
+  Kokoro reads short forms by their letters ("Dec." as "deck", "48 hrs", "w/"),
+  so an English line is spelled out for it first (`src/sayable.js`: days,
+  months, measures, money, ranges, fractions, addresses). The caption keeps
+  what was written.
 - **Timing:** a beat stretches when its line is longer (plus 0.35 s), and the
   video gets longer; nothing is cut off. Lines start 0.15 s into their beat.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
@@ -104,7 +108,10 @@ any script runs.
   Locally: `pip install "earshot @ git+https://github.com/Leonxlnx/earshot@v1.0.0"`
   and `EARSHOT_BIN=earshot`.
 - **Words:** faster-whisper (`base.en`) word times laid onto the script's own
-  words; `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
+  words (`src/heard-line.js`: the two are lined up word by word, so "24-hour"
+  heard as "24" and "hour" keeps its time and the rest of the line too; only a
+  word that wasn't recognised is guessed, between its neighbours, and carries
+  `guess`); `window.__SPEC.audio.groups` holds caption groups (sentence ends or 6
   words) for the templates; a video in another spaced language gets one-line
   captions (`LINE_LETTERS`, 27 letters in 9:16, long groups split evenly). Type 13 uses the owner's own audio as the voice.
 - **Word model:** `words.py` uses a model already on disk without asking its host
@@ -245,6 +252,10 @@ never fail a render; Pulse's review reads them.
   read: the end card, one word on its own, scripts other than Latin, and the
   fast-cut Look (its lines come in pieces). A
   runner installs `tesseract` when it's missing; without it there is no note.
+- **Voice said** (gate `voice-said`, a note, never a failure): a made voice that
+  says another line, stops early, adds words, or whose figure isn't heard as
+  written is named with its time (`audio.misreads`). Names and single words are
+  left alone, since the reader mishears them as often as a voice misreads them.
 - **Stimulation** (`checks.stimulation`, S26, `src/stimulation.js`): picture
   changes a minute (hard cuts plus beats that dissolve or wipe in), flashes,
   the share of the time the picture moves fast (optical flow over 10% of the

@@ -23,11 +23,13 @@ import { fileURLToPath } from "node:url";
 
 import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
-import { endsClause, endsSentence, joinWord, lang, noSpaces, splitWords, tailWord } from "./lang.js";
+import { endsClause, endsSentence, goesOn, joinWord, lang, noSpaces, tailWord } from "./lang.js";
 import { lockWords, speechPauses } from "./word-locks.js";
 import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
 import { cleanCuts, edgeWindows, readFaces, soundEndsIn } from "./clean-cuts.js";
 import { splitCuts } from "./split-cuts.js";
+import { misread, placeWords } from "./heard-line.js";
+import { sayable } from "./sayable.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -133,29 +135,11 @@ export function audioLevels(file, fps = 30, maxSeconds = MAX_OWN_SECONDS) {
   });
 }
 
-const tokens = (text, language) => splitWords(text, language);
-
 /**
- * Puts the heard word times onto the script's own words. When whisper heard
- * the same number of words, each word takes its time; otherwise the words are
- * spread over the heard span by length (a fair guess that never drifts far).
+ * Puts the heard word times onto the script's own words (heard-line.js): words
+ * the reader recognised keep their time, and only the others are guessed.
  */
-export function alignWords(text, heard = [], lineSeconds = 0, language = "") {
-  const words = tokens(text, language);
-  if (words.length === 0) return [];
-  if (heard.length === words.length) return words.map((w, i) => ({ w, start: fix(heard[i].start), end: fix(Math.max(heard[i].end, heard[i].start + 0.05)) }));
-  const from = heard.length ? heard[0].start : 0;
-  const to = heard.length ? heard.at(-1).end : lineSeconds || words.length * 0.4;
-  const weight = words.map((w) => w.length + 1);
-  const sum = weight.reduce((a, b) => a + b, 0);
-  let t = from;
-  return words.map((w, i) => {
-    const d = ((to - from) * weight[i]) / sum;
-    const word = { w, start: fix(t), end: fix(t + d) };
-    t += d;
-    return word;
-  });
-}
+export const alignWords = placeWords;
 
 /** Letters that fit on one caption line in a tall video, by the templates' caption size (the `letters` option below). */
 export const LINE_LETTERS = { "9:16": 27, "4:5": 27, "1:1": 30, "16:9": 40 };
@@ -198,6 +182,8 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
   const limit = byChars ? maxChars : max;
   const groups = [];
   let cur = [];
+  // "Dec." before "24" isn't the end of a sentence.
+  const stops = new Set(words.filter((w, i) => endsSentence(w.w) && !goesOn(w.w, words[i + 1]?.w, language)));
   const close = () => {
     if (cur.length) groups.push(cur);
     cur = [];
@@ -213,8 +199,8 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
     // A full line still takes the next word when that word ends the clause, so a verb's last
     // word doesn't open the next caption alone (Hindi "बनाते | हैं," → "… बनाते हैं,").
     const next = words[i + 1]?.w;
-    const tail = !byChars && cur.length === max && !endsSentence(w.w) && !endsClause(w.w) && !across(w, words[i + 1]) && (endsSentence(next) || endsClause(next) || tailWord(next, language));
-    if (endsSentence(w.w)) close();
+    const tail = !byChars && cur.length === max && !stops.has(w) && !endsClause(w.w) && !across(w, words[i + 1]) && (stops.has(words[i + 1]) || endsClause(next) || tailWord(next, language));
+    if (stops.has(w)) close();
     else if (!byChars && cur.length >= max && !tail) {
       // English: a full line doesn't end on a joining word ("… rye and" / "… because the");
       // up to two of them open the next line, unless a cut comes right after.
@@ -228,12 +214,12 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
   // A helping verb that still opens a caption goes back to the line it finishes.
   for (let i = 1; i < groups.length; i++) {
     const prev = groups[i - 1];
-    if (groups[i].length > 1 && tailWord(groups[i][0].w, language) && !endsSentence(prev.at(-1).w) && !across(prev.at(-1), groups[i][0])) prev.push(groups[i].shift());
+    if (groups[i].length > 1 && tailWord(groups[i][0].w, language) && !stops.has(prev.at(-1)) && !across(prev.at(-1), groups[i][0])) prev.push(groups[i].shift());
   }
   for (let i = groups.length - 1; i > 0; i--) {
     const prev = groups[i - 1];
     const small = byChars ? size(groups[i]) <= 2 && size([...prev, ...groups[i]]) <= limit + 2 : groups[i].length === 1 && prev.length < max + 2;
-    if (small && !endsSentence(prev.at(-1).w) && !across(prev.at(-1), groups[i][0])) {
+    if (small && !stops.has(prev.at(-1)) && !across(prev.at(-1), groups[i][0])) {
       prev.push(...groups[i]);
       groups.splice(i, 1);
     }
@@ -542,7 +528,8 @@ export async function prepareAudio(full, workDir, deps = {}) {
       else if (voice.engine === "gemini") throw new Error(`The Gemini voiceover for beat ${line.beat + 1} is missing.`);
       else {
         file = join(dir, `${line.id}.wav`);
-        await tts(line.text, voice.voice, voice.speed, file);
+        // The free voice reads short forms by their letters ("Dec." as "deck"); the caption keeps what was written.
+        await tts(sayable(line.text, data.language), voice.voice, voice.speed, file);
       }
       let s = await seconds(file, runImpl);
       // A line read much slower than its beat was planned for (some voices drag) is brought
@@ -586,13 +573,16 @@ export async function prepareAudio(full, workDir, deps = {}) {
   for (const v of voices) v.at = own ? v.at : footage.length ? fix(timed.beats[v.beat].start) : fix(timed.beats[v.beat].start + 0.15);
 
   const allWords = [];
-  const guessed = new Set(); // beats whose word times are spread by length, not heard
+  const guessed = new Set(); // beats whose word times are all spread by length, not heard
+  const misreads = []; // where a made voice didn't say the line as written
   for (const v of voices) {
     // Captions in the video's language (a translated video speaks its new language).
     const heard = v.heard ?? (await words(v.file, data.language));
-    if (v.text && heard.length !== splitWords(v.text, data.language).length) guessed.add(v.beat);
-    const placed = v.text ? alignWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
-    for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat });
+    const placed = v.text ? placeWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
+    if (v.text && placed.every((w) => w.guess)) guessed.add(v.beat);
+    const wrong = v.text ? misread(sayable(v.text, data.language), heard, data.language) : null;
+    if (wrong) misreads.push({ beat: v.beat, ...wrong, at: fix(v.at + wrong.at) });
+    for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat, ...(w.guess ? { guess: true } : {}) });
   }
 
   // E13: each beat learns when its on-screen words are said (locks, stress, said).
@@ -609,6 +599,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       pauses: speechPauses(allWords),
       music: beatTimes ? cutTo(beatTimes, duration) : null,
       groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full) }),
+      ...(voices.some((v) => v.text) ? { misreads } : {}),
       track: track ? { id: track.id, title: track.title, mood } : null,
       voice: own ? "own" : footage.length ? "footage" : voice ? `${voice.engine}:${voice.voice}` : null,
     },

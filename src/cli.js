@@ -141,6 +141,7 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     words: full.audio?.words ?? [],
     groups: full.audio?.groups ?? [],
     world: full.data?.lookWorld ?? "",
+    misreads: full.audio?.misreads ?? null,
     planned: full.durationSeconds,
     wantsSound: Boolean(full.audio?.mix),
     sheetTimes: sheetTimes(info.durationSeconds, full.data?.beats),

@@ -21,6 +21,7 @@ import { extname, join, relative } from "node:path";
 
 import { HYPERFRAMES, run } from "./render.js";
 import { findFlashes, tooMany } from "./flashes.js";
+import { saidGate } from "./heard-line.js";
 import { PIECES, readBack, readGate } from "./read-back.js";
 import { stimulation } from "./stimulation.js";
 
@@ -366,7 +367,7 @@ export async function layoutCheck(workDir, width, height, times = [], beats = []
 }
 
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "" }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -401,5 +402,7 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   const profile = await stimulation(videoFile, info, lufs, beats);
   const read = PIECES.has(world) ? null : readGate(await readBack(videoFile, beats, { groups }));
   if (read) verdict.gates.push(read);
+  const said = saidGate(misreads);
+  if (said) verdict.gates.push(said);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }
