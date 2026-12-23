@@ -36,6 +36,8 @@
     <script src="lib/bento-grid.js"></script>
     <script src="lib/pop-up-book.js"></script>
     <script src="lib/front-page.js"></script>
+    <script src="lib/blackboard.js"></script>
+    <script src="lib/ligne-claire.js"></script>
     <!--__THREE__-->
     <script src="lib/showcase-3d.js"></script>
     <script src="lib/designed-board.js"></script>
@@ -738,6 +740,13 @@
       .pressmast { font-family: var(--head); font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1; }
       .pressmeta { font-family: var(--body); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
       .pressline { font-family: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+      /* Look parts "blackboard" (lib/blackboard.js) and "clair" (lib/ligne-claire.js). */
+      .look-blackboard .pic, .look-blackboard .vid, .look-blackboard #glow, .look-clair .pic, .look-clair .vid, .look-clair #glow { visibility: hidden !important; }
+      .bbline { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0.005em; text-wrap: balance; }
+      .bbword { display: inline-block; }
+      .bbkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .clairline { font-family: var(--body); font-weight: 700; line-height: 1.18; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; }
+      .clairkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
       .presscap { font-family: var(--body); font-style: italic; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .aeroline { font-family: var(--body); font-weight: 700; line-height: 1.15; letter-spacing: -0.005em; }
       .aeroword { display: inline-block; }
@@ -3161,9 +3170,9 @@
       const LOOKDEEP = data.lookShade === "deep";
       // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
       // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
-      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) || (data.lookWorld === "museum" && !!window.PulseMuseum) || (data.lookWorld === "receipt" && !!window.PulseReceipt) || (data.lookWorld === "silent" && !!window.PulseSilent) || (data.lookWorld === "memphis" && !!window.PulseMemphis) || (data.lookWorld === "engrave" && !!window.PulseEngrave) || (data.lookWorld === "blueprint" && !!window.PulseBlueprint) || (data.lookWorld === "ink" && !!window.PulseInk) || (data.lookWorld === "reel" && !!window.PulseReel) || (data.lookWorld === "aero" && !!window.PulseAero) || (data.lookWorld === "hud" && !!window.PulseHud) || (data.lookWorld === "bento" && !!window.PulseBento) || (data.lookWorld === "popup" && !!window.PulsePopup) || (data.lookWorld === "press" && !!window.PulsePress) ? data.lookWorld : "";
+      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) || (data.lookWorld === "museum" && !!window.PulseMuseum) || (data.lookWorld === "receipt" && !!window.PulseReceipt) || (data.lookWorld === "silent" && !!window.PulseSilent) || (data.lookWorld === "memphis" && !!window.PulseMemphis) || (data.lookWorld === "engrave" && !!window.PulseEngrave) || (data.lookWorld === "blueprint" && !!window.PulseBlueprint) || (data.lookWorld === "ink" && !!window.PulseInk) || (data.lookWorld === "reel" && !!window.PulseReel) || (data.lookWorld === "aero" && !!window.PulseAero) || (data.lookWorld === "hud" && !!window.PulseHud) || (data.lookWorld === "bento" && !!window.PulseBento) || (data.lookWorld === "popup" && !!window.PulsePopup) || (data.lookWorld === "press" && !!window.PulsePress) || (data.lookWorld === "blackboard" && !!window.PulseBlackboard) || (data.lookWorld === "clair" && !!window.PulseClair) ? data.lookWorld : "";
       // Look parts "stack" (lib/fast-stack.js) and "planes" (lib/bold-planes.js) set their own words: no headline cards.
-      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still" || LOOKWORLD === "museum" || LOOKWORLD === "receipt" || LOOKWORLD === "silent" || LOOKWORLD === "memphis" || LOOKWORLD === "engrave" || LOOKWORLD === "blueprint" || LOOKWORLD === "ink" || LOOKWORLD === "reel" || LOOKWORLD === "aero" || LOOKWORLD === "hud" || LOOKWORLD === "bento" || LOOKWORLD === "popup" || LOOKWORLD === "press";
+      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still" || LOOKWORLD === "museum" || LOOKWORLD === "receipt" || LOOKWORLD === "silent" || LOOKWORLD === "memphis" || LOOKWORLD === "engrave" || LOOKWORLD === "blueprint" || LOOKWORLD === "ink" || LOOKWORLD === "reel" || LOOKWORLD === "aero" || LOOKWORLD === "hud" || LOOKWORLD === "bento" || LOOKWORLD === "popup" || LOOKWORLD === "press" || LOOKWORLD === "blackboard" || LOOKWORLD === "clair";
       if (LOOKWORLD) box.classList.add("look-paper", "look-" + LOOKWORLD, S.width >= S.height * 0.9 ? "look-wide" : "look-tall");
       if (LOOKDEEP) box.classList.add("look-deep");
       if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
@@ -29268,6 +29277,8 @@
       if (LOOKWORLD === "bento") window.PulseBento.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "popup") window.PulsePopup.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "press") window.PulsePress.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "blackboard") window.PulseBlackboard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "clair") window.PulseClair.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "memphis") window.PulseMemphis.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "still") window.PulseStill.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
