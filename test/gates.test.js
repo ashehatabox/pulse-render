@@ -222,4 +222,22 @@ test("text nobody sees isn't a fault: a lit caption word's plain copy, and a fin
   assert.equal(leftUnder(hidden(18.17, "the crackle", 0.6), beats), false);
   assert.equal(leftUnder(hidden(18.17, "somebody else"), beats), false);
   assert.equal(leftUnder(hidden(18.17)), false);
+  // Under the end card the check may see single words, half faded; nobody reads those either. On an ordinary beat it counts.
+  const end = [...beats.slice(0, 2), { ...beats[2], visual: "end" }];
+  const word1 = (time, code) => ({ code, severity: "error", time, selector: "div.bdcard > span", containerSelector: "#name > span", text: "crackle", message: "x" });
+  for (const code of ["content_overlap", "contrast_aa_failure"]) assert.deepEqual([leftUnder(word1(18.6, code), end), leftUnder(word1(8, code), end), leftUnder({ ...word1(18.6, code), text: "weekend" }, end)], [true, false, false]);
+  // A caption word measured against its own lit copy.
+  const lit = { contrast: { findings: [{ code: "contrast_aa_failure", severity: "warning", time: 1.8, selector: "div > span", text: "early?", message: "Contrast is 2.23:1" }] } };
+  const words = [{ w: "early?", start: 1.5, end: 1.9 }];
+  assert.deepEqual([summarizeCheck(lit, 8, beats, words).warnings, summarizeCheck(lit, 8, beats, []).warnings, summarizeCheck(lit, 8, [{ start: 0, onScreen: "Out so early?" }], words).warnings], [0, 1, 1]);
+});
+
+test("a flat text card may stand still under its spoken line, not under silence, a photo or for ever", () => {
+  const info = { width: 1080, height: 1080, durationSeconds: 19, hasAudio: true };
+  const card = (o = {}) => [{ start: 0, seconds: 9.2, visual: "photo" }, { start: 9.2, seconds: 4.2, visual: "text", voiceover: "But wipe off the rest.", ...o }, { start: 13.4, seconds: 5.6, visual: "end" }];
+  const run = (beats, end = 12.4) => judge({ info, beats, freezes: [{ start: 9.47, end, seconds: Number((end - 9.47).toFixed(2)) }] }).gates.find((g) => g.id === "no-freeze").pass;
+  assert.equal(run(card()), true);
+  assert.equal(run(card({ voiceover: "" })), false);
+  assert.equal(run(card({ visual: "photo" })), false);
+  assert.equal(run(card({ seconds: 6 }), 13.6), false);
 });
