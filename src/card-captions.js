@@ -1,0 +1,54 @@
+// Voice captions on spoken text cards (Video styles run 20).
+//
+// The Director drops the captions while a text card is up, because the card carries the words. Often it doesn't: in the
+// last live batch (2026-12-08) all 8 spoken cards had a voice line that says something else ("Hand-shaped, then cracked
+// in the oven" on the card; "In steady heat, the hand-formed dough turns golden brown and cracks on top" in the voice).
+// Watched without sound, as most people do, those lines are lost, and the card stands still while the voice talks, which
+// the review keeps marking as identical frames.
+//
+// So a card whose voice line says more than it shows keeps its captions, when it leaves them room. A card that is read
+// out as it stands still has none: the same words twice help nobody.
+
+/** Words that don't make a line say more. */
+const SMALL = new Set("a an the and or but so of to in on at for with from by as is are was were be been it its it's this that these those we you i he she they our your my us them there here just then than very really".split(" "));
+const words = (s) => String(s ?? "").toLowerCase().replace(/’/g, "'").split(/[^\p{L}\p{N}'%$€£]+/u).map((w) => w.replace(/^'+|'+$/g, "")).filter(Boolean);
+/** "shaped" and "shape", "crack" and "cracks": near enough the same word to a viewer. */
+const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b.slice(0, Math.max(4, b.length - 2))) || b.startsWith(a.slice(0, Math.max(4, a.length - 2)))) && Math.abs(a.length - b.length) <= 3);
+
+/** At least two words that matter are heard and not shown. */
+export function saysMore(card, voice) {
+  const shown = words(card);
+  const unseen = new Set(words(voice).filter((w) => !SMALL.has(w) && !shown.some((s) => same(s, w))));
+  return unseen.size >= 2;
+}
+
+/**
+ * Whether a card of this length ends above the caption row. Seen in stills of all 24 styles and 16 Looks (2026-12-23):
+ * in the plain Director an upright card of five lines ends at 71% and the captions start at 76%; a square one has room
+ * under three lines. The Looks put their captions higher, inside the apps' safe band, right across the card, so none of
+ * them qualifies until its captions move down while a card is up. A whole-video pattern may draw down there too.
+ */
+export function cardRoom(spec, line) {
+  const d = spec?.data ?? {};
+  if (d.look || d.lookWorld || d.captionSkin || d.pattern) return false;
+  const text = String(line ?? "").replace(/\*/g, "").trim();
+  const upright = spec.size === "9:16";
+  // The bold style stacks its capitals almost one word a line; the cinematic bars cut a square frame's caption row.
+  if (d.style === "bold") return upright && text.split(/\s+/).length <= 5;
+  if (upright) return text.length <= 48;
+  return (spec.size === "1:1" || spec.size === "4:5") && d.style !== "cinematic" && text.length <= 30;
+}
+
+const isCard = (b) => b && b.visual !== "end" && (b.recipe === "statement" || (!b.recipe && !b.media)) && b.onScreen && b.voiceover && !b.chart && !b.map && !b.scene;
+
+/** Marks the caption groups that may play over a text card (`overCard`). Pure. */
+export function captionCards(full) {
+  const groups = full?.audio?.groups;
+  if (full?.template !== "director" || !Array.isArray(groups) || !groups.length) return full;
+  // The language has no spaces to count words by: as before.
+  if (/^(ja|zh|th)(-|$)/i.test(full.data?.language ?? "")) return full;
+  const spans = (full.data?.beats ?? []).filter((b) => isCard(b) && saysMore(b.onScreen, b.voiceover) && cardRoom(full, b.onScreen)).map((b) => [Number(b.start) || 0, (Number(b.start) || 0) + (Number(b.seconds) || 0)]);
+  if (!spans.length) return full;
+  const on = (g) => spans.some(([a, z]) => g.start + 0.01 >= a && g.start + 0.01 < z);
+  return { ...full, audio: { ...full.audio, groups: groups.map((g) => (on(g) ? { ...g, overCard: true } : g)) } };
+}

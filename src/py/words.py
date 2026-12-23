@@ -11,9 +11,30 @@ because faster-whisper's own file decoder fails on some runners.
 import json
 import subprocess
 import sys
+import time
 
 import numpy as np
 from faster_whisper import WhisperModel
+from faster_whisper.utils import download_model
+
+# Seconds between tries when the model's host is busy (it answers 429 for a few minutes when many runners share an address).
+WAITS = (15, 45, 90, 150)
+
+
+def model_path(name, fetch=download_model, sleep=time.sleep):
+    """The model's folder. This script runs once per spoken line, so a model already on disk is used without asking its
+    host again; the first download waits and tries again when the host is busy."""
+    try:
+        return fetch(name, local_files_only=True)
+    except Exception:
+        pass
+    for wait in WAITS:
+        try:
+            return fetch(name)
+        except Exception as e:
+            print(f"The word-timing model didn't download ({str(e)[:120]}); trying again in {wait} s.", file=sys.stderr)
+            sleep(wait)
+    return fetch(name)
 
 
 def main():
@@ -26,7 +47,7 @@ def main():
         capture_output=True,
     ).stdout
     audio = np.frombuffer(raw, dtype=np.float32)
-    model = WhisperModel(model_name, device="cpu", compute_type="int8")
+    model = WhisperModel(model_path(model_name), device="cpu", compute_type="int8")
     segments, info = model.transcribe(audio, word_timestamps=True, beam_size=1, vad_filter=False, language=language)
     words = []
     for seg in segments:

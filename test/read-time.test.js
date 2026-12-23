@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { beatImages } from "../src/build.js";
+import { LEAD, LEAD_MIN, holdLines, landsAt, readHold } from "../src/read-time.js";
+
+const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+const CATALOG = JSON.parse(readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items;
+const media = [{ id: "p0", kind: "image" }, { id: "p1", kind: "image" }, { id: "v0", kind: "video" }];
+const files = { p0: "a.jpg", p1: "b.jpg", v0: "c.mp4" };
+const full = (beats, data = {}) => ({ template: "director", durationSeconds: 20, media, files, data: { beats, ...data } });
+// The opening of a live video of 2026-12-08 whose review said "the text is cut off at the top".
+const opening = [
+  { start: 0, seconds: 2, media: "p0", onScreen: "Team golden or team *amber* crust?" },
+  { start: 2, seconds: 3, media: "p1", onScreen: "one *soft* middle" },
+  { start: 5, seconds: 5, media: "p0", onScreen: "Yours" },
+];
+
+test("holdLines: a photo waits while the line before it is still being read", () => {
+  const out = holdLines(full(opening)).data.beats;
+  assert.equal(out[1].picLead, LEAD_MIN, "six words need more than a 2 s opening has");
+  assert.equal(out[0].picLead, undefined);
+  assert.ok(out[2].picLead > LEAD_MIN && out[2].picLead <= LEAD, "three words on 3 s need a little");
+});
+
+test("landsAt: a line follows the voice, but doesn't wait for a word said much later", () => {
+  const b = { start: 10, seconds: 4, onScreen: "Hold *still*" };
+  const lock = (text, at) => ({ text, at, end: at + 0.3, from: "onScreen" });
+  const plain = landsAt(b, false);
+  assert.ok(Math.abs(landsAt({ ...b, locks: [lock("Hold", 10.8), lock("still", 11.5)] }, false) - 1.85) < 1e-9, "said soon after: waits for it");
+  assert.equal(landsAt({ ...b, locks: [lock("still", 12.6)] }, false), plain, "the card would stand half empty for two seconds");
+  assert.equal(landsAt({ ...b, locks: [lock("Hold", 10.4), lock("still", 12.6)] }, false), plain);
+  assert.equal(landsAt(b, true), 0, "the opening line is there from the first frame");
+  assert.equal(readHold(7), 2);
+});
+
+test("holdLines: named transitions, split cuts, clips, Looks with their own world and patterns keep their timing", () => {
+  const second = (x) => holdLines(full([opening[0], { ...opening[1], ...x }])).data.beats[1].picLead;
+  assert.equal(second({ transition: "burn" }), undefined);
+  assert.equal(second({ split: { kind: "j" } }), undefined);
+  assert.equal(second({ media: "v0" }), undefined);
+  assert.equal(second({ transition: "wipe" }), LEAD_MIN);
+  assert.equal(holdLines(full([{ ...opening[0], media: "v0" }, opening[1]])).data.beats[1].picLead, undefined, "a clip can't be held under the next photo");
+  for (const d of [{ lookWorld: "planes" }, { pattern: "list-panel" }]) assert.equal(holdLines(full(opening, d)).data.beats[1].picLead, undefined);
+});
+
+test("beatImages: a waiting photo starts later, over the photo before it", () => {
+  const html = beatImages(holdLines(full(opening)));
+  const at = (id, k) => Number(new RegExp(`id="${id}"[^>]*${k}="([\\d.]+)"`).exec(html)[1]);
+  assert.equal(at("bi1", "data-start"), 1.85);
+  assert.equal(at("bi0", "data-duration"), 2.45, "the opening photo stays under the late dissolve");
+});
+
+test("a line stays until a late cut begins: the template's table names real transitions and never waits past the cut", () => {
+  const table = JSON.parse(/const LATE_CUTS = (\{[^}]*\});/.exec(html)[1].replace(/(\w+):/g, '"$1":'));
+  const known = new Set(CATALOG.filter((x) => x.kind === "transition").map((x) => x.use.transition));
+  for (const [name, late] of Object.entries(table)) {
+    assert.ok(known.has(name), name);
+    // Under the 0.6 s the next photo is on the page early, or the entry would take reading time away.
+    assert.ok(late >= 0 && late < LEAD, name);
+  }
+  // These start to change the picture as early as a dissolve does, so their lines leave as before.
+  for (const name of ["dissolve", "double", "blinds", "fold", "grid", "shatter", "spot"]) assert.equal(table[name], undefined, name);
+});
+
+test("a repeated frame (beat.again) cuts on its beat, and only when it really is the same photo", () => {
+  const b = (id, start, again, media = "p0") => ({ start, seconds: 2, media, recipe: "drift", onScreen: id, ...(again ? { again: { label: id } } : {}) });
+  const spec = (beats) => ({ template: "director", media: [{ id: "p0", kind: "image" }, { id: "p1", kind: "image" }], data: { beats } });
+  const leads = (beats) => holdLines(spec(beats)).data.beats.map((x) => x.picLead);
+  assert.deepEqual(leads([b("Mon", 0, true), b("Tue", 2, true), b("Wed", 4, true), b("Then", 6, false, "p1")]).slice(0, 3), [undefined, 0, 0]);
+  assert.notEqual(leads([b("Mon", 0, true), b("Tue", 2, true, "p1")])[1], 0);
+  assert.notEqual(leads([b("Mon", 0, false), b("Tue", 2, false)])[1], 0);
+});

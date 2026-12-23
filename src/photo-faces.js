@@ -1,0 +1,141 @@
+// The people in the owner's photos (the shot bible's "eyes" rule, Video styles 4b, and scout find S27).
+//
+// A photo that nobody pointed out a focus for is framed on its middle. When it
+// shows a person off to one side, a 9:16 crop of a wide photo can cut them out,
+// and a push goes in on the wall beside them. Before a Director render each
+// photo is read once for faces (MediaPipe's Face Landmarker, Apache 2.0, CPU):
+//
+//   - a person who fills the photo (a portrait): the crop (`crop`, an
+//     object-position) and the camera (`focusX/Y`) aim at their eyes;
+//   - a smaller person doing something: only the crop moves to keep them in, and
+//     the height stays, because what they do is usually below their face;
+//   - no clear face: nothing changes.
+//
+// A focus the plan chose always stays. The face itself goes on the beat as
+// `face` {x, y, w, h, yaw} (shares of the photo; yaw negative toward the left)
+// for captions and labels that sit beside a person. Nothing but those numbers
+// is kept, and nobody is recognised. It never fails a render.
+import { existsSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { FACE_URL } from "./clean-cuts.js";
+import { run } from "./render.js";
+
+const SCRIPT = fileURLToPath(new URL("./py/photo_faces.py", import.meta.url));
+
+/** Shares of the photo's height: a face this tall is the subject; a smaller one is somebody in a scene; under the least it's a passer-by. */
+export const FACE = { portrait: 0.2, least: 0.08, pair: 0.6 };
+/** The recipes' own starting points, which mean "nobody looked": [recipe, x, y]. */
+const DEFAULTS = [["macro", 0.5, 0.5], ["iris", 0.5, 0.45], ["snap", 0.5, 0.45]];
+/** Recipes that place the photo themselves: a cut-out, or two photos that must stay lined up. */
+const OWN_FRAME = new Set(["hero", "split", "sweep", "footage", "end", "statement"]);
+
+const fix = (n) => Math.round(n * 1000) / 1000;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+/** Whether a beat's framing is still open: no focus given, or only the recipe's default. */
+export function unaimed(b) {
+  if (!Number.isFinite(b.focusX) && !Number.isFinite(b.focusY)) return true;
+  return DEFAULTS.some(([r, x, y]) => b.recipe === r && b.focusX === x && b.focusY === y);
+}
+
+/** How far a beat's camera is in at its closest: the macro's own zoom, a long lens, or a plain drift. */
+const zoomOf = (b) => (b?.recipe === "macro" ? Number(b.zoom) || 1.5 : Number(b?.shot?.lens) >= 85 ? 1.3 : 1.1);
+
+/**
+ * Where a face at `c` (share of the photo) lands in the frame, and the crop that puts it at `want`. `room` is how much
+ * larger the photo is than the frame along this side once it covers it; with none there is nothing to move.
+ * `crop` is an object-position (0..1).
+ */
+export function cropTo(c, room, want) {
+  if (!(room > 1.02)) return { crop: null, at: c };
+  const crop = clamp((c * room - want) / (room - 1), 0, 1);
+  return { crop, at: c * room - crop * (room - 1) };
+}
+
+/**
+ * One number for places that use it as the photo's own position (a Look's prints and panes, a 3D move's clip): the
+ * crop goes there and the zoom grows from there, so a face two thirds across would be cut in half by a close zoom.
+ */
+export function sideFocus(x, width, room, zoom) {
+  const to = sideWant(x, width, room, zoom);
+  const spare = zoom * room - 1;
+  if (to === x || !(spare > 0.05)) return clamp(x, 0.1, 0.9);
+  return clamp((zoom * x * room - to) / spare, 0, 1);
+}
+
+/** Where a face should sit across the frame: a big one in the middle, a small one near where it is, whole either way. */
+function sideWant(x, width, room, zoom) {
+  const half = (width * room * zoom) / 2;
+  return half > 0.3 ? 0.5 : clamp(x, Math.max(0.35, half + 0.08), Math.min(0.65, 0.92 - half));
+}
+
+/**
+ * Where to aim for a photo's faces, or null. `frame` = {roomX, roomY, zoom, placed}: `placed` when something other than
+ * the plain full-frame picture shows the photo, which then gets one focus and no crop.
+ */
+export function aimAt(faces = [], { roomX = 1, roomY = 1, zoom = 1, placed = false } = {}) {
+  const area = (f) => f.w * f.h;
+  const seen = faces.filter((f) => f && [f.x, f.y, f.w, f.h, f.ex, f.ey].every(Number.isFinite) && f.h >= FACE.least).sort((a, b) => area(b) - area(a));
+  if (!seen.length) return null;
+  const main = seen[0];
+  // Two people of about the same size: aim between them, not at one of them.
+  const group = seen.filter((f) => area(f) >= area(main) * FACE.pair);
+  const mean = (k) => group.reduce((n, f) => n + f[k], 0) / group.length;
+  const [x, y] = [mean("ex"), mean("ey")];
+  const portrait = main.h >= FACE.portrait;
+  const width = group.length === 1 ? main.w : 0.35;
+  const face = group.length === 1 ? { face: { x: fix(main.x), y: fix(main.y), w: fix(main.w), h: fix(main.h), ...(Number.isFinite(main.yaw) ? { yaw: main.yaw } : {}) } } : {};
+  if (placed) return { focusX: fix(sideFocus(x, width, roomX, zoom)), ...(portrait ? { focusY: fix(clamp(y, 0.15, 0.7)) } : {}), ...face };
+  const across = cropTo(x, roomX, sideWant(x, width, roomX, zoom));
+  // Down the frame: a portrait's eyes a little above the middle, under the line; anyone else only as far as keeps their head in.
+  const down = cropTo(y, roomY, portrait ? 0.42 : clamp(y * roomY - 0.5 * (roomY - 1), 0.2, 0.8));
+  const crop = across.crop === null && down.crop === null ? {} : { crop: { x: fix(across.crop ?? 0.5), y: fix(down.crop ?? 0.5) } };
+  return { focusX: fix(clamp(across.at, 0.1, 0.9)), ...(portrait ? { focusY: fix(clamp(down.at, 0.15, 0.7)) } : {}), ...crop, ...face };
+}
+
+async function faceModel(deps) {
+  const dir = join(process.env.RUNNER_TEMP ?? tmpdir(), "pulse-models");
+  const file = join(dir, "face_landmarker.task");
+  if (existsSync(file)) return file;
+  const res = await (deps.fetch ?? fetch)(FACE_URL);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for the face model`);
+  await mkdir(dir, { recursive: true });
+  await writeFile(file, Buffer.from(await res.arrayBuffer()));
+  return file;
+}
+
+/** For a Director video: the beats whose photo shows a person, aimed at them. Returns the new spec (or the same one). */
+export async function directorFaces(full, workDir, deps = {}) {
+  if (full.template !== "director") return full;
+  const beats = full.data?.beats ?? [];
+  const kinds = Object.fromEntries((full.media ?? []).map((m) => [m.id, m.kind]));
+  const files = full.files ?? {};
+  const open = (b) => b && b.media && kinds[b.media] === "image" && files[b.media] && b.visual !== "slide" && b.fit !== "contain" && !["before", "after"].includes(b.media) && !OWN_FRAME.has(b.recipe);
+  const ids = [...new Set(beats.filter(open).map((b) => b.media))];
+  if (!ids.length) return full;
+  let read = {};
+  try {
+    const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
+    const model = await (deps.model ?? faceModel)(deps);
+    const text = await (deps.run ?? run)(py, [SCRIPT, model, ...ids.map((id) => join(workDir, files[id]))], { quiet: true, full: true });
+    read = JSON.parse(String(text).trim().split("\n").filter((l) => l.startsWith("{")).at(-1));
+  } catch (e) {
+    (deps.log ?? console.log)(`Couldn't look for people in the photos (${String(e?.message ?? e).slice(0, 120)}); the framing stays.`);
+    return full;
+  }
+  const aspect = (Number(full.width) || 1080) / (Number(full.height) || 1920);
+  let moved = false;
+  const out = beats.map((b) => {
+    const seen = open(b) ? read[join(workDir, files[b.media])] : null;
+    const aim = seen ? aimAt(seen.faces, { roomX: Math.max(1, seen.w / seen.h / aspect), roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed: b.recipe === "depth" || !!full.data.lookWorld || !!full.data.sceneStyle }) : null;
+    if (!aim) return b;
+    moved = true;
+    const { face, ...focus } = aim;
+    return { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
+  });
+  return moved ? { ...full, data: { ...full.data, beats: out } } : full;
+}

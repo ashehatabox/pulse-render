@@ -25,6 +25,26 @@ def smooth(mask: Image.Image) -> Image.Image:
     return m
 
 
+def scattered(solid: np.ndarray) -> bool:
+    """Whether the "product" is a few slivers of the photo (a shelf edge, a stem) and not a thing.
+
+    Thin alone is fine (a ring, a chain) and so are several solid pieces (a plate of
+    cookies): only thin AND in pieces is refused. On 11 photos the two that came out as
+    slivers kept 26% of their area when thinned by 0.8% of the photo; the rest kept 97%+.
+    """
+    from scipy import ndimage
+
+    step = max(1, max(solid.shape) // 350)
+    small = solid[::step, ::step]
+    area = int(small.sum())
+    if not area:
+        return True
+    kept = ndimage.binary_opening(small, iterations=max(1, round(0.008 * max(small.shape)))).sum() / area
+    parts, n = ndimage.label(small)
+    biggest = max(ndimage.sum(small, parts, range(1, n + 1))) / area
+    return bool(kept < 0.5 and biggest < 0.7)
+
+
 def main():
     src, out = sys.argv[1], sys.argv[2]
     max_side = int(sys.argv[3]) if len(sys.argv) > 3 else 1400
@@ -46,6 +66,9 @@ def main():
     # How much of the photo's edge the product touches: a product cut by the
     # frame comes out with straight, cut-off sides, so it shouldn't float alone.
     solid = arr > 127
+    if scattered(solid):
+        print(json.dumps({"ok": False, "error": "no clear product, only slivers of the photo"}))
+        return
     border = np.concatenate([solid[0, :], solid[-1, :], solid[:, 0], solid[:, -1]])
     edge = float(border.mean())
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()

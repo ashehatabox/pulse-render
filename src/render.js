@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rename, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -43,6 +43,32 @@ const HF_ENV = { ...process.env, CI: "true", HYPERFRAMES_AGENT: "1", HYPERFRAMES
 export async function renderProject(workDir, outFile, quality) {
   await run("npx", ["-y", HYPERFRAMES, "lint"], { cwd: workDir, env: HF_ENV });
   await run("npx", ["-y", HYPERFRAMES, "render", "--quality", quality, "--output", outFile], { cwd: workDir, env: HF_ENV });
+}
+
+/** Over this many megabits a second the video is encoded once more; the second pass keeps under the cap. */
+export const HEAVY_MBPS = 14;
+export const CAP_MBPS = 12;
+
+/** Whether a finished video is too heavy to post: film grain redrawn on every frame made a 32 s one 61 MB (posting stops at 100 MB). */
+export const isHeavy = ({ bytes, durationSeconds }) => durationSeconds > 0 && (bytes * 8) / durationSeconds / 1e6 > HEAVY_MBPS;
+
+/** Encodes a heavy video again at a bounded bit rate, in place. Keeps the first file if that fails or doesn't help. */
+export async function capBitrate(file, log = console.log) {
+  const before = await probe(file);
+  if (!isHeavy(before)) return false;
+  const out = `${file}.capped.mp4`;
+  try {
+    await run("ffmpeg", ["-y", "-v", "error", "-i", file, "-map", "0", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-maxrate", `${CAP_MBPS}M`, "-bufsize", `${CAP_MBPS * 2}M`, "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", out], { quiet: true });
+    const after = await stat(out);
+    if (!(after.size > 0 && after.size < before.bytes)) throw new Error("no smaller");
+    await rename(out, file);
+    log(`Heavy video (${(before.bytes / 1e6).toFixed(0)} MB) encoded again at up to ${CAP_MBPS} Mbps: ${(after.size / 1e6).toFixed(0)} MB.`);
+    return true;
+  } catch (e) {
+    await rm(out, { force: true });
+    log(`Kept the ${(before.bytes / 1e6).toFixed(0)} MB video: ${String(e?.message ?? e).slice(0, 200)}`);
+    return false;
+  }
 }
 
 export async function probe(file) {

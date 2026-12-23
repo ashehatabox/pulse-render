@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, safeZoneFor, summarizeCheck } from "../src/gates.js";
+import { END_HOLD_MAX, barelyOver, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
 
 // ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
 const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
@@ -33,6 +33,12 @@ lavfi.signalstats.YMAX=41`;
   const f = parseLuma(log);
   assert.equal(f.length, 2);
   assert.deepEqual(f[0], { t: 0, min: 16, max: 235, avg: 80.2 });
+});
+
+test("parseLuma: ffmpeg's tiny numbers (6.9e-05) are tiny, not 6.9", () => {
+  // The last frame of a settled end card, as ffmpeg printed it: it was read as a big move ("ends in the middle of a move").
+  const [f] = parseLuma("frame:957 pts:489984 pts_time:31.9\nlavfi.signalstats.YMIN=20\nlavfi.signalstats.YMAX=200\nlavfi.signalstats.YAVG=64.7453\nlavfi.signalstats.YDIF=6.94444e-05");
+  assert.ok(f.dif < 0.001, String(f.dif));
 });
 
 const INFO = { durationSeconds: 12, width: 1080, height: 1920, hasAudio: true };
@@ -176,3 +182,132 @@ function hasFfmpeg() {
     return false;
   }
 }
+
+test("a caption word's own lit copy isn't an overlap; two different captions on top of each other are", () => {
+  // Selectors as `hyperframes check` gave them for a neon-silhouette render (glow captions), 2026-12-23: 11 of these failed a clean video.
+  const word = (n) => `#caps > div:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(${n})`;
+  const hit = (selector, containerSelector) => ({ code: "content_overlap", severity: "error", message: "Two text blocks overlap and may render unreadable.", time: 1, selector, containerSelector });
+  assert.equal(sameWordTwice(hit(word(1), word(2))), true);
+  assert.equal(sameWordTwice(hit("#caps > div:nth-of-type(1)", "#caps > div:nth-of-type(2)")), false);
+  assert.equal(sameWordTwice(hit("#cards > div > span:nth-of-type(1)", "#cards > div > span:nth-of-type(2)")), false);
+  const r = summarizeCheck({ layout: { findings: [hit(word(1), word(2)), hit("#cards > h1", word(1))] } });
+  assert.deepEqual([r.pass, r.errors], [false, 1]);
+  assert.equal(summarizeCheck({ layout: { findings: [hit(word(1), word(2))] } }).pass, true);
+  // Captions change with the voice: they aren't unread lines. A headline still can be.
+  const unread = (selector) => ({ code: "line_unread", severity: "warning", message: "x is on screen 0.4 s", time: 1, selector });
+  assert.deepEqual(summarizeCheck({ craft: { findings: [unread("#caps > div:nth-of-type(3)"), unread("#cards > h1")] } }).counts, { line_unread: 1 });
+});
+
+// Both recorded from full renders on 2026-12-23 (kinetic-type and fast-cut Looks), selectors shortened.
+test("text nobody sees isn't a fault: a lit caption word's plain copy, and a finished line under the end card", () => {
+  const word = (k) => `#caps > div:nth-of-type(3) > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(${k})`;
+  const caption = {
+    layout: { findings: [
+      { code: "text_occluded", severity: "error", time: 1.63, selector: word(1), containerSelector: word(2), text: "flat?", message: "Text is hidden beneath an opaque element.", coveredFraction: 1 },
+      { code: "content_overlap", severity: "warning", time: 1.63, selector: word(1), containerSelector: word(2), text: "FLAT?", message: "Two text blocks overlap and may render unreadable." },
+    ] },
+    contrast: { findings: [
+      { code: "contrast_aa_failure", severity: "error", time: 1.63, selector: "div > div:nth-of-type(12) > span", text: "flat?", message: "Contrast is 2.23:1; WCAG AA requires 3:1." },
+      { code: "contrast_aa_failure", severity: "error", time: 5, selector: "#cards > h1", text: "flat?", message: "Contrast is 2.1:1; WCAG AA requires 3:1." },
+    ] },
+  };
+  const beats = [{ start: 0, onScreen: "Why do croissants go *flat*?" }, { start: 13.1, onScreen: "Listen for the *crackle*" }, { start: 16.8, onScreen: "Order for the *weekend*" }];
+  // The headline's own contrast fault, at another moment, stays.
+  assert.deepEqual(summarizeCheck(caption, 8, beats).counts, { contrast_aa_failure: 1 });
+  const hidden = (time, text = "the crackle", covered = 1) => ({ code: "text_occluded", severity: "error", time, selector: "div.stackfx > span", containerSelector: "#cta", text, message: "Text is hidden beneath an opaque element.", coveredFraction: covered });
+  const pair = (time) => ({ layout: { findings: [hidden(time), { ...hidden(time), code: "content_overlap", severity: "warning" }] } });
+  assert.deepEqual(summarizeCheck(pair(18.17), 8, beats).counts, {});
+  // The same words hidden while their own beat plays are a real fault, and so is a line only partly covered.
+  assert.equal(summarizeCheck(pair(15), 8, beats).pass, false);
+  assert.equal(leftUnder(hidden(18.17, "the crackle", 0.6), beats), false);
+  assert.equal(leftUnder(hidden(18.17, "somebody else"), beats), false);
+  assert.equal(leftUnder(hidden(18.17)), false);
+  // Under the end card the check may see single words, half faded; nobody reads those either. On an ordinary beat it counts.
+  const end = [...beats.slice(0, 2), { ...beats[2], visual: "end" }];
+  const word1 = (time, code) => ({ code, severity: "error", time, selector: "div.bdcard > span", containerSelector: "#name > span", text: "crackle", message: "x" });
+  for (const code of ["content_overlap", "contrast_aa_failure"]) assert.deepEqual([leftUnder(word1(18.6, code), end), leftUnder(word1(8, code), end), leftUnder({ ...word1(18.6, code), text: "weekend" }, end)], [true, false, false]);
+  // A caption word measured against its own lit copy.
+  const lit = { contrast: { findings: [{ code: "contrast_aa_failure", severity: "warning", time: 1.8, selector: "div > span", text: "early?", message: "Contrast is 2.23:1" }] } };
+  const words = [{ w: "early?", start: 1.5, end: 1.9 }];
+  assert.deepEqual([summarizeCheck(lit, 8, beats, words).warnings, summarizeCheck(lit, 8, beats, []).warnings, summarizeCheck(lit, 8, [{ start: 0, onScreen: "Out so early?" }], words).warnings], [0, 1, 1]);
+});
+
+test("a flat text card may stand still under its spoken line, not under silence, a photo or for ever", () => {
+  const info = { width: 1080, height: 1080, durationSeconds: 19, hasAudio: true };
+  const card = (o = {}) => [{ start: 0, seconds: 9.2, visual: "photo" }, { start: 9.2, seconds: 4.2, visual: "text", voiceover: "But wipe off the rest.", ...o }, { start: 13.4, seconds: 5.6, visual: "end" }];
+  const run = (beats, end = 12.4) => judge({ info, beats, freezes: [{ start: 9.47, end, seconds: Number((end - 9.47).toFixed(2)) }] }).gates.find((g) => g.id === "no-freeze").pass;
+  assert.equal(run(card()), true);
+  assert.equal(run(card({ voiceover: "" })), false);
+  assert.equal(run(card({ visual: "photo" })), false);
+  // A chart that has finished drawing is being read (2.97 s in a full render, 2026-12-23).
+  assert.equal(run(card({ visual: "photo", chart: { kind: "bars" } })), true);
+  assert.equal(run(card({ visual: "photo", map: { kind: "pin" }, voiceover: "" })), false);
+  assert.equal(run(card({ seconds: 6 }), 13.6), false);
+});
+
+test("a letter's tail two pixels past its mask isn't cut-off text; a quarter of a letter is", () => {
+  const x = (bottom) => ({ code: "text_box_overflow", severity: "error", time: 13.5, selector: "#cards > div > span", text: "opening,", message: "Text extends outside its nearest visual/container box.", rect: { width: 407.7, height: 101 }, overflow: { bottom } });
+  assert.equal(barelyOver(x(2.21)), true);
+  assert.equal(barelyOver(x(25)), false);
+  assert.equal(barelyOver({ ...x(2), overflow: undefined }), false);
+  assert.deepEqual([summarizeCheck({ layout: { findings: [x(2.21)] } }).pass, summarizeCheck({ layout: { findings: [x(25)] } }).pass], [true, false]);
+});
+
+test("a word leaving through its own mask isn't cut-off text; a word that is stays a fault", () => {
+  // From `hyperframes check` on a full neon silhouette render, 2026-12-23: "First, flour and patience" on its way out.
+  const word = { code: "text_box_overflow", severity: "error", time: 5.05, selector: "#cards > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1)", message: "Text extends outside its nearest visual/container box.", rect: { left: 86.39, top: 154.34, right: 322.47, bottom: 243.34, width: 236.08, height: 89 }, containerRect: { left: 86.39, top: 226.8, right: 322.47, bottom: 337.59, width: 236.08, height: 110.8 }, overflow: { top: 72.46 }, occurrences: 1 };
+  const errors = (x) => summarizeCheck({ layout: { findings: [x] } }).errors;
+  assert.equal(errors(word), 0);
+  assert.equal(errors({ ...word, overflow: { top: 72, right: 40 } }), 1);
+  assert.equal(errors({ ...word, occurrences: 3 }), 1);
+  assert.equal(errors({ ...word, containerRect: { ...word.containerRect, width: 180 } }), 1);
+  assert.equal(errors({ ...word, selector: "#end > div:nth-of-type(1)" }), 1);
+});
+
+test("the check running out of time says nothing about the video", () => {
+  const late = { code: "check_budget_reached", severity: "error", message: "Check reached its --budget of 120 s while analyzing the samples (collectCraftFrame)." };
+  const s = summarizeCheck({ runtime: { findings: [late] }, layout: { findings: [] } });
+  assert.deepEqual([s.pass, s.errors, s.findings], [true, 0, []]);
+});
+
+test("a Look with its own layer: the next beats' lines wait under the picture, words they share with this beat included", () => {
+  const real = JSON.parse(readFileSync(new URL("./fixtures/hf-check-showcase.json", import.meta.url), "utf8"));
+  const beats = [
+    { start: 0, onScreen: "Stop picking the *roundest* loaf" },
+    { start: 2.7, onScreen: "Shaped by *hand*" },
+    { start: 5.7, onScreen: "The oven opens the *crust*" },
+    { start: 8.9, onScreen: "So no two *match*" },
+    { start: 11.9, onScreen: "Uneven is the *point*" },
+    { start: 14.9, visual: "end", onScreen: "Order for *Sunday*" },
+  ];
+  assert.equal(summarizeCheck(real, 8, beats).errors, 0);
+  // The line of the beat on screen, covered, is still a missing line, whatever words it shares with another beat.
+  const hidden = real.layout.findings.filter((x) => x.code === "text_occluded" && x.text === "the").slice(0, 1).map((x) => ({ ...x, selector: "div.stagefx > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1)" }));
+  assert.equal(summarizeCheck({ layout: { findings: [...real.layout.findings, ...hidden] } }, 8, beats).errors, 1);
+  // A caption cut at its side, or low in more than one sample, is really cut off.
+  const word = real.layout.findings.find((x) => x.code === "text_box_overflow" && x.text === "wants.");
+  assert.equal(summarizeCheck({ layout: { findings: [{ ...word, overflow: { right: 21 } }] } }, 8, beats).errors, 1);
+  assert.equal(summarizeCheck({ layout: { findings: [{ ...word, occurrences: 2 }] } }, 8, beats).errors, 1);
+});
+
+test("leftUnder: a chart's labels, figures and source, and a map's places, are left under the end card like any line", () => {
+  // Every race and data drop ends chart → end card; each label counted as hidden text, so the video failed and rendered twice.
+  const beats = [
+    { start: 0, seconds: 4, visual: "text", onScreen: "Rye wins", chart: { kind: "bars", items: [{ label: "White loaf", text: "2 days" }], source: "Our kitchen notes" }, map: { kind: "pin", places: ["Toronto"] } },
+    { start: 4, seconds: 3, visual: "end", onScreen: "Which one?" },
+  ];
+  const hid = (text, at = 5) => leftUnder({ code: "text_occluded", coveredFraction: 1, text, time: at }, beats);
+  for (const t of ["White loaf", "2 days", "Our kitchen notes", "Toronto"]) assert.ok(hid(t), t);
+  assert.ok(!hid("2 days", 2), "on its own beat a covered figure is still a fault");
+  assert.ok(!hid("Which one?"));
+  assert.ok(!hid("Something else"));
+});
+
+test("an emphasised word leaving through its wider italic mask isn't cut-off text either", () => {
+  // Recorded 2026-12-23: the hook's "oven", 25 px up on its way out; the video would have been rendered twice.
+  const oven = { code: "text_box_overflow", severity: "error", message: "Text extends outside its nearest visual/container box.", time: 1.95, selector: "#cards > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(6) > span:nth-of-type(1) > em:nth-of-type(1)", rect: { left: 674.81, top: 251.48, right: 915.41, bottom: 306.48, width: 240.6, height: 55 }, containerRect: { left: 666, top: 276.77, right: 928.63, bottom: 402.34, width: 262.63, height: 125.58 }, overflow: { top: 25.29 }, occurrences: 1 };
+  const errors = (x) => summarizeCheck({ layout: { findings: [x] } }).errors;
+  assert.equal(errors(oven), 0);
+  assert.equal(errors({ ...oven, overflow: { top: 25.29, right: 9 } }), 1, "sideways is a real cut");
+  assert.equal(errors({ ...oven, selector: oven.selector.replace(" > em:nth-of-type(1)", "") }), 1, "an upright word has a mask of its own width");
+});
