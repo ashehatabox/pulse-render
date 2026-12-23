@@ -19,7 +19,8 @@
 //   type         "slam": the kinetic type card — every line as a big centred word stack, words slammed in one by one,
 //                photos as inserts behind a brand plane (templates/director/lib/type-card.js; data.typeCard)
 //   shade        "deep": a deeper top band under every line over a photo and a heavier head weight (data.lookShade)
-//   world        "collage" | "drawn" | "stack" | "planes" (stack: lib/fast-stack.js hard 0.6–0.8 s cuts + three-colour
+//   world        "collage" | "drawn" | "stack" | "planes" | "board" (board: lib/designed-board.js one camera over one
+//                designed board, data.board = cork | slate | blueprint | paper) (stack: lib/fast-stack.js hard 0.6–0.8 s cuts + three-colour
 //                phrases; planes: lib/bold-planes.js solid planes, oversized type, shared-axis pushes):
 //                "collage" | "drawn": the whole video on one brand-tinted sheet of paper with torn photo prints that pile
 //                up in stop-motion (lib/paper-collage.js), or on one sketchbook page with boiling marker frames, an accent
@@ -120,6 +121,22 @@ export const LOOKS = {
     captionSkin: "karaoke",
     pacing: { min: 2.2, max: 5, hook: "frame 0 is the first plane finished: oversized line and its photo window" },
   },
+  // Look 17 — Designed board: one continuous camera over one designed board (cork, slate, blueprint or paper, tinted
+  // by the brand); each photo pinned as a print with its line on an index card, kickers slammed on as ink stamps on the
+  // narrator's word, a string drawn pin to pin as the camera travels, a pull-back to the whole board at the end.
+  "designed-board": {
+    style: "editorial",
+    world: "board",
+    board: "cork",
+    stock: "daylight-250",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first print pinned with its card; its stamp slams at ~0.5 s" },
+  },
 };
 
 const STOCKS = ["tungsten-500", "daylight-250", "clean-digital", "faded-print", "high-contrast-bw"];
@@ -156,7 +173,8 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board"].includes(raw.world) ? raw.world : undefined,
+    board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
   };
 }
@@ -189,6 +207,7 @@ export function applyLook(spec, looks = LOOKS) {
   if (L.type && !data.typeCard) out.typeCard = L.type;
   if (L.shade && !data.lookShade) out.lookShade = L.shade;
   if (L.world && !data.lookWorld) out.lookWorld = L.world;
+  if (L.board && !data.board) out.board = L.board;
   if (L.film && !data.film) out.film = L.film;
   const beats = Array.isArray(data.beats) ? data.beats : [];
   let k = 0;
