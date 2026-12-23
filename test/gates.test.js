@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, safeZoneFor, summarizeCheck } from "../src/gates.js";
+import { END_HOLD_MAX, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
 
 // ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
 const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
@@ -182,3 +182,18 @@ function hasFfmpeg() {
     return false;
   }
 }
+
+test("a caption word's own lit copy isn't an overlap; two different captions on top of each other are", () => {
+  // Selectors as `hyperframes check` gave them for a neon-silhouette render (glow captions), 2026-12-23: 11 of these failed a clean video.
+  const word = (n) => `#caps > div:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(${n})`;
+  const hit = (selector, containerSelector) => ({ code: "content_overlap", severity: "error", message: "Two text blocks overlap and may render unreadable.", time: 1, selector, containerSelector });
+  assert.equal(sameWordTwice(hit(word(1), word(2))), true);
+  assert.equal(sameWordTwice(hit("#caps > div:nth-of-type(1)", "#caps > div:nth-of-type(2)")), false);
+  assert.equal(sameWordTwice(hit("#cards > div > span:nth-of-type(1)", "#cards > div > span:nth-of-type(2)")), false);
+  const r = summarizeCheck({ layout: { findings: [hit(word(1), word(2)), hit("#cards > h1", word(1))] } });
+  assert.deepEqual([r.pass, r.errors], [false, 1]);
+  assert.equal(summarizeCheck({ layout: { findings: [hit(word(1), word(2))] } }).pass, true);
+  // Captions change with the voice: they aren't unread lines. A headline still can be.
+  const unread = (selector) => ({ code: "line_unread", severity: "warning", message: "x is on screen 0.4 s", time: 1, selector });
+  assert.deepEqual(summarizeCheck({ craft: { findings: [unread("#caps > div:nth-of-type(3)"), unread("#cards > h1")] } }).counts, { line_unread: 1 });
+});

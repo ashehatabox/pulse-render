@@ -215,13 +215,25 @@ export function safeZoneFor(width, height) {
 // template warnings repeat on every video), and info-level findings (e.g. "the film has no sound") are left out.
 const CHECK_SECTIONS = ["runtime", "layout", "motion", "contrast", "craft", "audio"];
 
+/**
+ * A caption word drawn twice in one place, plain and lit (the caption skins fade one over the other), looks to the
+ * check like two texts on top of each other. The two copies are neighbours inside one word of #caps.
+ */
+export function sameWordTwice(x) {
+  const up = (s) => (typeof s === "string" && s.startsWith("#caps ") ? s.slice(0, s.lastIndexOf(" > ")) : null);
+  return x?.code === "content_overlap" && up(x.selector) !== null && up(x.selector) === up(x.containerSelector) && (up(x.selector).match(/ > span/g) ?? []).length >= 2;
+}
+
+/** A caption is heard while it is read and changes with the voice, so the check's reading floor isn't for it. */
+const captionUnread = (x) => x?.code === "line_unread" && typeof x.selector === "string" && x.selector.startsWith("#caps");
+
 /** `hyperframes check --json` → a short summary for Pulse (counts by kind and the first findings with their times). */
 export function summarizeCheck(report, max = 8) {
   const list = [];
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info") continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x)) continue;
       const t = x.time ?? x.times?.[0];
       list.push({ code: x.code, severity, message: x.message.replace(/\s+/g, " ").slice(0, 200), ...(Number.isFinite(Number(t)) ? { at: Math.round(Number(t) * 100) / 100 } : {}) });
     }
