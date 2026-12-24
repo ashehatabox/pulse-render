@@ -58,6 +58,6 @@ test("a pattern's own furniture leaves the words alone", async () => {
 test("a word waiting for the voice shows nothing of itself", async () => {
   const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
   // At 110% the tops of tall letters peeped out under the mask for as long as the word waited (render, 2026-12-23).
-  const from = Number(/else tl\.fromTo\(words, \{ yPercent: (\d+), rotation: 2\.5 \}/.exec(html)[1]);
+  const from = Number(/else tl\.fromTo\(words, \{ yPercent: (?:RTL \? \d+ : )?(\d+), rotation: 2\.5 \}/.exec(html)[1]);
   assert.ok(from >= 120, String(from));
 });

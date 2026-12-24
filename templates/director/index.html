@@ -306,6 +306,18 @@
         padding: 0 calc(var(--unit) * 0.5);
         margin: 0 calc(var(--unit) * -0.5);
       }
+      /* Right-to-left words. Arabic has no italics: a browser only slants the letters, so an emphasised word is bold instead.
+         Its marks stand higher and its tails hang lower than Latin ones, so the masks give more room, and two caption
+         rows stand further apart (the second row's pill covered the tails of the first). */
+      #root.rtl * { font-style: normal; }
+      #root.rtl .head em { font-weight: 700; }
+      #root.rtl .head { line-height: 1.26; }
+      /* Paper strips are as tall as the font: the second one lay over the tails of the first row. */
+      #root.rtl.style-scrapbook .card:not(.solo) .head { line-height: 2; }
+      #root.rtl .mask { padding-top: 0.16em; margin-top: -0.16em; padding-bottom: 0.24em; margin-bottom: -0.14em; }
+      #root.rtl .cap span.box { line-height: 1.95; }
+      #root.rtl .cap .w { position: relative; }
+      #root.rtl.square:not(.style-cinematic) .cap { top: 70%; }
       /* The owner's own speech (footage sound): the captions carry the words, so they are bigger, on a darker pill, and
          sit lower, under a face that fills the frame. */
       .talk .cap { top: 80%; }
@@ -2370,6 +2382,11 @@
       .head em.slot { display: inline-block; }
       .head em .slotw { position: absolute; left: 0; white-space: nowrap; }
       .mask.slotmask { overflow: visible; clip-path: inset(0 -90% 0 0); }
+      #root.rtl .head em .slotw { left: auto; right: 0; }
+      #root.rtl .mask.slotmask { clip-path: inset(0 0 0 -90%); }
+      #root.rtl .mask.split .sh-bot { left: auto; right: 0; top: 0.16em; }
+      #root.rtl .mask.split:has(em) .sh-bot { right: 0.12em; }
+      #root.rtl .head .ch .cr { right: auto; left: -0.07em; }
       /* transition.ink: the accent brush edge just ahead of the new picture. */
       .inkedge {
         opacity: 0;
@@ -3502,6 +3519,13 @@
       let ownRun = 0;
       // Right-to-left languages: headlines and captions read from the right.
       const RTL = /^(ar|he|fa|ur)$/.test(String((S.data && S.data.language) || ""));
+      if (RTL) document.getElementById("root").classList.add("rtl");
+      // <letters>
+      // What a word can be taken apart into. Letters of joined scripts (Arabic, Hindi…) only make a word together, and a
+      // row of separate letters runs the wrong way in a right-to-left line (there "24" came out as "42"), so such a word stays whole.
+      const WHOLE_WORDS = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+      const lettersOf = (word) => (RTL || WHOLE_WORDS.test(word) ? [word] : Array.from(String(word).normalize("NFC")));
+      // </letters>
       let shadeOn = [];
       let glowOn = [];
       let subcuts = 0;
@@ -15952,7 +15976,7 @@
               m.classList.add("slotmask");
             }
             // text.scramble: the emphasis word lands with its own letters shuffled, then they lock into place left to right.
-            if (b.textFx === "scramble" && !typed && !reel.length && i !== 0 && !e.classList.contains("blank") && em[1].length >= 3 && em[1].length <= 14) e.classList.add("scr");
+            if (b.textFx === "scramble" && !WHOLE_WORDS.test(em[1]) && !typed && !reel.length && i !== 0 && !e.classList.contains("blank") && em[1].length >= 3 && em[1].length <= 14) e.classList.add("scr");
             s.appendChild(e);
             if (em[2] && reel.length) {
               // The punctuation waits for the reel to land (a longer plan word would run over it).
@@ -15971,7 +15995,7 @@
             Array.from(wd.childNodes).forEach((n) => {
               if (n.nodeType !== 3) return;
               const frag = document.createDocumentFragment();
-              Array.from(n.textContent).forEach((ch) => {
+              lettersOf(n.textContent).forEach((ch) => {
                 const sp = document.createElement("span");
                 sp.className = "ch";
                 sp.textContent = ch;
@@ -16001,7 +16025,7 @@
             Array.from(wd.childNodes).forEach((n) => {
               if (n.nodeType !== 3) return;
               const frag = document.createDocumentFragment();
-              Array.from(n.textContent).forEach((ch) => {
+              lettersOf(n.textContent).forEach((ch) => {
                 const sp = document.createElement("span");
                 sp.className = "wv";
                 sp.textContent = ch;
@@ -16658,7 +16682,7 @@
           }
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: ST(0.12) }, w0);
           // 124, not 110: a tall letter (the "ld" of "sold") reaches over its row, and its tips showed under the mask while the word waited for the voice.
-          else tl.fromTo(words, { yPercent: 124, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
+          else tl.fromTo(words, { yPercent: RTL ? 142 : 124, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
           // E13: a heard number or *accent* word pulses once (scale 1 → 1.1 → 1 on its mask) as it is said.
           if (LKP) LKP.marks.forEach((m) => {
             const wd = words[m.k];
@@ -36473,15 +36497,16 @@
       }
       // The name drops in letter by letter.
       const nameEl = el("name");
-      const letters = Array.from(nameEl.textContent.replace(/\s+/g, ""));
       const words = nameEl.textContent.trim().split(/\s+/);
+      const letters = words.flatMap(lettersOf);
+      nameEl.dir = "auto";
       nameEl.textContent = "";
       // Letters sit inside word boxes, so a long name still wraps between words.
       words.forEach((w, wi) => {
         const wd = document.createElement("span");
         wd.style.display = "inline-block";
         wd.style.whiteSpace = "nowrap";
-        Array.from(w).forEach((ch) => {
+        lettersOf(w).forEach((ch) => {
           const sp = document.createElement("span");
           sp.className = "lt";
           sp.textContent = ch;

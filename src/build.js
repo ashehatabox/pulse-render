@@ -11,6 +11,7 @@ import { guardLook } from "./look-guard.js";
 import { captionCards } from "./card-captions.js";
 import { clearCharts } from "./chart-captions.js";
 import { tidyLines } from "./emphasis.js";
+import { fontLanguages } from "./lang.js";
 import { giveLineRoom } from "./line-room.js";
 import { guardPattern } from "./pattern-guard.js";
 import { lendPhotos } from "./text-cards.js";
@@ -265,6 +266,7 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
 
   let fontFaces = spec.brand?.font ? await brandFont(spec.brand.font, workDir, fetchImpl) : "";
   if (spec.brand?.headFont && spec.brand.headFont !== spec.brand.font) fontFaces += await brandFont(spec.brand.headFont, workDir, fetchImpl, console.log, "head");
+  fontFaces += await scriptFonts(spec, workDir, fetchImpl, fontFaces);
 
   let full = { ...spec, files };
   // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
@@ -304,6 +306,59 @@ export async function videoSizes(spec, workDir, files, probeImpl = probe) {
     }
   }
   return out;
+}
+
+// Scripts whose letters come from their own files: the characters each covers, and the open font used when the brand's own
+// font has no letters for it.
+const SCRIPT_FONTS = {
+  ar: { subset: "arabic", family: "noto-sans-arabic", range: "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF" },
+  he: { subset: "hebrew", family: "noto-sans-hebrew", range: "U+0590-05FF, U+FB1D-FB4F" },
+  hi: { subset: "devanagari", family: "noto-sans-devanagari", range: "U+0900-097F, U+1CD0-1CF9, U+20B9, U+A8E0-A8FF" },
+};
+
+/**
+ * Arabic, Hebrew and Hindi letters in the brand's own font. `brandFont` downloads Latin files only, so an Arabic video in
+ * a brand font that has Arabic (Cairo, Tajawal) was drawn in whatever the machine had. Each script the words use is added
+ * under the brand's font names and the shared one, for its own characters only, so every template picks it up; a brand
+ * font without that script borrows a Noto one. Nothing found → "" and the machine's font, as before.
+ */
+export async function scriptFonts(spec, workDir, fetchImpl = fetch, faces = "") {
+  const need = [...new Set(fontLanguages(spec, { all: true }).map((l) => (l === "fa" || l === "ur" ? "ar" : l === "mr" || l === "ne" ? "hi" : l)))].filter((l) => SCRIPT_FONTS[l]);
+  if (!need.length) return "";
+  const clean = (f) => String(f).replace(/["\\<>]/g, "").slice(0, 80);
+  const names = [...new Set([spec.brand?.font, spec.brand?.headFont].filter(Boolean).map(clean)), "Pulse Sans"];
+  const files = {};
+  const get = async (slug, subset, weight) => {
+    const file = `${slug}-${subset}-${weight}-normal.woff2`;
+    return (files[file] ??= (async () => {
+      try {
+        const res = await fetchImpl(`https://cdn.jsdelivr.net/npm/@fontsource/${slug}/files/${file}`);
+        if (!res.ok) return null;
+        const bytes = Buffer.from(await res.arrayBuffer());
+        if (bytes.length < 1000 || bytes.subarray(0, 4).toString("latin1") !== "wOF2") return null;
+        await mkdir(join(workDir, "assets", "fonts"), { recursive: true });
+        await writeFile(join(workDir, "assets", "fonts", file), bytes);
+        return file;
+      } catch {
+        return null;
+      }
+    })());
+  };
+  let css = "";
+  for (const l of need) {
+    const { subset, family, range } = SCRIPT_FONTS[l];
+    for (const name of names) {
+      const slug = fontSlug(name);
+      const own = name !== "Pulse Sans" && slug && slug.length <= 60 && (await get(slug, subset, 400)) ? slug : family;
+      // The same weights as the Latin files of that name: a weight with only Arabic in it sent its digits to another font.
+      const latin = [...faces.matchAll(/font-family: "([^"]+)"[^}]*?font-weight: (\d+); font-style: normal/g)].filter((m) => m[1] === name).map((m) => Number(m[2]));
+      for (const weight of name === "Pulse Sans" ? [500, 700] : latin.length ? latin : [400, 700]) {
+        const file = (await get(own, subset, weight)) ?? (await get(own, subset, 400));
+        if (file) css += `      @font-face { font-family: "${name}"; src: url("assets/fonts/${file}") format("woff2"); font-weight: ${weight}; font-style: normal; font-display: block; unicode-range: ${range}; }\n`;
+      }
+    }
+  }
+  return css;
 }
 
 /** The fontsource package name for a Google font family ("Playfair Display" → "playfair-display"). */
