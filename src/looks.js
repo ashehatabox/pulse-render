@@ -953,6 +953,34 @@ export const LOOKS = {
     captionSkin: "chips",
     pacing: { min: 2.6, max: 5, hook: "frame 0 is the first paste-up finished: circle, cut-out photo, patches and the ransom-note line" },
   },
+  // Look 64 — Retro TV spot: an era TV advert played straight: sunburst, grid floor, the photo zooming in from infinity in a
+  // chrome frame with chasing bulbs, fat chrome lettering, a star badge for the kicker; every cut a star wipe.
+  "retro-tv-spot": {
+    style: "minimal",
+    world: "spot",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first beat finished: sunburst turning, bulbs chasing, the photo in its chrome frame and the chrome line" },
+  },
+  // Look 65 — Cubist facets: each photo broken into angled shards, each shard its own viewpoint in an earth grade, on one
+  // earth canvas; shards assemble, drift between viewpoints and fly apart at the cut.
+  "cubist-facets": {
+    style: "minimal",
+    world: "facet",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first picture already assembled from its shards, the line on its paper plane" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -1004,7 +1032,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
