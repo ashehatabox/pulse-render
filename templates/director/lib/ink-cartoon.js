@@ -51,7 +51,7 @@
     var u = Math.min(W, H) / 100;
     if (W >= H * 0.9) {
       if (!photo) return { cap: { x: 0.16 * W, y: 0.2 * H, w: 0.64 * W, h: 0.5 * H } };
-      var ph = 0.7 * H, pw = Math.min(0.46 * W, ph * 0.95);
+      var ph = 0.7 * H, pw = Math.min((W >= H * 1.2 ? 0.46 : 0.42) * W, ph * 0.95); // audit 26: square gives the line a wider column
       return { panel: { x: 0.05 * W, y: 0.1 * H, w: pw, h: ph }, cap: { x: 0.05 * W + pw + 6 * u, y: 0.3 * H, w: W - (0.05 * W + pw + 6 * u) - 0.05 * W, h: 0.4 * H }, kick: { x: 0.05 * W + pw + 6 * u, y: 0.2 * H } };
     }
     if (!photo) return { cap: { x: 10 * u, y: 0.27 * H, w: W - 22 * u, h: 0.32 * H } };
@@ -150,6 +150,18 @@
         });
       });
       pg.appendChild(c);
+      // Audit 26: fit() guesses 0.84 em a letter, so one long word ("Saturday's") set a whole line at the floor size.
+      // Grow the type (up to 1.45×) while the widest word still fits the box and the card stays inside its height.
+      if (!big && spans.length) {
+        var inner = box.w - 2 * 2.4 * u - 2 * 0.9 * u, widest = function () { return spans.reduce(function (m, sp) { return Math.max(m, sp.offsetWidth); }, 0); };
+        for (var g = 0; g < 8 && widest() > 0; g++) {
+          var nf = fs * 1.06;
+          if (nf > 1.45 * fs / Math.pow(1.06, g)) break;
+          c.style.fontSize = px(nf);
+          if (widest() > inner * 0.97 || c.offsetHeight > box.h) { c.style.fontSize = px(fs); break; }
+          fs = nf;
+        }
+      }
       var h = c.offsetHeight || fs * 2.6;
       c.style.top = px(box.y + Math.max(0, (box.h - h) / 2));
       return { node: c, spans: spans };

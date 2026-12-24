@@ -169,6 +169,13 @@
         if (!photo) {
           var th = card.offsetHeight;
           card.style.top = px(L.type.y + Math.max(0, (L.type.h - th) / 2));
+          // Audit 26: the outlined numeral stood behind a tall card and showed only as a sliver. It now gets its own
+          // room under the card on the plane (the card moves up to make it), smaller if it must, never hidden behind.
+          var pb = L.plane.y + L.plane.h, room = pb - (parseFloat(card.style.top) + th) - 1.5 * u;
+          if (room < nfs * 0.8) { card.style.top = px(Math.max(L.plane.y + 2 * u, L.pill.y + 3.5 * u, L.type.y - 0.06 * H)); room = pb - (parseFloat(card.style.top) + th) - 1.5 * u; }
+          var nf2 = Math.min(nfs, room / 0.82);
+          if (nf2 < 7 * u) num.style.display = "none";
+          else Object.assign(num.style, { fontSize: px(nf2), top: px(pb - nf2 * 0.98) });
         }
         atoms.push(card);
       }
