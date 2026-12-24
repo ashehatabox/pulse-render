@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 493,
+ "count": 495,
  "items": [
   {
    "id": "shot.macro",
@@ -15492,6 +15492,84 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 11.3 s per output second on 9:16 (23 s in 259 s, total with loop/cover steps), 9.2 on 1:1 (212 s); about a plain Director video, inside the 2x budget: the earth canvas and four graded copies per photo painted once at build (no live filters); per frame about eleven shard transforms and the words"
+  },
+  {
+   "id": "look.graphic-noir",
+   "name": "Graphic noir",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "bold"
+    ],
+    "bestFor": [
+     "problem-fix",
+     "story",
+     "reveal",
+     "tips",
+     "mystery",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "graphic-noir",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"graphic-noir\" (src/looks.js LOOKS; data.lookWorld = \"noir\", templates/director/lib/noir.js). The whole video is ONE night (the brand's darkest tone toward black, <= 0.006 luminance; #fx z 6; root class look-noir hides the Director's pictures and headline cards) with a faint street-lamp glow on the window side, film grain stepping 12x/s and rain falling in front (two repeating streak tiles moved by one clock tween). Each photo beat the owner's photo is painted ONCE at build (canvas, JPEG data URL) as HARD BLACK AND WHITE (crushed blacks, clipped whites, grain) with ONE region kept in colour: a soft ellipse round the focus point, weighted by each pixel's own saturation (a white wall stays black and white) and pushed 30% toward the brand accent, so the product is the only colour on screen (a colourless product stays fully black and white). The photo sits in a TILTED PANEL (Dutch angle 2.5-4.5 deg, flipping side every beat) with a pale keyline and a hard drop shadow, under a WINDOW-BLIND GOBO (dark slats at 62/118 deg, drifting as if a car passed) with a vignette, and a slow push-in toward the coloured subject (each with data-why). The kicker on a pale typed tag (Courier, >= 30 px); the line in upper-case head font typed on word by word in a black narration box with a keyline (words >= 12:1, the *emphasis* in the accent lightened to >= 4.5:1; punctuation stays on its word). Every cut is a BLIND WIPE: nine black slats close over the old beat (0.26 s power2.in, from 0.38 s before the beat) and open on the next (0.34 s power3.out). Words-only beats: the narration box large over the dark set with soft light slats drifting. Only the owner's words. 9:16: panel 8-48%, tag 50%, box 53.5-64.5% (inside 288-1248 px; x 9-91%), the lower third bare night (captions room); square: panel 5-63%, tag 65.5%, box 72-94%; wide: panel left, words right.",
+   "source": "Our own (run 126, Video styles run 52). 'graphic noir (b&w + one red, vs engraved-documentary)' from the motion library status Next steps (the Video styles plan section 6.3 candidates), after the general grammar of graphic-novel and film noir (hard black and white, one colour kept on what matters, venetian-blind window light, rain, Dutch angles, a narrator's caption boxes); no comic, film, frame or lettering copied: every part drawn by us in canvas/CSS from the owner's photo, the brand's colours and the owner's words.",
+   "differsFrom": "look.silent-film - silent-film plays the photo in brand-toned monochrome through an opening iris inside a rounded projection gate with ornamented intertitle cards, flicker and dust; graphic-noir keeps the photo hard black and white with its SUBJECT IN COLOUR, in a tilted panel under slatted window light with rain in front, the line typed in a narration box, every cut a blind wipe (greyscale test: diagonal slat shadows + tilted panel + rain streaks vs a round iris in a gate; also apart from engraved-documentary's line engraving on parchment, duotone-opening's two flat colours, neon-silhouette's black figures at a lit window and industrial-poster's hazard bands)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 10.3 s per output second on 9:16, 8.4 on 1:1; about a plain Director video, inside the 2x budget: each photo painted once at build into a graded data URL (no live filters); per frame one push and one gobo drift per beat, the rain and stepped grain from one clock, the slat wipe at cuts"
+  },
+  {
+   "id": "look.botanical-orrery",
+   "name": "Botanical orrery",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "story",
+     "explainer",
+     "recap",
+     "launch"
+    ]
+   },
+   "use": {
+    "look": "botanical-orrery",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"botanical-orrery\" (src/looks.js LOOKS; data.lookWorld = \"orrery\", templates/director/lib/orrery.js). The whole video is ONE celestial chart (#fx z 6; root class look-orrery hides the Director's pictures and headline cards): a night-blue ground (the brand's darkest tone toward deep blue, <= 0.025 luminance) with seeded gold dot stars and four-point stars, five dotted orbit ellipses round a GOLD SUN DISC with fine rays (gold = the accent mixed toward old gold, >= 6:1 on the ground), the orbits turning 8 deg and the sun 40 deg over the whole video (never still). Each photo is a round MAP CIRCLE (the photo in a gold ring with a dark gap and a fine outer ring, a turning tick ring with no figures, a dotted halo) that TRAVELS ON ITS ORBIT: from the back of the orbit (small 0.22x, dim, behind the sun) round the side to the front (full size, lit; 1.15 s power2.out from 0.9 s before the beat), breathes there 4 deg while read, and at the cut carries on round to the back (1.1 s power2.in) while the next circle comes round the other way (sides alternate). A gold LEAF SPRIG draws itself beside each circle as it arrives (stroke-dashoffset). The line in the head font in pale cream (>= 10:1), the *emphasis* italic in gold; the kicker in spaced gold capitals between dotted rules (>= 30 px). Words-only beats: the line large under the sun, the orbits still turning. Only the owner's words; no figures, dates or star names. 9:16: circle 14-46%, kicker 48%, line 51.5-63.5% (inside 288-1248 px; x 11-89%), the lower third the star field (captions room); square: circle 18-64%, kicker 69%, line 74.5-95.5%; wide: chart left, words right.",
+   "source": "Our own (run 126, Video styles run 52). 'botanical gold (sun disc, map circle, leaves, gold dot stars, dotted orbit lines)' among the explainer collages of the Video styles plan section 6.3 (ideas only), after the general grammar of old celestial charts and orreries (fine gold line work on deep blue, dotted orbits, bodies travelling round a sun); no chart or illustration copied: every part drawn by us in SVG/CSS from the brand's colours, the owner's photos and words.",
+   "differsFrom": "look.cloisonne - cloisonne turns each photo INTO a medallion of enamel cells between raised gold wires on velvet, every cut a coin turn; botanical-orrery keeps the photo as it is in a round map circle that TRAVELS round a dotted orbit about a gold sun (back small and dim, front large and lit), with stars, a leaf sprig drawing itself and a tick ring (greyscale test: concentric dotted ellipses + a rayed disc + circles of changing size on a path vs one filled medallion; also apart from arched-ornament's star lattice and pointed arch doors, iso-glow's isometric platforms and path, scifi-hud's wireframe globe console and spiral-groove's one continuous spiral)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 7.4 s per output second on 9:16, 6.7 on 1:1; about a plain Director video, inside the 2x budget: the stars, orbits and sun drawn once; per frame two slow rotations, one orbit proxy per circle setting x/y/scale and a brightness filter, a tick ring rotation"
   }
  ]
 }
