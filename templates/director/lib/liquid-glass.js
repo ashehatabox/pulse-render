@@ -67,19 +67,30 @@
     var ground = hexOk(S.brand.ground, "#222222"), ink = hexOk(S.brand.ink, "#ffffff"), accent = hexOk(S.brand.accent, "#ffcc66");
     // The accent on glass: lifted a little toward the ink so it reads on the tinted pane.
     var lit = (function () { var a = parseInt(accent.slice(1), 16), b2 = parseInt(ink.slice(1), 16), m = function (sh) { return Math.round(((a >> sh) & 255) * 0.78 + ((b2 >> sh) & 255) * 0.22); }; return "rgb(" + m(16) + ", " + m(8) + ", " + m(0) + ")"; })();
-    var srcOf = function (i) { var m = el("bi" + i); return m && m.tagName === "IMG" ? m.getAttribute("src").replace(/"/g, "%22") : ""; };
-    var stmt = function (i) { return o.recipeOf(B[i], i) === "statement"; };
+    var rawSrc = function (i) { var m = el("bi" + i); return m && m.tagName === "IMG" ? m.getAttribute("src").replace(/"/g, "%22") : ""; };
+    // audit 30: a words-only card between photos (no photo of its own) was skipped, so the last photo's pane and line
+    // stood over it and its words never showed. It now borrows the nearest photo before it (else after it) as a frosted room.
+    var own = function (i) { var m = el("bi" + i); return !!(m && m.tagName === "IMG"); };
+    var from = function (i) {
+      if (own(i)) return i;
+      for (var j = i - 1; j >= 0; j--) if (B[j] && B[j].visual !== "end" && own(j)) return j;
+      for (var k2 = i + 1; k2 < B.length; k2++) if (B[k2] && B[k2].visual !== "end" && k2 !== o.endIdx && own(k2)) return k2;
+      return -1;
+    };
+    var srcOf = function (i) { var f = from(i); return f < 0 ? "" : rawSrc(f); };
+    var lineOf = function (b) { return typeof b.onScreen === "string" && b.onScreen.trim(); };
+    var stmt = function (i) { return !own(i) || o.recipeOf(B[i], i) === "statement"; };
     var host = document.createElement("div");
     host.className = "glassfx";
     Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", backgroundColor: ground, pointerEvents: "none" });
     el("fx").appendChild(host);
     var shown = [];
-    B.forEach(function (b, i) { if (b && i !== o.endIdx && b.visual !== "end" && srcOf(i)) shown.push(i); });
+    B.forEach(function (b, i) { if (b && i !== o.endIdx && b.visual !== "end" && srcOf(i) && (own(i) || lineOf(b))) shown.push(i); });
     var boxes = shown.map(function (i, k) { return paneBox(W, H, k, stmt(i)); });
 
     // A full-frame copy of a beat's photo (cover-fit, focus point kept), at its natural cover size so transforms are frame-exact.
     var copy = function (i, filter) {
-      var b = B[i], fx = Number.isFinite(b.focusX) ? b.focusX : 0.5, fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
+      var b = B[from(i)] || B[i], fx = Number.isFinite(b.focusX) ? b.focusX : 0.5, fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
       var d = document.createElement("div");
       Object.assign(d.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", backgroundImage: 'url("' + srcOf(i) + '")', backgroundSize: "cover", backgroundRepeat: "no-repeat", backgroundPosition: (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%", transformOrigin: "0 0" });
       if (filter) d.style.filter = filter;
@@ -220,7 +231,9 @@
         tl.to(fade, { opacity: 0, filter: "blur(" + px(1 * u) + ")", duration: 0.28, ease: "power2.in" }, tOut - 0.3);
         tl.set(sc, { display: "none" }, tEnd + 0.2);
       } else if (o.endAt) {
-        tl.to(sc, { opacity: 0, duration: 0.45, ease: "power2.in" }, Math.max(tIn + 0.8, o.endAt - 0.45));
+        // Audit 30: the last pane left 0.45 s before the end card and the screen stood empty (no-gaps); it now stays
+        // until the end card is in front of it, as the other Look worlds do (gone by endAt + 0.7).
+        tl.to(sc, { opacity: 0, duration: 0.45, ease: "power2.in" }, Math.max(tIn + 0.8, o.endAt + 0.25));
       }
     });
   }

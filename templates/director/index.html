@@ -701,6 +701,8 @@
       .look-paper #shade, .look-paper #shade2 { display: none !important; }
       /* Look part "float" (lib/float-world.js): the WebGL ground is the only backdrop; photos float as cards in #fx. */
       .look-float .pic, .look-float .vid, .look-float #glow { visibility: hidden !important; }
+      .float-pale .card .head, .float-pale .card .kicker { color: var(--float-ink) !important; text-shadow: none !important; }
+      .float-pale .card .head em { color: var(--float-em) !important; }
       /* Look part "glass" (lib/liquid-glass.js): full-frame photos and frosted glass panes drawn in #fx. */
       .look-glass .pic, .look-glass .vid, .look-glass #glow { visibility: hidden !important; }
       /* Look parts "essay" (lib/video-essay.js) and "doc" (lib/documentary.js): their own frames in #fx. */

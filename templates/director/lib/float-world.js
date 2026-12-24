@@ -62,11 +62,37 @@
     return { y: 1.2 * Math.sin(w * t + k * 1.3), r: 0.6 * Math.sin(w * t * 0.8 + k * 2.1) };
   }
 
+  var hx = function (h, fb) { return /^#[0-9a-f]{6}$/i.test(String(h || "")) ? String(h) : fb; };
+  var chans = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  var mixH = function (a, b, t) { var x = chans(a), y = chans(b); return "#" + x.map(function (v, k) { return ("0" + Math.round(v + (y[k] - v) * t).toString(16)).slice(-2); }).join(""); };
+  var relL = function (h) { return chans(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (t, v, k) { return t + v * [0.2126, 0.7152, 0.0722][k]; }, 0); };
+  var ratio = function (a, b) { var x = relL(a), y = relL(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  /** Dark words for a pale silk (a light brand ground), or null when the ground is dark and the white headline reads. Pure (tests). */
+  function paleWords(ground, ink, accent) {
+    var g = hx(ground, "#101820"), a = hx(accent, "#f2b84b"), k = hx(ink, "#ffffff");
+    if (relL(g) < 0.35) return null;
+    // The silk's mid-tone: the ground with the accent's crests laid over about a third of it.
+    var page = mixH(g, a, 0.35);
+    var words = ratio(k, page) >= 4.5 ? k : mixH(g, "#000000", 0.85);
+    var em = mixH(a, "#000000", 0.8);
+    for (var f = 0; f <= 0.8; f += 0.1) { var c = f ? mixH(a, "#000000", f) : a; if (ratio(c, page) >= 3.5) { em = c; break; } }
+    return { words: words, em: em, page: page };
+  }
+
   function build(o) {
     var tl = o.tl, gsap = o.gsap, S = o.S, B = o.B, el = o.el;
     var W = S.width, H = S.height, u = Math.min(W, H) / 100;
     var ink = /^#[0-9a-f]{6}$/i.test(String(S.brand.ink || "")) ? S.brand.ink : "#ffffff";
     var isPhoto = function (i) { var m = el("bi" + i); return !!(m && m.tagName === "IMG" && o.recipeOf(B[i], i) !== "statement"); };
+    // Audit 30: on a light brand ground (cream, white) the silk is pale and the Director's white headline was nearly
+    // invisible on it. The words then take the brand's dark ink (or a dark ground), the emphasis a darkened accent.
+    var pale = paleWords(S.brand.ground, S.brand.ink, S.brand.accent);
+    if (pale && typeof document !== "undefined") {
+      var rootEl = document.getElementById("root");
+      if (rootEl) rootEl.classList.add("float-pale");
+      document.documentElement.style.setProperty("--float-ink", pale.words);
+      document.documentElement.style.setProperty("--float-em", pale.em);
+    }
     var host = document.createElement("div");
     host.className = "floatfx";
     Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", pointerEvents: "none" });
@@ -124,6 +150,6 @@
     });
   }
 
-  G.PulseFloat = { build: build, cardBox: cardBox, bob: bob, fitBelow: fitBelow };
+  G.PulseFloat = { build: build, cardBox: cardBox, bob: bob, fitBelow: fitBelow, paleWords: paleWords };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseFloat;
 })(typeof window !== "undefined" ? window : globalThis);

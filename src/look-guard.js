@@ -29,7 +29,9 @@ const RTL = /^(ar|he|fa|ur)(-|$)/i;
 const NEEDS_PHOTOS = new Set(["liquid-glass", "showcase-3d", "documentary"]);
 
 /** Looks that lose the words of a plain text card between photos: poster-reel sets every other one in cream on cream paper (stills of a live plan, 2026-12-23). `keeps: ["cards"]` lifts it. */
-const BLANK_CARDS = new Set(["poster-reel"]);
+// Audit 30 (2026-12-24, stills of all 67 Looks on two brands): showcase-3d's hall has a plinth for every photo and none for a
+// words-only card, so the last product and its line stood through the card and the card's words never showed.
+const BLANK_CARDS = new Set(["poster-reel", "showcase-3d"]);
 
 /**
  * Looks whose own big words fill the band where the time ladder (template.time-ladder, `beat.rung`) draws its rail and
@@ -57,7 +59,8 @@ export function lookNeeds(spec = {}) {
   if (beats.some((b) => b.fit === "contain")) needs.add("slides");
   // Words only: no beat has a photo or a clip.
   if (beats.length && !beats.some((b) => b.media && b.visual !== "end" && b.recipe !== "end")) needs.add("words");
-  if (beats.some((b) => b.recipe === "statement" && !b.media && b.visual !== "end")) needs.add("cards");
+  // A text card is a statement beat or a "text" visual with no photo of its own.
+  if (beats.some((b) => (b.recipe === "statement" || b.visual === "text") && !b.media && b.visual !== "end")) needs.add("cards");
   if (typeof data.language === "string" && RTL.test(data.language)) needs.add("rtl");
   if (data.devices !== false && beats.some((b) => b.rung && typeof b.rung === "object" && b.visual !== "end")) needs.add("ladder");
   return NEEDS.filter((n) => needs.has(n));
