@@ -92,6 +92,11 @@
     }).join(" ");
   }
 
+  /** Whether voice captions run during a beat. Pure (tests). */
+  function spokenAt(S, data, from, to) {
+    return data.captions !== false && ((S.audio && S.audio.groups) || []).some(function (g) { return g.start < to && g.end > from; });
+  }
+
   function build(o) {
     var tl = o.tl, gsap = o.gsap, S = o.S, B = o.B, el = o.el, data = o.data || {};
     var W = S.width, H = S.height, u = Math.min(W, H) / 100, wide = W >= H * 0.9;
@@ -185,6 +190,9 @@
           // The magnifier insert: a round 2.2x detail of the focus point beside the print, on a leader line.
           var R = (wide ? 11 : 13) * u, mx = cx < W / 2 ? Math.min(W - R - 4 * u, cx + rr * 1.6 + R) : Math.max(R + 4 * u, cx - rr * 1.6 - R);
           var my = Math.min(A.y + A.h + R * 0.25, H * (wide ? 0.82 : 0.62)), Z = 2.2;
+          // With a voice the captions run along the print's lower edge: the magnifier hangs under them, or in a square or
+          // wide frame, with no page left below, on the print's upper part.
+          if (spokenAt(S, data, tIn, tOut)) my = wide ? A.y + R * 0.8 : H * 0.65 + 2.5 * u + R;
           draws.push(addPath("M" + (cx + (mx > cx ? rr * 1.2 : -rr * 1.2)).toFixed(1) + " " + cy.toFixed(1) + " L" + (mx + (mx > cx ? -R : R)).toFixed(1) + " " + my.toFixed(1), P.ink, 0.45 * u));
           var mg = document.createElement("div");
           mg.className = "esmag";
@@ -328,6 +336,6 @@
     });
   }
 
-  G.PulseEssay = { build: build, layout: layout, palette: palette, loop: loop, bars: bars, rows: rows, figureLetters: figureLetters };
+  G.PulseEssay = { build: build, layout: layout, palette: palette, loop: loop, bars: bars, rows: rows, figureLetters: figureLetters, spokenAt: spokenAt };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseEssay;
 })(typeof window !== "undefined" ? window : globalThis);
