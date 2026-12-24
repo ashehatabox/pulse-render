@@ -338,3 +338,9 @@ test("the split-flap stage counter's half numbers are no fault, a number cut off
   assert.equal(errors([{ ...cut, selector: "#fx > div:nth-of-type(3) > span:nth-of-type(1)" }]), 1);
   assert.equal(errors([{ ...hid, text: "Bake" }]), 1);
 });
+
+test("the steps behind a word-art word are depth, not text on top of text", () => {
+  const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  const part = html.slice(html.indexOf("// text.wordart: a stepped extrude"));
+  assert.match(part.slice(0, part.indexOf("e.appendChild(x)")), /x\.setAttribute\("data-layout-ignore", ""\)/);
+});

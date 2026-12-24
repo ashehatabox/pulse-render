@@ -18,8 +18,8 @@ const FPS = 30;
 /** How long a pop lasts at most, in frames. Longer is short, but seen. */
 export const POP_FRAMES = 3;
 const LEVELS = 36; // of 255: how far a pixel leaves both its before and its after
-/** Of the picture. A short word in a headline is about half a percent. */
-export const POP_SHARE = 0.002;
+/** Of the picture. A short word in a headline is about that much; the edges of a word that swells for a moment are less. */
+export const POP_SHARE = 0.0045;
 const STANDS_OUT = 3; // times the frames around it
 const AROUND = 6; // frames looked at on each side
 /** More pops than this in ten seconds is a look that flickers, not a mistake. */
