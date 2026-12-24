@@ -683,6 +683,11 @@ export function peakTrim(measuredTp, targetTp = -1.5) {
   return Number((targetTp - 0.5 - measuredTp).toFixed(2));
 }
 
+/** The limiter's next ceiling when the finished file is still over: lower by what it was over and 0.6 dB, at most 3 dB (more would be heard). */
+export function lowerCeiling(ceiling, measuredTp, targetTp = -1.5) {
+  return Number((ceiling - Math.min(3, Math.max(0, measuredTp - targetTp) + 0.6)).toFixed(2));
+}
+
 /**
  * The gain that brings a finished file back to its loudness: down when the
  * peak is over the target (peakTrim), up when a short mix with long pauses

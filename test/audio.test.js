@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
 import { readBeats } from "../src/music-beats.js";
-import { LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, lowerCeiling, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageSheet, footageVoices, jumpBeats, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -527,6 +527,12 @@ test("translate fixture: the owner's footage under a voice in another language, 
   assert.equal(spec.data.footageAudio, undefined);
   assert.deepEqual(spec.media.filter((m) => m.kind === "audio").map((m) => m.id), ["vo0", "vo1"]);
   assert.ok(spec.data.beats.filter((b) => b.visual === "footage").every((b) => b.voiceover));
+});
+
+test("a file still over after the limiter gets a lower ceiling before everything is turned down", () => {
+  assert.equal(lowerCeiling(-3.5, -0.6), -5);
+  assert.equal(lowerCeiling(-3.5, 2), -6.5);
+  assert.equal(lowerCeiling(-3.5, -1.6), -4.1);
 });
 
 test("levelTrim: turns a quiet short mix up as far as the peak allows, and an over-peak file down", () => {
