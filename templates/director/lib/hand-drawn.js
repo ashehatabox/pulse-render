@@ -146,6 +146,7 @@
     beats.forEach(function (q, k) {
       var b = B[q.i], i = q.i;
       var t0 = k === 0 && b.start < 0.3 ? 0 : b.start - 0.1, t1 = b.start + b.seconds;
+      if (q.photo && k > 0 && !beats[k - 1].photo) t0 = b.start - 0.45; // run 124: drawn over the statement's last moment
       var first = t0 === 0;
       if (!q.photo) {
         if (!(typeof b.onScreen === "string" && b.onScreen.trim())) return;
@@ -165,7 +166,8 @@
         gsap.set(sv0, { opacity: 0 });
         tl.set(sv0, { opacity: 1 }, t0);
         tl.to(ul, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.out" }, (first ? 0.15 : b.start + 0.5));
-        tl.set(sv0, { opacity: 0 }, t1);
+        // Run 124: the next drawing's frame is drawn over the statement's end; the stroke leaves as its photo comes in.
+        tl.set(sv0, { opacity: 0 }, t1 - 0.05);
         boilers.push({ from: t0, to: t1, set: function (ph) { ul.setAttribute("d", vs[ph]); } });
         return;
       }
@@ -206,7 +208,10 @@
       gsap.set(grp, { opacity: 0 });
       tl.set(grp, { opacity: 1 }, t0);
       if (first) gsap.set(grp, { opacity: 1 });
-      var tFrame = first ? 0 : b.start + 0.05;
+      // Run 124 (audit 29's cut gaps): after a words-only beat there is no scribble to hide the change, so the next
+      // frame is drawn 0.45 s early, over the end of the statement, and the photo is in by the cut.
+      var prevQ = beats[k - 1], afterWords = !first && !!prevQ && !prevQ.photo;
+      var tFrame = first ? 0 : afterWords ? b.start - 0.45 : b.start + 0.05;
       if (!first) sides.forEach(function (s, j) { tl.to(s.p, { attr: { "stroke-dashoffset": 0 }, duration: 0.16, ease: "power1.out" }, tFrame + j * 0.11); });
       if (!first) {
         gsap.set(ph, { opacity: 0 });
@@ -214,8 +219,12 @@
       }
       var tLoop = first ? 0.5 : tFrame + 0.85;
       if (tLoop + 0.5 < t1 - 0.3) tl.to(lp, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power1.inOut" }, tLoop);
-      tl.set(grp, { opacity: 0 }, t1 + 0.02);
-      boilers.push({ from: t0, to: t1 + 0.05, set: function (phs) { ph.style.clipPath = clips[phs]; sides.forEach(function (s) { s.p.setAttribute("d", s.vs[phs]); }); lp.setAttribute("d", lvs[phs]); } });
+      // Run 124: the last drawing stays until the end card covers it; a drawing before a words-only beat is rubbed out
+      // over 0.3 s on threes while the statement's words come in, never cut to a bare page.
+      var nx = beats[k + 1], last = !nx, tOff = last ? (Number.isFinite(o.endAt) ? o.endAt + 0.7 : t1 + 0.7) : t1 + 0.02;
+      if (nx && !nx.photo) { tl.to(grp, { opacity: 0, duration: 0.3, ease: "steps(3)", immediateRender: false }, t1 - 0.05); tOff = t1 + 0.3; }
+      tl.set(grp, { opacity: 0 }, tOff);
+      boilers.push({ from: t0, to: tOff + 0.05, set: function (phs) { ph.style.clipPath = clips[phs]; sides.forEach(function (s) { s.p.setAttribute("d", s.vs[phs]); }); lp.setAttribute("d", lvs[phs]); } });
 
       // The scribble wipe into the NEXT photo beat.
       var nq = beats[k + 1];
