@@ -31,6 +31,7 @@ import { clipGains, clipLevels, planJoins, readWav, roomTone, toneGaps, writeTon
 import { splitCuts } from "./split-cuts.js";
 import { misreadLine, placeWords } from "./heard-line.js";
 import { sayable } from "./sayable.js";
+import { extraDuck, PHONE, quieter, readStems, roomLeft, wordMargins } from "./voice-room.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -286,7 +287,7 @@ export function hushExpression([a, b]) {
  * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
  * files in order, then the music (if any). Output label [mix].
  */
-export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false, hush = null }) {
+export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false, hush = null, stems = false }) {
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
@@ -338,6 +339,13 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
   }
   const parts = [vo, m, fx].filter(Boolean);
   if (parts.length === 0) return null;
+  if (stems) {
+    // The voice on the left, everything under it on the right, as a phone plays them (src/voice-room.js).
+    const under = [m, fx].filter(Boolean);
+    if (!vo || !under.length) return null;
+    f.push(`${vo}${PHONE}[vp]`, under.length === 2 ? `[mus][fx]amix=inputs=2:normalize=0:dropout_transition=0,${PHONE}[up]` : `${under[0]}${PHONE}[up]`, `[vp][up]join=inputs=2:channel_layout=stereo:map=0.0-FL|1.0-FR,atrim=end=${D}[mix]`);
+    return f.join(";");
+  }
   if (parts.length === 1) f.push(`${parts[0]}anull[mix]`);
   else f.push(`${parts.join("")}amix=inputs=${parts.length}:normalize=0:dropout_transition=0,atrim=end=${D}[mix]`);
   return f.join(";");
@@ -367,6 +375,18 @@ export async function renderMix(plan, outFile, { lufs = -14, truePeak = -1.5 } =
   const measured = `measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
   await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", ...ins, "-filter_complex", `${graph};[mix]loudnorm=${target}:${measured},aresample=48000,alimiter=limit=${ceiling(truePeak)}:level=false:attack=5:release=60[o]`, "-map", "[o]", "-ac", "2", "-c:a", "pcm_s16le", outFile], { quiet: true });
   return m;
+}
+
+/**
+ * How clearly each word stands above the music and effects of this mix, or []
+ * when there is only a voice or only music.
+ */
+export async function measureRoom(plan, words, outFile, runImpl = run) {
+  const graph = mixGraph({ ...plan, stems: true });
+  if (!graph) return [];
+  await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", ...inputsFor(plan.voices, plan.music, plan.sfx), "-filter_complex", graph, "-map", "[mix]", "-ac", "2", "-c:a", "pcm_s16le", outFile], { quiet: true });
+  const { voice, under } = readStems(outFile);
+  return wordMargins(voice, under, words);
 }
 
 export async function seconds(file, runImpl = run) {
@@ -653,7 +673,23 @@ export async function prepareAudio(full, workDir, deps = {}) {
     console.warn(`No room tone: ${String(e?.message ?? e).slice(0, 160)}`);
     return [];
   });
-  await renderMix({ voices: [...voices, ...room], music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush }, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
+  let plan = { voices: [...voices, ...room], music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush };
+  // The tracks aren't equally loud and an owner may speak softly: the music goes down until every word stands clear of it.
+  if (allWords.length && (music || sfx.length)) {
+    try {
+      const measure = (p) => (deps.room ?? measureRoom)(p, allWords, join(dir, "room.wav"), runImpl);
+      let margins = await measure(plan);
+      const lower = music ? extraDuck(margins) : 0;
+      if (lower) {
+        plan = quieter(plan, lower);
+        margins = await measure(plan);
+      }
+      if (margins.length) spec.audio.room = { lower, ...roomLeft(margins) };
+    } catch (e) {
+      console.warn(`The voice wasn't compared with the music: ${String(e?.message ?? e).slice(0, 160)}`);
+    }
+  }
+  await renderMix(plan, mixFile, { lufs: loud.lufs ?? -14, truePeak: loud.truePeak ?? -1.5 }, runImpl);
   return { spec, mix: mixFile };
 }
 
