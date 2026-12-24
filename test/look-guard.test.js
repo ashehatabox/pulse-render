@@ -82,3 +82,12 @@ test("a Look that says it keeps clips gets them; other templates pass through", 
   const other = { template: "slideshow", data: { look: "cut-paper", beats: [clip] }, media };
   assert.equal(guardLook(other, LOOKS, quiet), other);
 });
+
+test("a time ladder keeps the Looks whose own words fill its band off the video (audit 25)", () => {
+  const rung = (n) => ({ start: n * 3, seconds: 3, media: "p0", recipe: "drift", onScreen: "Into the *oven*", rung: { label: `${n + 1} hours`, n: n + 1, of: 2 } });
+  const s = spec([rung(0), rung(1), end]);
+  assert.deepEqual(lookNeeds(s), ["ladder"]);
+  for (const id of ["kinetic-type", "fast-cut", "bold-minimal", "poster-reel"]) assert.deepEqual(lookLoses(s, id), ["ladder"], id);
+  for (const id of ["documentary", "scifi-hud", "mid-century-tv", "chalkboard"]) assert.deepEqual(lookLoses(s, id), [], id);
+  assert.deepEqual(lookNeeds({ ...s, data: { ...s.data, devices: false } }), []);
+});

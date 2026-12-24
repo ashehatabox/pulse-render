@@ -127,7 +127,7 @@
         tl.to(prox, { t: tNext - t0, duration: Math.max(0.5, span), ease: "none", onUpdate: apply }, tIn);
         if (line || kick) {
           var sh = document.createElement("div");
-          Object.assign(sh.style, { position: "absolute", left: 0, width: "100%", top: px(Q.bottom - 0.22 * H), height: px(0.22 * H + (wide ? 0.1 * H : 0.08 * H)), background: "linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.52) 45%, rgba(0,0,0,0.52) 75%, rgba(0,0,0,0))", zIndex: 4 });
+          Object.assign(sh.style, { position: "absolute", left: 0, width: "100%", top: px(Q.bottom - 0.22 * H), height: px(0.22 * H + (wide ? 0.1 * H : 0.08 * H)), background: "linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.6) 45%, rgba(0,0,0,0.6) 75%, rgba(0,0,0,0))", zIndex: 4 });
           sc.appendChild(sh);
           var q = document.createElement("div");
           q.className = "stillline";
@@ -135,9 +135,10 @@
           q.innerHTML = (kick ? '<div class="stillkick" style="font-size:' + px((wide ? 2.2 : 2.6) * u) + '">' + esc(kick) + "</div>" : "") + '<div class="stilltext" style="font-size:' + px((wide ? 5.4 : 7) * u) + '">' + emph(line) + "</div>";
           sc.appendChild(q);
           q.style.top = px(Q.bottom - q.offsetHeight);
-          var a0 = k === 0 ? 0 : b.start + 0.6, a1 = tNext - (nx !== undefined ? 1.2 : 0) - 0.6;
+          // audit 25: the line held only ~0.3 s on a 3.6 s beat; it now arrives as the cross-fade settles and leaves as the next one starts
+          var a0 = k === 0 ? 0 : b.start + 0.25, a1 = tNext - (nx !== undefined ? 0.7 : 0) - 0.6;
           if (k === 0) gsap.set([q, sh], { opacity: 1 });
-          else { gsap.set([q, sh], { opacity: 0, y: 0 }); tl.to(sh, { opacity: 1, duration: 0.9, ease: "sine.out" }, a0 - 0.2); tl.fromTo(q, { opacity: 0, y: 1.2 * u }, { opacity: 1, y: 0, duration: 0.9, ease: "sine.out", immediateRender: false }, a0); }
+          else { gsap.set([q, sh], { opacity: 0, y: 0 }); tl.to(sh, { opacity: 1, duration: 0.9, ease: "sine.out" }, a0 - 0.2); tl.fromTo(q, { opacity: 0, y: 1.2 * u }, { opacity: 1, y: 0, duration: 0.7, ease: "sine.out", immediateRender: false }, a0); }
           if (a1 > a0 + 1.2) tl.to([q, sh], { opacity: 0, duration: 0.6, ease: "sine.in" }, a1);
         }
       } else {
@@ -147,8 +148,8 @@
         it.innerHTML = (kick ? '<div class="stillkick" style="font-size:' + px(2.6 * u) + ';margin-bottom:1.1em">' + esc(kick) + "</div>" : "") + emph(line);
         sc.appendChild(it);
         it.style.top = px((H - it.offsetHeight) / 2 - (wide ? 0 : 0.05 * H));
-        if (k > 0) { gsap.set(it, { opacity: 0 }); tl.to(it, { opacity: 1, duration: 1, ease: "sine.out" }, b.start + 0.1); }
-        if (nx !== undefined) tl.to(it, { opacity: 0, duration: 0.6, ease: "sine.in" }, tNext - 1.2 - 0.6);
+        if (k > 0) { gsap.set(it, { opacity: 0 }); tl.to(it, { opacity: 1, duration: 0.7, ease: "sine.out" }, b.start + 0.1); }
+        if (nx !== undefined) tl.to(it, { opacity: 0, duration: 0.6, ease: "sine.in" }, tNext - 0.7 - 0.6);
       }
       if (k === 0) gsap.set(sc, { opacity: 1 });
       else { gsap.set(sc, { opacity: 0 }); tl.to(sc, { opacity: 1, duration: 1.2, ease: "sine.inOut" }, tIn); tl.set(scenes[k - 1], { opacity: 0 }, b.start + 0.02); }

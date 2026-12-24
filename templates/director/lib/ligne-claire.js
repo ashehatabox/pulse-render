@@ -125,7 +125,7 @@
       else if (s.n === 0) {
         gsap.set(cam, { y: camAt(k), x: W * 1.05, rotation: 1.5 });
         tl.to(cam, { x: 0, rotation: 0, duration: 0.7, ease: "power3.out" }, t0 - 0.5);
-        tl.to(cams[s.page - 1], { x: -0.25 * W, opacity: 0.4, duration: 0.7, ease: "power2.in" }, t0 - 0.5);
+        tl.to(cams[s.page - 1], { x: -0.45 * W, opacity: 0, duration: 0.7, ease: "power2.in" }, t0 - 0.5); // audit 25: at -0.25 W / 0.4 the old page's cut-off caption peeked in at the left edge
       } else tl.to(cam, { y: camAt(k), duration: 0.75, ease: "power2.inOut" }, t0 - 0.45);
       var pnl = div(pg, { left: px(s.x), top: px(s.y), width: px(s.w), height: px(s.h), overflow: "hidden", background: photo ? P.paper : P.flat });
       var bw = Math.max(2, 0.36 * u);
