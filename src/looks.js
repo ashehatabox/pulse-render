@@ -541,6 +541,36 @@ export const LOOKS = {
     captionSkin: "chips",
     pacing: { min: 2.4, max: 6, hook: "frame 0 is the first panel finished: line art, flat colours and the caption box" },
   },
+  // Look 35 — Coloured shadow theatre: one small theatre with a paper screen lit by a lamp from behind; each product
+  // is a coloured painted-leather shadow puppet (its cut-out) on a rod that comes from near the lamp, sharpens against
+  // the screen, sways while read and pulls back blurred; the line is cut-out shadow lettering; the lamp dips between.
+  "shadow-theatre": {
+    style: "minimal",
+    world: "shadow",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the lit screen with the first puppet sharp against it and its line" },
+  },
+  // Look 36 — Mid-century limited animation: one long flat painted background (angular hills, one-line trees,
+  // starbursts, ink printed off the fills) trucked along in held drawings at 12 a second, then held while read; each
+  // photo a slanted picture card on a stake that pops in three drawings; the line on a kidney-shaped cartouche.
+  "mid-century": {
+    style: "bold",
+    world: "upa",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first stop of the painted background: the picture card standing, the cartouche set" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -592,7 +622,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

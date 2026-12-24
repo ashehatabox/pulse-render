@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 462,
+ "count": 464,
  "items": [
   {
    "id": "shot.macro",
@@ -14274,6 +14274,85 @@
    "added": "2026-12-23",
    "engine": "gsap",
    "renderCost": "local 2-CPU, one render at a time: 9.7 s per output second on 9:16 plain Director (18.8 s in 182 s): no measurable extra cost (the held frame drops the drift)"
+  },
+  {
+   "id": "look.shadow-theatre",
+   "name": "Coloured shadow theatre",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "playful"
+    ],
+    "bestFor": [
+     "story",
+     "tips",
+     "problem-fix",
+     "product",
+     "launch",
+     "behind"
+    ]
+   },
+   "use": {
+    "look": "shadow-theatre",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"shadow-theatre\" (src/looks.js LOOKS; data.lookWorld = \"shadow\", templates/director/lib/shadow-theatre.js; src/cutout.js makes a cut-out for every photo beat of this world, as for the 3D showcase). ONE small shadow theatre for the whole video (#fx z 6; root class look-shadow hides the Director's pictures and headline cards): a dark proscenium from the brand's deepest tone with a scalloped valance and an accent trim, and inside it a paper screen lit from behind by one warm lamp (radial hot spot falling off to the corners, a paper weave painted once into a canvas, a seeded faint flicker in 0.25 s steps). Every photo beat: the product's CUT-OUT becomes a coloured shadow puppet - one SVG filter maps its light onto the brand's deep shadow tone and two accent gels, a dark outline round its alpha (feMorphology), and seeded punched holes that let the lamp through; a thin control rod runs from its foot to the screen's lower edge. Its move has a reason (the theatre's depth): it arrives from near the lamp (scale 1.32, blur 1.8u, transparent) and travels to the screen in 0.62 s power3.out, where it is true size and sharp; while read it only sways on its rod (sine, 1.4-2.2 degrees); 0.36 s before the cut it pulls back blurred (scale 1.22, blur 1.6u, power2.in) and the lamp dips (dim to 0.42 and back) as a hand passing in front of it. A photo with no clean cut-out (or a tray / flat lay covering more than half its photo) is projected whole as a round lantern slide in brand gels, never dropped. The line is cut-out shadow lettering (head font 800, upper case, dark shadow tone; the *emphasis* word in accent gel with a dark outline) arriving and leaving the same way; statements stand on two rods. 9:16: kicker + line 0.17-0.33 H, puppet 0.37-0.72 H (inside 288-1248 px), screen 0.135-0.805 H; square/wide: puppet left (0.10-0.52 W), line right (0.54-0.90 W). Caption skin outline; no use.captions (voice captions would sit on the screen's words). Pacing 2.6-6 s. Frame 0 is the lit screen with the first puppet sharp on it and its line. Deterministic (seeded, timeline only). Works with any Format and any brand; shows the product as a silhouette, so pair it with a Format where the shape is the point (a reveal, a story, a tip) rather than a close detail. TESTED: 9:16 Enchanted Loaf tip reel (four tips + a statement: three loaf puppets from cut-outs, the cookie tray as a lantern slide; 8/8/8/9 hook 8) and 1:1 North Spoke problem -> fix (two lantern slides, one bike puppet, two statements; 8/8/8/9 hook 8), 15 fps strip of the arrive/leave. First renders: the line shrank to a third of its size (the fit measured the flex box's scrollHeight; now the line's own height) and 9:16 cost 24-29 s per output second because the SVG leather filter was re-run on every frame -> the puppet is painted ONCE into a canvas from the cut-out (same tones, outline and a jittered grid of punched holes), the filter kept only as the fallback when the image can't be read. Known limit: a product touching its photo's edge is cut flat at that edge (the bike's rear wheel).",
+   "source": "Our own (run 106, Video styles run 32). Look 'Coloured shadow puppetry' in the Video styles plan section 6.3 (sources CC, FFFF there: coloured silhouettes behind a lit screen); the general grammar of shadow theatre (translucent painted puppets, control rods, a lamp-lit screen, puppets sharpening against it); ideas only, no tradition's figures or patterns copied, every shape from the owner's own cut-out and the brand's colours.",
+   "differsFrom": "look.neon-silhouette - neon-silhouette is a dark drawn ROOM where the owner's photo is the lit window and a flat black figure with a neon rim stands in front of it; shadow-theatre shows no room and no figure: the PRODUCT ITSELF is the puppet, its cut-out turned into translucent coloured leather on a rod against a lamp-lit paper screen, arriving soft from the lamp and sharpening against the screen, with cut-out shadow lettering (unlike look.showcase-3d's lit 3D plinths or look.cut-paper's paper layers in daylight; greyscale test: a light screen with one dark shape on a rod)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, one render at a time: 13.0 s per output second on 9:16 (22.6 s in 294 s), 9.1 on 1:1 (22.2 s in 203 s); plain Director 9.6-10.2 on these containers: about 1.3x on 9:16, none on 1:1 (the filter-only first version cost 29 on 9:16)"
+  },
+  {
+   "id": "look.mid-century",
+   "name": "Mid-century limited animation",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "bold"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "how-it-works",
+     "story",
+     "steps",
+     "offer"
+    ]
+   },
+   "use": {
+    "look": "mid-century",
+    "page": "light",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"mid-century\" (src/looks.js LOOKS; data.lookWorld = \"upa\", templates/director/lib/mid-century.js). The whole video is ONE long painted background (#fx z 6; root class look-upa hides the Director's pictures and headline cards), as a limited-animation cartoon was shot: flat fields in brand-derived tones (sky from cream toward the accent, far angular hills, a ground band and a lower field from the accent toward the deepest tone), the thin ink line drawn separately and printed 0.9u OFF the fills, spindly one-line trees with flat triangle and lollipop crowns, boomerangs and four-point starbursts in the sky, tufts and pebbles in the lower field; all seeded from the brand name. The camera trucks along it from beat to beat in HELD DRAWINGS (11 steps over 0.92 s, starting 0.62 s before the beat; a far layer at half speed, multiplane), then HOLDS while the line is read: nothing moves but one twinkling starburst (scale/rotation set every 4/12 s). Each photo beat's picture stands in the landscape as a slanted picture card on a stake (parallelogram clip, alternating lean), a flat accent block printed off behind it and an off-register ink outline; it pops in three held drawings (0.55 -> 1.09 -> 0.97 -> 1, 1/12 s each) when the camera arrives; the photo holds still (no drift). The line is upper case in the head font on a flat cream kidney-shaped cartouche (ink outline printed off), its words popping in two frames apart (the *emphasis* word in the accent, tilted); the kicker on a small dark tilted tag. Statements: a bigger cartouche between starbursts. 9:16: kicker + line 0.15-0.31 H, card 0.35-0.69 H (inside 288-1248 px), horizon 0.66 H; square/wide: card left (0.07-0.51 W), line right (0.54-0.94 W). Neighbouring beats stay off screen (step 1.02 W). Caption skin chips; no use.captions. Pacing 2.4-5.5 s. Frame 0 is the first stop of the background with the card standing and the cartouche set. Deterministic. Any Format, any brand. TESTED: 9:16 North Spoke steps list (three steps with a statement and a sign-off; 8/8/8/9 hook 8) and 1:1 Enchanted Loaf story (four photo beats + a statement; 8/8/8/9 hook 8), 15 fps strip of the held-drawing truck and the three-drawing pop. First stills: the line fitted to the flex box's scrollHeight came out at a third of its size and long lines ran out of the kidney cartouche -> fit to the cartouche's own height, more padding, a minimum width; the neighbouring beat's card and cartouche peeked in at the edges -> step 0.86 W -> 1.02 W; the lower third was an empty grey band -> a darker accent-toned lower field with tufts and pebbles.",
+   "source": "Our own (run 106, Video styles run 32). Look 'Rubber hose / limited animation / 60s TV' in the Video styles plan section 6.3 (sources B, CC, YYYY there: UPA flat shapes on twos, the mid-century cartoon's angular shapes and playful colour); after the general grammar of 1950s limited animation (long painted pans, holds, multiplane, off-register line and colour); ideas only, no studio, character or background copied, every shape ours, colours from the brand.",
+   "differsFrom": "look.memphis-80s - memphis puts each photo in a round or slanted window over a speckled terrazzo floor with squiggles, triangles and dots dancing around it and a big colour circle rolling across each cut; mid-century never cuts: ONE long painted landscape (hills, one-line trees, starbursts) is trucked along in held drawings at 12 a second and then HELD while read, each photo a picture card on a stake in that landscape with its ink printed off the fill (unlike look.pixel-world's pixel grid and walking character, or look.picture-book's charcoal hills and page turns; greyscale test: one continuous landscape strip with flat cards standing in it)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, one render at a time: 11.1 s per output second on 9:16 (22.0 s in 244 s), 8.8 on 1:1 (22.2 s in 195 s); plain Director 9.6-10.2 on these containers: no meaningful extra cost"
   }
  ]
 }
