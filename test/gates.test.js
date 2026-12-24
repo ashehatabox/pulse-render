@@ -240,6 +240,14 @@ test("text nobody sees isn't a fault: a lit caption word's plain copy, and a fin
   assert.deepEqual([summarizeCheck(lit, 8, beats, words).warnings, summarizeCheck(lit, 8, beats, []).warnings, summarizeCheck(lit, 8, [{ start: 0, onScreen: "Out so early?" }], words).warnings], [0, 1, 1]);
 });
 
+test("a caption on its way out isn't faint: its first word was said a second ago", () => {
+  const words = [{ w: "needs", start: 1.64, end: 1.9 }, { w: "the", start: 1.9, end: 2.1 }, { w: "cold.", start: 2.16, end: 2.38 }];
+  const f = (text) => ({ contrast: { findings: [{ code: "contrast_aa_failure", severity: "warning", time: 2.63, selector: "div > div:nth-of-type(5) > div:nth-of-type(2) > span > span:nth-of-type(1)", text, message: "Contrast is 1.39:1" }] } });
+  const beats = [{ start: 0, onScreen: "Order ahead" }];
+  assert.equal(summarizeCheck(f("needs"), 8, beats, words).warnings, 0);
+  assert.equal(summarizeCheck(f("ahead"), 8, beats, words).warnings, 1);
+});
+
 test("a flat text card may stand still under its spoken line, not under silence, a photo or for ever", () => {
   const info = { width: 1080, height: 1080, durationSeconds: 19, hasAudio: true };
   const card = (o = {}) => [{ start: 0, seconds: 9.2, visual: "photo" }, { start: 9.2, seconds: 4.2, visual: "text", voiceover: "But wipe off the rest.", ...o }, { start: 13.4, seconds: 5.6, visual: "end" }];

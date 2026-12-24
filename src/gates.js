@@ -260,7 +260,8 @@ function saidNow(x, beats, words) {
   const t = Number(x.time ?? x.times?.[0]);
   const text = bare(x.text);
   const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
-  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + 0.7 >= t);
+  // The first word of a caption is long said when the caption fades away: caught in that tenth of a second it read as faint (1.39:1, every screen demo).
+  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + 2 >= t);
 }
 
 /** The line a word of a Look's own layer belongs to, at one moment: the path down to its first word mask. */

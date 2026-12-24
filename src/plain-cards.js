@@ -23,11 +23,11 @@ export function inkOn(accent, ground) {
   return apart(accent, ground) >= Math.min(4.5, apart(accent, plain)) ? ground : plain;
 }
 
-/** The accent as a word, a wave or a rule on the brand's own ground: moved toward the ink until it stands 3:1 off it. */
+/** The accent as a word, a wave or a rule on the brand's own ground: moved toward the ink until it stands 3.4:1 off it (the glow behind the wave takes a little of that). */
 export function markOn(accent, ground, ink) {
   for (let k = 0; k <= 1; k += 0.05) {
     const c = mix(accent, ink, k);
-    if (apart(c, ground) >= 3) return c;
+    if (apart(c, ground) >= 3.4) return c;
   }
   return ink;
 }
@@ -73,7 +73,7 @@ export function lineBox(template, shape, H, { first, photo, green = false, W = 1
   if (green) {
     if (shape === "tall") return [first ? 10 : 7.4, 86, H * 0.19 - 15.5];
     if (H > W) return [first ? 8 : 7, 86, H * 0.19 - 8];
-    return [first ? 10 : 7.4, shape === "wide" ? W * 0.6 - 7 : 86, H * (shape === "wide" ? 0.34 : 0.38) - 12.5];
+    return [first ? 10 : 7.4, shape === "wide" ? W * 0.6 - 7 : 86, H * (shape === "wide" ? 0.34 : 0.355) - 12.5];
   }
   if (shape === "wide") return [first ? 10 : 7.4, W * 0.6 - 7, 32];
   if (shape === "square") return [first ? 10 : 7.4, 86, H * 0.3];
