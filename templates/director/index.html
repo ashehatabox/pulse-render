@@ -18254,9 +18254,13 @@
         box.className = "defn";
         // Square/wide: a little higher and at 82% size, so the entry ends above the caption band.
         if (wide) {
-          box.style.top = "36%";
-          gsap.set(box, { scale: 0.82, transformOrigin: "50% 0%" });
+          // In 1:1 and 4:5 a two-row line reaches 43% of the height, so it starts under that, smaller.
+          const even = S.width < S.height * 1.4;
+          box.style.top = even ? "43%" : "36%";
+          gsap.set(box, { scale: even ? 0.7 : 0.82, transformOrigin: "50% 0%" });
         }
+        // A Look's captions stand higher on an upright frame than the plain ones do.
+        if (!wide && S.data.look) gsap.set(box, { scale: 0.86, transformOrigin: "50% 0%" });
         const pill = document.createElement("div");
         pill.className = "dsearch";
         const NS = "http://www.w3.org/2000/svg";
@@ -24400,7 +24404,8 @@
         const raw = typeof b.leader[0] === "string" ? [b.leader] : b.leader;
         const clean = (s) => String(s || "").replace(/[*]/g, "").replace(/\s+/g, " ").trim();
         const rows = raw.filter((p) => Array.isArray(p) && p.length >= 2).map((p) => [clean(p[0]), clean(p[1])]).filter((p) => p[0].length >= 2 && p[0].length <= 16 && p[1].length >= 1 && p[1].length <= 14 && p[0].length + p[1].length <= 28).slice(0, 3);
-        if (!rows.length || i === endIdx || b.start >= endAt) return;
+        // A menu line that doesn't fit isn't left out behind the owner's back: all of them or none.
+        if (!rows.length || rows.length !== raw.length || i === endIdx || b.start >= endAt) return;
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "equation", "puzzle", "gallery", "statement", "stamp", "split", "pip", "kaleido"].includes(r)) return;
@@ -24414,15 +24419,20 @@
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
         const allWords = rows.map((p) => p.join(" ")).join(" ");
         const lastIn = at + 1.0 + (rows.length - 1) * 0.5;
-        if (out - 0.3 - lastIn < reading(allWords)) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        // Each row is read as it comes in; the last needs its own time.
+        if (out - 0.3 - lastIn < Math.max(1.2, reading(allWords) - 0.5 * (rows.length - 1))) return;
+        // On the dark band the accent is the captions' one: a deep red on it was hard to read.
+        const lit = S.brand.captionAccent || S.brand.accent;
+        const acc = /^#[0-9a-f]{6}$/i.test(lit || "") ? lit : "#d99a4e";
         const g = DARK;
         const maxC = Math.max(...rows.map((p) => p[0].length + p[1].length));
         const bw = 0.84 * W;
-        const fs = Math.min((wide ? 6.2 : 7.2) * u, (bw - 4 * u) / (0.54 * maxC + 4.5));
+        const padX = 4 * u;
+        // Three rows in 16:9 come down in size to end above the captions.
+        const fs = Math.min((wide ? (rows.length > 2 ? 5.4 : 6.2) : 7.2) * u, (bw - 2 * padX) / (0.54 * maxC + 4.5));
         const rh = 1.75 * fs;
         const bh = rows.length * rh + 2.2 * fs;
-        const cy = (wide ? (head ? 0.6 : 0.5) : head ? 0.47 : 0.4) * H;
+        const cy = (wide ? (head ? (rows.length > 2 && W > H * 1.4 ? 0.57 : 0.6) : 0.5) : head ? 0.47 : 0.4) * H;
         const top = cy - bh / 2;
         const left = (W - bw) / 2;
         const host = document.createElement("div");
@@ -24438,7 +24448,6 @@
           host.appendChild(ru);
           return ru;
         });
-        const padX = 2.4 * u;
         const parts = rows.map((p, k) => {
           const y = top + 1.1 * fs + k * rh;
           const it = document.createElement("div");
@@ -27103,7 +27112,7 @@
         const W = S.width;
         const H = S.height;
         const wide = W >= H * 0.9;
-        if (steps.length < 2 || steps.length > (wide ? 3 : 4) || steps.length !== b.timeline.length || steps.some((q) => q.length < 2 || q.length > 18)) return;
+        if (steps.length < 2 || steps.length > 4 || steps.length !== b.timeline.length || steps.some((q) => q.length < 2 || q.length > 18)) return;
         if (i === endIdx || b.start >= endAt) return;
         if (!el("bi" + i) && !el("bv" + i)) return;
         const r = recipeOf(b, i);
@@ -27119,15 +27128,17 @@
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
-        const y0 = (wide ? 0.46 : 0.35) * H;
-        const y1 = (wide ? 0.72 : 0.68) * H;
+        // In 1:1 and 4:5 a two-row line reaches 43% of the height.
+        const y0 = (wide ? (W < H * 1.4 ? 0.45 : 0.42) : 0.35) * H;
+        // A Look's captions stand higher on an upright frame than the plain ones do.
+        const y1 = (wide ? 0.74 : S.data.look ? 0.6 : 0.68) * H;
         const gap = (y1 - y0) / n;
         const ys = steps.map((q, k) => y0 + gap * (k + 0.5));
         const cx = W / 2;
         // Lora bold ≈ 0.6 em a character; one size for every card.
         const longest = Math.max(...steps.map((q) => q.length));
         const cardMax = (wide ? 0.36 : 0.44) * W;
-        const fs = Math.min((wide ? 0.04 : 0.052) * W, 0.62 * gap / 1.9, (cardMax - 1.4 * ((wide ? 0.04 : 0.052) * W)) / (0.6 * longest));
+        const fs = Math.min((wide ? 0.04 : 0.052) * W, (wide ? 0.78 : 0.62) * gap / 1.9, (cardMax - 1.4 * ((wide ? 0.04 : 0.052) * W)) / (0.6 * longest));
         const ch = 1.9 * fs;
         const host = document.createElement("div");
         host.className = "tlinefx";

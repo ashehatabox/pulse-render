@@ -89,17 +89,28 @@ export function found(words, lines) {
   return words.map((w) => seen.some((s) => alike(w, s) >= 0.74) || (w.length >= 4 && joined.includes(w)));
 }
 
+/** What a plan's detail writes on its photo (Pulse's details.ts), as one line. Each drawing leaves itself out when the beat is too short to read it, and then nobody was told. */
+export function drawnWords(b) {
+  const flat = (v) => (Array.isArray(v) ? v.flat().join(" ") : "");
+  return [flat(b?.checklist), flat(b?.chips), flat(b?.timeline), flat(b?.leader), b?.define ? `${b.define.word ?? ""} ${b.define.means ?? ""}` : "", b?.calendar ? `${b.calendar.month ?? ""} ${b.calendar.day ?? ""} ${b.calendar.label ?? ""}` : "", typeof b?.pin === "string" ? b.pin : ""].join(" ").replace(/\s+/g, " ").trim();
+}
+
 /**
  * The lines to look for: every beat's own line. Not the end card: its words are the call to action on a small button,
  * which defeats the reader in every Look and is plain to see (the layout check already times it).
  */
 export function plannedLines(beats) {
   return (beats ?? [])
-    .map((b, beat) => ({ beat, start: Number(b?.start), seconds: Number(b?.seconds), line: b?.visual === "end" || b?.recipe === "end" ? "" : b?.onScreen }))
+    .flatMap((b, beat) => {
+      const at = { beat, start: Number(b?.start), seconds: Number(b?.seconds) };
+      if (b?.visual === "end" || b?.recipe === "end") return [];
+      const drawn = drawnWords(b);
+      return [{ ...at, line: b?.onScreen }, ...(drawn ? [{ ...at, line: drawn, drawn: true }] : [])];
+    })
     .filter((x) => Number.isFinite(x.start) && x.seconds > 0.3 && readable(x.line));
 }
 
-/** The gate: a note naming the beats whose line was hardly seen. Null when there was nothing to read or no reader. */
+/** The gate: a note naming the beats whose line, or whose drawing, was hardly seen. Null when there was nothing to read or no reader. */
 export function readGate(read) {
   if (!read?.length) return null;
   const missing = read.filter((r) => r.share < READ_SHARE);
@@ -107,7 +118,8 @@ export function readGate(read) {
   const at = missing.map((r) => r.at);
   // Not one line in the whole video: as likely a typeface the reader doesn't know as a video with no words on it.
   if (read.length > 1 && read.every((r) => r.share === 0)) return { id: "lines-shown", pass: false, soft: true, note: "None of the lines could be read back from the picture: a typeface the reader doesn't know, or no words on screen at all.", at };
-  return { id: "lines-shown", pass: false, soft: true, note: `The line couldn't be read back from the picture at ${missing.map((r) => `${r.at}s (${Math.round(r.share * 100)}% of its words)`).join(", ")}: missing, covered or hard to see.`, at };
+  const say = (what, of) => (of.length ? [`${what} couldn't be read back from the picture at ${of.map((r) => `${r.at}s (${Math.round(r.share * 100)}% of its words)`).join(", ")}: missing, covered or hard to see.`] : []);
+  return { id: "lines-shown", pass: false, soft: true, note: [...say("The line", missing.filter((r) => !r.drawn)), ...say("What is drawn on the photo", missing.filter((r) => r.drawn))].join(" "), at };
 }
 
 /**
@@ -154,7 +166,7 @@ export async function readBack(videoFile, beats, { groups = [], runImpl = run, r
         (await readPicture(videoFile, words, { at, caption: captionAt(groups, at), dir, runImpl })).forEach((f, i) => (got[i] ||= f));
         if (share() >= READ_SHARE) break;
       }
-      out.push({ beat: x.beat, at: r2(x.start + x.seconds * LOOKS_AT[0]), share: r2(share()) });
+      out.push({ beat: x.beat, at: r2(x.start + x.seconds * LOOKS_AT[0]), share: r2(share()), ...(x.drawn ? { drawn: true } : {}) });
     }
     return out;
   } catch (e) {

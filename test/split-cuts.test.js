@@ -57,7 +57,7 @@ test("a beat that stands on after its line, or has a list to read, keeps its tim
   late[0].seconds = 5.4;
   late[1].start = 5.4;
   assert.equal(splitCuts(late, words)[1].start, 5.4);
-  for (const drawn of [{ checklist: ["Flour", "Salt"] }, { chips: ["a", "b"] }, { calendar: { month: "Dec", day: 6 } }, { pin: "Kitchener" }]) {
+  for (const drawn of [{ checklist: ["Flour", "Salt"] }, { chips: ["a", "b"] }, { calendar: { month: "Dec", day: 6 } }, { pin: "Kitchener" }, { timeline: ["Mix", "Rest", "Bake"] }, { leader: [["Batard", "Daily"]] }, { define: { word: "Batard", means: "A loaf" } }]) {
     const l = beats({ kind: "l", offset: 0.8 });
     Object.assign(l[0], drawn);
     assert.equal(splitCuts(l, words)[1].start, 4);
