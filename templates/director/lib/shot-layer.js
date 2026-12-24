@@ -31,9 +31,9 @@
     24: { s: 1.03, amp: 1, blur: 0 },
     35: { s: 1.1, amp: 0.85, blur: 0 },
     50: { s: 1.2, amp: 0.72, blur: 0 },
-    85: { s: 1.38, amp: 0.58, blur: 7 },
-    135: { s: 1.66, amp: 0.46, blur: 11 },
-    200: { s: 1.98, amp: 0.36, blur: 15 },
+    85: { s: 1.38, amp: 0.58, blur: 5 },
+    135: { s: 1.66, amp: 0.46, blur: 8 },
+    200: { s: 1.98, amp: 0.36, blur: 11 },
   };
   var MOVES = ["hold", "push-in", "pull-back", "dolly-zoom", "pan-left", "pan-right", "tilt-up", "tilt-down", "pedestal-up", "arc", "orbit", "crane", "rack-focus", "macro-detail", "speed-ramp", "scale-reveal", "spotlight", "follow", "handheld", "overhead", "drone", "pov"];
   var STOCKS = {
@@ -89,9 +89,14 @@
     if (!raw || typeof raw !== "object") return null;
     var lens = LENSES.indexOf(raw.lens) >= 0 ? raw.lens : SIZE_LENS[raw.size] || 50;
     var move = MOVES.indexOf(raw.move) >= 0 ? raw.move : "hold";
-    if (move === "macro-detail" && lens < 135) lens = 135;
+    // A photo with too few pixels for a macro (the worker says how close it may come) is pushed in on instead.
+    var most = num(raw.maxScale, 0);
+    if (move === "macro-detail" && lens < 135) {
+      if (most) move = "push-in";
+      else lens = 135;
+    }
     var why = typeof raw.why === "string" && raw.why.trim() ? raw.why.trim().slice(0, 200) : "";
-    return { lens: lens, move: move, why: why, size: typeof raw.size === "string" ? raw.size : "" };
+    return { lens: lens, move: move, why: why, size: typeof raw.size === "string" ? raw.size : "", maxScale: most };
   }
 
   /** How far x may travel (fraction of the frame) for scale s round origin o, keeping the photo over the frame. */
@@ -164,7 +169,7 @@
       p.ease = "expo.in";
       p.ramp = 3;
     } else if (m === "scale-reveal") {
-      p.s0 = Math.max(s, 1.8);
+      p.s0 = Math.max(s, sh.maxScale ? Math.max(1.2, Math.min(1.8, sh.maxScale)) : 1.8);
       p.s1 = 1.03;
       p.y0 = 0.012;
       p.ease = "power2.inOut";
@@ -298,6 +303,9 @@
     mover.appendChild(wob);
     wob.appendChild(anc);
     mover.style.overflow = "hidden";
+    // The frame clips the camera's crop: a cut that swings or crumples the picture away showed the light on a frame-sized
+    // card and the bare, larger photo round it.
+    outer.style.overflow = "hidden";
     var grade = STOCKS[bb.stock];
     if (grade && grade !== "none" && !ctx.graded) gsap.set(mover, { filter: grade });
     gsap.set([mover, wob], { transformOrigin: origin });
@@ -307,7 +315,7 @@
     var pos = pic.style.objectPosition || "50% 50%";
     var copy = function (cls, blur, mask) {
       var c = mk(cls);
-      c.style.inset = "-3%";
+      // Exactly the photo's own box: a larger one drew the photo 6% bigger, and where the two mix every edge stood double.
       c.style.backgroundImage = 'url("' + src + '")';
       c.style.backgroundSize = "cover";
       c.style.backgroundPosition = pos;
@@ -319,7 +327,7 @@
       wob.appendChild(c);
       return c;
     };
-    var focusMask = "radial-gradient(ellipse 30% 24% at " + origin + ", transparent 0%, transparent 38%, black 100%)";
+    var focusMask = "radial-gradient(ellipse 58% 44% at " + origin + ", transparent 0%, transparent 50%, black 100%)";
     var soft = p.soft ? copy("shotsoft", p.soft, focusMask) : null;
     var rack = p.rack ? copy("shotrack", p.rack, null) : null;
     var light = mk("shotlight");

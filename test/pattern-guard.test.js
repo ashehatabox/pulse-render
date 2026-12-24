@@ -29,8 +29,23 @@ test("the plans these patterns were built for keep them", () => {
   for (const p of ["process-reveal", "pingpong", "peek"]) assert.equal(guardPattern(spec(p, silent), quiet).data.pattern, p);
   assert.equal(guardPattern(spec("pov-montage", [photo("POV"), photo(""), photo(""), card, end]), quiet).data.pattern, "pov-montage");
   // Every other pattern draws each line, or puts a label of its own there.
-  for (const p of ["loop", "dump", "stories", "velocity", "recap", "catalog", "quote"]) assert.deepEqual(linesLost(p, [photo(), photo(), photo(), end]), [], p);
+  for (const p of ["loop", "dump", "stories", "velocity", "quote"]) assert.deepEqual(linesLost(p, [photo(), photo(), photo(), end]), [], p);
   for (const s of [spec(undefined, silent), spec("peek", [photo(), photo(), photo()], { template: "slideshow" }), undefined]) assert.equal(guardPattern(s, quiet), s);
+});
+
+test("recap and catalog put a label in the line's place; a line with no label there would be lost", () => {
+  for (const p of ["recap", "catalog"]) {
+    assert.deepEqual(linesLost(p, [photo(), photo(), photo("", { chip: "May" }), photo(), end]), [1], p);
+    assert.deepEqual(linesLost(p, [photo(), photo("A line", { chip: "April" }), photo(""), photo(), end]), [], p);
+  }
+  assert.deepEqual(linesLost("catalog", [photo(), photo("A line", { kicker: "Rye" }), photo()]), []);
+});
+
+test("a tally and a changing frame step aside for a text card", async () => {
+  const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  assert.equal([...html.matchAll(/^ +offOnCards\(host, el\("(?:fx|cards)"\)\);$/gm)].length, 2);
+  // dump in 16:9: a one-row line ran under the pile.
+  assert.match(html, /\.wide\.dump \.card:not\(\.center\):not\(\.solo\) \{ right: 58%; \}/);
 });
 
 test("the guard says the same as the template about which lines are drawn", async () => {

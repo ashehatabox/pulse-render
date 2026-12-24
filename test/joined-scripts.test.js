@@ -101,7 +101,7 @@ test("words with marks above their letters get the room for them; scripts with n
 
 test("in a wide frame a right-to-left line stands at the right, and the product moves over to the left", () => {
   assert.match(html, /#root\.rtl\.wide \.card:not\(\.center\):not\(\.solo\) \{ left: 40%;/);
-  assert.match(html, /#root\.rtl\.wide \.cut,\s+#root\.rtl\.wide \.sweep \{ left: 32%; \}/);
+  assert.match(html, /#root\.rtl\.wide \.cut:not\(\.lift\),\s+#root\.rtl\.wide \.sweep \{ left: 32%; \}/);
 });
 
 test("the page is marked with the language of its words", async () => {

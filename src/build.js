@@ -4,6 +4,7 @@ import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
 import { holdLines } from "./read-time.js";
+import { sharpLenses } from "./sharp-lens.js";
 import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
 import { applyLook } from "./looks.js";
@@ -272,6 +273,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
   if (spec.template === "screen-demo") full.sizes = await videoSizes(spec, workDir, files, opts.probe ?? probe);
   if (spec.template === "director") full = checkCustomBeats(await (opts.cutouts ?? directorCutouts)(full, workDir));
+  // A long lens on a photo with too few pixels for it gives way to a shorter one (before the framing reads the lens).
+  full = await sharpLenses(full, workDir);
   // A photo of a person is framed on them (before the 3D moves are made from it).
   if (spec.template === "director") full = await (opts.faces ?? directorFaces)(full, workDir);
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;

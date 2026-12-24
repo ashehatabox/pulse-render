@@ -2374,6 +2374,9 @@
         opacity: 0;
       }
       .wide .sheet { width: 40%; height: 72%; left: 66%; }
+      /* The pile takes the right side of a wide frame, so a line there keeps to the left (a one-row line ran under it). */
+      .wide.dump .card:not(.center):not(.solo) { right: 58%; }
+      #root.rtl.wide.dump .card:not(.center):not(.solo) { left: calc(var(--unit) * 8); right: 58%; }
       /* A square frame: the pile starts under a two-row headline (its second row used to run over the photo's top edge). */
       .even .pic.print, .even .sheet { top: 61%; height: 38%; }
       /* shot.arch: the accent outline drawn around the arch window. */
@@ -2876,7 +2879,9 @@
         /* Said again here: the rule above also moved the middle cards up, and half of every text card in 16:9 was over the top edge. */
         top: 50%;
       }
-      .wide .cut,
+      /* Not a lift: that one lies exactly over its own photo. Moved here too, a second small product stood in the corner of every
+         wide parallax, word-behind, backlight and dolly shot. */
+      .wide .cut:not(.lift),
       .wide .sweep {
         left: 68%;
         top: 54%;
@@ -2889,7 +2894,7 @@
       }
       /* A right-to-left line starts at the right edge, so in a wide frame the words and the product change sides. */
       #root.rtl.wide .card:not(.center):not(.solo) { left: 40%; right: calc(var(--unit) * 8); }
-      #root.rtl.wide .cut,
+      #root.rtl.wide .cut:not(.lift),
       #root.rtl.wide .sweep { left: 32%; }
       /* The film bars cover the bottom 9%: captions stand on them, not under them (a square one may take two rows). */
       .style-cinematic.wide .cap { top: auto; bottom: calc(9% + var(--unit) * 2.5); }
@@ -2961,6 +2966,7 @@
       // 1:1 and 4:5: nearly as wide as tall.
       else if (S.height < S.width * 1.3) box.classList.add("square");
       if (S.width === S.height) box.classList.add("even");
+      if ((S.data || {}).pattern === "dump") box.classList.add("dump");
       // The CTA's text: the ground colour when it reads well on the accent, else dark or white, whichever reads better.
       const lum = (hex) => {
         const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
@@ -3463,6 +3469,21 @@
           if (c.filter !== "none") fs.push(c.filter);
         }
         return { transform: m.isIdentity ? "none" : m.toString(), filter: fs.length ? fs.join(" ") : "none" };
+      };
+      // A pattern's own furniture (a tally, the outline of a frame) that would stand across the words of a text card: it steps
+      // aside while one is up. The furniture goes in a layer of its own, so its own entrances and exits aren't touched.
+      const offOnCards = (node, into) => {
+        const w = document.createElement("div");
+        w.className = "offoncards";
+        w.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:6";
+        w.appendChild(node);
+        into.appendChild(w);
+        B.forEach((b, i) => {
+          if (i === endIdx || !b.onScreen || recipeOf(b, i) !== "statement") return;
+          if (i === 0) tl.set(w, { opacity: 0 }, 0);
+          else tl.fromTo(w, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.out", immediateRender: false }, b.start - 0.12);
+          tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", immediateRender: false }, b.start + b.seconds - 0.05);
+        });
       };
       const startOf = (node, fallback) => (node ? Number(node.getAttribute("data-start")) : fallback);
       const lenOf = (node, fallback) => (node ? Number(node.getAttribute("data-duration")) : fallback);
@@ -4969,11 +4990,15 @@
           const sv = document.createElementNS(NS, "svg");
           sv.setAttribute("width", String(W));
           sv.setAttribute("height", String(H));
+          // Drawn past every edge (the bottom most: the whole svg rises as it clears), or the smoke ends in a ruled line.
+          const M = Math.round(Math.min(W, H) * 0.02);
+          const T = Math.round(H * 0.2);
+          sv.style.overflow = "visible";
           sv.setAttribute("class", "smokesvg");
           const defs = document.createElementNS(NS, "defs");
           const lg = document.createElementNS(NS, "linearGradient");
           lg.setAttribute("id", "smg" + i);
-          [["x1", "0"], ["y1", "0"], ["x2", "0"], ["y2", "1"]].forEach((q) => lg.setAttribute(q[0], q[1]));
+          [["gradientUnits", "userSpaceOnUse"], ["x1", "0"], ["y1", "0"], ["x2", "0"], ["y2", String(H)]].forEach((q) => lg.setAttribute(q[0], q[1]));
           [["0", "#000"], ["1", "#fff"]].forEach((q) => {
             const st = document.createElementNS(NS, "stop");
             st.setAttribute("offset", q[0]);
@@ -4982,7 +5007,7 @@
           });
           const f = document.createElementNS(NS, "filter");
           f.setAttribute("id", "smf" + i);
-          [["x", "0"], ["y", "0"], ["width", String(W)], ["height", String(Math.round(H * 1.8))], ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
+          [["x", String(-M)], ["y", String(-M)], ["width", String(W + 2 * M)], ["height", String(H * 2 + M)], ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "sRGB"]].forEach((q) => f.setAttribute(q[0], q[1]));
           const fe = (tag, attrs) => {
             const n = document.createElementNS(NS, tag);
             attrs.forEach((q) => n.setAttribute(q[0], q[1]));
@@ -4990,8 +5015,8 @@
             return n;
           };
           const sc = 1080 / Math.min(W, H);
-          // The noise is made over a taller region (down to 1.8 H) and scrolled up by feOffset, so it always covers the frame.
-          fe("feTurbulence", [["type", "fractalNoise"], ["baseFrequency", (0.0042 * sc).toFixed(5) + " " + (0.0062 * sc).toFixed(5)], ["numOctaves", "4"], ["seed", String(17 + i)], ["x", "0"], ["y", "0"], ["width", String(W)], ["height", String(Math.round(H * 1.8))], ["result", "n"]]);
+          // The noise is made over a taller region (down to 2 H) and scrolled up by feOffset, so it always covers the frame.
+          fe("feTurbulence", [["type", "fractalNoise"], ["baseFrequency", (0.0042 * sc).toFixed(5) + " " + (0.0062 * sc).toFixed(5)], ["numOctaves", "4"], ["seed", String(17 + i)], ["x", String(-M)], ["y", String(-M)], ["width", String(W + 2 * M)], ["height", String(H * 2 + M)], ["result", "n"]]);
           const off = fe("feOffset", [["in", "n"], ["dx", "0"], ["dy", "0"], ["result", "no"]]);
           fe("feColorMatrix", [["in", "no"], ["type", "matrix"], ["values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"], ["result", "na"]]);
           fe("feColorMatrix", [["in", "SourceGraphic"], ["type", "matrix"], ["values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"], ["result", "ea"]]);
@@ -5015,7 +5040,7 @@
           defs.appendChild(f);
           sv.appendChild(defs);
           const rc = document.createElementNS(NS, "rect");
-          [["width", String(W)], ["height", String(H)], ["fill", "url(#smg" + i + ")"]].forEach((q) => rc.setAttribute(q[0], q[1]));
+          [["x", String(-M)], ["y", String(-M)], ["width", String(W + 2 * M)], ["height", String(H + T + M)], ["fill", "url(#smg" + i + ")"]].forEach((q) => rc.setAttribute(q[0], q[1]));
           rc.setAttribute("filter", "url(#smf" + i + ")");
           sv.appendChild(rc);
           el("wipes").appendChild(sv);
@@ -5031,7 +5056,7 @@
           tl.fromTo(pr, { p: 0 }, { p: 1, duration: 0.52, ease: "power1.in", immediateRender: false, onUpdate: () => setF(pr.p) }, a);
           tl.fromTo(prevMedia, { filter: "brightness(1)" }, { filter: "brightness(0.7)", duration: 0.52, ease: "power1.in", immediateRender: false }, a);
           tl.set(node, { opacity: 1 }, t0 - 0.04);
-          tl.fromTo(pr, { p: 1 }, { p: 0.12, duration: 0.86, ease: "power2.inOut", immediateRender: false, onUpdate: () => setF(pr.p) }, t0);
+          tl.fromTo(pr, { p: 1 }, { p: 0, duration: 0.86, ease: "power2.inOut", immediateRender: false, onUpdate: () => setF(pr.p) }, t0);
           tl.to(sv, { y: -H * 0.16, duration: 0.86, ease: "power1.in" }, t0);
           tl.fromTo(node, { filter: "brightness(0.72)" }, { filter: "brightness(1)", duration: 0.86, ease: "power2.out", immediateRender: false }, t0 - 0.04);
           tl.set(sv, { opacity: 0 }, t0 + 0.87);
@@ -15419,8 +15444,10 @@
           const rows = Math.ceil(n / cols);
           const ax = wideFrame ? 0.08 * W : 0.07 * W;
           const aw = wideFrame ? 0.84 * W : 0.86 * W;
-          const ay = wideFrame ? 0.34 * H : 0.33 * H;
-          const ah = wideFrame ? 0.5 * H : 0.36 * H;
+          // In a square frame a two-row line ends at 38%.
+          const even = W === H;
+          const ay = wideFrame ? 0.34 * H : even ? 0.41 * H : 0.33 * H;
+          const ah = wideFrame ? 0.5 * H : even ? 0.4 * H : 0.36 * H;
           const gap = 2.4 * u;
           const tw = (aw - gap * (cols - 1)) / cols;
           const th = (ah - gap * (rows - 1)) / rows;
@@ -15893,6 +15920,12 @@
         else out.push([s[0], s[1]]);
         return out;
       }, []);
+      // Shots that keep the photo on the whole frame and draw something on it, but never asked for the shade under their line
+      // (white words straight on a pale crust). `test/line-shade.test.js` names a new one.
+      const BARE = ["tinynote", "palette", "tonecurve", "straighten", "spotdiff", "select", "mind", "maze", "memory"];
+      B.forEach((b, i) => {
+        if (b.onScreen && BARE.includes(recipeOf(b, i))) shadeOn.push([b.start, b.start + b.seconds]);
+      });
       spans(shadeOn).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade", { opacity: 1 }, 0);
         else tl.to("#shade", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
@@ -28872,7 +28905,7 @@
         line.setAttribute("stroke-linejoin", "round");
         svg.appendChild(line);
         host.appendChild(svg);
-        el("fx").appendChild(host);
+        offOnCards(host, el("fx"));
         const gap = 1.1 * u;
         const apply = (v) => {
           const j = Math.max(0, Math.min(seq.length - 1, Math.floor(v)));
@@ -29588,7 +29621,7 @@
           pl.appendChild(lb);
         }
         host.appendChild(pl);
-        el("cards").appendChild(host);
+        offOnCards(host, el("cards"));
         const paths = marks.map((mk, k) => {
           const gi = Math.floor(k / 5);
           const m = k % 5;

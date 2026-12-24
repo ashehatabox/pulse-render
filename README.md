@@ -253,6 +253,10 @@ captions stay.
 - `src/pattern-guard.js`: pov-montage, process-reveal, pingpong and peek draw only the opening line, or the opening and the
   last one. On a plan with a line on every photo the others were never drawn, so there the pattern is left off
   (`data.patternLeftOff` {pattern, beats}). A plan with silent pictures in between keeps it.
+- The same goes for recap and catalog when a beat has a line and no label (`chip`) to stand in its place.
+- `src/sharp-lens.js`: a planned lens gives way to a shorter one when the photo has too few pixels for it (at most 2 frame
+  pixels for each pixel of the photo), so an opening close-up of a wide or small photo isn't soft. `beat.shot.maxScale` tells
+  the template how far a macro or a scale reveal may go.
 - `src/line-room.js`: about twenty shots turn the photo into an object (a coin, a record sleeve, a served slice) that
   reaches up to the line in 1:1 and 16:9. The catalog says so in each one's limits ("on square/wide (keep onScreen
   empty)"); a beat with a line gets a plain drift there. **A new shot with that limit only has to say it in those words.**
