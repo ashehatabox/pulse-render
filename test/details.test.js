@@ -82,3 +82,9 @@ test("a drawing is read back like a line, so one that was left out is named", ()
   assert.equal(g.pass, false);
   assert.match(g.note, /^What is drawn on the photo couldn't be read back from the picture at 5\.1s/);
 });
+
+test("the web address and a typed accent word read on a cream page", () => {
+  assert.match(html, /\.end \.url \{[^}]*color: var\(--end-link,/);
+  assert.match(html, /set\("--end-link", contrast\(link, S\.brand\.ground\) >= 4\.5 \? link : S\.brand\.ink\)/);
+  assert.match(html, /\.style-bold \.card\.solo\.typed \.head em \{\s+color: var\(--accent-ground/);
+});

@@ -513,7 +513,7 @@
         font-family: var(--head);
         font-style: italic;
         font-size: calc(var(--unit) * 4.8);
-        color: var(--em, var(--accent));
+        color: var(--end-link, var(--accent-ground, var(--accent)));
       }
       .end .credits {
         margin-top: calc(var(--unit) * 5);
@@ -2319,6 +2319,10 @@
         color: var(--em, var(--accent)) !important;
         padding: 0;
       }
+      /* On the brand's own ground the lifted accent is pale: there it is the accent itself. */
+      .style-bold .card.solo.typed .head em {
+        color: var(--accent-ground, var(--accent)) !important;
+      }
       .head .ch {
         position: relative;
         opacity: 0;
@@ -3017,6 +3021,10 @@
       const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
       // On the brand ground, kickers, emphasis and the link use the accent itself when it reads there (else the text colour).
       set("--accent-ground", contrast(S.brand.accent, S.brand.ground) >= 3 ? S.brand.accent : S.brand.ink);
+      // The web address on the end card: the accent, or the captions' lifted one where that reads better. Always the lifted
+      // one, it came out pale pink on a cream page.
+      const link = [S.brand.accent, S.brand.captionAccent || S.brand.accent].sort((x, y) => contrast(y, S.brand.ground) - contrast(x, S.brand.ground))[0];
+      set("--end-link", contrast(link, S.brand.ground) >= 4.5 ? link : S.brand.ink);
       const lightGround = lum(S.brand.ground) > 0.5;
       const onAccent = (x) => contrast(S.brand.accent, x);
       const plainOn = onAccent("#141414") >= onAccent("#ffffff") ? "#141414" : "#ffffff";
@@ -3512,11 +3520,13 @@
         w.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:6";
         w.appendChild(node);
         into.appendChild(w);
+        const card = (k) => k >= 0 && k < B.length && k !== endIdx && !!B[k].onScreen && recipeOf(B[k], k) === "statement";
         B.forEach((b, i) => {
-          if (i === endIdx || !b.onScreen || recipeOf(b, i) !== "statement") return;
+          if (!card(i)) return;
+          // Two cards in a row are one stretch: coming back between them, it stayed across the second.
           if (i === 0) tl.set(w, { opacity: 0 }, 0);
-          else tl.fromTo(w, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.out", immediateRender: false }, b.start - 0.12);
-          tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", immediateRender: false }, b.start + b.seconds - 0.05);
+          else if (!card(i - 1)) tl.fromTo(w, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "power1.out", immediateRender: false }, b.start - 0.12);
+          if (!card(i + 1)) tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", immediateRender: false }, b.start + b.seconds - 0.05);
         });
       };
       const startOf = (node, fallback) => (node ? Number(node.getAttribute("data-start")) : fallback);
@@ -34804,7 +34814,8 @@
             byEl.textContent = "\u2014 " + by.replace(/^[-\u2013\u2014\s]+/, "");
             blk.appendChild(byEl);
           }
-          el("cards").appendChild(blk);
+          // Pinned over the photos, it would stand in white across a text card on a cream page.
+          offOnCards(blk, el("cards"));
           const last = qb[n - 1];
           const lastAt = B[last].start;
           const gone = Math.max(lastAt + 1.8, Math.min(B[last].start + B[last].seconds, leaveAt(last) + 0.3));

@@ -44,6 +44,9 @@ test("recap and catalog put a label in the line's place; a line with no label th
 test("a tally and a changing frame step aside for a text card", async () => {
   const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
   assert.equal([...html.matchAll(/^ +offOnCards\(host, el\("(?:fx|cards)"\)\);$/gm)].length, 2);
+  assert.match(html, /offOnCards\(blk, /);
+  // Two cards in a row are one stretch.
+  assert.match(html, /if \(!card\(i \+ 1\)\) tl\.fromTo\(w/);
   // dump in 16:9: a one-row line ran under the pile.
   assert.match(html, /\.wide\.dump \.card:not\(\.center\):not\(\.solo\) \{ right: 58%; \}/);
 });
