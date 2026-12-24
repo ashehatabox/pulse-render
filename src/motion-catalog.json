@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 477,
+ "count": 479,
  "items": [
   {
    "id": "shot.macro",
@@ -14866,6 +14866,85 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 8.0-9.0 s per output second on 9:16 (23.4 s in 188-210 s; 9.0 with the 1024 px veneer sheets), 6.0-6.1 on 1:1 (141-143 s); plain Director 9.6-10.2 on these containers: about 0.6-0.9x, inside the 2x budget (the panel, the veneer sheets and each inlaid picture are painted once into canvases at build; per frame only transforms and opacities)"
+  },
+  {
+   "id": "look.pinscreen",
+   "name": "Pinscreen",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "minimal",
+     "cinematic"
+    ],
+    "bestFor": [
+     "tips",
+     "problem-fix",
+     "story",
+     "reveal",
+     "behind-the-scenes",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "pinscreen",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"pinscreen\" (src/looks.js LOOKS; data.lookWorld = \"pins\", templates/director/lib/pinscreen.js). The whole video is ONE pinscreen (#fx z 6; root class look-pins hides the Director's pictures and headline cards): a dark board (the brand's darkest tone pulled to gunmetal), a bevelled steel bezel round a deep well holding a few thousand round steel pins (84 columns on 9:16, 54 on square, 70 on wide). Each photo beat the owner's photo (cover crop at the focus) becomes a HEIGHT for every pin (its light stretched to its 3-97 percentiles): light parts stand out towards one low lamp from the upper left (bright heads tinted towards the lamp = the accent lifted, long shadows), dark parts sink in; heads are lit by their height and slope, so the picture reads as relief. Every cut is a PRESS: a ring wave runs out from the next photo's focus through the SAME pins (starting 0.5 s before the beat, the far corner settled about 0.9 s after it), each pin bumping out as the wave passes and settling at its new height: no dissolve, one picture turns into the next. Between cuts the lamp drifts (shadows swing a few degrees) and the field pushes in 1 -> 1.035. Words-only beats: the pins sink flat and the field dims, the words large over it. The line in the head font in the brand's light tone (>= 7:1 on the board), the *emphasis* in the accent lifted to >= 4.5:1 with a soft glow; the kicker on a stamped steel plate. Words fade in 0.05 s before the beat, out 0.3 s before the next. 9:16: kicker 0.152 H, field 0.196-0.526 H, line 0.548-0.648 H (inside 288-1248 px); square/wide: field left 0.5 W, words right from 0.6 W. Captions: none of its own (no use.captions); minBeat about 2.6 s (the press needs ~1.4 s).",
+   "source": "Our own (run 116, Video styles run 42). 'pinscreen (depth map -> pin shadows)' in the Video styles plan section 6.3 photo treatments [FFFF], after the general craft of the Alexeieff-Parker pinscreen and the pin-art toy (techniques, ideas only); every pin, height, shadow and wave computed by us in 2D canvas from the owner's photo and the timeline's time.",
+   "differsFrom": "look.ascii-type - ascii-type prints the photo in typed characters picked by shape, row by row under a cursor, cut by a glyph scramble; pinscreen draws it with identical round steel pins whose HEIGHTS (bright heads, cast shadows) make a lit relief, and every cut MORPHS the same pins from one picture to the next in a press wave from the focus (greyscale test: lit dots of one size with shadows vs. letters); also look.risograph and look.front-page (halftone dots of changing size printed flat on paper), look.mosaic (stone tiles set and lifted, no relief), look.duotone-opening (two flat colours, hard cuts)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 3.9 s per output second on 9:16 (23 s in 90 s), 3.1 on 1:1 (73 s); below a plain Director video on earlier containers (9.6-10.2), inside the 2x budget (height maps computed once at build; per frame one canvas redraw of 3,000-4,800 pins from sprites, about 10 ms)"
+  },
+  {
+   "id": "look.crayon",
+   "name": "Crayon drawing",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "minimal"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "story",
+     "behind-the-scenes",
+     "problem-fix",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "crayon",
+    "keeps": [
+     "words"
+    ],
+    "page": "light"
+   },
+   "safe": "data.look = \"crayon\" (src/looks.js LOOKS; data.lookWorld = \"crayon\", templates/director/lib/crayon.js). The whole video is a sketch pad (#fx z 6; root class look-crayon hides the Director's pictures and headline cards) on the brand's dark desk: sheets of light paper (the brand's light tone with a little accent, always light, a fixed paper tooth). Each photo beat the owner's photo (cover crop at the focus) is DRAWN once at build in wax crayon: its colours reduced to five crayons of its own (k-means seeded from its light percentiles, a little more saturated; the lightest left as paper when it is near the paper), each region hatched with short strokes at that crayon's own angle, the wax skipping the paper's valleys (a static tooth mask), a dark crayon outline stroked along the edges of its light (Sobel). Laid in outline first (stepped left-to-right wipe, 12 steps a second, starting 0.38 s before the beat), then the crayons dark to light (0.16 s apart); the drawing shifts a pixel on twos. Every cut the sheet FLIPS UP off the pad (2-D scaleY + lift + -2.5 deg, 0.42 s power2.in) onto the next sheet already under it. The line in the head font in the darkest crayon (>= 7:1 on the paper) with the wax tooth, the *emphasis* in the accent crayon (darkened to >= 4.5:1) with a scribbled accent underline drawn in steps; the kicker on a torn strip of masking tape. 9:16: sheet 0.11-0.76 H, kicker 0.152 H, drawing 0.196-0.536 H, line 0.545-0.645 H (inside 288-1248 px); square: drawing across the top (0.12-0.62 H), line under it (0.65-0.9 H); wide: drawing left, words right. Words-only beats: the line large on the sheet. Captions: none of its own (no use.captions); minBeat about 2.6 s.",
+   "source": "Our own (run 116, Video styles run 42). 'crayon' in the Video styles plan section 6.3 photo treatments [B], after the general craft of wax crayon on construction paper (a technique, ideas only); every stroke, tooth and outline computed by us in 2D canvas from the owner's photo with a fixed hash.",
+   "differsFrom": "look.watercolour - watercolour paints the photo in transparent washes over a pencil line with a ragged bleeding edge and cuts wet; crayon draws it in opaque hatched WAX strokes at a different angle per colour with the paper's tooth showing through, a scribbled dark outline drawn first, and the cut is a sheet flipped up off a pad (greyscale test: directional hatching and speckled tooth vs. smooth pooled washes); also look.hand-drawn (marker frames boiling round the real photo), look.chalkboard (chalk writing on a dark board, the photo pinned in colour), look.picture-book (charcoal outlines round the real photo in a rounded card), look.ink-cartoon (flat cel tones in a bordered panel)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 3.4 s per output second on 9:16 (23 s in 78 s), 2.5 on 1:1 (59 s); below a plain Director video on earlier containers (9.6-10.2), inside the 2x budget (each crayon drawing painted once into six canvases at build; per frame only stepped clips, a 1 px jitter and the sheet flip)"
   }
  ]
 }
