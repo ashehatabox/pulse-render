@@ -143,7 +143,7 @@
       var tb = document.createElement("div");
       tb.className = "estype";
       Object.assign(tb.style, { position: "absolute", left: px(L.type.x), top: px(L.type.y), width: px(L.type.w), zIndex: 5 });
-      if (kick) { var kd = document.createElement("div"); kd.className = "eskick"; kd.textContent = kick; kd.style.fontSize = px((wide ? 2.6 : 3) * u); kd.style.color = P.accent; tb.appendChild(kd); }
+      if (kick) { var kd = document.createElement("div"); kd.className = "eskick"; kd.textContent = kick; kd.style.fontSize = px((wide ? 2.7 : 3) * u); kd.style.color = P.accent; tb.appendChild(kd); }
       var hd = document.createElement("div");
       hd.className = "eshead";
       hd.innerHTML = words(line, "");
