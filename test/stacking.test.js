@@ -51,3 +51,13 @@ test("a photo is lifted by its wrapper, never inside it", async () => {
   assert.doesNotMatch(src, /tl\.set\((pic|prevDump|prevMedia|media|node), \{[^}]*zIndex/);
   assert.doesNotMatch(src, /\b(pic|after)\.style\.zIndex = /);
 });
+
+test("the two halves of a split word and the two copies of an outlined line lie on each other", async () => {
+  const src = await read("index.html");
+  // The lower half is placed by hand, so it has to follow the mask's own padding (stills in Hindi, Arabic and English).
+  assert.match(src, /#root\.marks \.mask \{ padding-top: 0\.26em/);
+  assert.match(src, /#root\.marks \.mask\.split \.sh-bot \{ top: 0\.26em; \}/);
+  assert.match(src, /\.mask:has\(em\) \{\s+padding-left: 0\.08em/);
+  assert.match(src, /\.mask\.split:has\(em\) \.sh-bot \{ left: 0\.08em; \}/);
+  assert.match(src, /\.headwrap \.head \{ display: flow-root; \}/);
+});

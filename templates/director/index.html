@@ -1188,6 +1188,9 @@
       .headwrap {
         position: relative;
       }
+      /* The first row's negative margin slips out of a line in the flow but not out of its twin, which lies over it: in Arabic,
+         Hindi and Thai the two stood apart. */
+      .headwrap .head { display: flow-root; }
       .head.outline {
         color: transparent;
         -webkit-text-stroke: 0.03em var(--photo-ink, #fff);
@@ -2386,14 +2389,17 @@
       .mask.split { position: relative; }
       .mask.split .sh-top { clip-path: inset(-30% -12% 50% -12%); }
       .mask.split .sh-bot { position: absolute; left: 0; top: 0; clip-path: inset(50% -12% -30% -12%); }
+      /* The halves meet: the lower one starts where the mask's own room for an italic letter ends. */
+      body:not(.style-playful) .mask.split:has(em) .sh-bot { left: 0.08em; }
       /* text.slot: the emphasis word's reel (plan words above it, only one line shows). */
       .head em.slot { display: inline-block; }
       .head em .slotw { position: absolute; left: 0; white-space: nowrap; }
       .mask.slotmask { overflow: visible; clip-path: inset(0 -90% 0 0); }
       #root.rtl .head em .slotw { left: auto; right: 0; }
       #root.rtl .mask.slotmask { clip-path: inset(0 0 0 -90%); }
+      #root.marks .mask.split .sh-bot { top: 0.26em; }
       #root.rtl .mask.split .sh-bot { left: auto; right: 0; top: 0.16em; }
-      #root.rtl .mask.split:has(em) .sh-bot { right: 0.12em; }
+      body:not(.style-playful) #root.rtl .mask.split:has(em) .sh-bot { left: auto; right: 0.12em; }
       #root.rtl .head .ch .cr { right: auto; left: -0.07em; }
       /* transition.ink: the accent brush edge just ahead of the new picture. */
       .inkedge {
@@ -15897,7 +15903,7 @@
       const TREATED = !!(TREAT && TREAT.treatment);
       // The photo shrinks to a coin, a sleeve or a card there and the brand's ground stands under the line, whatever the
       // photo's own top looked like: on a cream kit that was white on cream (run 28: 23 shots, stills on a dark-topped photo).
-      const ON_GROUND = ["vinyl", "serve", "shell", "coin", "pegdrop", "jackbox", "spintop", "cradle", "whack", "slingshot", "juggle", "screensaver", "vortex", "billiards", "skipstone", "rolypoly", "bracket", "layers", "popup", "quarter", "equation", "stamp"];
+      const ON_GROUND = ["vinyl", "serve", "shell", "coin", "pegdrop", "jackbox", "spintop", "cradle", "whack", "slingshot", "juggle", "screensaver", "vortex", "billiards", "skipstone", "rolypoly", "bracket", "layers", "popup", "quarter", "equation", "stamp", "notes"];
       const PAGE_FX = ["bag", "envelope", "folder", "wheel"];
       const pageUnder = (b, i) => lightGround && (ON_GROUND.includes(recipeOf(b, i)) || recipeOf(b, i) === "peekcut" || PAGE_FX.some((k) => b[k]));
       // The openers and the stamp are drawn in #fx, a page of their own over the pictures: the shade goes over them, still under the words.
@@ -15906,7 +15912,7 @@
           tl.set(["#shade", "#shade2"], { zIndex: 6 }, a);
           tl.set(["#shade", "#shade2"], { zIndex: "auto" }, b);
         });
-      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut", "recapgrid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -15947,7 +15953,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) ? " onground" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) || recipeOf(b, i) === "recapgrid" ? " onground" : "");
         if (RTL) c.dir = "rtl";
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
