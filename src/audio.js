@@ -170,7 +170,7 @@ function oneLine(group, letters, language) {
 /**
  * Caption groups: break at a sentence end or after `max` words; a one-word
  * leftover joins the group before it. Each group stays up at least 0.7 s,
- * never past the next group's start. Languages without spaces (Chinese,
+ * never past the next group's start (holdCaptions then keeps it up in the pause after it). Languages without spaces (Chinese,
  * Japanese, Thai…) group by characters instead: up to `maxChars` per line.
  * `cuts` (a Set of beat numbers) marks beats that open with a hard cut to other
  * footage: a caption never runs across one (words carry their `beat`).
@@ -233,6 +233,35 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
     const start = g[0].start;
     const end = Math.min(next, Math.max(g.at(-1).end, start + 0.7));
     return { start: fix(start), end: fix(end), words: g.map((w) => ({ ...w })) };
+  });
+}
+
+/** A caption can be read at about this many letters a second; in a script without spaces every letter is a word or half of one. */
+export const READ_RATE = 15;
+const READ_RATE_DENSE = 7;
+/** A gap this short between two captions of one beat reads as a flicker: the first one stays until the second. */
+const SMALL_GAP = 0.5;
+/** What every template adds to a caption's end before it takes it down. */
+const CAPTION_TAIL = 0.25;
+
+/**
+ * A caption stays until it can be read, in the pause after its line. The free voice says about 22 letters a second,
+ * faster than a caption is read, and each one used to leave with its last word, so the screen stood empty in the very
+ * pause that would have let you finish it. It never runs into the next caption or past its own beat's picture, and
+ * never gets shorter. `beats` null: the words belong to no beat (the owner's own recording).
+ */
+export function holdCaptions(groups = [], beats = null, { language = "", duration = Infinity } = {}) {
+  const rate = noSpaces(language) ? READ_RATE_DENSE : READ_RATE;
+  return groups.map((g, i) => {
+    const next = groups[i + 1];
+    const beat = g.words[0]?.beat;
+    const cut = beats ? (beats[beat + 1]?.start ?? duration) : duration;
+    const room = Math.min(next?.start ?? Infinity, cut - CAPTION_TAIL);
+    const letters = [...g.words.map((w) => w.w).join(noSpaces(language) ? "" : " ").replace(/\p{M}/gu, "")].length;
+    let end = Math.min(room, g.start + Math.max(1, letters / rate) - CAPTION_TAIL);
+    const together = next && (!beats || next.words[0]?.beat === beat);
+    if (together && next.start - Math.max(end, g.end) < SMALL_GAP + CAPTION_TAIL && next.start <= room) end = next.start;
+    return end > g.end ? { ...g, end: fix(end) } : g;
   });
 }
 
@@ -646,7 +675,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       words: allWords,
       pauses: speechPauses(allWords),
       music: beatTimes ? cutTo(beatTimes, duration) : null,
-      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full), perBeat: !own && !footage.length }),
+      groups: data.captions === false ? [] : holdCaptions(captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full), perBeat: !own && !footage.length }), own ? null : cutBeats, { language: data.language, duration: fix(duration) }),
       ...(voices.some((v) => v.text) ? { misreads } : {}),
       track: track ? { id: track.id, title: track.title, mood } : null,
       ...(joins ? { joins } : {}),

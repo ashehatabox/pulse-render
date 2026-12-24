@@ -258,13 +258,16 @@ export function leftUnder(x, beats = []) {
   return !!now && (covered || now.visual === "end") && !says(now) && beats.some((b) => b !== now && says(b));
 }
 
+/** A caption stays until it can be read (holdCaptions in audio.js): its first word may be up this long after it was said. */
+const SAID_STAYS = 3.5;
+
 /** The contrast of a caption word against its own lit copy: the word is being said, and the beat's line doesn't have it. */
 function saidNow(x, beats, words) {
   const t = Number(x.time ?? x.times?.[0]);
   const text = bare(x.text);
   const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
   // The first word of a caption is long said when the caption fades away: caught in that tenth of a second it read as faint (1.39:1, every screen demo).
-  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + 2 >= t);
+  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + SAID_STAYS >= t);
 }
 
 /** The line a word of a Look's own layer belongs to, at one moment: the path down to its first word mask. */

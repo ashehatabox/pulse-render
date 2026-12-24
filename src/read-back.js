@@ -79,8 +79,8 @@ export function withoutCaption(lines, caption) {
   return lines.filter((l) => !(is(l) && own.y - l.y < 0.06));
 }
 
-/** The voice caption up at this moment. */
-export const captionAt = (groups, t) => (groups ?? []).find((g) => t >= g.start - 0.05 && t <= g.end + 0.4)?.words?.map((w) => w.w).join(" ") ?? "";
+/** The voice caption up at this moment: the newest, since a caption now stays until the next one takes its place. */
+export const captionAt = (groups, t) => (groups ?? []).findLast((g) => t >= g.start - 0.05 && t <= g.end + 0.4)?.words?.map((w) => w.w).join(" ") ?? "";
 
 /** Which of the line's words were read. A word split or joined by the reader still counts. */
 export function found(words, lines) {

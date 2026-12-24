@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
 import { readBeats } from "../src/music-beats.js";
-import { LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, lowerCeiling, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { READ_RATE, holdCaptions, LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, lowerCeiling, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageSheet, footageVoices, jumpBeats, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -66,6 +66,36 @@ test("captionGroups: sentence ends, six words max, no one-word orphans, 0.7 s mi
   assert.deepEqual(g.map((x) => x.words.map((w) => w.w).join(" ")), ["One two three four five six seven.", "Done now please"]);
   const short = captionGroups([{ w: "Hi.", start: 0, end: 0.2 }, { w: "Yes.", start: 2, end: 2.2 }]);
   assert.equal(short[0].end, 0.7);
+});
+
+test("holdCaptions: a caption stays in the pause after its line until it can be read, never over the next one or the cut", () => {
+  const say = (text, start, step, beat) => text.split(" ").map((w, i) => ({ w, start: start + i * step, end: start + (i + 1) * step, beat }));
+  const beats = [{ start: 0, seconds: 3 }, { start: 3, seconds: 3 }, { start: 6, seconds: 2 }];
+  // A quick line, a short pause, its second half, then nothing until the next beat.
+  const words = [...say("Because hands shape them,", 0.2, 0.25, 0), ...say("every batch is unique.", 1.5, 0.2, 0), ...say("No two alike in the whole tray today.", 3.2, 0.1, 1), ...say("Order yours.", 6.2, 0.3, 2)];
+  const before = captionGroups(words, 6, { perBeat: true });
+  const after = holdCaptions(before, beats, { duration: 8 });
+  assert.equal(after.length, before.length);
+  // The small gap closes: the first line stays until the second takes its place.
+  assert.equal(after[0].end, after[1].start);
+  // The second one has the pause to itself: as long as its letters need, not the whole pause.
+  assert.ok(after[1].end > before[1].end && after[1].end <= 3 - 0.25);
+  assert.ok(Math.abs(after[1].end + 0.25 - (after[1].start + "every batch is unique.".length / READ_RATE)) < 0.01);
+  for (const [i, g] of after.entries()) {
+    assert.ok(g.end >= before[i].end, "never shorter");
+    assert.ok(g.end <= (after[i + 1]?.start ?? 8), "never into the next one");
+    assert.deepEqual(g.words, before[i].words);
+  }
+  // A line said right up to the cut leaves with it.
+  const tight = holdCaptions(captionGroups(say("Every one is shaped by hand", 0.2, 0.45, 0), 6, { perBeat: true }), beats, { duration: 8 });
+  assert.equal(tight[0].end, 2.9);
+  // The owner's own recording has no beats of its own words: only the next caption and the end stop it.
+  const own = holdCaptions(captionGroups(say("So that was that.", 5, 0.1, 0)), null, { duration: 6.05 });
+  assert.equal(own[0].end, 5.8);
+  // Without spaces a letter is a word or half of one and takes longer.
+  const ja = [{ w: "前の晩から始まります。", start: 0, end: 0.9, beat: 0 }];
+  assert.ok(holdCaptions(captionGroups(ja, 6, { language: "ja" }), beats, { language: "ja" })[0].end > 1.2);
+  assert.deepEqual(holdCaptions([], beats), []);
 });
 
 test("duckExpression: 9 dB under the voice, 1 elsewhere", () => {
