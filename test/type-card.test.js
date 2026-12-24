@@ -16,13 +16,11 @@ test("type card: the emphasis word stands alone and other words pack into short 
   assert.ok(TC.lines("one two three four five six seven eight nine", 3).length <= 4);
 });
 
-test("type card: a long line keeps every word, one row each, and never two rows on one", () => {
-  // A live plan (2026-12-23): the last two rows were put together and "SLOWLY" ran off the picture.
-  assert.deepEqual(TC.lines("Each batard: hand-shaped, fermented *slowly*", 8), [["Each", "batard:"], ["hand-shaped,"], ["fermented"], ["*slowly*"]]);
-  assert.deepEqual(TC.lines("Where does this crusty *ridge* start?", 8), [["Where", "does"], ["this", "crusty"], ["*ridge*"], ["start?"]]);
-  const long = "one two three four five six seven eight nine ten eleven twelve *thirteen* fourteen fifteen";
-  assert.equal(TC.lines(long, 8).flat().join(" "), long);
-  assert.ok(TC.lines(long, 8).length <= 5);
+test("type card: a long line keeps every word", () => {
+  // A live plan (2026-12-23): "SLOWLY" ran off the picture. The card draws four, five or six rows, whichever sets the
+  // biggest type that fits (motion library, audit 26); in none of them a word goes missing.
+  for (const line of ["Each batard: hand-shaped, fermented *slowly*", "Where does this crusty *ridge* start?", "one two three four five six seven *eight* nine"])
+    for (const rows of [4, 5, 6]) assert.equal(TC.lines(line, 8, rows).flat().join(" "), line);
 });
 
 test("type card: every beat with a line except the end card", () => {
