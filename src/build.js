@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { directorCutouts } from "./cutout.js";
 import { directorContrast } from "./contrast.js";
-import { holdLines } from "./read-time.js";
+import { holdLines, readableShots } from "./read-time.js";
 import { sharpLenses } from "./sharp-lens.js";
 import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
@@ -288,7 +288,7 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // shot.depth clips are made once the beats have their final length (the voice can stretch them).
   if (spec.template === "director") full = await (opts.depth ?? directorDepth)(full, workDir);
   // A photo waits while the line before it still needs to be read (after the 3D moves: those beats play a clip, not a photo).
-  full = holdLines(full);
+  full = holdLines(readableShots(full));
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
   // The templates that aren't the Director get their sizes, button ink and reading direction here.
   full = plainCards(full);

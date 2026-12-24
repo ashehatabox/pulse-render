@@ -54,6 +54,32 @@ export function landsAt(beat, first, language) {
   return first ? 0 : Math.max(FIRST_IN + WORD_IN * Math.max(0, n - 1) + (beat.kicker ? 0.15 : 0), said);
 }
 
+/**
+ * Shots that open as something else first (a jigsaw, a stamp, a crop box): the line waits until the picture stands, so many
+ * seconds in. The same numbers as the template's. On a 4 s beat a line of five words then stood whole for barely a second.
+ */
+export const OPENS_SLOWLY = { puzzle: 1.7, stamp: 1.5, crop: 1.35, peekopen: 1.3, filmstrip: 1.2, reveal: 1, unwrap: 1 };
+/** A little short of the full reading time is still read. */
+const NEARLY = 0.25;
+
+/** The plain shot where a slow one leaves its line too little time to be read; after the voice has set the lengths. */
+export function readableShots(full) {
+  const data = full?.data ?? {};
+  if (full?.template !== "director" || data.lookWorld || data.pattern || !Array.isArray(data.beats)) return full;
+  let moved = false;
+  const beats = data.beats.map((b, i) => {
+    const wait = OPENS_SLOWLY[b?.recipe];
+    const n = wordsIn(b?.onScreen, data.language);
+    // The opening line stands there from the first frame, whatever the shot does.
+    if (!wait || !b.media || !n || i === 0) return b;
+    const needs = landsAt(b, false, data.language) - 0.15 + wait + readHold(n) + EXIT;
+    if (needs <= Number(b.seconds) + NEARLY) return b;
+    moved = true;
+    return { ...b, recipe: "drift" };
+  });
+  return moved ? { ...full, data: { ...data, beats } } : full;
+}
+
 /** The video's one hard cut (Pulse marks the turn); the same rule as TURNS in the Director template. */
 export const isTurnCut = (b, prev) =>
   !!(b?.turnCut === true && !b.split && b.media && prev?.media && b.media !== prev.media && ["drift", "macro"].includes(b.recipe || "drift") && ["", "dissolve", "cut"].includes(String(b.transition ?? "")));

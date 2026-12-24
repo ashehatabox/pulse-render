@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { beatImages } from "../src/build.js";
-import { LEAD, LEAD_MIN, holdLines, isTurnCut, landsAt, readHold } from "../src/read-time.js";
+import { LEAD, LEAD_MIN, OPENS_SLOWLY, holdLines, isTurnCut, landsAt, readHold, readableShots } from "../src/read-time.js";
 
 const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
 const CATALOG = JSON.parse(readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items;
@@ -76,6 +76,22 @@ test("a line waits for frost or smoke to clear, and no longer than that", () => 
   const wait = (name) => Number(new RegExp(`b\\.transition === "${name}" && i > 0 && el\\("bi" \\+ i\\)\\) at \\+= ([\\d.]+);`).exec(html)[1]);
   // It stood on a picture that had been clear for a quarter of a second, and a line of eight was whole for 0.75 s of a 3 s beat.
   for (const name of ["frost", "smoke"]) assert.ok(wait(name) > 0 && wait(name) <= 0.3, name);
+});
+
+test("a shot that opens slowly gives way when its line couldn't be read", () => {
+  const beat = (recipe, seconds, onScreen) => ({ start: 0, seconds, media: "p0", recipe, onScreen });
+  const of = (...beats) => readableShots({ template: "director", data: { beats: [beat("drift", 3, "Hello there"), ...beats] } }).data.beats.slice(1).map((b) => b.recipe);
+  // Measured on 4 s beats: five words stood whole for 1.15 s (stamp) and 1.3 s (crop) of the 1.5 s they need.
+  assert.deepEqual(of(beat("stamp", 4, "The dough rests all *night*"), beat("crop", 4, "The dough rests all *night*"), beat("puzzle", 4, "Every loaf is shaped by *hand*")), ["drift", "drift", "drift"]);
+  assert.deepEqual(of(beat("stamp", 5, "The dough rests all *night*"), beat("puzzle", 4.5, "Shaped by *hand*"), beat("filmstrip", 4, "The dough rests all *night*"), beat("crop", 4, ""), beat("macro", 2, "The dough rests all *night*")), ["stamp", "puzzle", "filmstrip", "crop", "macro"]);
+  const look = { template: "director", data: { lookWorld: "collage", beats: [beat("drift", 3, "Hi"), beat("stamp", 3, "The dough rests all *night*")] } };
+  assert.equal(readableShots(look), look, "a Look with its own pictures has its own timing");
+  // The template's own waits.
+  const waits = /let at = t0 \+ \((r === "hero"[^;]*)\);/.exec(html)[1];
+  for (const [r, wait] of Object.entries(OPENS_SLOWLY)) {
+    const own = r === "unwrap" ? /b\.recipe === "unwrap" && el\("bi" \+ i\)\) at = t0 \+ ([\d.]+)/.exec(html) : new RegExp(`r === "${r}" \\? ([\\d.]+)`).exec(waits);
+    assert.equal(Number(own[1]), wait, r);
+  }
 });
 
 test("a repeated frame (beat.again) cuts on its beat, and only when it really is the same photo", () => {
