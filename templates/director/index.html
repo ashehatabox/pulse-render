@@ -34895,15 +34895,18 @@
             byEl.textContent = "\u2014 " + by.replace(/^[-\u2013\u2014\s]+/, "");
             blk.appendChild(byEl);
           }
-          // In a square or wide frame the fourth and fifth line stand below the shade, on the middle of the photo: a second
-          // one follows the block down from the third line on.
-          if (S.height < 1.5 * S.width && n >= 3) {
+          // In a square or wide frame the lines run down past the shade onto the middle of the photo, and small letters on a
+          // white jacket or a bright window need more of it from the first line on: a second one follows the block down.
+          if (S.height < 1.5 * S.width) {
             const veil = document.createElement("div");
             veil.className = "quoteveil";
             veil.style.cssText = "position:absolute;left:0;right:0;top:0;height:82%;background:linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.5) 62%, rgba(0,0,0,0))";
             offOnCards(veil, el("cards"));
-            gsap.set(veil, { opacity: 0 });
-            tl.to(veil, { opacity: 1, duration: 0.5, ease: "power1.out" }, B[qb[2]].start);
+            const deep = (k) => Math.min(1, 0.52 + 0.24 * k);
+            gsap.set(veil, { opacity: 0, scaleY: deep(0), transformOrigin: "50% 0%" });
+            if (B[qb[0]].start <= 0.01) tl.set(veil, { opacity: 1 }, 0);
+            else tl.to(veil, { opacity: 1, duration: 0.4, ease: "power1.out" }, B[qb[0]].start - 0.2);
+            for (let k = 1; k < n && deep(k - 1) < 1; k++) tl.to(veil, { scaleY: deep(k), duration: 0.5, ease: "power1.out" }, B[qb[k]].start - 0.1);
             tl.to(veil, { opacity: 0, duration: 0.3, ease: OUT }, Math.max(B[qb[n - 1]].start + 1, Math.min(B[qb[n - 1]].start + B[qb[n - 1]].seconds, leaveAt(qb[n - 1]) + 0.3) - 0.3));
           }
           // Pinned over the photos, it would stand in white across a text card on a cream page.
@@ -34920,7 +34923,9 @@
           lines.forEach((t, k) => {
             const at = B[qb[k]].start;
             if (at <= 0.01) tl.set(t, { yPercent: 0 }, 0);
-            else gsap.set(t, { yPercent: 108 });
+            // A line still waiting behind its row is not only out of sight: the layout check measured it and failed the video.
+            else gsap.set(t, { yPercent: 108, opacity: 0 });
+            if (at > 0.01) tl.set(t, { opacity: 1 }, at + 0.1);
             if (at > 0.01) tl.fromTo(t, { yPercent: 108 }, { yPercent: 0, duration: 0.6, ease: "power4.out", immediateRender: false }, at + 0.1);
             if (k > 0) tl.to(lines.slice(0, k), { opacity: 0.62, duration: 0.3, ease: "power1.inOut" }, at + 0.1);
           });
