@@ -159,7 +159,7 @@
 
   /**
    * Puts the treatment on every picture (.pic, .vid) of the page: one hidden <svg> with the filter, and a wrapper per
-   * picture carrying `filter: url(#…)` and the picture's own z-index (so pictures still stack by their track).
+   * picture carrying `filter: url(#…)` and the picture's own z-index when it has one (else they stack in page order, under the shades, cut-outs and words).
    * Returns { treatment, wrappers } ({ treatment: null } when there is none). The Director shows each wrapper only
    * while its picture is on (data-start … + data-duration), so hidden pictures cost no filter work.
    */
@@ -180,7 +180,7 @@
     for (var i = 0; i < pics.length; i++) {
       var p = pics[i], w = doc.createElement("div");
       w.className = "layer treat";
-      var z = Math.max(Number(p.getAttribute("data-track-index")) || 0, parseInt(p.style.zIndex, 10) || 0);
+      var z = parseInt(p.style.zIndex, 10) || 0; // never the track index: later beats would cover the cut-outs and the words
       w.style.cssText = "position:absolute;inset:0;filter:url(#" + id + ")" + extra + ";" + (z ? "z-index:" + z + ";" : "");
       p.parentNode.insertBefore(w, p);
       w.appendChild(p);

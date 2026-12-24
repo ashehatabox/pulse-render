@@ -781,7 +781,6 @@
       .pbkbadge { font-family: var(--body); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
       /* Look part "stage" (lib/showcase-3d.js): the 3D gallery hall drawn in #fx; pictures and cut-outs feed its textures. */
       .look-stage .pic, .look-stage .vid, .look-stage #glow, .look-stage .cut { visibility: hidden !important; }
-      .graded #shade, .graded #shade2 { z-index: 6; }
       /* Patterns that put their photos in a layer of their own: the shade under the words lies over that layer. */
       .shadetop #shade, .shadetop #shade2 { z-index: 7; }
       /* Look part "stack" (lib/fast-stack.js): three-colour phrase captions, one phrase per hard cut. */
@@ -3457,7 +3456,9 @@
         document.querySelectorAll(".pic, .vid").forEach((p) => {
           const w = document.createElement("div");
           w.className = "layer lookgrade";
-          const z = Math.max(Number(p.getAttribute("data-track-index")) || 0, parseInt(p.style.zIndex, 10) || 0);
+          // Not the track index: that is the beat's number, and from the third beat on it lifted the photo over the product cut-out
+          // and the object shots, from the eighth over the headline, the captions and the end card.
+          const z = parseInt(p.style.zIndex, 10) || 0;
           w.style.cssText = "position:absolute;inset:0;filter:" + LOOK_GRADE + ";" + (z ? "z-index:" + z + ";" : "");
           p.parentNode.insertBefore(w, p);
           w.appendChild(p);
@@ -3468,8 +3469,7 @@
         });
         GRADED = true;
       }
-      // Audit 20 (run 86): the graded / treated wrappers carry the pictures' track index as a z-index, which put them OVER
-      // the top shade and the deeper band (z auto) — analog-film's deep band never showed. Lift the shades over them (cards are z 7).
+      // The graded and treated wrappers stand where their pictures stood in the page, so the shades still lie over them.
       if (GRADED || (TREAT && TREAT.treatment && !COVERED)) box.classList.add("graded");
       if (["ascend", "collect", "daylight", "divide"].includes(data.pattern)) box.classList.add("shadetop");
       if (TREAT && TREAT.treatment) TREAT.wrappers.forEach((w) => {
@@ -6415,8 +6415,8 @@
           cam.className = "layer collectcam";
           nanc.after(cam);
           cam.appendChild(anc);
-          // Clips stack by their track; the camera layer sits just above the new picture's.
-          const zOf = (q) => Math.max(Number(q.getAttribute("data-track-index")) || 0, parseInt(getComputedStyle(q).zIndex, 10) || 0);
+          // Pictures stack in page order; the camera layer sits just above the new one, under the cut-outs and the words.
+          const zOf = (q) => parseInt(getComputedStyle(q).zIndex, 10) || 0;
           cam.style.zIndex = String(Math.max(zOf(nanc), zOf(anc)) + 1);
           const sF = T / side;
           const ct = (H - side) / 2;
@@ -28558,7 +28558,7 @@
           if (!anc.parentNode) continue;
           const wr = document.createElement("div");
           wr.className = "layer daylightwrap";
-          const zOf = (q) => Math.max(Number(q.getAttribute("data-track-index")) || 0, parseInt(getComputedStyle(q).zIndex, 10) || 0);
+          const zOf = (q) => parseInt(getComputedStyle(q).zIndex, 10) || 0;
           wr.style.zIndex = String(zOf(anc));
           anc.parentNode.insertBefore(wr, anc);
           wr.appendChild(anc);
@@ -28646,7 +28646,7 @@
           if (!anc.parentNode) break;
           const wr = document.createElement("div");
           wr.className = "layer widenwrap";
-          const zOf = (q) => Math.max(Number(q.getAttribute("data-track-index")) || 0, parseInt(getComputedStyle(q).zIndex, 10) || 0);
+          const zOf = (q) => parseInt(getComputedStyle(q).zIndex, 10) || 0;
           wr.style.zIndex = String(zOf(anc));
           anc.parentNode.insertBefore(wr, anc);
           wr.appendChild(anc);
@@ -28734,7 +28734,7 @@
           // The frame clips an unscaled wrapper round the beat's whole stack (the stack's own push stays inside it).
           const wr = document.createElement("div");
           wr.className = "layer shapeswrap";
-          const zOf = (q) => Math.max(Number(q.getAttribute("data-track-index")) || 0, parseInt(getComputedStyle(q).zIndex, 10) || 0);
+          const zOf = (q) => parseInt(getComputedStyle(q).zIndex, 10) || 0;
           wr.style.zIndex = String(zOf(anc));
           anc.parentNode.insertBefore(wr, anc);
           wr.appendChild(anc);

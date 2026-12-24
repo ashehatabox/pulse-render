@@ -177,7 +177,7 @@ function oneLine(group, letters, language) {
  * the next line instead. `letters` keeps every caption on one line of that
  * many letters (translated and other non-English videos).
  */
-export function captionGroups(words = [], max = 6, { language = "", maxChars = 14, cuts = null, letters = null } = {}) {
+export function captionGroups(words = [], max = 6, { language = "", maxChars = 14, cuts = null, letters = null, perBeat = false } = {}) {
   const byChars = noSpaces(language);
   const size = (g) => (byChars ? [...g.map((w) => w.w).join("")].length : g.length);
   const limit = byChars ? maxChars : max;
@@ -190,7 +190,8 @@ export function captionGroups(words = [], max = 6, { language = "", maxChars = 1
     cur = [];
   };
   // Across a hard cut: the word after it opens a new caption.
-  const across = (a, b) => Boolean(cuts && a && b && a.beat !== b.beat && cuts.has(b.beat));
+  // `perBeat`: every beat has a line of its own, so a line written without a full stop doesn't run into the next one's picture.
+  const across = (a, b) => Boolean(a && b && a.beat !== b.beat && (perBeat || cuts?.has(b.beat)));
   words.forEach((w, i) => {
     if (cur.length && across(cur.at(-1), w)) close();
     else if (byChars && cur.length && size([...cur, w]) > limit) close();
@@ -625,7 +626,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       words: allWords,
       pauses: speechPauses(allWords),
       music: beatTimes ? cutTo(beatTimes, duration) : null,
-      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full) }),
+      groups: data.captions === false ? [] : captionGroups(allWords, 6, { language: data.language, cuts: footage.length ? jumpBeats(footage) : null, letters: singleLine(full), perBeat: !own && !footage.length }),
       ...(voices.some((v) => v.text) ? { misreads } : {}),
       track: track ? { id: track.id, title: track.title, mood } : null,
       ...(joins ? { joins } : {}),

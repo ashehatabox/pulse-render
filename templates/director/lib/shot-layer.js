@@ -285,7 +285,8 @@
     var outer = mk("shotbox");
     var mover = mk("shotmove");
     var wob = mk("shotwob");
-    outer.style.zIndex = String(Number(pic.getAttribute("data-track-index")) || 1);
+    // No z-index: the box stands where the picture stood. The picture's track index is its beat number, and from the eighth
+    // beat on that lifted the photo over the words (z 7).
     outer.setAttribute("data-move", sh.move);
     outer.setAttribute("data-lens", String(sh.lens));
     if (sh.why) outer.setAttribute("data-why", sh.why);
