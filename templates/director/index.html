@@ -3052,26 +3052,28 @@
         }
         return to ? LIGHT : DARK;
       };
+      // A card style's own darker accent, taken further only where it doesn't read on that style's paper.
+      const emOn = (paper, f) => (contrast(hexOf(darker(S.brand.accent, f)), paper) >= 4 ? darker(S.brand.accent, f) : accOn(paper));
       // </accent words>
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       // style.tile: cream glaze, a faint grout, the motifs painted from the accent, words in a deep brown made from the accent.
       set("--tl-glaze", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#f6efe2");
       set("--tl-grout", "rgba(120, 96, 70, 0.3)");
       set("--tl-ink", darker(S.brand.accent, 0.74));
-      set("--tl-em", darker(S.brand.accent, 0.42));
+      set("--tl-em", emOn("#f6efe2", 0.42));
       // style.kraft: brown kraft paper, dark brown ink, the stress in a deep accent, baker's twine striped in the accent.
       set("--kr-paper", "#cfa676");
       set("--kr-ink", lum(S.brand.ground) < 0.06 ? darker(S.brand.ground, 0.15) : "#2a1b10");
-      set("--kr-em", darker(S.brand.accent, 0.52));
+      set("--kr-em", emOn("#cfa676", 0.52));
       set("--kr-twine", darker(S.brand.accent, 0.18));
       // style.doily / style.marble (run 60): bakery materials behind the line.
       set("--dy-paper", "#f6eddc");
       set("--dy-ink", lum(S.brand.ground) < 0.06 ? darker(S.brand.ground, 0.1) : "#2c1f14");
-      set("--dy-em", darker(S.brand.accent, 0.5));
+      set("--dy-em", emOn("#f6eddc", 0.5));
       set("--dy-hole", "rgba(90, 62, 30, 0.5)");
       set("--mb-slab", "#f1eee8");
       set("--mb-ink", "#272220");
-      set("--mb-em", darker(S.brand.accent, 0.5));
+      set("--mb-em", emOn("#f1eee8", 0.5));
       set("--mb-brass", S.brand.accent);
       set("--mb-brass-hi", darker(S.brand.accent, -0.35));
       set("--mb-brass-lo", darker(S.brand.accent, 0.35));
@@ -3091,7 +3093,7 @@
       set("--gh-cloth", "#fbf6ec");
       set("--gh-band", rgba(S.brand.accent, 0.5));
       set("--gh-ink", lum(S.brand.ground) < 0.25 ? darker(S.brand.ground, 0.1) : "#2b211b");
-      set("--gh-em", darker(S.brand.accent, 0.5));
+      set("--gh-em", emOn("#fbf6ec", 0.5));
       set("--retro-deep", darker(S.brand.accent, 0.55));
       set("--bau-ink", contrast(S.brand.accent, "#1d1712") >= 4.5 ? "#1d1712" : "#ffffff");
       set("--zine-em-ink", contrast(S.brand.accent, "#121010") >= 4.5 ? "#121010" : "#ffffff");
