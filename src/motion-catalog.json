@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 467,
+ "count": 469,
  "items": [
   {
    "id": "shot.macro",
@@ -14473,6 +14473,84 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 11.3 s per output second on 9:16 (19.8 s in 224 s), 9.5 on 1:1 (19.8 s in 188 s); plain Director 9.6-10.2 on these containers: about 1.0-1.2x, inside the 2x budget"
+  },
+  {
+   "id": "look.red-figure",
+   "name": "Red-figure vase",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "story",
+     "problem-fix",
+     "recap",
+     "launch"
+    ]
+   },
+   "use": {
+    "look": "red-figure",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"red-figure\" (src/looks.js LOOKS; data.lookWorld = \"amphora\", templates/director/lib/red-figure.js). The whole video is the body of ONE black-glazed vase seen straight on (#fx z 6; root class look-amphora hides the Director's pictures and headline cards): the glaze from the brand's darkest tone toward #0b0806, one fixed soft sheen down the left (the light stays while the vase turns), darker turns at both edges, a running KEY (meander) border above the frieze and below it, neck lines, a band of RAYS near the foot, nine faint seeded cracks over everything. Each beat is one panel of the frieze: the owner's photo painted ONCE into a canvas (no per-frame filter) as a RED-FIGURE picture - cover-cropped at the focus, the bright shapes kept in three clay tones from the brand accent pulled toward fired terracotta (lifted to >= 5.5:1 on the glaze), dark shapes and the ground left as see-through glaze, edges drawn as fine black relief lines, the figure field fading out from the panel's middle so its outline is the subject's own (never a frame); a CSS-filter fallback when the picture can't be read. The kicker painted above as a spaced capital NAME LABEL in clay; the line in clay-light serif (head font 700, >= 9:1) with the *emphasis* word set black on a clay chip (black-figure inside red-figure). Slow push 1 -> 1.045 in the panel. Every CUT is the vase TURNING: the panel rounds the curve to the left (x -0.7 W, scaleX 0.45, fades, 0.45 s power2.in) and the next comes round from the right (0.75 s power2.out) while the key borders and the rays run the same way by whole key units (1 s sine.inOut). Words-only beats: the line large in the frieze with a painted rosette above. 9:16: label 0.17-0.2 H, picture 0.205-0.505 H, line 0.515-0.635 H (inside 288-1248 px); key borders at 0.128 H and 0.655 H. Square/wide: picture left, line right, borders top and bottom. No captions room (no use.captions); not mirrored for RTL; dark page (no use.page).",
+   "source": "Our own (run 109, Video styles run 35). Look 'Cave painting, black-figure / red-figure amphora' in the Video styles plan section 6.3 [QQQQ; scout 2026-12-24 run 31 KinGao294 ieziz-763390: terracotta figures on black, fine engraved lines, worn clay with faint cracks, a key border top and bottom, name labels on entrance], after the general look of ancient red-figure vase painting (public domain as a style); ideas only, every shape drawn by us in SVG/canvas, colours from the brand.",
+   "differsFrom": "look.engraved-documentary - engraved-documentary prints each photo as a black LINE ENGRAVING (two hatch families) on foxed PARCHMENT with one red spot colour on the hero; red-figure leaves the photo's light shapes as solid CLAY on a BLACK glaze with only edge lines, between key borders, and every cut turns the vase (greyscale test: dark lines on a light page vs. light figures on black); also look.shadow-theatre (coloured puppets on a lit screen), look.neon-silhouette (black figures in a night scene), look.silent-film (a projection gate with intertitles and an iris), look.ink-cartoon (flat cartoon tones in a comic panel)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 11.0 s per output second on 9:16 (21.0 s in 231 s), 8.9 on 1:1 (21.0 s in 187 s); plain Director 9.6-10.2 on these containers: about 0.9-1.1x, inside the 2x budget (the red-figure picture is painted once per beat, not per frame)"
+  },
+  {
+   "id": "look.iso-glow",
+   "name": "Isometric glow world",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "minimal",
+     "bold"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "how-it-works",
+     "problem-fix",
+     "process",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "iso-glow",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"iso-glow\" (src/looks.js LOOKS; data.lookWorld = \"iso\", templates/director/lib/iso-glow.js). The whole video is ONE night world in ISOMETRIC projection (30 degrees, no perspective; #fx z 6; root class look-iso hides the Director's pictures and headline cards): the night from the brand's darkest tone toward #05070d, a faint grid floor in the glow colour (the brand accent, lifted to >= 5:1 on the night), one raised 3 x 3 PLATFORM per beat on a seeded zigzag route to the right (6 grid units a step, so a neighbour shows only its tip at the frame edge), the platforms joined by a PATH along the grid, small glowing cubes standing about, a fixed soft fog glow where the camera holds. Each CUT the camera GLIDES along the path to the next platform (the world moves, never rotates; 0.8 s power2.inOut) and the stretch walked LIGHTS UP behind it (stroke-dashoffset), so the way walked stays bright and the way ahead dim. On arrival the platform's top lights (glow rim) and the beat's photo RISES out of it as an upright card (scaleY from its foot, 0.6 s expo.out) with a thin glowing rim and a contact glow, slow push 1 -> 1.05; it sinks back before the camera leaves. The line sits in the sky above (body font 800, ink >= 12:1, the *emphasis* in the glow colour) with the kicker on a glowing chip. Words-only beats: a beacon (light beam + orb) on the platform and a larger line. 9:16: chip 0.155 H, line 0.19-0.30 H (inside 288-1248 px), card about 0.34-0.65 H on the platform at 0.655 H. Square/wide: line column left, platform and card right. No captions room (no use.captions); not mirrored for RTL; dark page.",
+   "source": "Our own (run 109, Video styles run 35). Look 'Glow world / isometric' in the Video styles plan section 6.3 [C, I, III: glowing low-poly objects on grid platforms; an isometric how-it-works diorama with a path], after the general craft of isometric game and explainer worlds; ideas only, every shape drawn by us in SVG/CSS, colours from the brand.",
+   "differsFrom": "look.showcase-3d - showcase-3d is a real PERSPECTIVE 3D gallery hall in Three.js (cut-outs on plinths, framed prints on walls, a dolly down the hall); iso-glow is flat ISOMETRIC projection in SVG at night, platforms on a grid joined by a path the camera glides along, the photo whole as a card rising out of each platform (greyscale test: a vanishing-point hall vs. parallel-line diamonds on a grid); also look.scifi-hud (a console with a globe, radar and targeting brackets), look.designed-board (one board pinned with prints), look.pixel-world (a side-scroller through a pixel grid), look.cardboard-diorama (a box stage from the front)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 10.6 s per output second on 9:16 (21.0 s in 222 s), 9.1 on 1:1 (21.0 s in 192 s); plain Director 9.6-10.2 on these containers: about 0.9-1.1x, inside the 2x budget"
   }
  ]
 }
