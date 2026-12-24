@@ -17818,9 +17818,10 @@
       B.forEach((b, i) => {
         const po = b.poll && typeof b.poll === "object" ? b.poll : null;
         if (!po || i === endIdx || b.start >= endAt) return;
-        const oa = String(po.a || "").trim().slice(0, 12);
-        const ob = String(po.b || "").trim().slice(0, 12);
-        if (!oa || !ob) return;
+        const oa = String(po.a || "").trim();
+        const ob = String(po.b || "").trim();
+        // A name cut in the middle is another name.
+        if (!oa || !ob || oa.length > 12 || ob.length > 12) return;
         const r = recipeOf(b, i);
         if (["recapgrid", "tree", "triptych", "filmstrip", "pip", "statement"].includes(r)) return;
         const t0 = b.start;
@@ -17829,7 +17830,9 @@
         const u = Math.min(S.width, S.height) / 100;
         const box = document.createElement("div");
         box.className = "poll";
-        if (S.width >= S.height * 0.9) box.style.top = "41%";
+        if (S.width >= S.height * 0.9) box.style.top = S.width < S.height * 1.4 && !String(po.q || "").trim() ? "46%" : "41%";
+        // Across a 16:9 frame the two pills stood a metre apart.
+        if (S.width > S.height * 1.4) box.style.left = box.style.right = (S.width - 96 * u) / 2 + "px";
         const qt = String(po.q || "").trim().slice(0, 34);
         if (qt) {
           const q = document.createElement("div");
@@ -18397,7 +18400,7 @@
         const size = (wide ? 30 : 36) * u;
         box.style.width = size + "px";
         box.style.height = size + "px";
-        box.style.left = W * (wide ? 0.8 : 0.77) - size / 2 + "px";
+        box.style.left = W * (wide ? 0.8 : W < H * 0.7 ? 0.7 : 0.77) - size / 2 + "px";
         box.style.top = H * (wide ? 0.6 : 0.56) - size / 2 + "px";
         const svg = document.createElementNS(NS, "svg");
         svg.setAttribute("viewBox", "0 0 120 120");
@@ -18571,21 +18574,23 @@
         if (["recapgrid", "tree", "triptych", "filmstrip", "split", "pip", "equation", "puzzle", "intro", "gallery"].includes(r)) return;
         if (b.badge || b.pin || b.poll || b.checklist || b.receipt || b.define || b.chips || b.measure) return;
         let pairs = b.credits.map((c) => ({ role: String((c && c.role) || "").trim(), name: String((c && c.name) || "").trim() })).filter((c) => c.role && c.name && c.role.length <= 18 && c.name.length <= 22).slice(0, 3);
+        const all = pairs.length;
         const W = S.width;
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
         const words = String(b.onScreen || "").trim().split(/\s+/).filter(Boolean).length;
-        const at = i === 0 ? 0.5 : b.start + 0.5;
+        const at = i === 0 ? 0.5 : b.start + 0.35;
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
         const hold = (c) => Math.max(1, reading(c.name));
         const span = (list) => list.reduce((a, c) => a + 0.85 + hold(c) + 0.15, 0.15);
         void words;
-        while (pairs.length >= 2 && at + span(pairs) > out) pairs = pairs.slice(0, -1);
-        if (pairs.length < 2) return;
+        // Everyone the plan names, or nobody: leaving one out thanks the wrong people.
+        if (all < 2 || all !== b.credits.length || at + span(pairs) > out + 1e-6) return;
         const box = document.createElement("div");
         box.className = "creditsfx";
-        const top = H * (wide ? 0.6 : 0.55);
+        // In a square frame two rows of captions start right under it.
+        const top = H * (wide ? (W < H * 1.4 ? 0.56 : 0.6) : 0.55);
         box.style.top = top.toFixed(1) + "px";
         const scrim = document.createElement("div");
         scrim.className = "crscrim";
@@ -18602,8 +18607,9 @@
           const ro = document.createElement("span");
           ro.className = "crrole";
           ro.textContent = c.role;
-          ro.style.fontSize = ((wide ? 2.6 : 3) * u).toFixed(1) + "px";
-          ro.style.color = S.brand.accent;
+          ro.style.fontSize = ((wide ? 3 : 3.4) * u).toFixed(1) + "px";
+          // Over a photo the accent is the captions' one: a deep red was hard to read.
+          ro.style.color = S.brand.captionAccent || S.brand.accent;
           const mk = document.createElement("span");
           mk.className = "crmask";
           const nm = document.createElement("span");
@@ -36315,6 +36321,13 @@
         const t1 = Math.min(b.start + b.seconds, endAt);
         const out = Math.max(t0 + 1.4, Math.min(t1, leaveAt(i) + 0.3) - 0.3);
         const q = String(b.ask || "").trim().slice(0, 48);
+        // Both on one shot: the question is read first, then its answer lands under it. Whole or not at all: a question
+        // left open, or an answer cut in the middle, says something the owner didn't.
+        const both = !!q && !!String(b.answer || "").trim();
+        const said = (i === 0 ? 0 : t0 + 0.3) + 0.35 + reading(q);
+        if (both && (String(b.ask).trim().length > 48 || String(b.answer).trim().length > 18 || out - said < 1.5)) return;
+        const u = Math.min(S.width, S.height) / 100;
+        let under = 0;
         if (q) {
           const bub = document.createElement("div");
           bub.className = "askb";
@@ -36329,6 +36342,12 @@
             return s;
           });
           el("cards").appendChild(bub);
+          if (both) {
+            // Under a two-row line in every shape.
+            const top = (S.width < S.height * 0.7 ? 0.37 : S.width < S.height * 0.9 ? 0.4 : S.width < S.height * 1.4 ? 0.45 : 0.42) * S.height;
+            bub.style.top = top.toFixed(1) + "px";
+            under = top + bub.offsetHeight;
+          }
           const at = i === 0 ? 0 : t0 + 0.3;
           if (at === 0) tl.set(bub, { opacity: 1 }, 0);
           else {
@@ -36338,14 +36357,21 @@
           }
           tl.to(bub, { opacity: 0, scale: 0.92, duration: 0.25, ease: OUT }, out);
         }
-        const a = String(b.answer || "").trim().slice(0, 14);
+        const a = String(b.answer || "").trim().slice(0, both ? 18 : 14);
         if (a) {
           const st = document.createElement("div");
           st.className = "ansb";
           st.textContent = a;
           el("cards").appendChild(st);
           gsap.set(st, { xPercent: -50, yPercent: -50 });
-          const at = t0 + 0.25;
+          if (both) {
+            const fs = Math.min(S.width >= S.height * 0.9 ? 7.4 : 9, 70 / (0.56 * a.length));
+            st.style.fontSize = (fs * u).toFixed(1) + "px";
+            // Its top edge overlaps the bubble's lower edge a little, right of the tail.
+            st.style.left = Math.min(0.56 * S.width, 62 * u) + "px";
+            st.style.top = (under + 0.62 * fs * u).toFixed(1) + "px";
+          }
+          const at = both ? said : t0 + 0.25;
           tl.set(st, { opacity: 1 }, at);
           tl.fromTo(st, { scale: 1.6, rotation: -9 }, { scale: 1, rotation: -4, duration: 0.45, ease: LAND, immediateRender: false }, at);
           tl.to(st, { opacity: 0, scale: 1.08, duration: 0.25, ease: OUT }, Math.max(at + 1.2, out));

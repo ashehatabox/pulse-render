@@ -92,7 +92,7 @@ export function found(words, lines) {
 /** What a plan's detail writes on its photo (Pulse's details.ts), as one line. Each drawing leaves itself out when the beat is too short to read it, and then nobody was told. */
 export function drawnWords(b) {
   const flat = (v) => (Array.isArray(v) ? v.flat().join(" ") : "");
-  return [flat(b?.checklist), flat(b?.chips), flat(b?.timeline), flat(b?.leader), b?.define ? `${b.define.word ?? ""} ${b.define.means ?? ""}` : "", b?.calendar ? `${b.calendar.month ?? ""} ${b.calendar.day ?? ""} ${b.calendar.label ?? ""}` : "", typeof b?.pin === "string" ? b.pin : ""].join(" ").replace(/\s+/g, " ").trim();
+  return [flat(b?.checklist), flat(b?.chips), flat(b?.timeline), flat(b?.leader), b?.define ? `${b.define.word ?? ""} ${b.define.means ?? ""}` : "", b?.calendar ? `${b.calendar.month ?? ""} ${b.calendar.day ?? ""} ${b.calendar.label ?? ""}` : "", typeof b?.pin === "string" ? b.pin : "", typeof b?.ask === "string" ? b.ask : "", b?.poll ? `${b.poll.a ?? ""} ${b.poll.b ?? ""}` : ""].join(" ").replace(/\s+/g, " ").trim();
 }
 
 /**

@@ -1,5 +1,5 @@
 // The small drawings Pulse's plans can ask for on a photo (Pulse's details.ts): a ticked list, tags, a date, a place,
-// steps, menu rows, a word looked up.
+// steps, menu rows, a word looked up, a question with its answer, a pick of two, a round badge, opening credits.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -17,7 +17,7 @@ const piece = (id) => {
 
 test("the catalog names what each drawing shows, so Pulse only plans the ones this engine draws right", () => {
   const said = MOTION.filter((m) => m.kind !== "look" && m.use.details).map((m) => [m.use.details, m.id]);
-  assert.deepEqual(said.sort(), [["date", "text.calendar"], ["list", "text.checklist"], ["place", "overlay.pin"], ["rows", "text.leader"], ["steps", "text.timeline"], ["tags", "text.chips"], ["word", "text.define"]]);
+  assert.deepEqual(said.sort(), [["ask", "text.ask"], ["badge", "text.badge"], ["credits", "text.credits"], ["date", "text.calendar"], ["list", "text.checklist"], ["pick", "text.poll"], ["place", "overlay.pin"], ["rows", "text.leader"], ["steps", "text.timeline"], ["tags", "text.chips"], ["word", "text.define"]]);
 });
 
 test("a list is ticked whole or not drawn: a missing ingredient is a false list", () => {
@@ -47,6 +47,23 @@ test("steps and meanings start under a two-row line in a square frame", () => {
   assert.match(piece("text.define"), /if \(tall45\) box\.style\.top = "38%"/);
 });
 
+test("a question is read before its answer lands, and neither comes without the other", () => {
+  const p = piece("text.ask");
+  assert.match(p, /const said = .*0\.35 \+ reading\(q\)/);
+  assert.match(p, /if \(both && \(.*> 48 .*> 18 \|\| out - said < 1\.5\)\) return;/);
+  assert.match(p, /const at = both \? said : t0 \+ 0\.25;/);
+  // The answer stands under the bubble, whose top is under a two-row line.
+  assert.match(p, /under = top \+ bub\.offsetHeight/);
+});
+
+test("names are never cut, and nobody is left out of the credits", () => {
+  assert.match(piece("text.poll"), /oa\.length > 12 \|\| ob\.length > 12\) return/);
+  const c = piece("text.credits");
+  assert.match(c, /all !== b\.credits\.length \|\| at \+ span\(pairs\) > out/);
+  assert.doesNotMatch(c, /while \(pairs\.length/);
+  assert.match(c, /ro\.style\.color = S\.brand\.captionAccent/);
+});
+
 test("a drawing is read back like a line, so one that was left out is named", () => {
   const base = { start: 2, seconds: 5, onScreen: "When to *order*" };
   const of = (o) => plannedLines([{ ...base, ...o }]).filter((x) => x.drawn).map((x) => x.line);
@@ -54,6 +71,10 @@ test("a drawing is read back like a line, so one that was left out is named", ()
   assert.deepEqual(of({ define: { word: "Batard", means: "A short oval loaf" } }), ["Batard A short oval loaf"]);
   assert.deepEqual(of({ timeline: ["Mix", "Rest"] }), ["Mix Rest"]);
   assert.deepEqual(of({ calendar: { month: "Dec", day: 28, label: "Market" } }), ["Dec 28 Market"]);
+  assert.deepEqual(of({ ask: "Can I freeze it?", answer: "Yes, sliced" }), ["Can I freeze it?"]);
+  assert.deepEqual(of({ poll: { a: "Batard", b: "Boule", pick: "b" } }), ["Batard Boule"]);
+  // Turned round a ring, or one name after the other: the reader can't tell those from a missing one.
+  assert.deepEqual(of({ badge: "Baked to order" }), []);
   assert.deepEqual(of({}), []);
   assert.deepEqual(plannedLines([{ ...base, visual: "end", checklist: ["Flour", "Salt"] }]), []);
   const g = readGate([{ beat: 1, at: 5.1, share: 1 }, { beat: 1, at: 5.1, share: 0, drawn: true }]);

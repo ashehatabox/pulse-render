@@ -32,7 +32,7 @@ const PLAIN = new Set(["", "dissolve", "wipe"]);
 export const SPLIT = { min: 0.3, max: 0.8, fallback: 0.45, reach: 0.25, keep: 1.2, lockLead: 0.1, tail: 0.7 };
 
 /** Something on the photo that takes the beat's whole time to draw and read. */
-const reads = (b) => Boolean(b.checklist || b.chips || b.calendar || b.pin || b.timeline || b.leader || b.define);
+const reads = (b) => Boolean(b.checklist || b.chips || b.calendar || b.pin || b.timeline || b.leader || b.define || b.ask || b.poll || b.badge || b.credits);
 
 /** The asked split of a beat, or null for a straight cut. */
 export function splitOf(beat) {
