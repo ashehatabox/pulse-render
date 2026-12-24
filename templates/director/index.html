@@ -3029,7 +3029,30 @@
       const onAccent = (x) => contrast(S.brand.accent, x);
       const plainOn = onAccent("#141414") >= onAccent("#ffffff") ? "#141414" : "#ffffff";
       // 3:1 was let through for the ground colour: dark words on a mid red, where white reads at 5:1.
-      set("--cta-ink", onAccent(S.brand.ground) >= Math.min(4.5, onAccent(plainOn)) ? S.brand.ground : plainOn);
+      const CTA_INK = onAccent(S.brand.ground) >= Math.min(4.5, onAccent(plainOn)) ? S.brand.ground : plainOn;
+      set("--cta-ink", CTA_INK);
+      // <accent words>
+      // Two rules for words and the accent, whatever the kit: a pale accent (butter, sage) made cream words on its own
+      // buttons and its own words on cream cards vanish, a deep one (wine, navy) did the same to dark words.
+      const hexOf = (c) => (String(c).startsWith("#") ? c : "#" + String(c).match(/\d+/g).slice(0, 3).map((n) => Math.min(255, Number(n)).toString(16).padStart(2, "0")).join(""));
+      // Words on a block of the accent (or of `block`): the colour they were drawn in where it reads, else what reads best.
+      const onAcc = (c, block = S.brand.accent) => {
+        const on = (x) => contrast(hexOf(x), hexOf(block));
+        const best = [CTA_INK, DARK, LIGHT, "#141414", "#ffffff"].find((x) => on(x) >= 4.5) || ["#141414", "#ffffff"].sort((x, y) => on(y) - on(x))[0];
+        return on(c) >= Math.min(4.5, on(best)) ? c : best;
+      };
+      // The accent as a word on a card, panel or shade of the colour `back`: the accent itself, or its first step toward
+      // black (on a light one) or white (on a dark one) that reads there.
+      const accOn = (back) => {
+        const from = hexOf(S.brand.accent).slice(1).match(/../g).map((x) => parseInt(x, 16));
+        const to = lum(hexOf(back)) > 0.25 ? 0 : 255;
+        for (let k = 0; k <= 9; k += 1) {
+          const c = "#" + from.map((v) => Math.round(v + ((to - v) * k) / 12).toString(16).padStart(2, "0")).join("");
+          if (contrast(c, hexOf(back)) >= 4) return c;
+        }
+        return to ? LIGHT : DARK;
+      };
+      // </accent words>
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       // style.tile: cream glaze, a faint grout, the motifs painted from the accent, words in a deep brown made from the accent.
       set("--tl-glaze", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#f6efe2");
@@ -5764,7 +5787,7 @@
             return "rgba(" + p.map((v, k) => Math.round(v + (q[k] - v) * f)).join(", ") + ", " + al + ")";
           };
           const acc = S.brand.accent || "#d99a4e";
-          const ink = S.brand.ink || "#fbf6ec";
+          const ink = LIGHT;
           const cx = 0.5 * W;
           const cy = (W >= H * 0.9 ? 0.5 : 0.44) * H;
           const NS = "http://www.w3.org/2000/svg";
@@ -9804,7 +9827,7 @@
             badge.className = "spotbadge";
             const nm = String(S.brand.name || "").replace(/^the\s+/i, "").trim();
             const init = (nm.match(/[A-Za-z0-9À-￿]/) || ["*"])[0].toUpperCase();
-            Object.assign(badge.style, { left: (cx2 - BD / 2).toFixed(1) + "px", top: (cy2 - BD / 2).toFixed(1) + "px", width: BD.toFixed(1) + "px", height: BD.toFixed(1) + "px", background: acc, color: lum(g) < 0.3 ? g : "#33241b", fontSize: (BD * 0.56).toFixed(1) + "px", border: Math.max(2, 0.5 * u).toFixed(1) + "px dashed " + rgba(ink, 0.9), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
+            Object.assign(badge.style, { left: (cx2 - BD / 2).toFixed(1) + "px", top: (cy2 - BD / 2).toFixed(1) + "px", width: BD.toFixed(1) + "px", height: BD.toFixed(1) + "px", background: acc, color: onAcc(lum(g) < 0.3 ? g : "#33241b", acc), fontSize: (BD * 0.56).toFixed(1) + "px", border: Math.max(2, 0.5 * u).toFixed(1) + "px dashed " + rgba(ink, 0.9), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
             badge.textContent = init;
             lay.appendChild(badge);
             const NS = "http://www.w3.org/2000/svg";
@@ -11259,7 +11282,7 @@
             Object.assign(back.style, { left: (cx - R0).toFixed(1) + "px", top: (cy - R0).toFixed(1) + "px", width: (2 * R0).toFixed(1) + "px", height: (2 * R0).toFixed(1) + "px", background: "radial-gradient(circle at 42% 38%, " + darker(g, -0.3) + ", " + g + " 62%, " + darker(g, 0.25) + ")", boxShadow: "inset 0 0 0 " + (1.3 * u).toFixed(1) + "px " + acc + ", inset 0 0 0 " + (2.3 * u).toFixed(1) + "px " + rgba(ink, 0.18) });
             const letter = document.createElement("div");
             letter.className = "coinletter";
-            Object.assign(letter.style, { fontFamily: "var(--head)", fontWeight: "700", fontSize: (1.15 * R0).toFixed(1) + "px", color: acc });
+            Object.assign(letter.style, { fontFamily: "var(--head)", fontWeight: "700", fontSize: (1.15 * R0).toFixed(1) + "px", color: accOn(g) });
             letter.textContent = initial;
             back.appendChild(letter);
             flip.appendChild(back);
@@ -14218,7 +14241,7 @@
             const d = document.createElement("div");
             d.className = "eqsym";
             d.textContent = ch;
-            Object.assign(d.style, { left: q[0].toFixed(1) + "px", top: q[1].toFixed(1) + "px", width: q[2].toFixed(1) + "px", height: q[3].toFixed(1) + "px", color: S.brand.accent, fontSize: (tall ? 0.17 * W : 0.11 * W).toFixed(1) + "px", fontFamily: "var(--head)" });
+            Object.assign(d.style, { left: q[0].toFixed(1) + "px", top: q[1].toFixed(1) + "px", width: q[2].toFixed(1) + "px", height: q[3].toFixed(1) + "px", color: accOn(S.brand.ground), fontSize: (tall ? 0.17 * W : 0.11 * W).toFixed(1) + "px", fontFamily: "var(--head)" });
             box.appendChild(d);
             return d;
           };
@@ -14989,7 +15012,7 @@
           const ny = port ? 0.5 : 0.62;
           num.style.fontFamily = "var(--head)";
           num.style.fontSize = fs.toFixed(1) + "px";
-          num.style.color = S.brand.accent;
+          num.style.color = accOn(S.brand.ground);
           num.style.top = (H * ny - fs * 0.52).toFixed(1) + "px";
           num.textContent = label;
           const kn = document.createElement("div");
@@ -17599,7 +17622,7 @@
         rowA.style.color = S.brand.ink || "#fbf6ec";
         const rowB = document.createElement("div");
         rowB.className = "rrow";
-        rowB.style.color = g;
+        rowB.style.color = onAcc(g);
         rtLabels.forEach((t) => {
           const a = document.createElement("span");
           a.textContent = t;
@@ -18337,7 +18360,7 @@
           if (kind) {
             const k = document.createElement("span");
             k.className = "dkind";
-            k.style.color = darker(S.brand.accent, 0.12);
+            k.style.color = accOn("#fbf6ec");
             k.textContent = kind;
             ln.appendChild(k);
           }
@@ -18850,7 +18873,7 @@
         const ico = document.createElement("div");
         ico.className = "nico";
         const iw = 12 * u;
-        Object.assign(ico.style, { width: iw.toFixed(1) + "px", height: iw.toFixed(1) + "px", borderRadius: (2.6 * u).toFixed(1) + "px", background: S.brand.accent, color: S.brand.ground || "#1d1712", fontSize: (6.8 * u).toFixed(1) + "px" });
+        Object.assign(ico.style, { width: iw.toFixed(1) + "px", height: iw.toFixed(1) + "px", borderRadius: (2.6 * u).toFixed(1) + "px", background: S.brand.accent, color: onAcc(S.brand.ground || "#1d1712"), fontSize: (6.8 * u).toFixed(1) + "px" });
         const ini = nm.split(/\s+/).filter((w) => w && !/^the$/i.test(w));
         ico.textContent = (ini[0] || nm || "•").charAt(0).toUpperCase();
         const tx = document.createElement("div");
@@ -20237,7 +20260,7 @@
         frame.style.border = Math.max(2, 0.45 * u).toFixed(1) + "px solid " + S.brand.accent;
         const letter = document.createElement("div");
         letter.className = "dletter";
-        Object.assign(letter.style, { fontSize: (capH * 0.86).toFixed(1) + "px", lineHeight: (capH - 0.25 * lh).toFixed(1) + "px", color: S.brand.accent });
+        Object.assign(letter.style, { fontSize: (capH * 0.86).toFixed(1) + "px", lineHeight: (capH - 0.25 * lh).toFixed(1) + "px", color: accOn(paper.slice(0, 7).startsWith("#") ? paper.slice(0, 7) : "#fbf6ec") });
         letter.textContent = text[0].toUpperCase();
         cap.appendChild(frame);
         cap.appendChild(letter);
@@ -20647,7 +20670,7 @@
         Object.assign(card.style, { left: ((W - cw) / 2).toFixed(1) + "px", top: top.toFixed(1) + "px", width: cw.toFixed(1) + "px", height: ch.toFixed(1) + "px", borderRadius: (4.2 * u).toFixed(1) + "px", background: "#fffaf0", boxShadow: "0 " + (1.4 * u).toFixed(1) + "px " + (4.5 * u).toFixed(1) + "px rgba(0, 0, 0, 0.42)" });
         const pill = document.createElement("div");
         pill.className = "aypill";
-        Object.assign(pill.style, { top: (L.pill * u).toFixed(1) + "px", height: (4.4 * u).toFixed(1) + "px", lineHeight: (4.4 * u).toFixed(1) + "px", fontSize: (L.pf * u).toFixed(1) + "px", padding: "0 " + (2.2 * u).toFixed(1) + "px", borderRadius: (2.2 * u).toFixed(1) + "px", background: S.brand.accent, color: "#fffaf0" });
+        Object.assign(pill.style, { top: (L.pill * u).toFixed(1) + "px", height: (4.4 * u).toFixed(1) + "px", lineHeight: (4.4 * u).toFixed(1) + "px", fontSize: (L.pf * u).toFixed(1) + "px", padding: "0 " + (2.2 * u).toFixed(1) + "px", borderRadius: (2.2 * u).toFixed(1) + "px", background: S.brand.accent, color: onAcc("#fffaf0") });
         pill.textContent = "ADD YOURS";
         card.appendChild(pill);
         const pr = document.createElement("div");
@@ -20680,7 +20703,7 @@
         const bw = (wide ? 26 : 32) * u;
         const btn = document.createElement("div");
         btn.className = "aybtn";
-        Object.assign(btn.style, { left: ((cw - bw) / 2).toFixed(1) + "px", top: bTop.toFixed(1) + "px", width: bw.toFixed(1) + "px", height: (L.bh * u).toFixed(1) + "px", lineHeight: (L.bh * u).toFixed(1) + "px", borderRadius: (L.bh * u * 0.5).toFixed(1) + "px", fontSize: (L.bf * u).toFixed(1) + "px", background: S.brand.accent, color: "#fffaf0" });
+        Object.assign(btn.style, { left: ((cw - bw) / 2).toFixed(1) + "px", top: bTop.toFixed(1) + "px", width: bw.toFixed(1) + "px", height: (L.bh * u).toFixed(1) + "px", lineHeight: (L.bh * u).toFixed(1) + "px", borderRadius: (L.bh * u * 0.5).toFixed(1) + "px", fontSize: (L.bf * u).toFixed(1) + "px", background: S.brand.accent, color: onAcc("#fffaf0") });
         btn.textContent = "+  Join in";
         card.appendChild(btn);
         const flash = document.createElement("div");
@@ -22095,7 +22118,7 @@
               const s = document.createElement("span");
               s.className = "rolll";
               s.textContent = ch;
-              if (em && w === em) s.style.color = S.brand.accent;
+              if (em && w === em) s.style.color = accOn(DARK);
               row.appendChild(s);
               letters.push(s);
             }
@@ -22140,9 +22163,9 @@
         const sw = 3.1 * u;
         const rowH = 2.25 * u;
         const cols = Math.ceil(W / sw) + 1;
-        const cream = S.brand.ink || "#fbf6ec";
+        const cream = LIGHT;
         const acc = S.brand.accent;
-        const dark = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? darker(S.brand.ground, 0.3) : "#2a1d16";
+        const dark = darker(DARK, 0.3);
         const host = document.createElement("div");
         host.className = "knitfx";
         const band = (top) => {
@@ -22434,7 +22457,7 @@
         Object.assign(disp.style, { position: "absolute", inset: "0", filter: "url(#stm" + i + ")" });
         soft.appendChild(disp);
         host.appendChild(soft);
-        const ink = S.brand.ink || "#fbf6ec";
+        const ink = LIGHT;
         const wisps = [];
         [[0.4, 0.9, 7], [0.55, 1.1, 9], [0.47, 0.75, 6], [0.62, 0.95, 5]].forEach((q, k) => {
           const d = document.createElement("div");
@@ -22523,7 +22546,7 @@
             if (wi) d.appendChild(document.createTextNode(" "));
             const s = document.createElement("span");
             s.textContent = w;
-            if (em && em.split(" ").includes(w)) s.style.color = S.brand.accent;
+            if (em && em.split(" ").includes(w)) s.style.color = accOn(DARK);
             d.appendChild(s);
           });
           host.appendChild(d);
@@ -22998,7 +23021,7 @@
             const last = n === wishBeats.length - 1;
             const tag = document.createElement("div");
             tag.className = "wishtag" + (last ? " big" : "");
-            Object.assign(tag.style, { left: tx.toFixed(1) + "px", top: ty.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", padding: (0.3 * fs).toFixed(1) + "px " + (0.62 * fs).toFixed(1) + "px", borderRadius: (0.9 * fs).toFixed(1) + "px", background: last ? acc : ink, color: darker(g, 0.25), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
+            Object.assign(tag.style, { left: tx.toFixed(1) + "px", top: ty.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", padding: (0.3 * fs).toFixed(1) + "px " + (0.62 * fs).toFixed(1) + "px", borderRadius: (0.9 * fs).toFixed(1) + "px", background: last ? acc : LIGHT, color: last ? onAcc(DARK) : DARK, boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
             const em = document.createElement("span");
             em.textContent = word + " ";
             const num = document.createElement("b");
@@ -23077,7 +23100,7 @@
             const tg = document.createElement("span");
             tg.className = "bilang";
             tg.textContent = langs[k];
-            Object.assign(tg.style, { borderColor: acc, color: acc });
+            Object.assign(tg.style, { borderColor: accOn(DARK), color: accOn(DARK) });
             dv.appendChild(tg);
           }
           const em = (txt.match(/\*([^*]+)\*/) || [])[1] || "";
@@ -23085,7 +23108,7 @@
             if (wi) dv.appendChild(document.createTextNode(" "));
             const sp = document.createElement("span");
             sp.textContent = w;
-            if (em && em.split(" ").includes(w)) sp.style.color = acc;
+            if (em && em.split(" ").includes(w)) sp.style.color = accOn(DARK);
             dv.appendChild(sp);
           });
           host.appendChild(dv);
@@ -24096,7 +24119,7 @@
         }
         const writeEnd = at + 0.85 + 0.45 + 0.2 * (lines.length - 1);
         if (out - 0.35 - writeEnd < reading(raw)) return;
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+        const g = DARK;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
         const chalk = "rgba(246, 242, 234, 0.94)";
         const slateC = darker(g, 0.55);
@@ -24290,13 +24313,13 @@
         const dim = document.createElement("div");
         dim.className = "beampart";
         dim.style.zIndex = "1";
-        dim.style.background = "radial-gradient(ellipse 58% " + (wide ? 22 : 14) + "% at 50% " + yp + "%, rgba(14, 9, 6, 0.42) 0%, rgba(14, 9, 6, 0.3) 60%, rgba(14, 9, 6, 0) 100%), rgba(14, 9, 6, 0.22)";
+        dim.style.background = "radial-gradient(ellipse 58% " + (wide ? 22 : 14) + "% at 50% " + yp + "%, rgba(14, 9, 6, 0.62) 0%, rgba(14, 9, 6, 0.46) 60%, rgba(14, 9, 6, 0) 100%), rgba(14, 9, 6, 0.22)";
         host.appendChild(dim);
         const spill = document.createElement("div");
         spill.className = "beampart";
         spill.style.zIndex = "2";
         spill.style.mixBlendMode = "screen";
-        spill.style.background = "radial-gradient(ellipse 50% " + (wide ? 15 : 9) + "% at 50% " + yp + "%, rgba(255, 222, 172, 0.2) 0%, rgba(255, 222, 172, 0.08) 60%, rgba(255, 222, 172, 0) 100%)";
+        spill.style.background = "radial-gradient(ellipse 50% " + (wide ? 15 : 9) + "% at 50% " + yp + "%, rgba(255, 222, 172, 0.13) 0%, rgba(255, 222, 172, 0.06) 60%, rgba(255, 222, 172, 0) 100%)";
         host.appendChild(spill);
         const txt = document.createElement("div");
         txt.className = "beamtext";
@@ -24492,7 +24515,7 @@
           it.textContent = p[0];
           const dt = document.createElement("div");
           dt.className = "lddetail";
-          Object.assign(dt.style, { right: (W - left - bw + padX).toFixed(1) + "px", top: y.toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: (fs * 0.92).toFixed(1) + "px", color: acc, transformOrigin: "100% 55%" });
+          Object.assign(dt.style, { right: (W - left - bw + padX).toFixed(1) + "px", top: y.toFixed(1) + "px", height: rh.toFixed(1) + "px", lineHeight: rh.toFixed(1) + "px", fontSize: (fs * 0.92).toFixed(1) + "px", color: accOn(g), transformOrigin: "100% 55%" });
           dt.textContent = p[1];
           host.appendChild(it);
           host.appendChild(dt);
@@ -25149,7 +25172,7 @@
         const out = Math.min(b.start + b.seconds, endAt, leaveAt(i) + 0.3);
         if (out - 0.3 < at + 1.4 || out - 0.3 - (at + 0.75) < reading(label + " " + line)) return;
         const sky = ["sun", "snow", "cloud", "rain"].includes(b.sky) ? b.sky : "sun";
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(DARK);
         const g = DARK;
         const ink = LIGHT;
         const txt = lum(ink) > 0.5 ? ink : "#fbf6ec";
@@ -25539,7 +25562,7 @@
         const r0 = at + 0.75;
         const lastLand = r0 + (n - 1) * 0.6 + 0.65;
         if (out - 0.3 < lastLand + 0.4 || out - 0.3 - (at + 0.5) < reading([tIn, tOut, ...ins, ...outs].join(" "))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const card = lum(g) < 0.3 ? g : "#2a1f18";
@@ -26028,7 +26051,7 @@
           const cid = "btc" + i + "_" + k;
           const cp = mk("clipPath", { id: cid, clipPathUnits: "userSpaceOnUse" }, defs);
           const cr = mk("rect", { x: (0.06 * tw).toFixed(1), y: (y - fs).toFixed(1), width: 0, height: (fs * 1.3).toFixed(1) }, cp);
-          const t = mk("text", { x: (tw / 2).toFixed(1), y: y.toFixed(1), "text-anchor": "middle", "font-size": fs.toFixed(1), "font-weight": "700", "letter-spacing": (0.04 * fs).toFixed(1), fill: darker(acc, 0.74), "clip-path": "url(#" + cid + ")" }, sv);
+          const t = mk("text", { x: (tw / 2).toFixed(1), y: y.toFixed(1), "text-anchor": "middle", "font-size": fs.toFixed(1), "font-weight": "700", "letter-spacing": (0.04 * fs).toFixed(1), fill: onAcc(darker(acc, 0.74), acc), "clip-path": "url(#" + cid + ")" }, sv);
           t.style.fontFamily = "var(--body)";
           t.textContent = txt;
           prints.push(cr);
@@ -26444,7 +26467,7 @@
         Object.assign(row.style, { display: "flex", alignItems: "center", gap: (0.45 * fs).toFixed(1) + "px", marginBottom: (0.45 * fs).toFixed(1) + "px", whiteSpace: "nowrap" });
         card.appendChild(row);
         const badge = document.createElement("div");
-        Object.assign(badge.style, { width: (1.5 * fs).toFixed(1) + "px", height: (1.5 * fs).toFixed(1) + "px", borderRadius: "50%", background: acc, color: darker(g, 0.25), fontFamily: "var(--head)", fontWeight: "700", fontSize: (0.85 * fs).toFixed(1) + "px", lineHeight: (1.5 * fs).toFixed(1) + "px", textAlign: "center", flex: "0 0 auto" });
+        Object.assign(badge.style, { width: (1.5 * fs).toFixed(1) + "px", height: (1.5 * fs).toFixed(1) + "px", borderRadius: "50%", background: acc, color: onAcc(darker(g, 0.25), acc), fontFamily: "var(--head)", fontWeight: "700", fontSize: (0.85 * fs).toFixed(1) + "px", lineHeight: (1.5 * fs).toFixed(1) + "px", textAlign: "center", flex: "0 0 auto" });
         badge.textContent = initial;
         row.appendChild(badge);
         const who = document.createElement("div");
@@ -26452,7 +26475,7 @@
         who.textContent = name;
         row.appendChild(who);
         const when = document.createElement("div");
-        Object.assign(when.style, { fontFamily: "var(--body)", fontSize: (0.6 * fs).toFixed(1) + "px", color: darker(ink, 0.45), flex: "0 0 auto" });
+        Object.assign(when.style, { fontFamily: "var(--body)", fontSize: (0.6 * fs).toFixed(1) + "px", color: rgba(g, 0.68), flex: "0 0 auto" });
         when.textContent = "now";
         row.appendChild(when);
         const body = document.createElement("div");
@@ -26488,7 +26511,7 @@
           foot.appendChild(sv);
           return sv;
         };
-        heart("none", darker(ink, 0.5));
+        heart("none", rgba(g, 0.5));
         const full = heart(acc, darker(acc, 0.3));
         el("cards").appendChild(host);
         gsap.set(host, { opacity: 0 });
@@ -27434,7 +27457,7 @@
         const lastIn = tileAt(n - 1) + 0.4;
         const words = [title].concat(pairs.map((p) => p[0] + " " + p[1])).join(" ");
         if (out - 0.3 - lastIn < Math.max(1.2, reading(words) - 0.6)) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cw = (wide ? 0.62 : 0.84) * W;
@@ -27950,7 +27973,7 @@
         // The answer box.
         const aw = 0.66 * fw[1].length * afs + 1.4 * afs;
         const ans = document.createElement("div");
-        Object.assign(ans.style, { position: "absolute", left: (cx - aw / 2).toFixed(1) + "px", top: yBox.toFixed(1) + "px", width: aw.toFixed(1) + "px", height: ah.toFixed(1) + "px", borderRadius: (0.5 * afs).toFixed(1) + "px", background: acc, color: darker(g, 0.25), fontFamily: "var(--head)", fontWeight: "700", fontSize: afs.toFixed(1) + "px", lineHeight: ah.toFixed(1) + "px", textAlign: "center", whiteSpace: "nowrap", border: Math.max(2, 0.4 * u).toFixed(1) + "px solid " + ink, boxSizing: "border-box", boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (1.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", overflow: "hidden", zIndex: "3" });
+        Object.assign(ans.style, { position: "absolute", left: (cx - aw / 2).toFixed(1) + "px", top: yBox.toFixed(1) + "px", width: aw.toFixed(1) + "px", height: ah.toFixed(1) + "px", borderRadius: (0.5 * afs).toFixed(1) + "px", background: acc, color: onAcc(darker(g, 0.25), acc), fontFamily: "var(--head)", fontWeight: "700", fontSize: afs.toFixed(1) + "px", lineHeight: ah.toFixed(1) + "px", textAlign: "center", whiteSpace: "nowrap", border: Math.max(2, 0.4 * u).toFixed(1) + "px solid " + ink, boxSizing: "border-box", boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (1.8 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", overflow: "hidden", zIndex: "3" });
         ans.textContent = fw[1];
         const fl = document.createElement("div");
         Object.assign(fl.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", background: "#ffffff" });
@@ -28065,7 +28088,7 @@
         const fs = Math.min((wide ? 0.036 : 0.048) * W, (0.48 * W) / (0.6 * Math.max(...ly.map((q) => q.length))));
         const tw = 0.6 * ly[0].length * fs + 1.2 * fs;
         const tEl = document.createElement("div");
-        Object.assign(tEl.style, { position: "absolute", left: (W / 2 - tw / 2).toFixed(1) + "px", top: (yw - 0.068 * H - 2.6 * fs).toFixed(1) + "px", width: tw.toFixed(1) + "px", height: (1.8 * fs).toFixed(1) + "px", borderRadius: (0.9 * fs).toFixed(1) + "px", background: acc, color: darker(g, 0.25), fontFamily: "var(--body)", fontWeight: "700", fontSize: fs.toFixed(1) + "px", lineHeight: (1.8 * fs).toFixed(1) + "px", textAlign: "center", whiteSpace: "nowrap", boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", zIndex: "3" });
+        Object.assign(tEl.style, { position: "absolute", left: (W / 2 - tw / 2).toFixed(1) + "px", top: (yw - 0.068 * H - 2.6 * fs).toFixed(1) + "px", width: tw.toFixed(1) + "px", height: (1.8 * fs).toFixed(1) + "px", borderRadius: (0.9 * fs).toFixed(1) + "px", background: acc, color: onAcc(darker(g, 0.25), acc), fontFamily: "var(--body)", fontWeight: "700", fontSize: fs.toFixed(1) + "px", lineHeight: (1.8 * fs).toFixed(1) + "px", textAlign: "center", whiteSpace: "nowrap", boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", zIndex: "3" });
         tEl.textContent = ly[0];
         host.appendChild(tEl);
         const bandWords = ly.slice(1).map((t, k) => {
@@ -28211,7 +28234,7 @@
         const pl = word.split("").map((ch) => {
           const s = document.createElement("span");
           s.className = "acropl";
-          s.style.color = acc;
+          s.style.color = accOn(g);
           s.textContent = ch;
           pill.appendChild(s);
           return s;
@@ -28289,7 +28312,7 @@
         const spin = 1.2;
         const formed = spinAt + ripple + spin;
         if (out - 0.3 - formed < Math.max(1.1, reading(word))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         // Grid of cells: 1 = part of a letter. A blank column between letters.
@@ -28546,7 +28569,7 @@
         const pillAt = badgeAt + 0.5;
         const lastIn = pillAt + 0.3;
         if (out - 0.3 - lastIn < Math.max(1.2, reading(ax.concat([pick]).join(" ")) - 0.6)) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const Q = wide ? 0.4 * H : 0.64 * W;
@@ -29801,7 +29824,7 @@
         const lines = parts.length > 1 && word.length > 7 ? [parts.slice(0, Math.ceil(parts.length / 2)).join(" "), parts.slice(Math.ceil(parts.length / 2)).join(" ")] : [word];
         const maxL = Math.max(...lines.map((s) => s.length));
         const fs = Math.min((0.8 * DD) / (0.62 * maxL), 0.27 * DD);
-        Object.assign(st.style, { width: DD.toFixed(1) + "px", height: DD.toFixed(1) + "px", background: acc, color: darker(g, 0.2), fontSize: fs.toFixed(1) + "px", lineHeight: "1.08", boxShadow: "0 " + (0.7 * u).toFixed(1) + "px " + (2.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5), inset 0 0 0 " + (0.55 * u).toFixed(1) + "px " + rgba(ink, 0.9) });
+        Object.assign(st.style, { width: DD.toFixed(1) + "px", height: DD.toFixed(1) + "px", background: acc, color: onAcc(darker(g, 0.2), acc), fontSize: fs.toFixed(1) + "px", lineHeight: "1.08", boxShadow: "0 " + (0.7 * u).toFixed(1) + "px " + (2.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5), inset 0 0 0 " + (0.55 * u).toFixed(1) + "px " + rgba(ink, 0.9) });
         const ring = document.createElement("div");
         Object.assign(ring.style, { position: "absolute", left: (0.9 * u).toFixed(1) + "px", top: (0.9 * u).toFixed(1) + "px", right: (0.9 * u).toFixed(1) + "px", bottom: (0.9 * u).toFixed(1) + "px", borderRadius: "50%", border: (0.3 * u).toFixed(2) + "px dashed " + rgba(g, 0.55) });
         st.appendChild(ring);
@@ -29968,7 +29991,7 @@
         const growAt = (j) => at + 0.35 + (title ? 0.25 : 0) + 0.35 * j;
         const lastIn = growAt(n - 1) + 0.6;
         if (out - 0.3 - lastIn < Math.max(1.2, reading([title].concat(rows.map((q) => q[0])).join(" ").trim()) - 0.35 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const pw = (wide ? 0.64 : 0.86) * W;
@@ -29993,7 +30016,7 @@
         if (title) {
           tEl = document.createElement("div");
           tEl.className = "barstitle";
-          Object.assign(tEl.style, { left: (px + pad).toFixed(1) + "px", top: y.toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: acc });
+          Object.assign(tEl.style, { left: (px + pad).toFixed(1) + "px", top: y.toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: accOn(g) });
           tEl.textContent = title;
           host.appendChild(tEl);
           y += 1.5 * tfs;
@@ -30073,7 +30096,7 @@
         const dd = 0.45 + 0.3 * n;
         const lastIn = drawAt + dd + 0.35;
         if (out - 0.3 - lastIn < Math.max(1.2, reading([title].concat(pts.map((q) => q[0])).join(" ").trim()) - 0.3 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const pw = (wide ? 0.66 : 0.86) * W;
@@ -30100,7 +30123,7 @@
         if (title) {
           tEl = document.createElement("div");
           tEl.className = "graphtitle";
-          Object.assign(tEl.style, { left: (px + pad).toFixed(1) + "px", top: (py + pad).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: acc });
+          Object.assign(tEl.style, { left: (px + pad).toFixed(1) + "px", top: (py + pad).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: accOn(g) });
           tEl.textContent = title;
           host.appendChild(tEl);
         }
@@ -30295,7 +30318,7 @@
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const tone = b.flagTone === "green" ? "#3f8f5a" : b.flagTone === "red" ? "#c0392b" : acc;
         const light = lum(tone) > 0.3;
-        const tInk = light ? "#2b1d12" : ink;
+        const tInk = light ? "#2b1d12" : LIGHT;
         // The line breaks by hand near its middle when it is long.
         let lines = [lineT];
         if (lineT.length > 16) {
@@ -30345,7 +30368,7 @@
         if (kick) {
           const k = document.createElement("div");
           k.className = "flagkick";
-          Object.assign(k.style, { fontSize: kfs.toFixed(1) + "px", lineHeight: (1.5 * kfs).toFixed(1) + "px", color: light ? darker(tone, 0.62) : darker(tone, -0.45) });
+          Object.assign(k.style, { fontSize: kfs.toFixed(1) + "px", lineHeight: (1.5 * kfs).toFixed(1) + "px", color: light ? onAcc(darker(tone, 0.62), tone) : rgba(LIGHT, 0.86) });
           k.textContent = kick;
           words.appendChild(k);
         }
@@ -30417,7 +30440,7 @@
         const nodeAt = (j) => at + (title ? 0.55 : 0.35) + 0.45 * j;
         const lastIn = nodeAt(n - 1) + 0.45;
         if (out - 0.3 - lastIn < Math.max(1.2, reading((title + " " + steps.join(" ")).trim()) - 0.45 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cx = W / 2;
@@ -30517,7 +30540,7 @@
           const nd = document.createElement("div");
           nd.className = "cyclenode";
           const pw = pwOf(q);
-          Object.assign(nd.style, { left: (pos[j][0] - pw / 2).toFixed(1) + "px", top: (pos[j][1] - ph / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", lineHeight: ph.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", borderRadius: (ph / 2).toFixed(1) + "px", background: j === 0 ? acc : ink, color: darker(g, 0.15), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+          Object.assign(nd.style, { left: (pos[j][0] - pw / 2).toFixed(1) + "px", top: (pos[j][1] - ph / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", lineHeight: ph.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", borderRadius: (ph / 2).toFixed(1) + "px", background: j === 0 ? acc : ink, color: j === 0 ? onAcc(darker(g, 0.15), acc) : darker(g, 0.15), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
           nd.textContent = q;
           host.appendChild(nd);
           gsap.set(nd, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
@@ -30602,7 +30625,7 @@
         const lastIn = outAt(m - 1) + 0.85;
         const all = [label].concat(ins, outs).join(" ").trim();
         if (out - 0.3 - lastIn < Math.max(1.2, reading(all) - 0.3 * (k + m - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cx = W / 2;
@@ -30690,7 +30713,7 @@
           const lfs = Math.min(fs * 1.02, (1.5 * R) / (0.5 * label.length + 0.5));
           lEl = document.createElement("div");
           lEl.className = "controllabel";
-          Object.assign(lEl.style, { left: (cx - R).toFixed(1) + "px", width: (2 * R).toFixed(1) + "px", top: (cy - 0.62 * R - 0.65 * lfs).toFixed(1) + "px", fontSize: lfs.toFixed(1) + "px", lineHeight: (1.3 * lfs).toFixed(1) + "px", color: acc });
+          Object.assign(lEl.style, { left: (cx - R).toFixed(1) + "px", width: (2 * R).toFixed(1) + "px", top: (cy - 0.62 * R - 0.65 * lfs).toFixed(1) + "px", fontSize: lfs.toFixed(1) + "px", lineHeight: (1.3 * lfs).toFixed(1) + "px", color: accOn(g) });
           lEl.textContent = label;
           host.appendChild(lEl);
           gsap.set(lEl, { opacity: 0 });
@@ -30700,7 +30723,7 @@
           const nd = document.createElement("div");
           nd.className = "controlpill";
           Object.assign(nd.style, { left: (x - pw / 2).toFixed(1) + "px", top: (y - ph / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: ph.toFixed(1) + "px", lineHeight: ph.toFixed(1) + "px", fontSize: fs.toFixed(1) + "px", borderRadius: (ph / 2).toFixed(1) + "px" });
-          if (inside) Object.assign(nd.style, { background: acc, color: darker(g, 0.15), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+          if (inside) Object.assign(nd.style, { background: acc, color: onAcc(darker(g, 0.15), acc), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
           else Object.assign(nd.style, { background: rgba(g, 0.55), color: ink, border: Math.max(2, 0.35 * u).toFixed(1) + "px solid " + rgba(ink, 0.7), lineHeight: (ph - 2 * Math.max(2, 0.35 * u)).toFixed(1) + "px" });
           nd.textContent = q;
           host.appendChild(nd);
@@ -30766,7 +30789,7 @@
         const brAt = (j) => at + 0.45 + 0.42 * j;
         const lastIn = brAt(n - 1) + 0.35 + 0.3 + 0.95;
         if (out - 0.3 - lastIn < Math.max(1.2, reading(items.join(" ")) - 0.3 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cx = W / 2;
@@ -30841,7 +30864,7 @@
           const pw = sizeOf(q, f);
           const nd = document.createElement("div");
           nd.className = "mindnode";
-          Object.assign(nd.style, { left: (x - pw / 2).toFixed(1) + "px", top: (y - h / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: h.toFixed(1) + "px", lineHeight: h.toFixed(1) + "px", fontSize: f.toFixed(1) + "px", borderRadius: (h / 2).toFixed(1) + "px", background: main ? acc : ink, color: darker(g, 0.15), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+          Object.assign(nd.style, { left: (x - pw / 2).toFixed(1) + "px", top: (y - h / 2).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: h.toFixed(1) + "px", lineHeight: h.toFixed(1) + "px", fontSize: f.toFixed(1) + "px", borderRadius: (h / 2).toFixed(1) + "px", background: main ? acc : ink, color: main ? onAcc(darker(g, 0.15), acc) : darker(g, 0.15), boxShadow: "0 " + (0.4 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
           nd.textContent = q;
           host.appendChild(nd);
           gsap.set(nd, { opacity: 0, scale: 0.4, transformOrigin: "50% 50%" });
@@ -30917,7 +30940,7 @@
         const words = [title].concat(pts.map((q) => q[0])).join(" ").trim();
         const nw = words.split(/\s+/).filter(Boolean).length;
         if (out - 0.3 - lastIn < Math.max(1.2, 1 + Math.max(0, nw - 3) * 0.25 - 0.15 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const pw = (wide ? 0.7 : 0.92) * W;
@@ -30973,7 +30996,7 @@
         if (title) {
           tEl = document.createElement("div");
           tEl.className = "radartitle";
-          Object.assign(tEl.style, { left: px.toFixed(1) + "px", width: pw.toFixed(1) + "px", top: (py + pad).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: acc });
+          Object.assign(tEl.style, { left: px.toFixed(1) + "px", width: pw.toFixed(1) + "px", top: (py + pad).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: accOn(g) });
           tEl.textContent = title;
           host.appendChild(tEl);
         }
@@ -31266,7 +31289,7 @@
         const lastIn = r0 + 0.45 * (n - 1) + 0.6;
         const nw = lines.join(" ").split(/\s+/).filter(Boolean).length;
         if (out - 0.3 - lastIn < Math.max(1.2, 1 + Math.max(0, nw - 3) * 0.25 - 0.3 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const pw = (wide ? 0.64 : 0.86) * W;
@@ -31378,7 +31401,7 @@
         const words = [title].concat(src.map((q) => q[0]), [into]).join(" ").trim();
         const nw = words.split(/\s+/).filter(Boolean).length;
         if (out - 0.3 - lastIn < Math.max(1.2, 1 + Math.max(0, nw - 3) * 0.25 - 0.3 * (n - 1))) return;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const pw = (wide ? 0.72 : 0.92) * W;
@@ -31402,7 +31425,7 @@
         });
         const iw0 = document.createElement("div");
         iw0.className = "sankeyinto";
-        Object.assign(iw0.style, { fontSize: ifs.toFixed(1) + "px", lineHeight: (1.2 * ifs).toFixed(1) + "px", color: acc });
+        Object.assign(iw0.style, { fontSize: ifs.toFixed(1) + "px", lineHeight: (1.2 * ifs).toFixed(1) + "px", color: accOn(g) });
         iw0.textContent = into;
         panel.appendChild(iw0);
         const lw = Math.max(...labs.map((q) => 1.04 * (q.offsetWidth || 0.62 * lfs * q.textContent.length)));
@@ -31443,7 +31466,7 @@
         if (title) {
           tEl = document.createElement("div");
           tEl.className = "sankeytitle";
-          Object.assign(tEl.style, { left: "0px", width: pw.toFixed(1) + "px", top: (pad - 0.1 * tfs).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: acc });
+          Object.assign(tEl.style, { left: "0px", width: pw.toFixed(1) + "px", top: (pad - 0.1 * tfs).toFixed(1) + "px", fontSize: tfs.toFixed(1) + "px", lineHeight: (1.2 * tfs).toFixed(1) + "px", color: accOn(g) });
           tEl.textContent = title;
           panel.appendChild(tEl);
         }
@@ -31647,7 +31670,7 @@
           bd.className = "signboard";
           const right = k % 2 === 0;
           const on = k === pick;
-          Object.assign(bd.style, { fontSize: fs.toFixed(1) + "px", height: (1.9 * fs).toFixed(1) + "px", background: on ? acc : wood, color: on ? (lum(g) < 0.3 ? g : "#33241b") : ink, padding: right ? "0 " + (tip(k) + 1.2 * u).toFixed(1) + "px 0 " + (2.4 * u).toFixed(1) + "px" : "0 " + (2.4 * u).toFixed(1) + "px 0 " + (tip(k) + 1.2 * u).toFixed(1) + "px", clipPath: right ? "polygon(0 0, calc(100% - " + tip(k).toFixed(1) + "px) 0, 100% 50%, calc(100% - " + tip(k).toFixed(1) + "px) 100%, 0 100%)" : "polygon(" + tip(k).toFixed(1) + "px 0, 100% 0, 100% 100%, " + tip(k).toFixed(1) + "px 100%, 0 50%)" });
+          Object.assign(bd.style, { fontSize: fs.toFixed(1) + "px", height: (1.9 * fs).toFixed(1) + "px", background: on ? acc : wood, color: on ? onAcc(lum(g) < 0.3 ? g : "#33241b", acc) : ink, padding: right ? "0 " + (tip(k) + 1.2 * u).toFixed(1) + "px 0 " + (2.4 * u).toFixed(1) + "px" : "0 " + (2.4 * u).toFixed(1) + "px 0 " + (tip(k) + 1.2 * u).toFixed(1) + "px", clipPath: right ? "polygon(0 0, calc(100% - " + tip(k).toFixed(1) + "px) 0, 100% 50%, calc(100% - " + tip(k).toFixed(1) + "px) 100%, 0 100%)" : "polygon(" + tip(k).toFixed(1) + "px 0, 100% 0, 100% 100%, " + tip(k).toFixed(1) + "px 100%, 0 50%)" });
           bd.textContent = t;
           wr.appendChild(bd);
           host.appendChild(wr);
@@ -31912,7 +31935,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cs = Math.min(11 * u, ((wide ? 0.56 : 0.8) * W) / cols, ((wide ? 0.4 : 0.34) * H) / rows);
@@ -32023,7 +32046,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const rows = 7;
@@ -32149,7 +32172,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const tgap = 0.14;
@@ -32198,7 +32221,7 @@
             const mkFace = (ch, on) => {
               const f = document.createElement("div");
               f.className = "ladderface";
-              Object.assign(f.style, { borderRadius: (0.16 * ts).toFixed(1) + "px", fontSize: (0.58 * ts).toFixed(1) + "px", background: on ? acc : ink, color: darker(g, 0.15), boxShadow: "0 " + (0.06 * ts).toFixed(1) + "px " + (0.14 * ts).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
+              Object.assign(f.style, { borderRadius: (0.16 * ts).toFixed(1) + "px", fontSize: (0.58 * ts).toFixed(1) + "px", background: on ? acc : ink, color: on ? onAcc(darker(g, 0.15), acc) : darker(g, 0.15), boxShadow: "0 " + (0.06 * ts).toFixed(1) + "px " + (0.14 * ts).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
               f.textContent = ch;
               t.appendChild(f);
               return f;
@@ -32302,7 +32325,7 @@
         const fs = 0.46 * th;
         const row = document.createElement("div");
         row.className = "tapetext";
-        Object.assign(row.style, { left: (-left).toFixed(1) + "px", width: W.toFixed(1) + "px", fontFamily: "var(--body)", fontWeight: "700", fontSize: fs.toFixed(1) + "px", color: darker(g, 0.15) });
+        Object.assign(row.style, { left: (-left).toFixed(1) + "px", width: W.toFixed(1) + "px", fontFamily: "var(--body)", fontWeight: "700", fontSize: fs.toFixed(1) + "px", color: onAcc(darker(g, 0.15), acc) });
         const cw = line.length * 0.6 * fs + 3 * fs;
         let copies = Math.ceil((1.2 * W) / cw);
         if (copies % 2 === 0) copies += 1;
@@ -32315,7 +32338,7 @@
           if (k < copies - 1) {
             const dot = document.createElement("span");
             dot.textContent = "◆";
-            Object.assign(dot.style, { fontSize: (0.5 * fs).toFixed(1) + "px", color: rgba(ink, 0.85) });
+            Object.assign(dot.style, { fontSize: (0.5 * fs).toFixed(1) + "px", color: onAcc(ink, acc) });
             row.appendChild(dot);
           }
         }
@@ -32360,7 +32383,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const host = document.createElement("div");
@@ -32491,7 +32514,7 @@
           }
         });
         const shades = [acc, darker(acc, 0.32), darker(g, -0.42), darker(g, -0.2), darker(acc, 0.55)];
-        const inkOn = (k) => (k === 0 || k === 1 ? darker(g, 0.2) : ink);
+        const inkOn = (k) => onAcc(k === 0 || k === 1 ? darker(g, 0.2) : ink, shades[k % shades.length]);
         const host = document.createElement("div");
         host.className = "treefx";
         el("cards").appendChild(host);
@@ -32582,7 +32605,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cx = 0.5 * W;
@@ -32682,7 +32705,7 @@
         pill.className = "funnelchip";
         pill.textContent = into;
         const pfs = 6.2 * u;
-        Object.assign(pill.style, { fontFamily: "var(--head)", fontWeight: "700", fontSize: pfs.toFixed(1) + "px", color: darker(g, 0.2), background: acc, borderRadius: pfs.toFixed(1) + "px", padding: (0.3 * pfs).toFixed(1) + "px " + (0.8 * pfs).toFixed(1) + "px", boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
+        Object.assign(pill.style, { fontFamily: "var(--head)", fontWeight: "700", fontSize: pfs.toFixed(1) + "px", color: onAcc(darker(g, 0.2), acc), background: acc, borderRadius: pfs.toFixed(1) + "px", padding: (0.3 * pfs).toFixed(1) + "px " + (0.8 * pfs).toFixed(1) + "px", boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (1.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.4)" });
         drip.appendChild(pill);
         host.appendChild(drip);
         const pw = pill.offsetWidth;
@@ -32742,7 +32765,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const cx = 0.5 * W;
@@ -32775,7 +32798,7 @@
           c.className = "kochip";
           c.textContent = txt;
           const f = big ? 6.5 * u : semi ? 5.3 * u : fs;
-          Object.assign(c.style, { fontFamily: big ? "var(--head)" : "var(--body)", fontWeight: "700", fontSize: f.toFixed(1) + "px", color: big ? darker(g, 0.2) : darker(g, 0.15), background: big ? acc : ink, borderRadius: f.toFixed(1) + "px", padding: (0.32 * f).toFixed(1) + "px " + (0.45 * f).toFixed(1) + "px", boxShadow: "0 " + (0.35 * u).toFixed(1) + "px " + (0.9 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
+          Object.assign(c.style, { fontFamily: big ? "var(--head)" : "var(--body)", fontWeight: "700", fontSize: f.toFixed(1) + "px", color: big ? onAcc(darker(g, 0.2), acc) : darker(g, 0.15), background: big ? acc : ink, borderRadius: f.toFixed(1) + "px", padding: (0.32 * f).toFixed(1) + "px " + (0.45 * f).toFixed(1) + "px", boxShadow: "0 " + (0.35 * u).toFixed(1) + "px " + (0.9 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
           host.appendChild(c);
           const cw = c.offsetWidth;
           const ch = c.offsetHeight;
@@ -32866,7 +32889,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const titles = !!(lt || rt);
@@ -34418,7 +34441,7 @@
         const H = S.height;
         const u = Math.min(W, H) / 100;
         const wide = W >= H * 0.9;
-        const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
+        const acc = accOn(/^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b");
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
         const host = document.createElement("div");
