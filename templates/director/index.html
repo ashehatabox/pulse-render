@@ -2470,6 +2470,7 @@
       .style-scrapbook .card:not(.solo)::before { content: ""; position: absolute; left: calc(var(--unit) * -3.5); top: calc(var(--unit) * -2.4); width: calc(var(--unit) * 13); height: calc(var(--unit) * 4.2); background: rgba(255, 255, 255, 0.62); transform: rotate(-24deg); clip-path: polygon(0% 10%, 4% 0%, 8% 12%, 100% 0%, 96% 40%, 100% 70%, 97% 100%, 6% 92%, 2% 100%, 3% 60%); z-index: 2; box-shadow: inset 0 0 calc(var(--unit) * 0.6) rgba(0, 0, 0, 0.08); }
       .blindedge { position: absolute; left: 0; width: 100%; height: calc(var(--unit) * 0.35); background: var(--accent); opacity: 0; z-index: 3; transform-origin: 50% 50%; }
       /* template.stages: a split-flap stage counter (each half of each number is its own flap). */
+      .square .stagetile { top: 51%; }
       .stagetile { position: absolute; left: calc(var(--unit) * 8); top: 56%; display: flex; align-items: flex-end; gap: calc(var(--unit) * 1.6); z-index: 6; opacity: 0; }
       .flap { position: relative; width: calc(var(--unit) * 17); height: calc(var(--unit) * 21); }
       .flap .hf { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; background: #1c1a18; color: #fffaf2; backface-visibility: hidden; }
@@ -2661,7 +2662,7 @@
       /* shot.miniature: a sharp band through the photo, everything above and below it in soft blur (tilt-shift). */
       .minisharp { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; pointer-events: none; opacity: 0; }
       /* template.encore: the stressed word grows a step on every repeat. */
-      .encore .card:not(.solo) .head em { font-size: calc(1em * var(--enc, 1)); color: var(--accent); }
+      .encore .card:not(.solo) .head em { font-size: calc(1em * var(--enc, 1)); }
       /* text.wave: letters of the landed line, so a ripple can pass through them once. */
       .wv { display: inline-block; }
       /* overlay.bokeh: soft out-of-focus lights drifting over the picture. */
@@ -17292,6 +17293,10 @@
         const letters = g.words.map((w) => w.w).join(" ").length;
         const twoRows = STYLE === "bold" ? 34 : data.footageAudio ? 46 : 52;
         if (S.width <= S.height && letters > twoRows) inner.style.fontSize = (parseFloat(getComputedStyle(inner).fontSize) * Math.max(0.66, twoRows / letters)).toFixed(1) + "px";
+        // One long word takes a row to itself whatever the letters add up to ("it is / straightforwardly / good bread").
+        const rowsOf = () => new Set([...inner.querySelectorAll(".w")].map((w) => w.offsetTop)).size;
+        const from = parseFloat(getComputedStyle(inner).fontSize);
+        for (let k = 0.95; S.width <= S.height && k >= 0.6 && rowsOf() > 2; k -= 0.05) inner.style.fontSize = (from * k).toFixed(1) + "px";
         // </caption-size>
         const next = groups[gi + 1] ? groups[gi + 1].start - 0.08 : Infinity;
         const end = Math.min(g.end + 0.25, endAt, next);
@@ -29000,11 +29005,15 @@
         if (cur.length >= 2) runs.push(cur);
         if (!runs.length) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        // The line stands on the photo: the brand's light colour on a shade of its dark one, whichever is its page.
+        const g = DARK;
+        const ink = LIGHT;
+        const onPill = contrast(acc, ink) >= contrast(acc, darker(g, 0.15)) ? ink : darker(g, 0.15);
+        // In a wide frame the type follows the height: the pill stood over its own line.
+        const T = wide ? Math.min(W, H) : W;
         const ly = (wide ? 0.6 : 0.55) * H;
         const py = (wide ? 0.68 : 0.62) * H;
-        const pfs = Math.min((wide ? 0.05 : 0.068) * W, (0.7 * W) / (0.62 * word.length + 1.6));
+        const pfs = Math.min((wide ? 0.05 : 0.068) * T, (0.7 * T) / (0.62 * word.length + 1.6));
         runs.forEach((run, ri) => {
           const host = document.createElement("div");
           host.className = "refrainfx";
@@ -29014,11 +29023,11 @@
           const pill = document.createElement("div");
           pill.className = "refrainpill";
           const pw = 0.62 * word.length * pfs + 1.8 * pfs;
-          Object.assign(pill.style, { left: (W / 2 - pw / 2).toFixed(1) + "px", top: (py - 0.9 * pfs).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: (1.8 * pfs).toFixed(1) + "px", lineHeight: (1.8 * pfs).toFixed(1) + "px", fontSize: pfs.toFixed(1) + "px", borderRadius: (0.9 * pfs).toFixed(1) + "px", background: acc, color: darker(g, 0.15), boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
+          Object.assign(pill.style, { left: (W / 2 - pw / 2).toFixed(1) + "px", top: (py - 0.9 * pfs).toFixed(1) + "px", width: pw.toFixed(1) + "px", height: (1.8 * pfs).toFixed(1) + "px", lineHeight: (1.8 * pfs).toFixed(1) + "px", fontSize: pfs.toFixed(1) + "px", borderRadius: (0.9 * pfs).toFixed(1) + "px", background: acc, color: onPill, boxShadow: "0 " + (0.6 * u).toFixed(1) + "px " + (2.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
           pill.textContent = word;
           host.appendChild(pill);
           const lines = run.map((q) => {
-            const lfs = Math.min((wide ? 0.052 : 0.07) * W, (0.88 * W) / (0.6 * q.line.length));
+            const lfs = Math.min((wide ? 0.052 : 0.07) * T, (0.88 * T) / (0.6 * q.line.length));
             const d = document.createElement("div");
             d.className = "refrainline";
             Object.assign(d.style, { top: (ly - 0.6 * lfs).toFixed(1) + "px", height: (1.2 * lfs).toFixed(1) + "px", lineHeight: (1.2 * lfs).toFixed(1) + "px", fontSize: lfs.toFixed(1) + "px", color: ink, textShadow: "0 " + (0.3 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.6)" });
@@ -29170,8 +29179,9 @@
         const out = Math.min(last.end - 0.35, endAt - 0.35, D - 0.4);
         if (out - (last.at + 0.42) < read) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
-        const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        // On the photo: light words on the brand's dark glow, whichever of the two is its page.
+        const g = DARK;
+        const ink = LIGHT;
         const maxWord = Math.max(...words.map((q) => q.length));
         const bw = 0.84 * W;
         const fs = Math.min((wide ? 15 : 18) * u, bw / (0.58 * maxWord), (bw * 3) / (0.56 * plain.length * 1.2));
@@ -29556,7 +29566,8 @@
           const bfx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
           const bfy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
           const bx = Math.max(6 * u, Math.min(W - 4 * u - f.fw, bfx * W - 0.12 * f.fw));
-          const by = Math.max(0.3 * H + Lwin + 0.2 * f.fh, Math.min((wide ? 0.68 : 0.64) * H, bfy * H - 2 * u));
+          // Square and wide, the line ends lower than upright: the flag flies under it (sheet-fit.js `free` holds the line above).
+          const by = Math.max((wide ? 0.44 : 0.3) * H + Lwin + 0.2 * f.fh, Math.min((wide ? 0.68 : 0.64) * H, bfy * H - 2 * u));
           Object.assign(f.wr.style, { left: bx.toFixed(1) + "px", top: by.toFixed(1) + "px" });
           plant(f.wr, at);
           tl.to(f.wr, { opacity: 0, duration: 0.3, ease: "power2.in" }, out - 0.3);

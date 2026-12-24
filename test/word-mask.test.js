@@ -48,9 +48,10 @@ test("in a style that writes in capitals the snow lies on capitals, and an echo 
 
 test("six long words of caption come down in size instead of taking a third row", () => {
   const code = /\/\/ <caption-size>([\s\S]*?)\/\/ <\/caption-size>/.exec(html)[1];
-  const size = (text, { STYLE = "editorial", W = 1080, H = 1080, talk = false } = {}) => {
-    const inner = { style: {} };
-    new Function("g", "STYLE", "data", "S", "inner", "getComputedStyle", `//${code}`)({ words: text.split(" ").map((w) => ({ w })) }, STYLE, { footageAudio: talk }, { width: W, height: H }, inner, () => ({ fontSize: "70px" }));
+  const size = (text, { STYLE = "editorial", W = 1080, H = 1080, talk = false, rows = () => 1 } = {}) => {
+    const now = () => parseFloat(inner.style.fontSize ?? "70");
+    const inner = { style: {}, querySelectorAll: () => Array.from({ length: rows(now()) }, (_, i) => ({ offsetTop: i * 80 })) };
+    new Function("g", "STYLE", "data", "S", "inner", "getComputedStyle", `//${code}`)({ words: text.split(" ").map((w) => ({ w })) }, STYLE, { footageAudio: talk }, { width: W, height: H }, inner, () => ({ fontSize: `${now()}px` }));
     return parseFloat(inner.style.fontSize ?? "70");
   };
   assert.equal(size("and you will taste it"), 70);
@@ -58,4 +59,8 @@ test("six long words of caption come down in size instead of taking a third row"
   const small = size("Straightforward sourdough and you will taste it", { STYLE: "bold" });
   assert.ok(small < 55 && small > 46, String(small));
   assert.equal(size("Straightforward sourdough and you will taste it", { STYLE: "bold", W: 1920 }), 70, "a wide frame has the room");
+  // A word too long to share a row: few letters, three rows all the same.
+  const long = size("It is straightforwardly good bread.", { STYLE: "bold", rows: (px) => (px > 58 ? 3 : 2) });
+  assert.ok(long <= 58 && long > 50, String(long));
+  assert.ok(size("It is good", { rows: () => 3 }) >= 41, "never under 60% of its size");
 });

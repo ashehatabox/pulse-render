@@ -205,6 +205,9 @@
         }
       } else {
         var cp2 = caption(pg, L.cap, line, Math.max(6 * u, fit(line, L.cap.w - 5 * u, L.cap.h - 3 * u, (wide ? 9 : 10) * u, 4)), true);
+        // fit() has a smallest size: a long word stays on the card (lib/sheet-fit.js).
+        window.PulseSheetFit.words(cp2.node, cp2.spans, L.cap.w - 2 * 2.4 * u - 2 * 0.9 * u);
+        cp2.node.style.top = px(L.cap.y + Math.max(0, (L.cap.h - cp2.node.offsetHeight) / 2));
         cp2.node.style.transform = "rotate(-2deg)";
         if (kick) {
           var kp2 = document.createElement("div");

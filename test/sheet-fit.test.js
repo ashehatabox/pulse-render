@@ -120,3 +120,60 @@ test("16:9: a text card stands in the middle, not half over the top edge", () =>
   assert.ok(wide > 0 && solo > wide);
   assert.match(html.slice(solo, html.indexOf("}", solo)), /top: 50%/);
 });
+
+test("a Look's own words come down until the widest one fits, and only then", () => {
+  const was = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (n) => ({ fontSize: n.style.fontSize });
+  try {
+    // A word of 17 letters at 0.6 em.
+    const card = (px) => {
+      const node = { style: { fontSize: `${px}px` } };
+      const word = { get offsetWidth() { return Math.round(parseFloat(node.style.fontSize) * 0.6 * 17); }, scrollWidth: 0 };
+      return { node, word };
+    };
+    const wide = card(110);
+    const size = SF.words(wide.node, [wide.word], 780);
+    assert.ok(wide.word.offsetWidth <= 780 && wide.word.offsetWidth > 740, `${wide.word.offsetWidth}`);
+    assert.equal(parseFloat(wide.node.style.fontSize), size);
+    const fine = card(60);
+    assert.equal(SF.words(fine.node, [fine.word], 780), 60);
+    assert.equal(fine.node.style.fontSize, "60px");
+    // No room known (a hidden box): nothing is touched.
+    const none = card(60);
+    assert.equal(SF.words(none.node, [none.word], 0), 60);
+  } finally {
+    globalThis.getComputedStyle = was;
+  }
+});
+
+test("Looks that guess a size from the letters check the longest word", () => {
+  for (const f of ["designed-board", "liquid-glass", "video-essay", "ink-cartoon", "riso-print"])
+    assert.match(readFileSync(new URL(`../templates/director/lib/${f}.js`, import.meta.url), "utf8"), /PulseSheetFit\.words\(/, f);
+});
+
+test("a pattern's own board, tag or flag stays under the line, at the height the template draws it", () => {
+  const at = (pattern, W, H) => SF.free({ W, H, pattern }).bottom / H;
+  for (const [W, H] of SIZES) {
+    const even = W >= H * 0.9;
+    assert.ok(at("ranking", W, H) < 0.33);
+    assert.ok(at("wishes", W, H) < (even ? 0.43 : 0.285));
+    assert.ok(at("wins", W, H) <= (even ? 0.44 : 0.3));
+    assert.equal(at("hop", W, H), Infinity);
+  }
+  assert.match(html, /const by = 0\.33 \* H;/);
+  assert.match(html, /const ty = \(wide \? 0\.43 : 0\.285\) \* H;/);
+  assert.match(html, /\(wide \? 0\.44 : 0\.3\) \* H \+ Lwin/);
+});
+
+test("words over a photo are light on a light brand: encore, refrain, the growing line", () => {
+  assert.doesNotMatch(html, /\.encore [^{]*em \{[^}]*color: var\(--accent\)/);
+  const c = html.indexOf('if (data.pattern !== "crescendo") return;');
+  assert.match(html.slice(c, html.indexOf("})();", c)), /const g = DARK;\s+const ink = LIGHT;/);
+  const r = html.indexOf("// template.refrain: data.refrainWord");
+  assert.match(html.slice(r, html.indexOf("// template.spell:", r)), /const g = DARK;\s+const ink = LIGHT;/);
+});
+
+test("a caption group of long words comes down to two rows", () => {
+  const a = html.indexOf("// <caption-size>"), b = html.indexOf("// </caption-size>");
+  assert.match(html.slice(a, b), /rowsOf\(\) > 2/);
+});

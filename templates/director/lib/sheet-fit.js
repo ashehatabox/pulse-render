@@ -50,6 +50,10 @@
     var W = o.W, H = o.H, even = W >= H * 0.9, floor = Infinity;
     if (o.pattern === "dump" && W < H * 1.2) floor = (even ? 0.42 : 0.32) * H - 0.03 * W;
     if (o.pattern === "collect") floor = (even ? 0.42 : 0.32) * H - 0.01 * H;
+    // The numbered board, the wish's tag and the pennants start at these heights in the template.
+    if (o.pattern === "ranking") floor = 0.32 * H;
+    if (o.pattern === "wishes") floor = (even ? 0.43 : 0.285) * H - 0.01 * Math.min(W, H);
+    if (o.pattern === "wins") floor = (even ? 0.44 : 0.3) * H;
     return { top: -Infinity, bottom: floor, words: true };
   }
 
@@ -75,6 +79,24 @@
     }
   }
 
-  G.PulseSheetFit = { room: room, page: page, free: free, fit: fit, MIN: MIN };
+  /**
+   * A Look that sets its own words guesses their size from the letters, or only looks at the height: a long word
+   * ("Straightforwardly") then ran over the side of its card, pane or tube, or off the frame. Takes `node`'s font size down
+   * until the widest of `pieces` (its words, or its rows) is at most `have` px wide, and returns the size in px. Layout widths,
+   * so a tilted card measures the same. Call it once the words are in the page. It only ever gets smaller.
+   */
+  function words(node, pieces, have) {
+    var size = parseFloat(getComputedStyle(node).fontSize), widest = 0;
+    for (var n = 0; n < 4; n++) {
+      widest = 0;
+      for (var i = 0; i < pieces.length; i++) widest = Math.max(widest, pieces[i].scrollWidth || 0, pieces[i].offsetWidth || 0);
+      if (!(widest > have) || !(have > 0)) return size;
+      size = Math.floor(size * (have / widest) * 10) / 10;
+      node.style.fontSize = size + "px";
+    }
+    return size;
+  }
+
+  G.PulseSheetFit = { room: room, page: page, free: free, fit: fit, words: words, MIN: MIN };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseSheetFit;
 })(typeof window !== "undefined" ? window : globalThis);

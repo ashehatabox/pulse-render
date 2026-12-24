@@ -162,6 +162,8 @@
       var plain = line.replace(/\*/g, ""), tw = bx.w - 9 * u;
       var need = function (f) { var per = Math.max(1, Math.floor(tw / (0.6 * f))), n = 0, cur = 0; plain.split(/\s+/).forEach(function (w) { if (cur && cur + 1 + w.length > per) { n++; cur = w.length; } else cur += (cur ? 1 : 0) + w.length; }); return (n + 1) * 1.1 * f; };
       for (var guard = 0; guard < 24 && (head.offsetHeight > room2 || need(fs) > room2); guard++) { fs *= 0.93; head.style.fontSize = px(fs); }
+      // A long word stays on the pane (lib/sheet-fit.js).
+      fs = window.PulseSheetFit.words(head, wordEls, tw);
       // The bead: a clear drop riding the pane's lower edge.
       var bead = copy(i, "brightness(1.08) saturate(1.2)");
       var beadRim = document.createElement("div");

@@ -155,6 +155,8 @@
       var fs = Math.min(cap, (L.type.w * rowsWanted) / (letters * 0.56));
       hd.style.fontSize = px(Math.max(4.6 * u, fs));
       for (var guard = 0; guard < 8 && tb.offsetHeight > L.type.h && fs > 4.6 * u; guard++) { fs *= 0.9; hd.style.fontSize = px(fs); }
+      // A long word stays in the frame (lib/sheet-fit.js).
+      window.PulseSheetFit.words(hd, hd.querySelectorAll(".esw"), L.type.w);
       if (kind === "statement") tb.style.top = px(L.type.y + Math.max(0, (L.type.h - tb.offsetHeight) / 2));
       Array.prototype.forEach.call(hd.querySelectorAll(".esmark"), function (m) { m.style.background = P.accent; draws.push({ mark: m }); });
       var A = L.art;
