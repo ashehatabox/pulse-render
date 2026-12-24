@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 465,
+ "count": 467,
  "items": [
   {
    "id": "shot.macro",
@@ -14393,6 +14393,86 @@
    "added": "2026-12-23",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 11.8 s per output second on 9:16 (18.4 s in 218 s), 8.8 on 1:1 (21.4 s in 188 s); plain Director 9.6-10.2 on these containers: about 0.9-1.2x, inside the 2x budget"
+  },
+  {
+   "id": "look.cardboard-diorama",
+   "name": "Cardboard diorama",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "editorial"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "story",
+     "problem-fix",
+     "recap",
+     "offer"
+    ]
+   },
+   "use": {
+    "look": "cardboard-diorama",
+    "page": "light",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"cardboard-diorama\" (src/looks.js LOOKS; data.lookWorld = \"carton\", templates/director/lib/cardboard-diorama.js). The whole video in ONE open cardboard box seen from the front (#fx z 6; root class look-carton hides the Director's pictures and headline cards): corrugated kraft walls, ceiling and floor drawn in perspective (lit wall on the lamp side, the other in shade), the cut front edge as a thick frame with its flutes, one warm lamp from the upper left, a soft vignette. Each beat is a little scene clipped to the box opening: a painted backdrop flat on the back wall (three seeded kinds: sun and rolling hills, clouds and peaks, painted stripes; brand-derived paints), the photo printed with a white border on a STANDEE (card thickness showing, a folded foot, a skewed shadow on the floor and an offset shadow on the back wall, the kicker on a strip of masking tape), a low cut-out ground row in front of its foot (foreground depth), and the line hand-lettered on a kraft SIGN hung on two strings from the ceiling (head font 800, ink >= 7:1 on the sign, *emphasis* in the accent darkened to >= 3:1 with a marker underline). STOP-MOTION on twelve steps a second: the set boils (seeded sub-pixel jitter, changed every 2 steps), signs sway +-1.4 deg, the standee pops up off the floor in four held drawings, the sign drops in on its strings (steps(5), 0.42 s), the photo pushes in 5 percent in steps. Every CUT is a plain corrugated flat slid across the opening by hand (steps(5): in 0.44 s before the beat, out 0.42 s after it). Words-only beats: a bigger sign in the middle of the box. 9:16: sign 0.16-0.33 H (statement 0.24-0.6 H) inside 288-1248 px, standee 0.37-0.77 H; square: sign across the top 0.085-0.325 H, standee 0.36-0.86 H; 16:9: standee left, sign hung right. Caption skin chips; voice captions would cover the floor and standee foot, so keep it to videos without a voice until it has its own room (no use.captions). Pacing 2.6-6 s. Frame 0 is the first scene standing. Any Format, any brand. TESTED: 9:16 Enchanted Loaf tips list and North Spoke problem -> fix (stills), 1:1 both (stills) + full renders 9:16 Enchanted Loaf and 1:1 North Spoke (first render: the dropping sign showed above the box on the table during the cut -> scene layer clipped to the opening; lower floor empty -> ground row).",
+   "source": "Our own (run 108, Video styles run 34). Look 'cardboard diorama' in the Video styles plan section 6.3 'Paper, craft and diorama' [CC], after the general craft of shoebox dioramas and stop-motion (standees, hung signs, sliding scenery flats, twelve drawings a second); ideas only, every shape drawn by us in SVG/CSS, colours from the brand.",
+   "differsFrom": "look.pop-up-book - pop-up-book is an open BOOK on a table in real CSS 3D: hinged layers stand up out of the page and fold flat while a leaf turns, smooth motion; cardboard-diorama is a BOX stage seen from the front: corrugated kraft walls, the photo on a free-standing standee with a foot and shadows, the line on a sign hung on strings, everything on twelve steps a second with a boiling set, and every cut a cardboard flat slid across by hand (greyscale test: an open book with a turning page vs. a box opening framing a stage); also look.cut-paper (layered paper cut-outs on one sheet, no box, smooth parallax), look.picture-book (storybook page with drawn hills), look.shadow-theatre (a lit screen with coloured shadow puppets), look.mid-century-tv (one TV set in a room)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 12.9 s per output second on 9:16 (19.8 s in 255 s), 11.7 on 1:1 (19.8 s in 231 s); plain Director 9.6-10.2 on these containers: about 1.2-1.3x, inside the 2x budget"
+  },
+  {
+   "id": "look.editorial-paper",
+   "name": "Editorial paper",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "launch",
+     "recap",
+     "offer"
+    ]
+   },
+   "use": {
+    "look": "editorial-paper",
+    "page": "light",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"editorial-paper\" (src/looks.js LOOKS; data.lookWorld = \"folio\", templates/director/lib/editorial-paper.js). ONE sheet of cream paper for the whole video (#fx z 6; root class look-folio hides the Director's pictures and headline cards): the brand's light tone toward #f3efe6, a fine dot grid (2.6u), four hairline crop marks, a seeded BARCODE that encodes nothing (the only print mark), all on ONE fixed editorial grid that never changes. A mono strip (brand name, and on square/wide its web address, when the longest kicker's pill still fits; else the pill alone) with the kicker on an ACCENT PILL (words in ink or paper, whichever reads better) and the running counter \"02 / 05\" on the right, then a hairline rule; ONE big serif word (the beat's *emphasis* word, else its longest word; head font 400, tight tracking, fit to the column) in the brand's darkest tone; the whole line in a bold sans (body font 800) with the *emphasis* in italic serif in the accent darkened to >= 4.5:1 on the paper; the photo in a rounded media panel. Motion is smooth and eased (expo), never stepped: at every cut the old panel SPLITS down the middle and its halves slide off left and right (0.62 s expo.in) while the new photo rises into the slot behind an inset clip (0.8 s expo.out); the big word slides up out of its mask and the next slides up in; the line's words rise from their masks one by one (0.05 s stagger); the pill grows from its left edge; the counter rolls; the rule redraws. Held photos push in 5 percent. Words-only beats: the big word and the line take the panel's room. 9:16: strip 0.155 H, big word 0.195-0.31 H, line 0.318-0.438 H (all inside 288-1248 px), panel 0.455-0.825 H, barcode bottom right; square/wide: a text column left (big word, line), the panel right, barcode bottom left. Caption skin mono; voice captions would cover the panel, so keep it to videos without a voice until it has its own room (no use.captions). Pacing 2.4-5.5 s. Frame 0 is the first page set. Any Format, any brand. TESTED: 9:16 Enchanted Loaf tips list and North Spoke problem -> fix (stills), 1:1 both (stills) + full renders 9:16 North Spoke and 1:1 Enchanted Loaf (first stills: a long kicker's pill ran into the counter -> the strip drops the brand name when it can't fit; the sans line was small -> larger base on 9:16 and square).",
+   "source": "Our own (run 108, Video styles run 34). Look 'editorial paper motion' in the Video styles plan section 6.3 '3D and layout Looks' (getnixel DfCs7OyCasp: cream paper with a dot or square grid, one big black serif word, one accent pill, print marks such as a barcode, cut-out objects that split or slide; ginyboi DRTFJ7WjcRO 'editorial motion'; the how-to variant's mono kicker, bold sans line over an italic serif accent, hairline rule); ideas only, no layout or type copied, every part ours, colours and type from the brand.",
+   "differsFrom": "look.front-page - front-page prints a NEW newspaper page per beat (masthead = brand name, black halftone photo, grey type bars) that SPINS in over the last; editorial-paper keeps ONE clean sheet on one fixed grid for the whole video, the photo in colour in a rounded panel that splits apart, one huge serif word + a sans line, smooth expo slides (greyscale test: a spinning full newspaper page vs. one calm page with a big word and a panel); also look.poster-reel - poster-reel turns through a different poster genre every line in upper case with hard smash cuts; editorial-paper never changes layout and never cuts hard; also look.video-essay (paper frames with circled details, magnifier, maps and charts), look.museum-catalogue (parchment plates, serif only, leafing pages), look.bento-grid (a grid of tiles that reflows)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-23",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 11.3 s per output second on 9:16 (19.8 s in 224 s), 9.5 on 1:1 (19.8 s in 188 s); plain Director 9.6-10.2 on these containers: about 1.0-1.2x, inside the 2x budget"
   }
  ]
 }
