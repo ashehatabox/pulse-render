@@ -32,3 +32,25 @@ test("the line beside a print in a wide frame ends before the print begins", () 
   assert.match(page, /\.wide \.card\.aside:not\(\.solo\) \{ right: 58%; \}/);
   assert.match(page, /=== "polaroid" && b\.media \? " aside"/);
 });
+
+test("a cut-out product stands in a dark studio, on a cream brand too", () => {
+  const shot = (name) => { const at = page.search(new RegExp(`\\} else if \\(r === "${name}"`)); return page.slice(at, page.indexOf("} else if (r === ", at + 20)); };
+  // The page colour under a shade is a muddy grey room; a new shot with a "dark studio plate" belongs here.
+  for (const name of ["liftoff", "sunrise", "silhouette", "drop", "steady", "scale", "slice", "conveyor", "teleport", "motif", "gallery", "advcut"]) {
+    assert.match(shot(name), /STUDIO/, name);
+    assert.doesNotMatch(shot(name), /S\.brand\.ground/, name);
+  }
+});
+
+test("a dark brand keeps its own ground and ink in the studio; a cream one takes its dark and light", () => {
+  const src = page.slice(page.indexOf("const studioOf ="), page.indexOf("const [STUDIO, STUDIO_INK]"));
+  const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return 0.2126 * c[0] ** 2.2 + 0.7152 * c[1] ** 2.2 + 0.0722 * c[2] ** 2.2; };
+  const studioOf = new Function("lum", "DARK", "LIGHT", `${src}; return studioOf;`)(lum, "#111111", "#ffffff");
+  assert.deepEqual(studioOf({ ground: "#101b3d", ink: "#fbf6ec" }), ["#101b3d", "#fbf6ec"]);
+  assert.deepEqual(studioOf({ ground: "#fbf6ec", ink: "#111111" }), ["#111111", "#ffffff"]);
+  assert.deepEqual(studioOf({}), ["#33241b", "#fbf6ec"]);
+});
+
+test("a nested copy's frame is gone before it reaches the line", () => {
+  assert.match(page, /d\.style\.outlineColor = rgba\(rim, on\)/);
+});
