@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 473,
+ "count": 475,
  "items": [
   {
    "id": "shot.macro",
@@ -14709,6 +14709,85 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 8.0-8.5 s per output second on 9:16 (21.4 s in 171-181 s), 7.0-7.6 on 1:1 (150-162 s); plain Director 9.6-10.2 on these containers: about 0.7-0.9x, inside the 2x budget (the linen and each stitched picture are painted once into canvases; per frame only transforms and a stepped inset clip)"
+  },
+  {
+   "id": "look.cave-painting",
+   "name": "Cave painting",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "editorial"
+    ],
+    "bestFor": [
+     "story",
+     "tips",
+     "behind-the-scenes",
+     "recap",
+     "problem-fix",
+     "list"
+    ]
+   },
+   "use": {
+    "look": "cave-painting",
+    "page": "light",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"cave-painting\" (src/looks.js LOOKS; data.lookWorld = \"cave\", templates/director/lib/cave-wall.js). The whole video is ONE long limestone wall (#fx z 6; root class look-cave hides the Director's pictures and headline cards): a seamless tile painted once at half size (fractal stone from the brand's light tone pulled toward warm stone, bumps lit from one side, a few faint hairline cracks, grain), repeated along a strip one frame wide per beat that the camera TRUCKS along at every cut (0.85 s power2.inOut centred 0.07 s before the beat); old paintings stay on the wall. Each photo beat the owner's photo (cover crop at the focus) is painted ONCE at build into two canvases multiplied onto the rock: a charcoal OUTLINE (Sobel of the photo's light, broken by stone noise) and the PIGMENT (value only, cut at the photo's own 16/42/70 percentiles into charcoal, red ochre and yellow ochre from the brand accent, the lightest part left as bare rock; density patchy from the stone; an irregular fading edge, never a frame). Laid as made: the outline drawn on left to right (inset clip, steps(10), 0.45 s), then the pigment BLOWN on from the focus point (circle clip from a proxy, steps(8), 0.5 s); frame 0 starts with both under way. One FIRE lights the wall: a warm soft-light pool and a dark falloff, their strength flickering on seeded steps 12 times a second from one clock (fireAt(t), seekable). The line in charcoal head font on the lit stone (>= 7:1), the *emphasis* over a red-ochre smear (>= 4.5:1), the kicker in spaced dark-red capitals (>= 4.5:1); words fade out 0.55 s before the truck and in 0.15 s after the beat. Words-only beats: large charcoal lettering with three ochre dabs. 9:16: kicker 0.153 H, painting 0.19-0.56 H, line 0.565-0.647 H (inside 288-1248 px); square/wide: painting left 0.54 W, words right. Captions: none of its own (no use.captions); minBeat about 2.6 s.",
+   "source": "Our own (run 113, Video styles run 39). Look 'Cave painting ... ochre on rock with firelight' in the Video styles plan section 6.3 [QQQQ], after the general look of Palaeolithic rock art (public domain as a technique; no copy of any real cave's figures, no hand stencils); every stroke computed by us in canvas from the owner's photo, colours from its values and the brand accent.",
+   "differsFrom": "look.red-figure - red-figure paints the photo in clay tones on a smooth black-glazed vase with Greek key borders and turns the vase at each cut; cave-painting puts it in charcoal and ochre on rough, bumpy limestone under a flickering fire, with no border or frame and a camera trucking along one continuous wall (greyscale test: mottled rock with a dark firelit falloff vs. a smooth black glaze with ruled borders); also look.engraved-documentary (black hatching on parchment), look.watercolour (transparent washes with a pencil line on white paper), look.shadow-theatre (puppets on a lamp-lit screen)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 10.9-11.6 s per output second on 9:16 (19.6 s in 213-228 s), 7.9-9.0 on 1:1 (155-176 s); plain Director 9.6-10.2 on these containers: about 0.8-1.2x, inside the 2x budget (the wall tile and each painting are computed once at build; per frame only a strip translate, two stepped clips and the fire's opacity)"
+  },
+  {
+   "id": "look.duotone-opening",
+   "name": "Duotone opening",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "launch",
+     "recap",
+     "offer"
+    ]
+   },
+   "use": {
+    "look": "duotone-opening",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"duotone-opening\" (src/looks.js LOOKS; data.lookWorld = \"duo\", templates/director/lib/duotone-cut.js). The whole video uses exactly TWO colours: the brand accent A and its darkest tone D, pushed apart to >= 4.5:1 (#fx z 6; root class look-duo hides the Director's pictures and headline cards). Each shown beat is one flat poster; its ground is A on even beats and D on odd ones, so EVERY CUT SWAPS THE GROUND and the figure, type and shapes are always the other colour. The owner's photo (cover crop at the focus) is cut to TWO LEVELS once at build: blurred, thresholded at the median of its middle so the subject splits into both colours, the mask blurred and cut again into a few big flat shapes (no halftone, no grey), painted in the figure colour inside a shape that changes every beat (band, circle, slab, half ellipse) with a figure-coloured rim. Everything moves on 24 fps steps: the figure pushes 1 -> 1.05 (steps of 1/24 s), an outlined disc (photo beats) or a bar slams in behind in 6 steps, kicker and line arrive in 3 frames. Cuts are HARD (visibility switched at the beat) with a 2-frame inverse flash of the new shape. The line in heavy upper case (head font 900) in the figure colour, the *emphasis* reversed on a figure-coloured block; the kicker on a reversed tab. Words-only beats: the words fill the poster. 9:16: kicker 0.152 H, figure 0.19-0.525 H, line 0.535-0.643 H (inside 288-1248 px; the lower part is left clear for captions), a bar at 0.665 H; square/wide: figure left 0.56 W, words right. Captions: none of its own (no use.captions); minBeat about 1.8 s.",
+   "source": "Our own (run 113, Video styles run 39). The 'duotone opening (two colours, flat shapes, hard cuts, the background colour swaps on every cut, 24 fps)' grammar in the Video styles plan section 6.3 (anime grammars, andyhan.ai DhND1kpkWpT), built free as a photo treatment as the plan suggests; after the general look of two-colour title sequences (ideas only); every shape computed by us in canvas from the owner's photo, the two colours are the brand's.",
+   "differsFrom": "look.risograph - risograph prints the photo as two halftone plates slightly out of register on grid paper with overprinted type; duotone-opening has no dots, no paper and no misregistration: the photo is cut into a few big flat two-level shapes, full-bleed colour planes whose ground and figure swap on every hard cut, everything on 24 fps steps (greyscale test: hard solid blobs with inverting polarity vs. a dotted screen on light paper); also look.bold-minimal (full-colour photo in a window on a solid plane), look.neobrutalist-poster (bordered atoms with hard shadows), look.poster-reel (a new editorial layout per line with the photo in colour), treatment gradient-map (a continuous brand ramp, not two levels)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 9,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 8.5 s per output second on 9:16 (19.6 s in 166-167 s), 6.4 on 1:1 (126 s); plain Director 9.6-10.2 on these containers: about 0.65-0.9x, inside the 2x budget (each two-level picture is computed once at build; per frame only stepped transforms and visibility switches)"
   }
  ]
 }
