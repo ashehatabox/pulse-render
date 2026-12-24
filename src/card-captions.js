@@ -25,7 +25,7 @@ export function saysMore(card, voice) {
 /**
  * Whether a card of this length ends above the caption row. Seen in stills of all 24 styles and 16 Looks (2026-12-23):
  * in the plain Director an upright card of five lines ends at 71% and the captions start at 76%; a square one has room
- * under three lines. The Looks put their captions higher, inside the apps' safe band, right across the card, so none of
+ * under three lines, a wide one too (run 33). The Looks put their captions higher, inside the apps' safe band, right across the card, so none of
  * them qualifies until its captions move down while a card is up. A whole-video pattern may draw down there too.
  */
 export function cardRoom(spec, line) {
@@ -33,6 +33,12 @@ export function cardRoom(spec, line) {
   if (d.look || d.lookWorld || d.captionSkin || d.pattern) return false;
   const text = String(line ?? "").replace(/\*/g, "").trim();
   const upright = spec.size === "9:16";
+  // A wide card stands in the middle with the captions along the bottom edge: room under three rows, not under the four
+  // of a four-word card. The film bars lift the captions, so there only a card of one or two rows leaves them room.
+  if (spec.size === "16:9") {
+    const n = text.split(/\s+/).length;
+    return n !== 4 && text.length <= 48 && (d.style !== "cinematic" || n > 4) && (d.style !== "bold" || n <= 5);
+  }
   // The bold style stacks its capitals almost one word a line; the cinematic bars cut a square frame's caption row.
   if (d.style === "bold") return upright && text.split(/\s+/).length <= 5;
   if (upright) return text.length <= 48;

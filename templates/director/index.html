@@ -1324,7 +1324,7 @@
       .style-enamel .card:not(.solo) .head { color: var(--en-ink); text-shadow: 0 calc(var(--unit) * 0.15) 0 rgba(0, 0, 0, 0.35); font-size: calc(var(--unit) * 9.4); }
       .style-enamel .card:not(.solo) .head em { color: var(--en-em); }
       .style-enamel .card:not(.solo) .head em .ul { background: var(--en-em); }
-      .style-enamel .card:not(.solo) .kicker { color: var(--en-em); text-shadow: none; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.62em; opacity: 1; }
+      .style-enamel .card:not(.solo) .kicker { color: var(--en-em); text-shadow: none; letter-spacing: 0.16em; text-transform: uppercase; font-size: calc(var(--unit) * 3.2); opacity: 1; }
       .enplate { position: absolute; z-index: -1; inset: 0; border-radius: calc(var(--unit) * 1.6); background: linear-gradient(180deg, var(--en-plate-hi) 0%, var(--en-plate) 55%, var(--en-plate-lo) 100%); border: calc(var(--unit) * 0.45) solid var(--en-edge); box-shadow: 0 calc(var(--unit) * 0.9) calc(var(--unit) * 2.6) rgba(0, 0, 0, 0.45), inset 0 calc(var(--unit) * 0.25) 0 rgba(255, 255, 255, 0.18); overflow: hidden; pointer-events: none; }
       .enrim { position: absolute; inset: calc(var(--unit) * 1.1); border: calc(var(--unit) * 0.38) solid var(--en-rim); border-radius: calc(var(--unit) * 0.9); }
       .engloss { position: absolute; top: -10%; bottom: -10%; left: 0; width: 100%; background: linear-gradient(105deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0) 62%); }
@@ -1876,6 +1876,8 @@
       .flarefx { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none; overflow: hidden; }
       /* style.tech: mono kicker between accent brackets; grid, crosshairs and counter are drawn in #fx. */
       .style-tech .card:not(.solo) .kicker { font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; font-weight: 600; letter-spacing: 0.1em; opacity: 1; }
+      /* The counter sits over the headline: a wide frame has less room there. */
+      .style-tech.wide .card:not(.center):not(.solo) { top: calc(var(--unit) * 13); }
       .style-tech .card:not(.solo) .kicker::before { content: "[ "; color: var(--accent); }
       .style-tech .card:not(.solo) .kicker::after { content: " ]"; color: var(--accent); }
       .techfx { position: absolute; inset: 0; pointer-events: none; }
@@ -2602,7 +2604,8 @@
       .camgrade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
       .camflash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #fffdf8; z-index: 6; }
       .camstamp { position: absolute; right: 14%; top: 64%; pointer-events: none; opacity: 0; font-family: "DejaVu Sans Mono", "Courier New", ui-monospace, monospace; font-weight: 700; font-size: calc(var(--unit) * 4.1); letter-spacing: 0.14em; color: #ff9a3c; text-shadow: 0 0 0.22em rgba(255, 110, 20, 0.85), 0 0 0.06em rgba(255, 190, 120, 0.9); white-space: nowrap; }
-      .camstamp.low { top: auto; bottom: 7%; right: 6%; }
+      /* Square and wide: the captions run along the bottom, so the stamp goes to the top corner. */
+      .camstamp.low { top: 4.5%; right: 6%; }
       /* shot.droste: the photo holds a smaller copy of itself, which holds a smaller copy... the camera keeps zooming into it. */
       .drost { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
       /* shot.miniature: a sharp band through the photo, everything above and below it in soft blur (tilt-shift). */
@@ -2853,6 +2856,9 @@
         top: auto;
         bottom: calc(var(--unit) * 6);
       }
+      /* The film bars cover the bottom 9%: captions stand on them, not under them (a square one may take two rows). */
+      .style-cinematic.wide .cap { top: auto; bottom: calc(9% + var(--unit) * 2.5); }
+      .style-cinematic.square .cap { top: auto; bottom: calc(9% + var(--unit) * 1.5); }
       .wide .end-cut {
         left: 50%;
         top: 24%;
@@ -2917,6 +2923,7 @@
       const headFamily = S.brand.headFont || S.brand.font;
       if (headFamily) set("--head", '"' + headFamily + '", "Pulse Sans", serif');
       if (S.width > S.height) box.classList.add("wide");
+      if (S.width === S.height) box.classList.add("square");
       if (S.width === S.height) box.classList.add("even");
       // The CTA's text: the ground colour when it reads well on the accent, else dark or white, whichever reads better.
       const lum = (hex) => {
@@ -35790,6 +35797,14 @@
           tl.fromTo(g.ln, { attr: { "stroke-dashoffset": g.L } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power3.out", immediateRender: false }, 0.05 + 0.03 * k);
         });
         tl.to(box, { opacity: 0, duration: 0.5, ease: "power2.in" }, Math.max(1, endAt - 0.5));
+        // Cream figures vanish on a light brand's own page: dark ones while a text card is up.
+        if (lum(S.brand.ground) > 0.5) {
+          B.forEach((b, i) => {
+            if (i === endIdx || photoBeats.includes(i) || b.start >= endAt) return;
+            tl.set(cnt, { color: DARK, textShadow: "none" }, b.start);
+            tl.set(cnt, { color: "#fbf6ec", textShadow: "0 0 0.5em rgba(0, 0, 0, 0.55)" }, b.start + b.seconds);
+          });
+        }
         tl.fromTo(cnt, { opacity: 0, x: -2 * u }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out", immediateRender: false }, 0.2);
         let prev = null;
         photoBeats.forEach((i, n) => {

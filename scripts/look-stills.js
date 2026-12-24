@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stills of one spec in every Look, without rendering a video: a few seconds a Look instead of five minutes.
 //
-//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4] [--captions] [--read] [--small]
+//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b | --styles a,b] [--at 1.5,4] [--captions] [--read] [--small]
 //
 // Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
 // times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
@@ -9,6 +9,7 @@
 // this repo: it is looked up where Node finds global packages.
 // `--read` reads each still back (src/read-back.js, needs tesseract) and names the beats whose line isn't on the picture.
 // Look at those stills before believing it: a turned or outlined line can defeat the reader.
+// `--styles` does the same for the plain Director's card styles instead of the Looks (`--styles all`, or their names).
 // `--small` names text drawn under 28 px on a 1080-wide frame (src/small-text.js), too small for a phone.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
@@ -25,7 +26,7 @@ import { READ_SHARE, captionAt, plannedLines, readPicture, wordsOf } from "../sr
 import { readTexts, tooSmall } from "../src/small-text.js";
 import { normalizeSpec } from "../src/spec.js";
 
-const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" }, read: { type: "boolean" }, small: { type: "boolean" } } });
+const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, styles: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" }, read: { type: "boolean" }, small: { type: "boolean" } } });
 if (!a.spec || !a.out) throw new Error("Usage: look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]");
 const load = () => {
   try {
@@ -57,8 +58,10 @@ const raw = JSON.parse(await readFile(a.spec, "utf8"));
 await mkdir(a.out, { recursive: true });
 const browser = await load().chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const remote = {};
-for (const look of a.looks ? a.looks.split(",") : Object.keys(LOOKS)) {
-  const spec = normalizeSpec({ ...raw, data: { ...raw.data, look: look === "none" ? undefined : look } });
+const allStyles = async () => JSON.parse(await readFile(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items.filter((i) => i.kind === "style").map((i) => i.use.style);
+const styles = a.styles && (a.styles === "all" ? await allStyles() : a.styles.split(","));
+for (const look of styles || (a.looks ? a.looks.split(",") : Object.keys(LOOKS))) {
+  const spec = normalizeSpec({ ...raw, data: { ...raw.data, look: styles || look === "none" ? undefined : look, ...(styles && { style: look }) } });
   const work = await mkdtemp(join(tmpdir(), "look-stills-"));
   const local = async (u) => (String(u).startsWith("local:") ? new Response(await readFile(join(a.media, String(u).slice(6))), { headers: { "content-type": "image/jpeg" } }) : fetch(u));
   const built = await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
