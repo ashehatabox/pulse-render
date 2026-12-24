@@ -3366,6 +3366,9 @@
         }
         return revealIdx;
       };
+      // Where a small copy of a beat's photo (a plate, an avatar, a tile) keeps its picture: the photo's own crop when it has one
+      // (photo-faces.js). Its focus is a point of the cropped frame then, and would show the middle of the table again.
+      const photoAt = (b) => (b.crop ? [b.crop.x, b.crop.y] : [b.focusX, b.focusY]).map((n) => ((Number.isFinite(n) ? n : 0.5) * 100).toFixed(1) + "%").join(" ");
       const recipeOf = (b, i) => {
         const r = baseRecipe(b, i);
         if (POV && PHOTO.includes(r) && el("bi" + i)) return "povcut";
@@ -7471,7 +7474,7 @@
           const back = document.createElement("div");
           back.className = "popback";
           back.style.backgroundImage = 'url("' + pic.getAttribute("src") + '")';
-          back.style.backgroundPosition = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
+          back.style.backgroundPosition = photoAt(b);
           back.style.filter = "blur(" + (2.6 * u).toFixed(1) + "px) brightness(0.4) saturate(0.85)";
           back.style.transform = "scale(1.12)";
           pic.parentNode.insertBefore(back, pic);
@@ -9874,7 +9877,7 @@
             plate.style.background = g;
             lay.appendChild(plate);
             const src = pic.getAttribute("src");
-            const pos = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
+            const pos = photoAt(b);
             const wins = [0, 1].map((k) => {
               const d = document.createElement("div");
               d.className = "spotwin";
@@ -13701,7 +13704,7 @@
             const im = document.createElement("div");
             im.className = "kalimg";
             im.style.backgroundImage = 'url("' + src + '")';
-            im.style.backgroundPosition = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
+            im.style.backgroundPosition = photoAt(b);
             im.style.transformOrigin = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
             im.style.transform = "translate(" + ((0.5 - fx) * Dg).toFixed(1) + "px, " + ((0.3 - fy) * Dg).toFixed(1) + "px) scale(1.6)";
             wd.appendChild(im);
@@ -15253,7 +15256,7 @@
           const dc = document.createElement("div");
           dc.className = "ttdisc";
           const side = Dm * 1.02;
-          Object.assign(dc.style, { left: ((Dm - side) / 2).toFixed(1) + "px", top: ((Dm - side) / 2).toFixed(1) + "px", width: side.toFixed(1) + "px", height: side.toFixed(1) + "px", backgroundImage: "url(" + pic.getAttribute("src") + ")", backgroundSize: "cover", backgroundPosition: fx * 100 + "% " + fy * 100 + "%" });
+          Object.assign(dc.style, { left: ((Dm - side) / 2).toFixed(1) + "px", top: ((Dm - side) / 2).toFixed(1) + "px", width: side.toFixed(1) + "px", height: side.toFixed(1) + "px", backgroundImage: "url(" + pic.getAttribute("src") + ")", backgroundSize: "cover", backgroundPosition: photoAt(b) });
           const lt = document.createElement("div");
           lt.className = "ttlight";
           lt.style.background = "radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 46%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.32) 100%)";
@@ -15288,7 +15291,7 @@
           cam.className = "reflcam";
           rb.appendChild(cam);
           const bg = "url(\"" + pic.getAttribute("src") + "\")";
-          const pos = (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%";
+          const pos = photoAt(b);
           const top = document.createElement("div");
           Object.assign(top.style, { position: "absolute", left: "0", top: "0", width: W + "px", height: Hs + "px", backgroundImage: bg, backgroundSize: "cover", backgroundPosition: pos });
           const rf = document.createElement("div");
@@ -15611,7 +15614,7 @@
             t.className = "tile";
             const kb = B[k];
             t.style.backgroundImage = 'url("' + el("bi" + k).getAttribute("src") + '")';
-            t.style.backgroundPosition = (Number.isFinite(kb.focusX) ? kb.focusX : 0.5) * 100 + "% " + (Number.isFinite(kb.focusY) ? kb.focusY : 0.5) * 100 + "%";
+            t.style.backgroundPosition = photoAt(kb);
             Object.assign(t.style, { left: ax + off + (q % cols) * (tw + gap) + "px", top: ay + row * (th + gap) + "px", width: tw + "px", height: th + "px" });
             grid.appendChild(t);
             return t;
@@ -19076,7 +19079,7 @@
         const art = document.createElement("div");
         art.className = "part";
         const aw = 15 * k * u;
-        Object.assign(art.style, { width: aw.toFixed(1) + "px", height: aw.toFixed(1) + "px", borderRadius: (2.2 * k * u).toFixed(1) + "px", backgroundImage: 'url("' + el("bi" + i).getAttribute("src") + '")', backgroundPosition: (Number.isFinite(b.focusX) ? b.focusX * 100 : 50) + "% " + (Number.isFinite(b.focusY) ? b.focusY * 100 : 50) + "%" });
+        Object.assign(art.style, { width: aw.toFixed(1) + "px", height: aw.toFixed(1) + "px", borderRadius: (2.2 * k * u).toFixed(1) + "px", backgroundImage: 'url("' + el("bi" + i).getAttribute("src") + '")', backgroundPosition: photoAt(b) });
         const tx = document.createElement("div");
         tx.className = "ptx";
         const tt = document.createElement("div");
@@ -19934,7 +19937,7 @@
         ava.className = "cava";
         const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
         const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
-        Object.assign(ava.style, { width: av.toFixed(1) + "px", height: av.toFixed(1) + "px", left: (acx - av / 2).toFixed(1) + "px", top: (acy - av / 2).toFixed(1) + "px", backgroundImage: "url(\"" + pic.getAttribute("src") + "\")", backgroundPosition: (fx * 100).toFixed(1) + "% " + (fy * 100).toFixed(1) + "%", border: Math.max(2, 0.45 * u).toFixed(1) + "px solid #fbf6ec" });
+        Object.assign(ava.style, { width: av.toFixed(1) + "px", height: av.toFixed(1) + "px", left: (acx - av / 2).toFixed(1) + "px", top: (acy - av / 2).toFixed(1) + "px", backgroundImage: "url(\"" + pic.getAttribute("src") + "\")", backgroundPosition: photoAt(b), border: Math.max(2, 0.45 * u).toFixed(1) + "px solid #fbf6ec" });
         box.appendChild(ava);
         const nm = document.createElement("div");
         nm.className = "cname";
@@ -34901,7 +34904,7 @@
             th.className = "rankthumb";
             const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
             const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
-            Object.assign(th.style, { width: CARD + "px", height: CARD + "px", backgroundImage: 'url("' + pic.getAttribute("src") + '")', backgroundPosition: fx * 100 + "% " + fy * 100 + "%" });
+            Object.assign(th.style, { width: CARD + "px", height: CARD + "px", backgroundImage: 'url("' + pic.getAttribute("src") + '")', backgroundPosition: photoAt(b) });
             layer.appendChild(th);
             thumbs.push(th);
             const t1 = Math.min(b.start + b.seconds, endAt);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import { directorFaces } from "../src/photo-faces.js";
@@ -76,4 +77,15 @@ test("a photo with somebody in it is never cropped to a thing, and a failed read
   assert.equal(await directorFaces(s, "/w", deps({ turned: true })), s);
   assert.equal(await directorFaces(s, "/w", deps({}, "photo_subject")), s);
   assert.equal(await directorFaces(s, "/w", deps({}, "photo_faces")), s);
+});
+
+test("a small copy of a photo keeps the photo's own crop", async () => {
+  const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  const src = html.match(/const photoAt = (.+);\n/)[1];
+  const photoAt = new Function(`return ${src}`)();
+  assert.equal(photoAt({ crop: { x: 0.92, y: 0.5 }, focusX: 0.5 }), "92.0% 50.0%");
+  assert.equal(photoAt({ focusX: 0.3 }), "30.0% 50.0%");
+  assert.equal(photoAt({}), "50.0% 50.0%");
+  // The focus of a cropped photo is a point of the frame, so nothing in the Director places a photo by it.
+  assert.doesNotMatch(html, /backgroundPosition(?: =|:) (?:\((?:fx \* 100|Number\.isFinite\(\w+\.focusX)|fx \* 100)/);
 });
