@@ -64,3 +64,19 @@ test("the edge drawn round a framed picture stays open where the line stands", (
     assert.match(html.slice(at, at + 1500), /openAbove\(host\)/, name);
   }
 });
+
+test("in the bold style the shades reach the fourth row of a low frame", () => {
+  const css = (name) => html.match(new RegExp(`\\.style-bold\\.wide \\.${name} \\{ background: ([^;]+);`))[1];
+  const at = (g, y) => {
+    const stops = [...g.matchAll(/rgba\(0, 0, 0, ([\d.]+)\) (\d+)%/g)].map((m) => [Number(m[2]), Number(m[1])]);
+    const k = stops.findIndex(([p]) => p >= y);
+    const [[a, x], [b, z]] = [stops[Math.max(0, k - 1)], stops[k]];
+    return a === b ? z : x + ((z - x) * (y - a)) / (b - a);
+  };
+  // Both shades together over a pale crust (0.85 of white).
+  const ratio = (y) => 1.05 / ((((0.85 * (1 - at(css("shade"), y)) * (1 - at(css("shade2"), y)) + 0.055) / 1.055) ** 2.4) + 0.05);
+  assert.ok(ratio(44) >= 5, ratio(44).toFixed(1));
+  assert.ok(ratio(54) >= 3, ratio(54).toFixed(1));
+  // The style and shape classes stand on #root itself: a rule that looks for #root inside a style never applied.
+  assert.doesNotMatch(html, /\.style-[a-z]+ #root/);
+});

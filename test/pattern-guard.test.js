@@ -41,10 +41,11 @@ test("recap and catalog put a label in the line's place; a line with no label th
   assert.deepEqual(linesLost("catalog", [photo(), photo("A line", { kicker: "Rye" }), photo()]), []);
 });
 
-test("a tally and a changing frame step aside for a text card", async () => {
+test("a pattern's own furniture steps aside for a text card", async () => {
   const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
-  assert.equal([...html.matchAll(/^ +offOnCards\(host, el\("(?:fx|cards)"\)\);$/gm)].length, 2);
-  assert.match(html, /offOnCards\(blk, /);
+  assert.equal([...html.matchAll(/^ +offOnCards\(host, el\("(?:fx|cards)"\)\);$/gm)].length, 5);
+  // The numbered tile, the rail of thumbnails, the tabs (upright they stand clear of a card) and the pinned quote.
+  for (const n of ["tile", "collectHost", "chip", "blk"]) assert.match(html, new RegExp(`offOnCards\\(${n}, `), n);
   // Two cards in a row are one stretch.
   assert.match(html, /if \(!card\(i \+ 1\)\) tl\.fromTo\(w/);
   // dump in 16:9: a one-row line ran under the pile.

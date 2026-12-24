@@ -62,11 +62,22 @@
     // An object stands in the middle of an upright frame (in square and wide the worker gives such a beat a drift instead).
     if (!even && OBJECT_TOP[o.shot]) floor = (OBJECT_TOP[o.shot] - 0.012) * H;
     if (o.pattern === "dump" && W < H * 1.2) floor = (even ? 0.42 : 0.32) * H - 0.03 * W;
+    // In a wide frame the line stands beside the pile in a narrow column: six rows reached the captions.
+    else if (o.pattern === "dump") floor = 0.73 * H;
     if (o.pattern === "collect") floor = (even ? 0.42 : 0.32) * H - 0.01 * H;
     // The numbered board, the wish's tag and the pennants start at these heights in the template.
     if (o.pattern === "ranking") floor = 0.32 * H;
     if (o.pattern === "wishes") floor = (even ? 0.43 : 0.285) * H - 0.01 * Math.min(W, H);
     if (o.pattern === "wins") floor = (even ? 0.44 : 0.3) * H;
+    // What these patterns lay over the photos: the tiles of a word, the stage's number, the hopping sticker, the tally's board
+    // (lower with a label) and, on the first photo, the swatch with its small label. Heights as in the template; upright only
+    // the last two come near a line of four rows (stills of eight-word lines, 2026-12-24).
+    var low = H / W < 1.4;
+    if (o.pattern === "spell" && low) floor = 0.555 * H;
+    if (o.pattern === "stages" && low) floor = 0.495 * H;
+    if (o.pattern === "hop") floor = (even ? 0.48 : 0.34) * H;
+    if (o.pattern === "tally" && low) floor = 0.755 * H - (String(o.tag || "").trim() ? 25.8 : 20.8) * Math.min(W, H) / 100;
+    if (o.pattern === "colorwalk" && o.first && W < H * 1.2) floor = low ? 0.645 * H - 0.215 * W : 0.5 * H - 0.295 * W;
     // A whole slide under its line (`.pic.whole`): the line ends above it, in a wide frame it stands beside it.
     if (o.slide && W < H * 1.2) floor = (H / W < 1.4 ? 0.41 : 0.3) * H - 0.012 * H;
     return { top: -Infinity, bottom: floor, words: true };

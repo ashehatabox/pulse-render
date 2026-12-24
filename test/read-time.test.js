@@ -93,3 +93,14 @@ test("the story's turn (beat.turnCut) cuts hard, with or without a line before i
   const said = cases.map((x) => [isTurnCut(b("p1", x), b("p0")), turns([b("p0"), b("p1", x)], 1)]);
   assert.deepEqual(said, [true, false, false, false, true, false, false, true].map((v) => [v, v]));
 });
+
+test("with no voice to follow, every word of a long line has set off within 0.6 s, whatever the style's own pace", () => {
+  const brisk = new Function("d", "words", `return (${/const brisk = (\(d\) => .*);\n/.exec(html)[1]})(d)`);
+  const words = (n) => ({ length: n });
+  assert.ok(Math.abs(brisk(0.2, words(8)) * 7 - 0.6) < 1e-9, "chalk, eight words");
+  assert.equal(brisk(0.075, words(8)), 0.075, "the plain rise is quick enough");
+  assert.equal(brisk(0.16, words(4)), 0.16, "a short line keeps the style's pace");
+  assert.equal(brisk(0.2, words(1)), 0.2);
+  // Every style's word entrance goes through it.
+  for (const m of html.matchAll(/SP\.wordIn === "[a-z]+"[^\n]*fromTo\(words[^\n]*stagger: (?!ST\()[^\n]*/g)) assert.fail(m[0].slice(0, 80));
+});

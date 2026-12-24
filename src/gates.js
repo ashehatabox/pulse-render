@@ -303,6 +303,12 @@ export const throughMask = (x) => {
   return !sideways && word > 0 && box - word >= -2 && box - word <= Math.max(caption ? CAPTION_AIR : 2, slant);
 };
 
+/**
+ * The stage counter is a split flap: each number is drawn twice, its upper half in one box and its lower half in another, so
+ * the check calls both cut off and one hidden behind the other. Every video with that pattern failed on it (2026-12-24).
+ */
+export const splitFlap = (x) => (x?.code === "text_box_overflow" || x?.code === "text_occluded") && /(?:^|[ >])div\.flap > div:nth-of-type\(\d+\) > span/.test(String(x.selector ?? "")) && /^\d$/.test(String(x.text ?? "").trim());
+
 /** The check speaking about itself (it ran out of its time on a slow machine): nothing about the video. */
 const aboutTheCheck = (x) => /^check_/.test(x?.code ?? "");
 
@@ -321,7 +327,7 @@ export function summarizeCheck(report, max = 8, beats = [], words = []) {
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || aboutTheCheck(x)) continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || splitFlap(x) || aboutTheCheck(x)) continue;
       if (name === "layout" && (under.has(place(x)) || ((x.code === "text_occluded" || x.code === "content_overlap") && goneLines.has(lineAt(x))))) continue;
       if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];

@@ -110,7 +110,7 @@ test("a line over a photo keeps its longest word in the frame, inside the card's
   assert.match(html, /\.even \.pic\.print, \.even \.sheet \{ top: 61%; height: 38%; \}/);
   assert.match(html, /const y0 = \(W >= H \* 0\.9 \? 0\.42 : 0\.32\) \* H/);
   assert.ok(SF.free({ W: 1080, H: 1080, pattern: "dump" }).bottom < 0.42 * 1080 && SF.free({ W: 1080, H: 1080, pattern: "collect" }).bottom < 0.42 * 1080);
-  assert.equal(SF.free({ W: 1920, H: 1080, pattern: "dump" }).bottom, Infinity);
+  assert.equal(SF.free({ W: 1920, H: 1080, pattern: "dump" }).bottom, 0.73 * 1080);
 });
 
 test("16:9: a text card stands in the middle, not half over the top edge", () => {
@@ -158,8 +158,27 @@ test("a pattern's own board, tag or flag stays under the line, at the height the
     assert.ok(at("ranking", W, H) < 0.33);
     assert.ok(at("wishes", W, H) < (even ? 0.43 : 0.285));
     assert.ok(at("wins", W, H) <= (even ? 0.44 : 0.3));
-    assert.equal(at("hop", W, H), Infinity);
+    assert.ok(at("hop", W, H) <= (even ? 0.48 : 0.34));
+    const low = H / W < 1.4;
+    const u = Math.min(W, H) / 100;
+    // The tiles are at most 11.5 units high round 62% (63% upright).
+    assert.equal(at("spell", W, H), low ? 0.555 : Infinity);
+    assert.ok(!low || at("spell", W, H) * H <= 0.62 * H - 5.75 * u + 0.01 * H);
+    assert.ok(!low || at("stages", W, H) < 0.51);
+    assert.ok(!low || at("tally", W, H) * H <= 0.755 * H - 19.8 * u);
+    assert.ok(!low || SF.free({ W, H, pattern: "tally", tag: "batches" }).bottom < at("tally", W, H) * H);
+    // The swatch stands only over the first photo.
+    assert.equal(at("colorwalk", W, H), Infinity);
   }
+  const swatch = (W, H) => SF.free({ W, H, pattern: "colorwalk", first: true }).bottom / H;
+  assert.ok(swatch(1080, 1920) < 0.338 && swatch(1080, 1080) < 0.437 && swatch(1080, 1350) < 0.479);
+  assert.equal(swatch(1920, 1080), Infinity);
+  assert.match(html, /const cy = H \/ W < 1\.4 \? 0\.755 \* H - ph \/ 2 : 0\.43 \* H;/);
+  assert.match(html, /const cy = \(wide \? 0\.62 : 0\.63\) \* H;/);
+  assert.match(html, /\(wide \? 0\.48 : 0\.34\) \* H \+ R \+ 1\.5 \* u/);
+  assert.match(html, /\.square \.stagetile \{ top: 51%; \}/);
+  // The line is measured where it will stand once the chip along the top is there.
+  assert.match(html, /if \(chipped\) box\.classList\.add\("has-time"\);\n +if \(window\.PulseSheetFit\) PulseSheetFit\.fit\(c, solo[\s\S]{0,1400}?if \(chipped\) box\.classList\.remove\("has-time"\);/);
   assert.match(html, /const by = 0\.33 \* H;/);
   assert.match(html, /const ty = \(wide \? 0\.43 : 0\.285\) \* H;/);
   assert.match(html, /\(wide \? 0\.44 : 0\.3\) \* H \+ Lwin/);

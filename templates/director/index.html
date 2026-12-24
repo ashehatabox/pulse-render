@@ -857,9 +857,15 @@
       .style-cinematic .shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.44) 26%, rgba(0, 0, 0, 0.32) 37%, rgba(0, 0, 0, 0) 53%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%); }
       .style-cinematic .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.53) 34%, rgba(0, 0, 0, 0.36) 41%, rgba(0, 0, 0, 0) 58%); }
       .style-minimal .shade { opacity: 0.6; }
-      /* Capitals take a row more: on a low frame the third row stood below the shade, white on a light crust. */
-      .style-bold #root.square .shade,
-      .style-bold #root.wide .shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.5) 26%, rgba(0, 0, 0, 0.36) 42%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%); }
+      /* Capitals take a row more: on a low frame the third row stood below the shade, white on a light crust. The style and the
+         shape are classes of #root itself; looked for inside a style, this never applied (found 2026-12-24). */
+      .style-bold.square .shade,
+      .style-bold.wide .shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.5) 26%, rgba(0, 0, 0, 0.42) 44%, rgba(0, 0, 0, 0.28) 54%, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.5) 100%); }
+      .style-bold.square .shade2,
+      .style-bold.wide .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.4) 30%, rgba(0, 0, 0, 0.32) 46%, rgba(0, 0, 0, 0.18) 55%, rgba(0, 0, 0, 0) 67%); }
+      /* In a wide frame only over the side the line is on: the product beside it keeps its light. */
+      .style-bold.wide:not(.rtl) .shade,
+      .style-bold.wide:not(.rtl) .shade2 { -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 46%, rgba(0, 0, 0, 0.35) 72%); mask-image: linear-gradient(90deg, #000 0%, #000 46%, rgba(0, 0, 0, 0.35) 72%); }
       /* ---- Motion library (src/motion-catalog.js) ---- */
       /* shot.polaroid: the photo becomes a white-bordered print on the brand ground. */
       .pic.print {
@@ -2515,7 +2521,7 @@
       .flap .hf span { position: absolute; left: 0; width: 100%; height: 200%; display: flex; align-items: center; justify-content: center; font-family: var(--body); font-weight: 800; font-size: calc(var(--unit) * 15); line-height: 1; }
       .flap .hf.b span { top: -100%; }
       .flap .seam { position: absolute; left: 0; top: 50%; width: 100%; height: calc(var(--unit) * 0.45); margin-top: calc(var(--unit) * -0.22); background: var(--accent); z-index: 9; }
-      .flapof { font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * 6.2); color: var(--photo-ink, #fff); text-shadow: 0 2px calc(var(--unit) * 1.2) rgba(0, 0, 0, 0.6); padding-bottom: calc(var(--unit) * 0.8); }
+      .flapof { font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * 5.6); line-height: 1; color: #fffaf2; background: rgba(28, 26, 24, 0.82); border-radius: calc(var(--unit) * 1.2); padding: calc(var(--unit) * 1) calc(var(--unit) * 1.8); }
       /* overlay.marquee: a slow tilted accent band with one short line running across it. */
       .marquee { position: absolute; left: -10%; width: 120%; top: 61%; height: calc(var(--unit) * 9.5); background: var(--accent); overflow: hidden; z-index: 6; opacity: 0; transform: rotate(-3deg); transform-origin: 0% 50%; box-shadow: 0 calc(var(--unit) * 0.8) calc(var(--unit) * 2.6) rgba(0, 0, 0, 0.3); }
       .marquee .run { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; white-space: nowrap; font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: calc(var(--unit) * 5.2); color: var(--cta-ink, #111); }
@@ -6647,7 +6653,7 @@
           if (!collectHost) {
             collectHost = document.createElement("div");
             collectHost.className = "collectfx";
-            el("cards").appendChild(collectHost);
+            offOnCards(collectHost, el("cards"));
             tl.to(collectHost, { opacity: 0, duration: 0.3, ease: "power2.in" }, Math.max(t0 + 0.5, endAt - 0.35));
           }
           const th = document.createElement("div");
@@ -16363,13 +16369,18 @@
           PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
         }
         // A text card with nothing behind it fits the page itself: every row inside the frame (and the film bars), every word inside the card.
-        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i) }), el("root") || document.body, S.width, S.height);
+        // A chip along the top (a time, a loading bar, a colour, the tabs) sends the line lower, and its class only comes on
+        // with the chip, further down: measured without it, the line was taken to stand higher than it does.
+        const chipped = !box.classList.contains("has-time") && !!(hasTimes || data.loading || (WALK && data.walk) || (Array.isArray(data.routine) && data.routine.length > 1));
+        if (chipped) box.classList.add("has-time");
+        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, tag: data.tallyLabel, first: i === B.findIndex((x) => x.media), slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i) }), el("root") || document.body, S.width, S.height);
         // Where the line ends, for a frame drawn round the picture under it (openAbove).
         if (!solo) {
           const heads = c.querySelectorAll(".head");
           const f = (el("root") || document.body).getBoundingClientRect();
           if (heads.length && f.height) lineFoot[i] = ((heads[heads.length - 1].getBoundingClientRect().bottom - f.top) * S.height) / f.height;
         }
+        if (chipped) box.classList.remove("has-time");
         // text.glass: a frosted-glass pane behind the line (backdrop blur, a light rim and one sheen); the words sit on it.
         const glass = b.textFx === "glass" && i !== 0 && !solo && !SP.zine && !SP.tape && !SP.pastel && !SP.retro;
         let glassP = null;
@@ -16791,7 +16802,10 @@
           }
           // E13 (lib/word-locks.js): each heard on-screen word comes in just before it is said; LKP is null without locks.
           const LKP = WLOCK && !still0 && !split && !typed && !block && !bleed && b.textFx !== "beat" ? window.PulseWordLocks.plan({ texts: Array.from(words).map((x) => x.textContent), beat: b, w0, step: 0.075, last: Math.min(t1, leaveAt(i)) - Math.max(1.0, reading(b.onScreen || "")) }) : null;
-          const ST = (d) => window.PulseWordLocks && LKP ? window.PulseWordLocks.stagger(LKP, d) : d;
+          // With no voice to follow, all words have set off within 0.6 s: at the styles' own pace a line of eight was still being
+          // written or unveiled (chalk, luxe) when it was time to leave. read-time.js counts on this.
+          const brisk = (d) => Math.min(d, 0.6 / Math.max(1, words.length - 1));
+          const ST = (d) => window.PulseWordLocks && LKP ? window.PulseWordLocks.stagger(LKP, d) : brisk(d);
           if (b.job) c.setAttribute("data-job", String(b.job).slice(0, 160));
           if (still0) {
             // Shown as it is from frame 0 (see above).
@@ -16923,7 +16937,7 @@
           } else if (SP.wordIn === "punch") tl.fromTo(words, { yPercent: 0, scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power4.out", stagger: ST(0.09) }, w0);
           else if (SP.wordIn === "pop") tl.fromTo(words, { yPercent: 40, scale: 0.4, rotation: -8, opacity: 0 }, { yPercent: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(2)", stagger: ST(0.07) }, w0);
           else if (SP.wordIn === "settle") tl.fromTo(words, { yPercent: 45, opacity: 0, filter: "blur(8px)", scale: 1.06 }, { yPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.0, ease: "expo.out", stagger: ST(0.1) }, w0);
-          else if (SP.wordIn === "unveil") tl.fromTo(words, { clipPath: "inset(-20% 100% -20% 0%)", x: -10 }, { clipPath: "inset(-20% -4% -20% 0%)", x: 0, duration: 1.25, ease: "power2.inOut", stagger: ST(0.16) }, w0);
+          else if (SP.wordIn === "unveil") tl.fromTo(words, { clipPath: "inset(-20% 100% -20% 0%)", x: -10 }, { clipPath: "inset(-20% -4% -20% 0%)", x: 0, duration: words.length > 5 ? 0.9 : 1.25, ease: "power2.inOut", stagger: ST(0.16) }, w0);
           else if (SP.wordIn === "slap" && !solo) {
             // style.scrapbook: the paper strip is slapped down from a bigger, more tilted pose and settles with a small overshoot.
             tl.fromTo(words, { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", immediateRender: false }, w0);
@@ -17613,7 +17627,7 @@
         const lab = typeof data.walkLabel === "string" && data.walkLabel.trim() ? data.walkLabel.replace(/\s+/g, " ").trim().slice(0, 18) : "Today's colour";
         const host = document.createElement("div");
         host.className = "walkfx";
-        el("cards").appendChild(host);
+        offOnCards(host, el("cards"));
         // The chip: a dot and the word, top left (where the time chip would sit).
         const dd = 6 * u;
         const cxp = 8 * u + dd / 2;
@@ -17644,11 +17658,13 @@
         let landAt = s0 <= 0.01 ? 0.2 : s0 + 0.1;
         // The opener: needs the first picture to give the swatch ≥ 1.4 s mid-frame before it flies.
         if (t1 - 0.55 - (openAt + 0.5) >= 1.2) {
-          const D = (wide ? 0.26 : 0.36) * W;
+          // 4:5 has no more room under a line than a square frame.
+          const low = wide || H / W < 1.4;
+          const D = (W > H * 1.2 ? 0.22 : low ? 0.26 : 0.36) * W;
           // Clear of the first beat's line: beside it in a wide frame, under it in a square one.
           const lined = !!B[b0].onScreen;
-          const ox = (lined && W > H * 1.2 ? 0.7 : 0.5) * W;
-          const oy = (wide ? (lined && W <= H * 1.2 ? 0.645 : 0.54) : 0.5) * H;
+          const ox = (lined && W > H * 1.2 ? 0.76 : 0.5) * W;
+          const oy = (low ? (lined && W <= H * 1.2 ? 0.645 : 0.54) : 0.5) * H;
           const big = document.createElement("div");
           Object.assign(big.style, { position: "absolute", left: (ox - D / 2).toFixed(1) + "px", top: (oy - D / 2).toFixed(1) + "px", width: D.toFixed(1) + "px", height: D.toFixed(1) + "px", borderRadius: "50%", boxSizing: "border-box", background: col, border: (D * 0.045).toFixed(1) + "px solid " + ink, boxShadow: "0 " + (1 * u).toFixed(1) + "px " + (3.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", zIndex: "8" });
           host.appendChild(big);
@@ -17751,7 +17767,9 @@
         chip.appendChild(pill);
         chip.appendChild(rowA);
         chip.appendChild(rowB);
-        el("cards").appendChild(chip);
+        // Upright, the tabs stand clear of a text card; in a lower frame a card of five rows reaches them.
+        if (S.height < 1.5 * W) offOnCards(chip, el("cards"));
+        else el("cards").appendChild(chip);
         const clipFor = (k) => "inset(0% " + (((n - 1 - k) / n) * 100).toFixed(2) + "% 0% " + ((k / n) * 100).toFixed(2) + "%)";
         gsap.set(pill, { x: secOf[0] * sw });
         gsap.set(rowB, { clipPath: clipFor(secOf[0]) });
@@ -29336,7 +29354,7 @@
         Object.assign(rule.style, { left: "0px", width: rw.toFixed(1) + "px", top: (T + 1.4 * u).toFixed(1) + "px", height: Math.max(3, 0.6 * u).toFixed(1) + "px", borderRadius: "3px", background: acc, transformOrigin: "50% 50%" });
         row.appendChild(rule);
         host.appendChild(row);
-        el("cards").appendChild(host);
+        offOnCards(host, el("cards"));
         gsap.set(row, { opacity: 0 });
         gsap.set(faces, { opacity: 0, scale: 0.4, rotation: -8, transformOrigin: "50% 60%" });
         gsap.set(rule, { scaleX: 0 });
@@ -29821,7 +29839,7 @@
       // strokes, the fifth a slash across them (then the next group starts beside the first, up to ten beats in two groups).
       // Each stroke is drawn on by stroke-dashoffset (0.24 s power2.out, the slash 0.34 s) with a small pulse of the plaque;
       // the plaque arrives with the first stroke and leaves before the end card. It carries no digits: marks only, plus the
-      // owner's optional label. Centred at 43% of the height on portrait (58% on square/wide), on the right edge. Needs 2+
+      // owner's optional label. Centred at 43% of the height on portrait (its foot at 75% on 4:5, square and wide), on the right edge. Needs 2+
       // photo beats of ≥ 1.2 s; beats 11+ add nothing. Keep mid-frame panels (graph, bars, quadrant) off these beats. Not
       // with template.collect (its rail is on the left, so both fit but crowd) or a time chip.
       (() => {
@@ -29851,7 +29869,8 @@
         const labH = lab ? 5 * u : 0;
         const pw = nG * gw + (nG - 1) * gap + 2 * pad;
         const ph = gh + 2 * pad + labH;
-        const cy = (wide ? 0.58 : 0.43) * H;
+        // In a square, wide or 4:5 frame it hangs between the line and the captions.
+        const cy = H / W < 1.4 ? 0.755 * H - ph / 2 : 0.43 * H;
         const host = document.createElement("div");
         host.className = "tallyfx";
         const pl = document.createElement("div");
@@ -29917,7 +29936,7 @@
       // 0.32 s power4.out) and then HOPS to the next photo's product across every cut — leaving 0.3 s before the beat, a short
       // arc (x power2.inOut over 0.62 s, the rise 0.26 s power2.out, the fall 0.36 s power2.in), a squash on landing (0.08 s
       // out, 0.3 s back.out) — resting a little up and to the right of each beat's focusX/focusY. The sticker's resting place
-      // is kept between 30% (44% on square) and 70% of the height, 20–80% across. Photo beats of ≥ 1.4 s; it leaves before
+      // is kept between 34% (48% on square) and 70% of the height, 20–80% across. Photo beats of ≥ 1.4 s; it leaves before
       // the end card. Words only from the plan, no numbers of its own. Not with a headline sticker on the same spot.
       (() => {
         if (data.pattern !== "hop") return;
@@ -29936,7 +29955,7 @@
           if (!el("bi" + i) && !el("bv" + i)) return;
           const fx = Number.isFinite(b.focusX) ? b.focusX : 0.5;
           const fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
-          stops.push({ i, start: b.start, x: clampv(fx * W + 7 * u, 0.2 * W + R, 0.8 * W - R), y: clampv(fy * H - 6 * u, (wide ? 0.44 : 0.3) * H + R + 1.5 * u, 0.7 * H - R) });
+          stops.push({ i, start: b.start, x: clampv(fx * W + 7 * u, 0.2 * W + R, 0.8 * W - R), y: clampv(fy * H - 6 * u, (wide ? 0.48 : 0.34) * H + R + 1.5 * u, 0.7 * H - R) });
         });
         if (stops.length < 2) return;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
@@ -29960,7 +29979,7 @@
           st.appendChild(d);
         });
         host.appendChild(st);
-        el("cards").appendChild(host);
+        offOnCards(host, el("cards"));
         const x0 = stops[0].x - R;
         const y0 = stops[0].y - R;
         gsap.set(st, { x: x0, y: y0, opacity: 0, rotation: -8 });
@@ -35937,7 +35956,7 @@
         of.textContent = "/" + N;
         tile.appendChild(flap);
         tile.appendChild(of);
-        el("fx").appendChild(tile);
+        offOnCards(tile, el("fx"));
         const s0 = B[stageBeats[0]].start;
         const last = B[stageBeats[N - 1]];
         tl.set(tile, { opacity: 1 }, s0);

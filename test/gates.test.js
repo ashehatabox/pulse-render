@@ -327,3 +327,14 @@ test("an emphasised word leaving through its wider italic mask isn't cut-off tex
   assert.equal(errors({ ...oven, overflow: { top: 25.29, right: 9 } }), 1, "sideways is a real cut");
   assert.equal(errors({ ...oven, selector: oven.selector.replace(" > em:nth-of-type(1)", "") }), 1, "an upright word has a mask of its own width");
 });
+
+test("the split-flap stage counter's half numbers are no fault, a number cut off anywhere else is", () => {
+  // As the check reported them for a stages video, 2026-12-24.
+  const flap = { severity: "error", time: 6.3, selector: "div.flap > div:nth-of-type(3) > span:nth-of-type(1)", text: "2", rect: { width: 86.36, height: 116 }, containerRect: { width: 183.59, height: 113.39 }, overflow: { bottom: 59 }, occurrences: 2, firstSeen: 6.3, lastSeen: 8.25 };
+  const cut = { ...flap, code: "text_box_overflow", message: "Text extends outside its nearest visual/container box." };
+  const hid = { ...flap, code: "text_occluded", message: "Text is hidden beneath an opaque element." };
+  const errors = (findings) => summarizeCheck({ layout: { findings } }).errors;
+  assert.equal(errors([cut, hid]), 0);
+  assert.equal(errors([{ ...cut, selector: "#fx > div:nth-of-type(3) > span:nth-of-type(1)" }]), 1);
+  assert.equal(errors([{ ...hid, text: "Bake" }]), 1);
+});
