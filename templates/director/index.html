@@ -18269,13 +18269,15 @@
         box.className = "defn";
         // Square/wide: a little higher and at 82% size, so the entry ends above the caption band.
         if (wide) {
-          // In 1:1 and 4:5 a two-row line reaches 43% of the height, so it starts under that, smaller.
+          // In 1:1 a two-row line reaches 43% of the height, so it starts under that, smaller.
           const even = S.width < S.height * 1.4;
           box.style.top = even ? "43%" : "36%";
           gsap.set(box, { scale: even ? 0.7 : 0.82, transformOrigin: "50% 0%" });
         }
         // A Look's captions stand higher on an upright frame than the plain ones do.
-        if (!wide && S.data.look) gsap.set(box, { scale: 0.86, transformOrigin: "50% 0%" });
+        const tall45 = !wide && S.width > S.height * 0.7;
+        if (tall45) box.style.top = "38%";
+        if (!wide && (S.data.look || tall45)) gsap.set(box, { scale: 0.86, transformOrigin: "50% 0%" });
         const pill = document.createElement("div");
         pill.className = "dsearch";
         const NS = "http://www.w3.org/2000/svg";
@@ -27143,8 +27145,9 @@
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
         const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
-        // In 1:1 and 4:5 a two-row line reaches 43% of the height.
-        const y0 = (wide ? (W < H * 1.4 ? 0.45 : 0.42) : 0.35) * H;
+        // A two-row line reaches 43% of the height in 1:1 and 34% in 4:5.
+        const tall45 = !wide && W > H * 0.7;
+        const y0 = (wide ? (W < H * 1.4 ? 0.45 : 0.42) : tall45 ? 0.39 : 0.35) * H;
         // A Look's captions stand higher on an upright frame than the plain ones do.
         const y1 = (wide ? 0.74 : S.data.look ? 0.6 : 0.68) * H;
         const gap = (y1 - y0) / n;
@@ -27153,7 +27156,7 @@
         // Lora bold ≈ 0.6 em a character; one size for every card.
         const longest = Math.max(...steps.map((q) => q.length));
         const cardMax = (wide ? 0.36 : 0.44) * W;
-        const fs = Math.min((wide ? 0.04 : 0.052) * W, (wide ? 0.78 : 0.62) * gap / 1.9, (cardMax - 1.4 * ((wide ? 0.04 : 0.052) * W)) / (0.6 * longest));
+        const fs = Math.min((wide ? 0.04 : 0.052) * W, (wide || tall45 ? 0.78 : 0.62) * gap / 1.9, (cardMax - 1.4 * ((wide ? 0.04 : 0.052) * W)) / (0.6 * longest));
         const ch = 1.9 * fs;
         const host = document.createElement("div");
         host.className = "tlinefx";

@@ -42,6 +42,9 @@ test("menu rows: all of them or none, and the deep accent of a brand is lifted o
 test("steps and meanings start under a two-row line in a square frame", () => {
   assert.match(piece("text.timeline"), /W < H \* 1\.4 \? 0\.45 : 0\.42/);
   assert.match(piece("text.define"), /even \? "43%" : "36%"/);
+  // 4:5 too, where such a line ends at 34%.
+  assert.match(piece("text.timeline"), /tall45 \? 0\.39 : 0\.35/);
+  assert.match(piece("text.define"), /if \(tall45\) box\.style\.top = "38%"/);
 });
 
 test("a drawing is read back like a line, so one that was left out is named", () => {
