@@ -163,6 +163,7 @@ test("a pattern's own board, tag or flag stays under the line, at the height the
   assert.match(html, /const by = 0\.33 \* H;/);
   assert.match(html, /const ty = \(wide \? 0\.43 : 0\.285\) \* H;/);
   assert.match(html, /\(wide \? 0\.44 : 0\.3\) \* H \+ Lwin/);
+  assert.match(html, /under \? \(W >= H \* 1\.2 \? 0\.4 : 0\.44\) \* H \+ L0/);
 });
 
 test("words over a photo are light on a light brand: encore, refrain, the growing line", () => {

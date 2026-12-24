@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import { crowdedShots, giveLineRoom, noLineWhenWide } from "../src/line-room.js";
+import { crowdedShots, giveCaptionRoom, giveLineRoom, noLineWhenWide } from "../src/line-room.js";
 import { normalizeSpec } from "../src/spec.js";
 
 const { items } = JSON.parse(await readFile(new URL("../src/motion-catalog.json", import.meta.url), "utf8"));
@@ -40,4 +40,16 @@ test("a spec as Pulse sends it carries the frame's size by the time this runs", 
   const s = normalizeSpec({ ...raw, size: "1:1", media: [{ id: "p0", kind: "image" }], data: { ...raw.data, beats: [beat({ start: 0, seconds: 5, recipe: "coin" }), ...raw.data.beats] } });
   assert.ok(s.data.beats.some((b) => b.recipe === "coin"));
   assert.ok(!giveLineRoom(s).data.beats.some((b) => b.recipe === "coin"));
+});
+
+test("a card that reaches the captions is left out of a spoken square or wide beat", () => {
+  const cards = { call: "The bakery", player: "Morning bake", addYours: "Your loaf", pin: "Queen Street" };
+  const make = (size, over = {}, data = {}) => {
+    const s = spec(size, [beat({ ...cards, voiceover: "Come on in.", ...over })]);
+    return { ...s, data: { ...s.data, voice: { engine: "kokoro" }, ...data } };
+  };
+  const left = (s) => Object.keys(giveCaptionRoom(s).data.beats[0]).filter((k) => k in cards).sort();
+  assert.deepEqual(left(make("1:1")), ["pin"]);
+  assert.deepEqual(left(make("16:9")), ["pin", "player"]);
+  for (const s of [make("9:16"), make("1:1", { voiceover: "" }), make("1:1", {}, { voice: null }), make("1:1", {}, { captions: false })]) assert.equal(giveCaptionRoom(s), s);
 });

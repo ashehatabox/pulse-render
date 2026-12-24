@@ -34,3 +34,18 @@ export function giveLineRoom(spec, crowded = shots()) {
   });
   return moved ? { ...spec, data: { ...spec.data, beats: out } } : spec;
 }
+
+// Cards of the picture's own that reach down to the captions in a square frame, and in a wide one (stills, 2026-12-24: the
+// "Join in" button, the call's two buttons and the player's controls stood behind the voice's words).
+const LOW_CARDS = { square: ["call", "addYours", "player"], wide: ["call", "addYours"] };
+
+/** The spec without a card that would stand under the captions: the words the voice says come first. Pure. */
+export function giveCaptionRoom(spec) {
+  const beats = spec?.data?.beats;
+  if (spec?.template !== "director" || !Array.isArray(beats) || !isWide(spec) || spec.data.captions === false) return spec;
+  const low = LOW_CARDS[Number(spec.width) < Number(spec.height) * 1.2 ? "square" : "wide"];
+  // Captions follow a made voice or the owner's own (`footageAudio`).
+  const spoken = (b) => Boolean(String(b?.voiceover ?? "").trim() && spec.data.voice) || Boolean(spec.data.footageAudio && b?.visual === "footage");
+  if (!beats.some((b) => spoken(b) && low.some((k) => b[k]))) return spec;
+  return { ...spec, data: { ...spec.data, beats: beats.map((b) => (spoken(b) ? Object.fromEntries(Object.entries(b).filter(([k]) => !low.includes(k))) : b)) } };
+}

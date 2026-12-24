@@ -2079,7 +2079,8 @@
       }
       .tagpill {
         position: absolute;
-        bottom: 13%;
+        /* Captions start at 76%: the pill stands on them, not beside or behind their second row. */
+        bottom: 27%;
         padding: calc(var(--unit) * 1.1) calc(var(--unit) * 2.8);
         border-radius: 999px;
         font-family: var(--body);
@@ -2091,6 +2092,8 @@
         z-index: 6;
         opacity: 0;
       }
+      /* A wide frame's captions stand in the middle, clear of the corners. */
+      .wide .tagpill { bottom: 13%; }
       .tagpill.left {
         left: calc(var(--unit) * 6);
         background: var(--accent);
@@ -29582,12 +29585,14 @@
         const out = Math.min(cb.start + cb.seconds, endAt, leaveAt(cake) + 0.3);
         const lastIn = at + 0.3 * (n - 1) + 0.45;
         if (out - 0.3 - lastIn < 1.2) return;
-        const fs = (wide ? 0.034 : 0.04) * W;
+        const fs = wide ? 0.034 * Math.min(W, H) : 0.04 * W;
         const cfx = Number.isFinite(cb.focusX) ? cb.focusX : 0.5;
         const cfy = Number.isFinite(cb.focusY) ? cb.focusY : 0.5;
-        const baseY = Math.max(0.5 * H, Math.min((wide ? 0.7 : 0.66) * H, cfy * H + 1 * u));
         const tier = 2.05 * fs + 1.5 * u;
-        const L0 = 12 * u;
+        // Square and wide, the whole stack stays under the last photo's own line.
+        const under = wide && typeof cb.onScreen === "string" && cb.onScreen.trim();
+        const L0 = (under ? 5 : 12) * u;
+        const baseY = Math.max(under ? (W >= H * 1.2 ? 0.4 : 0.44) * H + L0 + (n - 1) * tier : 0.5 * H, Math.min((wide ? 0.7 : 0.66) * H, cfy * H + 1 * u));
         const flags = kept.map((t, k) => make(t, fs, L0 + (n - 1 - k) * tier));
         const stepX = (wide ? 7 : 9) * u;
         const maxW = Math.max(...flags.map((f, k) => f.fw + k * stepX));
@@ -36562,8 +36567,12 @@
         const X = OX + (X0 - OX) * zoom;
         const Y = OY + (Y0 - OY) * zoom;
         if (Y < 0.3 * H || Y > 0.7 * H || X < 0.06 * W || X > 0.94 * W) return;
-        const below = Y < 0.5 * H;
-        const ly = below ? Y + 17 * u : Y - 17 * u;
+        // Square and wide, the line and the captions leave a band in the middle: a shorter leader, and up only from low down
+        // (the label stood behind the line).
+        const tight = W >= H * 0.9 && typeof b.onScreen === "string" && b.onScreen.trim();
+        const reach = (tight ? 10 : 17) * u;
+        const below = Y < (tight ? 0.6 : 0.5) * H;
+        const ly = below ? Y + reach : Y - reach;
         const pill = document.createElement("div");
         pill.className = "callout-pill";
         pill.textContent = label;
