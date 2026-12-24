@@ -48,3 +48,12 @@ test("no item writes a fixed colour on a block of the accent, or the bare accent
   const loose = page.split("\n").flatMap((l, i) => (/background: (acc|S\.brand\.accent)[,;][^{}]*[^-\w]color: (?!onAcc|onPill|"var\(--cta-ink)/.test(l) || /[^-\w]color: (?!onAcc|onPill)[^,}]*(\([^)]*\))?, background: (acc|S\.brand\.accent)\b/.test(l) ? [i + 1] : []));
   assert.deepEqual(loose, []);
 });
+
+test("over a photo a deep accent is lifted as a word and as a line, and an ordinary red line stays the brand's", () => {
+  const wine = rules(...KITS[3]);
+  assert.ok(contrast(wine.accOn("#333333", 4), "#333333") >= 4);
+  assert.ok(contrast(wine.accOn("#1c1c1c", 2.2), "#1c1c1c") >= 2.2);
+  assert.equal(rules(...KITS[0]).accOn("#1c1c1c", 2.2), "#b3261e");
+  assert.match(page, /\.card:not\(\.solo\) \.head em \.ul \{\s*background: var\(--accent-line/);
+  assert.match(page, /set\("--photo-em", accOn\(/);
+});

@@ -2751,7 +2751,7 @@
       }
       .quote em {
         font-style: italic;
-        color: var(--em, var(--accent));
+        color: var(--photo-em, var(--accent));
       }
       .quote .qby {
         margin-top: calc(var(--unit) * 2.4);
@@ -3074,6 +3074,8 @@
       // ordinary red stays the brand's own.
       set("--accent-line", accOn("#1c1c1c", 2.2));
       set("--end-rule", accOn(S.brand.ground, 1.8));
+      // A stressed word straight on a shaded photo (the quote pattern): the accent as a word, not as a mark.
+      set("--photo-em", accOn("#333333", 6));
       set("--pastel-tint", rgba(S.brand.accent, 0.3));
       // style.tile: cream glaze, a faint grout, the motifs painted from the accent, words in a deep brown made from the accent.
       set("--tl-glaze", S.brand.ink && lum(S.brand.ink) > 0.75 ? S.brand.ink : "#f6efe2");
@@ -17538,7 +17540,8 @@
         const wide = W >= H * 0.9;
         const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
         const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-        const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
+        // Its words and rims stand on the photos: the brand's light colour, not its ink (dark on a cream brand).
+        const ink = LIGHT;
         const col = /^#[0-9a-f]{6}$/i.test(String(data.walkColor || "")) ? String(data.walkColor) : acc;
         const lab = typeof data.walkLabel === "string" && data.walkLabel.trim() ? data.walkLabel.replace(/\s+/g, " ").trim().slice(0, 18) : "Today's colour";
         const host = document.createElement("div");
@@ -17575,22 +17578,24 @@
         // The opener: needs the first picture to give the swatch ≥ 1.4 s mid-frame before it flies.
         if (t1 - 0.55 - (openAt + 0.5) >= 1.2) {
           const D = (wide ? 0.26 : 0.36) * W;
-          const ox = W / 2;
-          const oy = (wide ? 0.54 : 0.5) * H;
+          // Clear of the first beat's line: beside it in a wide frame, under it in a square one.
+          const lined = !!B[b0].onScreen;
+          const ox = (lined && W > H * 1.2 ? 0.7 : 0.5) * W;
+          const oy = (wide ? (lined && W <= H * 1.2 ? 0.645 : 0.54) : 0.5) * H;
           const big = document.createElement("div");
           Object.assign(big.style, { position: "absolute", left: (ox - D / 2).toFixed(1) + "px", top: (oy - D / 2).toFixed(1) + "px", width: D.toFixed(1) + "px", height: D.toFixed(1) + "px", borderRadius: "50%", boxSizing: "border-box", background: col, border: (D * 0.045).toFixed(1) + "px solid " + ink, boxShadow: "0 " + (1 * u).toFixed(1) + "px " + (3.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.5)", zIndex: "8" });
           host.appendChild(big);
           const lfs = (wide ? 0.044 : 0.06) * W;
           const wfs = Math.min((wide ? 0.08 : 0.11) * W, (0.84 * W) / (0.66 * walkWord.length + 0.4));
           const shade = document.createElement("div");
-          Object.assign(shade.style, { position: "absolute", left: "0", width: "100%", top: (oy - D / 2 - 2.4 * lfs).toFixed(1) + "px", height: (D + 2.4 * lfs + 1.6 * wfs + 4 * u).toFixed(1) + "px", background: "radial-gradient(closest-side, rgba(16, 11, 8, 0.58), rgba(16, 11, 8, 0))", zIndex: "7" });
+          Object.assign(shade.style, { position: "absolute", left: (ox - W / 2).toFixed(1) + "px", width: "100%", top: (oy - D / 2 - 2.4 * lfs).toFixed(1) + "px", height: (D + 2.4 * lfs + 1.6 * wfs + 4 * u).toFixed(1) + "px", background: "radial-gradient(closest-side, rgba(16, 11, 8, 0.58), rgba(16, 11, 8, 0))", zIndex: "7" });
           host.appendChild(shade);
           const lt = document.createElement("div");
-          Object.assign(lt.style, { position: "absolute", left: "0", width: "100%", textAlign: "center", top: (oy - D / 2 - 1.8 * lfs).toFixed(1) + "px", fontFamily: "var(--body)", fontStyle: "italic", fontSize: lfs.toFixed(1) + "px", lineHeight: (1.2 * lfs).toFixed(1) + "px", color: ink, textShadow: "0 1px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.8)", whiteSpace: "nowrap", zIndex: "8" });
+          Object.assign(lt.style, { position: "absolute", left: (ox - W / 2).toFixed(1) + "px", width: "100%", textAlign: "center", top: (oy - D / 2 - 1.8 * lfs).toFixed(1) + "px", fontFamily: "var(--body)", fontStyle: "italic", fontSize: lfs.toFixed(1) + "px", lineHeight: (1.2 * lfs).toFixed(1) + "px", color: ink, textShadow: "0 1px " + (1.2 * u).toFixed(1) + "px rgba(0, 0, 0, 0.8)", whiteSpace: "nowrap", zIndex: "8" });
           lt.textContent = lab;
           host.appendChild(lt);
           const wt = document.createElement("div");
-          Object.assign(wt.style, { position: "absolute", left: "0", width: "100%", textAlign: "center", top: (oy + D / 2 + 0.6 * lfs).toFixed(1) + "px", fontFamily: "var(--head)", fontWeight: "700", fontSize: wfs.toFixed(1) + "px", lineHeight: (1.15 * wfs).toFixed(1) + "px", color: ink, textShadow: "0 " + (0.3 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.8)", whiteSpace: "nowrap", zIndex: "8" });
+          Object.assign(wt.style, { position: "absolute", left: (ox - W / 2).toFixed(1) + "px", width: "100%", textAlign: "center", top: (oy + D / 2 + 0.6 * lfs).toFixed(1) + "px", fontFamily: "var(--head)", fontWeight: "700", fontSize: wfs.toFixed(1) + "px", lineHeight: (1.15 * wfs).toFixed(1) + "px", color: ink, textShadow: "0 " + (0.3 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.8)", whiteSpace: "nowrap", zIndex: "8" });
           wt.textContent = walkWord;
           host.appendChild(wt);
           gsap.set([big, shade, lt, wt], { opacity: 0 });
