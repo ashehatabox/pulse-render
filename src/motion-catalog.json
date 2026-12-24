@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 483,
+ "count": 485,
  "items": [
   {
    "id": "shot.macro",
@@ -15102,6 +15102,84 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 12.2 s per output second on 9:16 (18.8 s in 230 s, total with loop/cover steps), 10.9 on 1:1 (205 s); inside the 2x budget of a plain Director video (9.6-10.2 on earlier containers): the tubes and their halos painted once into three canvases per sign at build, only opacity sets per frame; the screen blend of three canvases is the main cost"
+  },
+  {
+   "id": "look.woodcut-print",
+   "name": "Woodcut print",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "tips",
+     "problem-fix",
+     "reveal",
+     "launch",
+     "recap",
+     "list"
+    ]
+   },
+   "use": {
+    "look": "woodcut-print",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"woodcut-print\" (src/looks.js LOOKS; data.lookWorld = \"relief\", templates/director/lib/woodcut.js). The whole video is ONE dark printer's bench (planks painted once from the brand's darkest tone; #fx z 6; root class look-relief hides the Director's pictures and headline cards). Each photo beat the owner's photo (cover crop at the focus) is CARVED once at build into a woodcut: tones stretched between the photo's own 4th and 96th percentiles; solid black ink (the brand's darkest tone pulled to printing black, >= 9:1 on the paper) under 0.2, bare paper over 0.84, and in between WHITE GOUGE LINES cut along one direction per beat, bent by the photo's large shapes (a wide blur added to the phase) so they follow the forms, wider where the photo is lighter; the photo's strong outlines (top 7% of edges) stay as ink; wood grain and a little paper speckle in the ink; a ragged block edge. Under the black key ONE colour block (the accent pulled to a printing ink, >= 2.2:1 on the paper) prints over the subject's mid and light tones round the focus, a little off register. Each beat starts on the CARVED BLOCK itself (pale cut wood with the inked relief, mirrored) and the print is PULLED off it: the sheet appears along a diagonal peel line from the top-left corner with its paper curl riding the line (0.85 s from 0.3 s into the beat; frame 0 is 80% pulled and done by 0.4 s); a slow push 1 -> 1.035 on the print. Every cut is the next block on the bench (hard cut, sheet set at a small fixed tilt); no dissolve. The line set under the print on the sheet in the head font in black ink, the *emphasis* reversed out of the colour block (paper or ink on it, >= 4.5:1), the kicker in spaced capitals above. Words-only beats: the line set big inside a thick carved double border, the sheet laid down top to bottom. 9:16: sheet 8.5-68.5%, print 11-50%, kicker 52%, line 54.8-64.8% (inside 288-1248 px); square: print 7.5-62.5%, words 65.5-93%; wide: print left, words right.",
+   "source": "Our own (run 120, Video styles run 46). 'woodcut vs engraved / dry-ink' from the motion library's Looks 18+ list (Video styles plan section 6.3 photo treatments and the paper-theatre explainer's public-domain woodcuts), after the general craft of woodcut and reduction printing (white-line gouges, a key block over a colour block, pulling a print off the block; a technique, ideas only); every gouge, grain line and colour block computed by us in 2D canvas from the owner's photo with a fixed hash.",
+   "differsFrom": "look.engraved-documentary - engraved-documentary prints the photo as FINE black hatch lines (two crossing families) on foxed parchment, pages printed in stepped bands, a red spot on the hero only; woodcut-print carves it into BIG BLACK MASSES with bold WHITE GOUGE lines that follow the forms and widen with the light, one flat colour block off register under the key, shown first as the mirrored carved block and then PULLED as a print with a paper curl, on a dark bench (greyscale test: heavy black relief with white cuts vs thin dark lines on pale paper; also apart from dry-ink's brush streaks, risograph's halftone dots and duotone-opening's flat shapes)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 8.0 s per output second on 1:1 (22.5 s in 180 s, total with loop/cover steps), 10.5 on 9:16 (237 s); about a plain Director video (9.6-10.2 on earlier containers), well inside the 2x budget: each print and its mirrored block carved once into two canvases at build, covered layers hidden; per frame one polygon clip and one curl transform while a print is pulled"
+  },
+  {
+   "id": "look.illuminated-page",
+   "name": "Illuminated page",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "warm",
+     "editorial"
+    ],
+    "bestFor": [
+     "tips",
+     "story",
+     "behind-the-scenes",
+     "recap",
+     "reveal",
+     "list"
+    ]
+   },
+   "use": {
+    "look": "illuminated-page",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"illuminated-page\" (src/looks.js LOOKS; data.lookWorld = \"vellum\", templates/director/lib/illuminated.js). The whole video is ONE illuminated book, a vellum page per beat (the brand's light tone pulled to warm calfskin with soft mottling and darker edges, painted once; #fx z 6; root class look-vellum hides the Director's pictures and headline cards). Each photo beat the owner's photo (cover crop at the focus) is the page's MINIATURE, painted once as flat tempera (soft colour levels of 42, a little more colour, a tenth of the vellum, the photo's own outlines inked thin) inside a burnished gold frame with a deep blue band of gold dots. The line is the page's TEXT in the head font in iron-gall ink (>= 7:1); its first letter a big GILDED INITIAL (a gold square with the letter in deep blue, >= 4.5:1 on the gold, a vine tendril off its corner) standing before the text; the *emphasis* RUBRICATED in red (>= 4.5:1); the kicker a small red rubric above. A vine border (stem in a green pulled from the accent, leaves in it and in gold) runs down the outer margin. Each page is ILLUMINATED in order: the vine draws on (0.9 s) and its leaves open, the gold frame is set and the miniature laid in from the top in six steps (0.6 s), the initial is set (0.35 s, back ease) and a sheen passes over all the gold, then the text is WRITTEN line by line (left-to-right clips, 0.45 s a line); a slow push 1 -> 1.035 on the miniature. Every cut is the next page: the old page goes pale (0.25 s) and the new one is illuminated; no dissolve. Words-only beats: the initial bigger before the text between two ruled red lines. Frame 0 is the first page fully illuminated. 9:16: miniature 10.5-47.5%, kicker 50%, initial and text 52.8-64.8% (inside 288-1248 px); square: miniature 6-56%, text 66-93%; wide: miniature left, text right.",
+   "source": "Our own (run 120, Video styles run 46). The 'illuminated manuscript' framing device in the Video styles plan section 6.3, after the general craft of illuminated books (a miniature in a gilded frame, a gilded initial, rubrics, a vine border, the order an illuminator works in; a technique, ideas only); no manuscript, letter or ornament copied: vine, leaves, gold sheen and the tempera miniature are drawn by us in SVG and 2D canvas from the owner's photo.",
+   "differsFrom": "look.museum-catalogue - museum-catalogue is a calm parchment catalogue page with thin ruled lines, the photo as a numbered plate in a matted frame and pages sliding in; illuminated-page paints the photo as a flat-colour TEMPERA miniature in a burnished GOLD and blue frame, opens the line with a GILDED INITIAL, rubricates the emphasis in red, grows a VINE BORDER, and builds every page in the illuminator's order (vine, miniature, gilding with a sheen, text written line by line) (greyscale test: a big dark initial square and a leafy margin vine vs a ruled catalogue plate; also apart from engraved-documentary's hatch print, arched-ornament's night wall and doors, and picture-book's drawn hills)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 7.5 s per output second on 1:1 (22.5 s in 169 s, total with loop/cover steps), 8.8 on 9:16 (199 s); about a plain Director video, well inside the 2x budget: vellum and each tempera miniature painted once into canvases at build; per frame a few clip, opacity and sheen transforms and one SVG dash offset while the vine draws on"
   }
  ]
 }
