@@ -40,3 +40,22 @@ test("a line leaves whole: what is drawn round a word goes before the word", () 
 test("a text card's coloured word has no line under it, which touched the next row", () => {
   assert.match(html, /\.card\.solo \.head em:not\(\.blank\) \.ul \{ display: none; \}/);
 });
+
+test("in a style that writes in capitals the snow lies on capitals, and an echo stays an outline", () => {
+  assert.match(html, /const tall = capitals \|\|/);
+  assert.match(html, /\.style-bold \.head \.echo em \{ color: transparent !important; background: none !important; \}/);
+});
+
+test("six long words of caption come down in size instead of taking a third row", () => {
+  const code = /\/\/ <caption-size>([\s\S]*?)\/\/ <\/caption-size>/.exec(html)[1];
+  const size = (text, { STYLE = "editorial", W = 1080, H = 1080, talk = false } = {}) => {
+    const inner = { style: {} };
+    new Function("g", "STYLE", "data", "S", "inner", "getComputedStyle", `//${code}`)({ words: text.split(" ").map((w) => ({ w })) }, STYLE, { footageAudio: talk }, { width: W, height: H }, inner, () => ({ fontSize: "70px" }));
+    return parseFloat(inner.style.fontSize ?? "70");
+  };
+  assert.equal(size("and you will taste it"), 70);
+  assert.equal(size("Straightforward sourdough and you will taste it"), 70);
+  const small = size("Straightforward sourdough and you will taste it", { STYLE: "bold" });
+  assert.ok(small < 55 && small > 46, String(small));
+  assert.equal(size("Straightforward sourdough and you will taste it", { STYLE: "bold", W: 1920 }), 70, "a wide frame has the room");
+});

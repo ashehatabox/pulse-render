@@ -41,9 +41,22 @@
     return { top: edge, bottom: o.H - edge, words: true };
   }
 
-  /** The widest word against the room it has. */
+  /**
+   * A line over a photo keeps its longest word in the frame ("COMMUNICATION" in the bold style's capitals ran off the right
+   * edge). Two patterns put something of their own under it, and a third row in capitals ran into that: the pile of prints
+   * (its CSS top, less the tilt) and the column of collected photos (the template's y0). Pure (tests).
+   */
+  function free(o) {
+    var W = o.W, H = o.H, even = W >= H * 0.9, floor = Infinity;
+    if (o.pattern === "dump" && W < H * 1.2) floor = (even ? 0.42 : 0.32) * H - 0.03 * W;
+    if (o.pattern === "collect") floor = (even ? 0.42 : 0.32) * H - 0.01 * H;
+    return { top: -Infinity, bottom: floor, words: true };
+  }
+
+  /** The widest word against the room it has inside the card's own padding. */
   function tooWide(card) {
-    var words = card.querySelectorAll(".wd"), have = card.getBoundingClientRect().width;
+    var cs = getComputedStyle(card), pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var words = card.querySelectorAll(".wd"), have = card.getBoundingClientRect().width - pad;
     for (var i = 0; i < words.length; i++) if (words[i].getBoundingClientRect().width > have + 1) return true;
     return false;
   }
@@ -62,6 +75,6 @@
     }
   }
 
-  G.PulseSheetFit = { room: room, page: page, fit: fit, MIN: MIN };
+  G.PulseSheetFit = { room: room, page: page, free: free, fit: fit, MIN: MIN };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseSheetFit;
 })(typeof window !== "undefined" ? window : globalThis);

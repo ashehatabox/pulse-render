@@ -41,7 +41,7 @@ const fake = (size, rows, H) => {
 };
 
 test("sheet fit: a line only gets smaller, only when it has to, and not past the smallest size", () => {
-  globalThis.getComputedStyle = (e) => ({ fontSize: e.style.fontSize });
+  globalThis.getComputedStyle = (e) => ({ fontSize: e.style?.fontSize });
   const root = { getBoundingClientRect: () => ({ top: 0, height: 1920 }) };
   const fit = (size, rows, room) => { const f = fake(size, rows, 1920); SF.fit(f.card, room, root, 1080, 1920); return parseFloat(f.head.style.fontSize); };
   const room = { top: 660, bottom: 1260 };
@@ -75,7 +75,7 @@ test("sheet fit: a plain text card stays on the page, under the film bars and in
     const open = SF.page({ W, H, bars: false }), film = SF.page({ W, H, bars: true });
     assert.ok(open.top > 0 && open.bottom < H && film.top > 0.09 * H + 1 && film.bottom < 0.91 * H - 1);
   }
-  globalThis.getComputedStyle = (e) => ({ fontSize: e.style.fontSize });
+  globalThis.getComputedStyle = (e) => ({ fontSize: e.style?.fontSize });
   const root = { getBoundingClientRect: () => ({ top: 0, height: 1080 }) };
   const fit = (size, wide) => {
     const f = fake(size, 1, 1080);
@@ -89,6 +89,28 @@ test("sheet fit: a plain text card stays on the page, under the film bars and in
   assert.ok(s * 7 <= 901 && s * 7 > 840, String(s));
   delete globalThis.getComputedStyle;
   assert.match(html, /\.card\.solo \.wd \{\s*white-space: nowrap;/);
+});
+
+test("a line over a photo keeps its longest word in the frame, inside the card's padding", () => {
+  globalThis.getComputedStyle = (e) => (e.pad ? { paddingLeft: `${e.pad}px`, paddingRight: `${e.pad}px` } : { fontSize: e.style.fontSize });
+  const root = { getBoundingClientRect: () => ({ top: 0, height: 1080 }) };
+  const fit = (size, wide, pad) => {
+    const f = fake(size, 1, 1080);
+    const word = { getBoundingClientRect: () => ({ width: parseFloat(f.head.style.fontSize) * wide }) };
+    const card = { ...f.card, pad, getBoundingClientRect: () => ({ width: 900 }), querySelectorAll: (q) => (q === ".wd" ? [word] : [f.head]) };
+    SF.fit(card, SF.free({ W: 1080, H: 1080 }), root, 1080, 1080);
+    return parseFloat(f.head.style.fontSize);
+  };
+  assert.equal(fit(110, 8, 0.001), 110);
+  assert.ok(fit(119, 8.6, 0.001) * 8.6 <= 901);
+  assert.ok(fit(119, 8.6, 50) * 8.6 <= 801);
+  delete globalThis.getComputedStyle;
+  assert.match(html, /solo \? PulseSheetFit\.page\([^\n]+\) : PulseSheetFit\.free\(\{/);
+  // The pile of prints and the collected photos start where the template puts them.
+  assert.match(html, /\.even \.pic\.print, \.even \.sheet \{ top: 61%; height: 38%; \}/);
+  assert.match(html, /const y0 = \(W >= H \* 0\.9 \? 0\.42 : 0\.32\) \* H/);
+  assert.ok(SF.free({ W: 1080, H: 1080, pattern: "dump" }).bottom < 0.42 * 1080 && SF.free({ W: 1080, H: 1080, pattern: "collect" }).bottom < 0.42 * 1080);
+  assert.equal(SF.free({ W: 1920, H: 1080, pattern: "dump" }).bottom, Infinity);
 });
 
 test("16:9: a text card stands in the middle, not half over the top edge", () => {

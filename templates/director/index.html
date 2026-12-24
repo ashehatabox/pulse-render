@@ -685,6 +685,9 @@
       .style-playful .cap .w { color: #1a1a1a; }
       /* The light over-photo emphasis colour (#33) vanished on playful's white word chips: the word keeps the chip's dark ink. */
       .style-playful .card:not(.solo) .head em, .style-playful .card.pinned .head em { color: #1a1a1a; }
+      /* The words flash in the same letters as the line they land in (they came in the serif italic). */
+      .style-bold .flash span { font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; font-style: normal; }
+      .style-playful .flash span { font-family: var(--body); font-weight: 700; }
       .style-cinematic .card:not(.solo) { top: calc(9% + var(--unit) * 5); }
       /* Look part "type card" (lib/type-card.js, data.typeCard = "slam"): the line as a big centred word stack. */
       .tcbox { position: absolute; left: calc(var(--unit) * 6); right: calc(var(--unit) * 6); text-align: center; font-family: var(--body); font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; text-shadow: 0 calc(var(--unit) * 0.3) calc(var(--unit) * 2) rgba(0, 0, 0, 0.35); }
@@ -2014,6 +2017,8 @@
         background: none !important;
         color: transparent !important;
       }
+      /* The bold style boxes its emphasis word in the ink with !important; its echo stays an outline like the rest. */
+      .style-bold .head .echo em { color: transparent !important; background: none !important; }
       .head .echo em {
         color: transparent;
         -webkit-text-stroke-color: var(--accent);
@@ -16200,7 +16205,7 @@
           PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
         }
         // A text card with nothing behind it fits the page itself: every row inside the frame (and the film bars), every word inside the card.
-        if (solo && window.PulseSheetFit) PulseSheetFit.fit(c, PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }), el("root") || document.body, S.width, S.height);
+        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern }), el("root") || document.body, S.width, S.height);
         // text.glass: a frosted-glass pane behind the line (backdrop blur, a light rim and one sheen); the words sit on it.
         const glass = b.textFx === "glass" && i !== 0 && !solo && !SP.zine && !SP.tape && !SP.pastel && !SP.retro;
         let glassP = null;
@@ -16580,7 +16585,7 @@
             });
             const longest = Math.max(...clean.map((w) => w.t.length));
             const U = Math.min(S.width, S.height) / 100;
-            const size = Math.min(17, 86 / (longest * 0.56)) * U;
+            const size = Math.min(17, 86 / (longest * (STYLE === "bold" ? 0.74 : 0.56))) * U;
             const STEP = 0.34;
             const f0 = at;
             const ws = clean.map((w, n) => {
@@ -16830,12 +16835,14 @@
             const lts = Array.from(c.querySelectorAll(".head:not(.fillin) .wv"));
             if (lts.length && t1 - land >= 2.0) {
               const mks = Array.from(c.querySelectorAll(".head:not(.fillin) .mask"));
+              // A style that sets its lines in capitals (bold, deco): every letter is a tall one, or the snow strikes it through.
+              const capitals = getComputedStyle(c.querySelector(".head")).textTransform === "uppercase";
               const caps = [];
               const flakes = [];
               lts.forEach((l, k) => {
                 const ch = l.textContent;
                 if (!/[A-Za-z0-9À-ɏ]/.test(ch)) return;
-                const tall = /[A-Z0-9bdfhikltÀ-Þ]/.test(ch);
+                const tall = capitals || /[A-Z0-9bdfhikltÀ-Þ]/.test(ch);
                 const top = tall ? 0.12 : 0.36;
                 l.classList.add("snowl");
                 const cp = document.createElement("i");
@@ -17280,6 +17287,12 @@
         });
         d.appendChild(inner);
         caps.appendChild(d);
+        // <caption-size> Six long words took three rows, and in a square frame the third stood below the edge: the group
+        // comes down in size until its letters fit two rows (about 34 capitals, 46 of the talking size, 52 otherwise).
+        const letters = g.words.map((w) => w.w).join(" ").length;
+        const twoRows = STYLE === "bold" ? 34 : data.footageAudio ? 46 : 52;
+        if (S.width <= S.height && letters > twoRows) inner.style.fontSize = (parseFloat(getComputedStyle(inner).fontSize) * Math.max(0.66, twoRows / letters)).toFixed(1) + "px";
+        // </caption-size>
         const next = groups[gi + 1] ? groups[gi + 1].start - 0.08 : Infinity;
         const end = Math.min(g.end + 0.25, endAt, next);
         tl.fromTo(d, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, Math.max(0, g.start - 0.08));
