@@ -60,6 +60,9 @@ const browser = await load().chromium.launch({ args: ["--use-angle=swiftshader",
 const remote = {};
 const allStyles = async () => JSON.parse(await readFile(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items.filter((i) => i.kind === "style").map((i) => i.use.style);
 const styles = a.styles && (a.styles === "all" ? await allStyles() : a.styles.split(","));
+// A name that isn't a Look was drawn as the plain Director without a word.
+const unknown = (a.looks ?? "").split(",").filter((x) => x && x !== "none" && !LOOKS[x]);
+if (unknown.length) throw new Error(`No such Look: ${unknown.join(", ")}`);
 for (const look of styles || (a.looks ? a.looks.split(",") : Object.keys(LOOKS))) {
   const spec = normalizeSpec({ ...raw, data: { ...raw.data, look: styles || look === "none" ? undefined : look, ...(styles && { style: look }) } });
   const work = await mkdtemp(join(tmpdir(), "look-stills-"));
