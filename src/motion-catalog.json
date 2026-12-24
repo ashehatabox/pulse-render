@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 495,
+ "count": 497,
  "items": [
   {
    "id": "shot.macro",
@@ -15570,6 +15570,84 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 7.4 s per output second on 9:16, 6.7 on 1:1; about a plain Director video, inside the 2x budget: the stars, orbits and sun drawn once; per frame two slow rotations, one orbit proxy per circle setting x/y/scale and a brightness filter, a tick ring rotation"
+  },
+  {
+   "id": "look.constructivist-montage",
+   "name": "Constructivist montage",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "editorial"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "launch",
+     "offer",
+     "explainer"
+    ]
+   },
+   "use": {
+    "look": "constructivist-montage",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"constructivist-montage\" (src/looks.js LOOKS; data.lookWorld = \"constr\", templates/director/lib/constructivist.js). The whole video is a run of MONTAGE POSTERS on one cream paper (the brand's lightest tone toward #ece2cc, a faint fibre painted once; #fx z 6; root class look-constr hides the Director's pictures and headline cards) in THREE INKS only: the brand's darkest tone toward black (ink), the brand accent as the signal (kept >= 2.3:1 off the paper and the ink) and the paper. Each photo beat: a big accent CIRCLE off centre, an ink WEDGE thrusting in from a top corner toward it, the owner's photo printed ONCE at build (canvas, JPEG data URL) as a hard black-and-white plate (a firm S curve between ink and paper, a fixed print grain) in an ink frame TILTED on the poster's diagonal with a hard accent offset shadow, the line in heavy upper case reversed out of an INK BAR laid on the same diagonal (paper words >= 11:1, the *emphasis* in the signal lifted to >= 4.5:1 on the ink), the kicker in spaced capitals on a paper tag along the axis, three thin ink rules running with it. The axis flips side every beat (-7 / +7 deg) and the circle and wedge swap side with it (decisions with data-why: the wedge points the eye at the product; a slow push along the axis toward the product). Parts arrive ALONG the diagonal (the bar slides in on its own axis 0.55 s power4.out, the wedge thrusts, the circle grows 0.9 -> 1.03 over the beat, the print drifts along the axis, the bar creeps 1.6 u) so a held beat never freezes. Every cut is a DIAGONAL PUSH: the old poster leaves along its axis (0.42 s power2.in from 0.34 s before the beat) while the new one enters from the opposite end (0.5 s power3.out). Words-only beats: the bar large across the middle over a big circle. Only the owner's words; no symbols, slogans or emblems of any movement or state. 9:16: circle and print 8-45%, kicker tag ~19.6%, bar 43-64% (turned box inside 288-1248 px), the lower third bare paper (captions room); square: print 13-62%, bar 65-87%; wide: print left, bar right.",
+   "source": "Our own (run 128, Video styles run 54). 'Constructivism poster vs industrial-poster' from the motion library status Next steps (the Video styles plan section 6.3 / poster candidates), after the general visual grammar of 1920s constructivist photomontage posters (a diagonal axis, a solid circle, a piercing wedge, a hard black-and-white photo print, heavy upper-case type on a slanted bar, three inks); ideas only, no poster, symbol, slogan or emblem copied: every part drawn by us in CSS/canvas from the brand's colours, the owner's photos and words.",
+   "differsFrom": "look.industrial-poster - industrial-poster lays its posters SQUARE to the frame: a hard plate over a horizontal ink title block between creeping yellow-black HAZARD BANDS, every cut a ribbed ROLLER SHUTTER dropping and rolling up, two colours only; constructivist-montage builds every poster on a DIAGONAL AXIS that flips each beat: a big accent CIRCLE, a piercing ink WEDGE, the print in a TILTED frame with an offset shadow, the line on a SLANTED ink bar, three rules, three inks (paper, ink, signal), parts sliding in along the axis and every cut a DIAGONAL PUSH (greyscale test: slanted bars + a disc + a triangle vs level blocks + striped bands; also apart from neobrutalist-poster's level bordered cards with hard shadows and stickers, bold-minimal's level planes and X pushes, poster-reel's changing editorial genres and ransom-collage's mismatched word scraps)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 10.1 s per output second on 9:16, 9.2 on 1:1; about a plain Director video, inside the 2x budget: each print painted once to a JPEG data URL; per frame a few transforms (bar, print, circle, wedge, the diagonal push)"
+  },
+  {
+   "id": "look.oscilloscope",
+   "name": "Oscilloscope trace",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "cinematic",
+     "minimal"
+    ],
+    "bestFor": [
+     "how-it-works",
+     "explainer",
+     "tips",
+     "problem-fix",
+     "reveal",
+     "story"
+    ]
+   },
+   "use": {
+    "look": "oscilloscope",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"oscilloscope\" (src/looks.js LOOKS; data.lookWorld = \"scope\", templates/director/lib/oscilloscope.js). The whole video is ONE dark instrument (#fx z 6; root class look-scope hides the Director's pictures and headline cards): a rounded CRT SCREEN (the brand's darkest tone toward #030504 with a faint phosphor bloom in the middle and a glass sheen) in a dark bezel, with a faint GRATICULE (10 x 8 dotted divisions, a solid centre cross with 49 small ticks, no figures). The phosphor is the brand accent lifted until it glows (>= 7:1 on the screen). Each photo beat the owner's photo is read ONCE at build: cover-cropped at the focus to a 170 px grey copy, edges found (Sobel, weighted toward the middle where the subject is, strongest 11% kept, thinned to one point per 2x2 cell), the points chained nearest-first into ONE BEAM PATH (the beam blanks on jumps over 4.5 px; runs under 6 points dropped; each run smoothed twice) and drawn as SVG: a glow stroke under a core stroke, both drawn on with stroke-dashoffset (pathLength 1, 0.8-1.5 s power1.inOut) while a bright BEAM DOT rides the head of the trace (24 keyframes from getPointAtLength); then a hot REFRESH dash keeps travelling the trace while it is read (persistence: never frozen). The kicker is a monospace channel tag ('CH1 > <kicker>', never a figure); the line in the head font typed word by word (0.09 s a word) on the readout under the screen, words lifted from the phosphor (>= 9:1), the *emphasis* in the phosphor with an underline. Every cut is a SINE SWEEP: the old trace decays (opacity 0.45 s) while a hot sine wave runs across the screen left to right (0.42 s), then the next picture draws. Words-only beats: a slow Lissajous figure (3:2) swaying on the screen and the line large on the readout. Frame 0 is the first trace already drawn. 9:16: screen 8.5-46%, readout 49-63% (inside 288-1248 px), the lower third bare (captions room); square: screen 5-65%, readout 69-94%; wide: screen left, readout right.",
+   "source": "Our own (run 128, Video styles run 54). 'Oscilloscope art: a green phosphor beam drawing the subject as one continuous vector line on black, faint graticule, afterglow trail' from the Video styles plan section 6.3 (deep-read viashaan Deh6V_IxsHH, caption only; ideas only), after the general craft of oscilloscope vector art; nothing copied: the trace is computed from the owner's own photo and every part drawn by us in SVG/CSS from the brand's colours and the owner's words.",
+   "differsFrom": "look.neon-lines - neon-lines traces each photo into glowing glass TUBES mounted on a BRICK WALL at night, the subject in the accent tube, the sign powering on in three sections and every cut a POWER CUT; oscilloscope keeps one dark INSTRUMENT: a rounded CRT screen with a dotted GRATICULE, the photo's edges drawn by ONE moving BEAM DOT as a thin phosphor trace with a travelling refresh pass, a monospace channel tag and a typed readout, every cut a SINE SWEEP across the screen (greyscale test: a grid screen with a thin moving line drawn point by point vs thick tubes on bricks; also apart from spiral-groove's one spiral on paper, ascii-type's character picture, scifi-hud's wireframe globe console, mid-century-tv's cartoon set and pinscreen's pins)",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 7.9 s per output second on 9:16, 6.8 on 1:1; below a plain Director video, inside the 2x budget: each trace computed once (170 px Sobel + nearest-first chain); per frame stroke-dashoffset on three paths, one zoom and the beam dot"
   }
  ]
 }
