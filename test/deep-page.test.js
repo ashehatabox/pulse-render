@@ -36,7 +36,7 @@ test("the line beside a print in a wide frame ends before the print begins", () 
 test("a cut-out product stands in a dark studio, on a cream brand too", () => {
   const shot = (name) => { const at = page.search(new RegExp(`\\} else if \\(r === "${name}"`)); return page.slice(at, page.indexOf("} else if (r === ", at + 20)); };
   // The page colour under a shade is a muddy grey room; a new shot with a "dark studio plate" belongs here.
-  for (const name of ["liftoff", "sunrise", "silhouette", "drop", "steady", "scale", "slice", "conveyor", "teleport", "motif", "gallery", "advcut"]) {
+  for (const name of ["liftoff", "sunrise", "silhouette", "drop", "steady", "scale", "slice", "conveyor", "teleport", "motif", "gallery", "advcut", "filmstrip"]) {
     assert.match(shot(name), /STUDIO/, name);
     assert.doesNotMatch(shot(name), /S\.brand\.ground/, name);
   }

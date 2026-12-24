@@ -78,6 +78,8 @@
     if (o.pattern === "hop") floor = (even ? 0.48 : 0.34) * H;
     if (o.pattern === "tally" && low) floor = 0.755 * H - (String(o.tag || "").trim() ? 25.8 : 20.8) * Math.min(W, H) / 100;
     if (o.pattern === "colorwalk" && o.first && W < H * 1.2) floor = low ? 0.645 * H - 0.215 * W : 0.5 * H - 0.295 * W;
+    // The calendar door's big number (beside the line in a wide frame).
+    if (o.pattern === "advent" && W < H * 1.2) floor = (low ? 0.565 : 0.4) * H;
     // A whole slide under its line (`.pic.whole`): the line ends above it, in a wide frame it stands beside it.
     if (o.slide && W < H * 1.2) floor = (H / W < 1.4 ? 0.41 : 0.3) * H - 0.012 * H;
     return { top: -Infinity, bottom: floor, words: true };

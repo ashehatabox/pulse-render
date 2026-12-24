@@ -9,7 +9,9 @@
 //     object-position) and the camera (`focusX/Y`) aim at their eyes;
 //   - a smaller person doing something: only the crop moves to keep them in, and
 //     the height stays, because what they do is usually below their face;
-//   - no clear face: the photo is framed on its product instead (photo-subject.js).
+//   - no clear face, but somebody is there (turned away, bent over, in a mask): the crop keeps their head in
+//     (`personAt`; src/py/photo_people.py);
+//   - nobody: the photo is framed on its product instead (photo-subject.js).
 //
 // A focus the plan chose always stays. The face itself goes on the beat as
 // `face` {x, y, w, h, yaw} (shares of the photo; yaw negative toward the left)
@@ -26,6 +28,8 @@ import { SUBJECT_SCRIPT, eyeAt, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
 const SCRIPT = fileURLToPath(new URL("./py/photo_faces.py", import.meta.url));
+const PEOPLE_SCRIPT = fileURLToPath(new URL("./py/photo_people.py", import.meta.url));
+const PEOPLE_URL = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/latest/efficientdet_lite0.tflite";
 
 /** Shares of the photo's height: a face this tall is the subject; a smaller one is somebody in a scene; under the least it's a passer-by. */
 export const FACE = { portrait: 0.2, least: 0.08, pair: 0.6 };
@@ -98,12 +102,39 @@ export function aimAt(faces = [], { roomX = 1, roomY = 1, zoom = 1, placed = fal
   return { focusX: fix(clamp(across.at, 0.1, 0.9)), ...(portrait ? { focusY: fix(clamp(down.at, 0.15, 0.7)) } : {}), ...crop, ...face };
 }
 
-async function faceModel(deps) {
+/**
+ * A person is somebody when the reader is sure (hands in a food photo reach 0.65), they are tall enough to be the subject
+ * and their head is in the photo: a box that starts at the photo's own top edge is a body without one.
+ */
+export const PERSON = { score: 0.7, tall: 0.3, top: 0.02, air: 0.08 };
+
+/**
+ * Where to aim for people whose faces nobody could find, or null when there are none. The head is the top of the box: the
+ * photo moves down only as far as keeps it in the frame, and sideways only when they would stand at its edge or outside it.
+ */
+export function personAt(people = [], { roomX = 1, roomY = 1, zoom = 1, placed = false } = {}) {
+  const seen = people.filter((p) => p && [p.x, p.y, p.w, p.h, p.score].every(Number.isFinite) && p.score >= PERSON.score && p.h >= PERSON.tall && p.y > PERSON.top).sort((a, b) => b.w * b.h - a.w * a.h);
+  if (!seen.length) return null;
+  const group = seen.filter((p) => p.w * p.h >= seen[0].w * seen[0].h * FACE.pair);
+  const x = group.reduce((n, p) => n + p.x + p.w / 2, 0) / group.length;
+  // An arm stretched out makes the box wide; the head and chest are what has to be whole.
+  const width = Math.min(0.35, group[0].w * 0.6);
+  if (placed) return { focusX: fix(sideFocus(x, width, roomX, zoom)) };
+  const across = cropTo(x, roomX, sideWant(x, width, roomX, zoom));
+  const seenTall = 1 / roomY;
+  const head = Math.min(...group.map((p) => p.y)) - PERSON.air * seenTall;
+  const top = Math.max(0, Math.min(head, (1 - seenTall) / 2));
+  const down = roomY > 1.02 ? top / (1 - seenTall) : null;
+  const crop = across.crop === null && down === null ? {} : { crop: { x: fix(across.crop ?? 0.5), y: fix(down ?? 0.5) } };
+  return { focusX: fix(clamp(across.at, 0.1, 0.9)), ...crop };
+}
+
+async function model(deps, url, name) {
   const dir = join(process.env.RUNNER_TEMP ?? tmpdir(), "pulse-models");
-  const file = join(dir, "face_landmarker.task");
+  const file = join(dir, name);
   if (existsSync(file)) return file;
-  const res = await (deps.fetch ?? fetch)(FACE_URL);
-  if (!res.ok) throw new Error(`HTTP ${res.status} for the face model`);
+  const res = await (deps.fetch ?? fetch)(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${name}`);
   await mkdir(dir, { recursive: true });
   await writeFile(file, Buffer.from(await res.arrayBuffer()));
   return file;
@@ -123,13 +154,22 @@ export async function directorFaces(full, workDir, deps = {}) {
   const path = (id) => join(workDir, files[id]);
   let read = {};
   try {
-    read = await ask(SCRIPT, await (deps.model ?? faceModel)(deps), ...ids.map(path));
+    read = await ask(SCRIPT, await (deps.model ?? ((d) => model(d, FACE_URL, "face_landmarker.task")))(deps), ...ids.map(path));
   } catch (e) {
     // Without this reading a photo of a person could be cropped to their clothes, so the products wait too.
     (deps.log ?? console.log)(`Couldn't look for people in the photos (${String(e?.message ?? e).slice(0, 120)}); the framing stays.`);
     return full;
   }
-  const nobody = ids.filter((id) => read[path(id)] && !read[path(id)].faces?.length && !read[path(id)].turned);
+  const noFace = ids.filter((id) => read[path(id)] && !read[path(id)].faces?.length && !read[path(id)].turned);
+  let bodies = {};
+  if (noFace.length) {
+    try {
+      bodies = await ask(PEOPLE_SCRIPT, await (deps.model ?? ((d) => model(d, PEOPLE_URL, "efficientdet_lite0.tflite")))(deps), ...noFace.map(path));
+    } catch (e) {
+      (deps.log ?? console.log)(`Couldn't look for people turned away (${String(e?.message ?? e).slice(0, 120)}); those photos are framed on their product.`);
+    }
+  }
+  const nobody = noFace.filter((id) => !personAt(bodies[path(id)]?.people));
   let things = {};
   if (nobody.length) {
     try {
@@ -158,6 +198,13 @@ export async function directorFaces(full, workDir, deps = {}) {
       moved = true;
       const { face, ...focus } = aim;
       return { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
+    }
+    const person = personAt(bodies[path(b.media)]?.people, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed });
+    if (person) {
+      eye = unaimed(b) ? (person.crop || placed ? 0.5 : person.focusX) : null;
+      if (!unaimed(b)) return b;
+      moved = true;
+      return { ...b, ...person };
     }
     const cols = things[path(b.media)]?.cols;
     if (!cols || !unaimed(b)) {

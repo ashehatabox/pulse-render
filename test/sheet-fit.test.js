@@ -167,12 +167,15 @@ test("a pattern's own board, tag or flag stays under the line, at the height the
     assert.ok(!low || at("stages", W, H) < 0.51);
     assert.ok(!low || at("tally", W, H) * H <= 0.755 * H - 19.8 * u);
     assert.ok(!low || SF.free({ W, H, pattern: "tally", tag: "batches" }).bottom < at("tally", W, H) * H);
+    // The door's number: 24 units high round 69% in square and 4:5, 36 round the middle upright; beside the line in wide.
+    assert.ok(W > H * 1.2 ? at("advent", W, H) === Infinity : at("advent", W, H) * H < (low ? 0.69 * H - 10 * u : 0.5 * H - 15 * u));
     // The swatch stands only over the first photo.
     assert.equal(at("colorwalk", W, H), Infinity);
   }
   const swatch = (W, H) => SF.free({ W, H, pattern: "colorwalk", first: true }).bottom / H;
   assert.ok(swatch(1080, 1920) < 0.338 && swatch(1080, 1080) < 0.437 && swatch(1080, 1350) < 0.479);
   assert.equal(swatch(1920, 1080), Infinity);
+  assert.match(html, /const ny = port \? 0\.5 : wideDoor \? 0\.56 : 0\.69;/);
   assert.match(html, /const cy = H \/ W < 1\.4 \? 0\.755 \* H - ph \/ 2 : 0\.43 \* H;/);
   assert.match(html, /const cy = \(wide \? 0\.62 : 0\.63\) \* H;/);
   assert.match(html, /\(wide \? 0\.48 : 0\.34\) \* H \+ R \+ 1\.5 \* u/);

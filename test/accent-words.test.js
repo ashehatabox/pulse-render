@@ -57,3 +57,12 @@ test("over a photo a deep accent is lifted as a word and as a line, and an ordin
   assert.match(page, /\.card:not\(\.solo\) \.head em \.ul \{\s*background: var\(--accent-line/);
   assert.match(page, /set\("--photo-em", accOn\(/);
 });
+
+test("a colour written as rgb(…) is measured like any other, not as white", () => {
+  const src = page.slice(page.indexOf("const lum = (hex) => {"), page.indexOf("const DARK ="));
+  const own = new Function(`${src.slice(0, src.indexOf("};") + 2)}; return lum;`)();
+  assert.equal(own("rgb(43, 29, 20)"), own("#2b1d14"));
+  assert.ok(own("rgba(0, 0, 0, 0.4)") < 0.01 && own("rgb(255, 255, 255)") > 0.99);
+  // The refrain's pill was the one that suffered: white words on butter, dark ones on wine.
+  assert.match(page, /const onPill = onAcc\(/);
+});

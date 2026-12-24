@@ -3029,10 +3029,12 @@
       if ((S.data || {}).pattern === "dump") box.classList.add("dump");
       // The CTA's text: the ground colour when it reads well on the accent, else dark or white, whichever reads better.
       const lum = (hex) => {
+        // darker() answers in rgb(…): read as white, it turned the refrain's dark words white on butter and dark on wine.
         const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
-        if (!m) return 1;
+        const rgb = /^rgba?\((\d+)\D+(\d+)\D+(\d+)/.exec(hex || "");
+        if (!m && !rgb) return 1;
         const c = [0, 2, 4].map((i) => {
-          const v = parseInt(m[1].slice(i, i + 2), 16) / 255;
+          const v = (m ? parseInt(m[1].slice(i, i + 2), 16) : Number(rgb[1 + i / 2])) / 255;
           return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
         });
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -14544,7 +14546,7 @@
           const host = pic.parentNode;
           const gnd = document.createElement("div");
           gnd.className = "layer";
-          gnd.style.background = S.brand.ground;
+          gnd.style.background = STUDIO;
           gnd.style.opacity = "0";
           host.insertBefore(gnd, pic);
           const strip = document.createElement("div");
@@ -15089,10 +15091,12 @@
           inn.style.borderRadius = (1.2 * U).toFixed(1) + "px";
           const num = document.createElement("div");
           num.className = "advnum";
-          // On square/wide frames a two-line headline reaches ~36% height: the number sits lower and smaller there.
-          const port = W < H;
-          const fs = (label.length > 2 ? 0.74 : 1) * (port ? 36 : 28) * U;
-          const ny = port ? 0.5 : 0.62;
+          // Away from the line: lower and smaller in square and 4:5 (the line ends above it, lib/sheet-fit.js), beside it in wide.
+          const port = H / W >= 1.4;
+          const wideDoor = W > H * 1.2;
+          const fs = (label.length > 2 ? 0.74 : 1) * (port ? 36 : wideDoor ? 28 : 24) * U;
+          const ny = port ? 0.5 : wideDoor ? 0.56 : 0.69;
+          if (wideDoor) num.style.left = "44%";
           num.style.fontFamily = "var(--head)";
           num.style.fontSize = fs.toFixed(1) + "px";
           num.style.color = accOn(STUDIO);
@@ -29240,7 +29244,7 @@
         // The line stands on the photo: the brand's light colour on a shade of its dark one, whichever is its page.
         const g = DARK;
         const ink = LIGHT;
-        const onPill = contrast(acc, ink) >= contrast(acc, darker(g, 0.15)) ? ink : darker(g, 0.15);
+        const onPill = onAcc(contrast(acc, ink) >= contrast(acc, darker(g, 0.15)) ? ink : darker(g, 0.15), acc);
         // In a wide frame the type follows the height: the pill stood over its own line.
         const T = wide ? Math.min(W, H) : W;
         const ly = (wide ? 0.6 : 0.55) * H;
