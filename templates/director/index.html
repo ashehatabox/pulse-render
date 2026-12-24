@@ -14651,8 +14651,9 @@
           const after = el("bi" + i + "b");
           after.classList.add("under");
           // The after photo is the later element (it would paint on top): keep the before photo above it until uncovered.
-          after.style.zIndex = "1";
-          pic.style.zIndex = "2";
+          // On their wrappers: inside a grade wrapper of its own a photo's height counts for nothing.
+          topOf(after).style.zIndex = "1";
+          topOf(pic).style.zIndex = "2";
           fadeIn(pic, 14);
           tl.set(after, { opacity: 1 }, first ? 0 : t0);
           const line = document.createElement("div");
@@ -15615,16 +15616,21 @@
           const tilt = DUMPT[k % DUMPT.length];
           gsap.set(pic, { xPercent: -50, yPercent: -50, x: (k % 2 ? 1 : -1) * W * 0.014, rotation: tilt });
           const prevDump = i > 0 && recipeOf(B[i - 1], i - 1) === "dumpcut" ? el("bi" + (i - 1)) : null;
-          if (first) tl.set(pic, { opacity: 1, zIndex: 5 }, 0);
+          if (first) {
+            tl.set(pic, { opacity: 1 }, 0);
+            tl.set(topOf(pic), { zIndex: 5 }, 0);
+          }
           else if (prevDump) {
             const dir = k % 2 ? 1 : -1;
             const pt = DUMPT[(k - 1) % DUMPT.length];
-            tl.set(pic, { opacity: 1, zIndex: 5 }, t0 - 0.45);
-            tl.set(prevDump, { zIndex: 6 }, t0 - 0.45);
+            tl.set(pic, { opacity: 1 }, t0 - 0.45);
+            tl.set(topOf(pic), { zIndex: 5 }, t0 - 0.45);
+            tl.set(topOf(prevDump), { zIndex: 6 }, t0 - 0.45);
             tl.to(prevDump, { x: dir * W * 1.08, y: -H * 0.07, rotation: pt + dir * 26, duration: 0.42, ease: "power3.in" }, t0 - 0.42);
             tl.set(prevDump, { opacity: 0 }, t0);
           } else {
-            tl.set(pic, { opacity: 1, zIndex: 5 }, t0);
+            tl.set(pic, { opacity: 1 }, t0);
+            tl.set(topOf(pic), { zIndex: 5 }, t0);
             tl.fromTo(pic, { y: -H * 0.6, rotation: tilt * 4 }, { y: 0, rotation: tilt, duration: 0.8, ease: LAND, immediateRender: false }, t0);
           }
           tl.fromTo(pic, { scale: 1 }, { scale: 1.035, duration: Math.max(0.3, t1 - t0), ease: "none", immediateRender: false }, first ? 0 : t0);

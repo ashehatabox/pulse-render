@@ -61,3 +61,10 @@ test("a word waiting for the voice shows nothing of itself", async () => {
   const from = Number(/else tl\.fromTo\(words, \{ yPercent: (?:RTL[^?]* \? \d+ : )?(\d+), rotation: 2\.5 \}/.exec(html)[1]);
   assert.ok(from >= 120, String(from));
 });
+
+test("a quote longer than its block is left off", () => {
+  const line = (onScreen) => ({ visual: "photo", media: "p0", recipe: "drift", onScreen });
+  assert.deepEqual(linesLost("quote", Array.from({ length: 5 }, () => line("Folded by hand"))), []);
+  assert.deepEqual(linesLost("quote", Array.from({ length: 7 }, () => line("Folded by hand"))), [5, 6]);
+  assert.deepEqual(linesLost("quote", [line("one two three four five six seven eight")]), [0]);
+});

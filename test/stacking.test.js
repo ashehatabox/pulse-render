@@ -44,3 +44,10 @@ test("a cut that lifts, folds or crushes the old picture takes its planned shot 
   const own = box("", "layer", 1, pair);
   assert.equal(topOf(box("bi3", "pic", 0, own)), own);
 });
+
+test("a photo is lifted by its wrapper, never inside it", async () => {
+  // The grade wrapper is a world of its own: photo dump drew only its blank prints, and a before/after never showed the before.
+  const src = await read("index.html");
+  assert.doesNotMatch(src, /tl\.set\((pic|prevDump|prevMedia|media|node), \{[^}]*zIndex/);
+  assert.doesNotMatch(src, /\b(pic|after)\.style\.zIndex = /);
+});
