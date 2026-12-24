@@ -286,11 +286,13 @@ const CAPTION_AIR = 16;
 /**
  * A word on its way through its own mask. Headline words rise into place and leave upward behind a mask cut to each
  * word, so a sample taken in that moment reads as a word far outside its box. Told apart from a word that is really cut
- * off: the box is the word's own (same width), it is passed only upward or downward, and no other sample saw it.
+ * off: the box is the word's own (same width), it is passed only upward or downward, and it was seen in one moment only.
+ * Two of the sheet's times can fall 0.03 s apart (a beat's still and an evenly spread one): that is one moment.
  */
+const oneMoment = (x) => Number(x.occurrences ?? 1) <= 1 || Number(x.lastSeen) - Number(x.firstSeen) <= 0.3;
 export const throughMask = (x) => {
   const caption = String(x?.selector ?? "").startsWith("#caps ");
-  if (x?.code !== "text_box_overflow" || !(caption || String(x.selector ?? "").startsWith("#cards ")) || !(Number(x.occurrences ?? 1) <= 1)) return false;
+  if (x?.code !== "text_box_overflow" || !(caption || String(x.selector ?? "").startsWith("#cards ")) || !oneMoment(x)) return false;
   const over = x.overflow ?? {};
   const sideways = [over.left, over.right].some((n) => Number(n) > 0);
   const [word, box] = [Number(x.rect?.width), Number(x.containerRect?.width)];

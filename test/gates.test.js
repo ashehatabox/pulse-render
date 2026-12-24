@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { END_HOLD_MAX, barelyOver, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck } from "../src/gates.js";
+import { END_HOLD_MAX, barelyOver, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck, throughMask } from "../src/gates.js";
 
 // ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
 const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
@@ -12,6 +12,14 @@ const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
 [freezedetect @ 0x55] lavfi.freezedetect.freeze_end: 7.4
 [freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 9.6
 `;
+
+test("two samples 0.03 s apart are one moment: a line on its way out isn't a cut-off word", () => {
+  // As the check reported it on a real render, sampled at 2.40 and 2.43 s while the opening line left.
+  const leaving = { code: "text_box_overflow", severity: "error", selector: "#cards > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1)", rect: { width: 282.56, height: 89 }, containerRect: { width: 282.56, height: 143.2 }, overflow: { top: 55.72 }, occurrences: 2, firstSeen: 2.4, lastSeen: 2.43 };
+  assert.equal(throughMask(leaving), true);
+  assert.equal(throughMask({ ...leaving, lastSeen: 4.1 }), false);
+  assert.equal(throughMask({ ...leaving, firstSeen: undefined, lastSeen: undefined }), false);
+});
 
 test("parseFreezes: closed and still-open freezes (an open one runs to the end)", () => {
   assert.deepEqual(parseFreezes(FREEZE_LOG, 12), [
