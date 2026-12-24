@@ -44,3 +44,23 @@ test("in the cinematic style the shade reaches as far down as its bars push the 
   assert.ok(at(css("shade"), 34) > 0.3);
   assert.ok(1.05 / (lum + 0.05) >= 4, `${(1.05 / (lum + 0.05)).toFixed(1)}:1`);
 });
+
+test("a line that runs below the shades takes a third one along", () => {
+  const src = html.slice(html.indexOf("// <long lines>"), html.indexOf("// </long lines>"));
+  const { rowsOf, runsLow } = new Function(`${src}; return { rowsOf, runsLow };`)();
+  assert.equal(rowsOf("Wait for the *quiet*, then cut", 18), 2);
+  assert.equal(rowsOf("", 18), 0);
+  for (const [w, h] of [[1080, 1080], [1080, 1350]]) assert.equal(runsLow("Fine little cracks run *right* across the top", w, h), 1);
+  assert.equal(runsLow("Fine little cracks run *right* across the top", 1080, 1920), 0);
+  assert.equal(runsLow("It shrinks and stiffens while steam *pushes* outward", 1080, 1920), 1);
+  assert.equal(runsLow("The crust *cools* first", 1080, 1080), 0.55);
+  assert.equal(runsLow("It crackles", 1920, 1080), 0);
+  assert.match(html, /<div id="shade3"/);
+});
+
+test("the edge drawn round a framed picture stays open where the line stands", () => {
+  for (const name of ["shapesline", "widenline"]) {
+    const at = html.indexOf(`host.className = "${name}"`);
+    assert.match(html.slice(at, at + 1500), /openAbove\(host\)/, name);
+  }
+});

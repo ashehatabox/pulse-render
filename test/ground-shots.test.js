@@ -23,7 +23,7 @@ test("every shot that shrinks its photo on the brand's ground shades its line th
 test("the paper openers lift the shade over their own page, under the words", () => {
   const page = list("PAGE_FX");
   for (const k of page) assert.ok(items.some((m) => m.use?.[k]), k);
-  assert.match(html, /tl\.set\(\["#shade", "#shade2"\], \{ zIndex: 6 \}, a\)/);
+  assert.match(html, /tl\.set\(\["#shade", "#shade2", "#shade3"\], \{ zIndex: 6 \}, a\)/);
   assert.match(html, /id="cards"[^>]*z-index: 7/);
 });
 
