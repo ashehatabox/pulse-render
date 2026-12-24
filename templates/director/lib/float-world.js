@@ -32,6 +32,30 @@
     return { x: (W - w) / 2, y: 0.305 * H, w: w, h: h };
   }
 
+  /** Audit 28: the card moves down (and shrinks, keeping its shape) until it starts 2 units under the headline's last
+   *  row, so a three-row line on square never prints over the photo. `bottom` = the headline's bottom in frame px
+   *  (0 = unknown). Never smaller than 0.28 H. Pure (tests). */
+  function fitBelow(C, bottom, W, H, u) {
+    if (!(bottom > 0) || W >= H * 1.2 || bottom + 2 * u <= C.y) return C;
+    var y = bottom + 2 * u, h = Math.max(0.28 * H, Math.min(C.h, 0.965 * H - y)), w = (h * C.w) / C.h;
+    return { x: C.x + (C.w - w) / 2, y: y, w: w, h: h };
+  }
+
+  /** The headline's bottom (frame px, layout only, transforms ignored) of the card whose words are `text`; 0 if none. */
+  function headBottom(text) {
+    var key = String(text || "").replace(/\*/g, "").replace(/\s+/g, "");
+    if (!key || typeof document === "undefined") return 0;
+    var cards = document.querySelectorAll("#cards .card .head");
+    for (var j = 0; j < cards.length; j++) {
+      var hd = cards[j];
+      if (String(hd.textContent || "").replace(/\*/g, "").replace(/\s+/g, "") !== key) continue;
+      var y = hd.offsetHeight, n = hd, root = document.getElementById("cards");
+      while (n && n !== root && n !== document.body) { y += n.offsetTop; n = n.offsetParent; }
+      return y;
+    }
+    return 0;
+  }
+
   /** Float offset at local time t for card k: { y (units), r (degrees) }. Pure (tests). */
   function bob(t, k) {
     var w = (2 * Math.PI) / 4.2;
@@ -55,7 +79,9 @@
       var side = k % 2 ? 1 : -1;
       var outer = document.createElement("div");
       outer.className = "flcard";
-      Object.assign(outer.style, { position: "absolute", left: px(C.x), top: px(C.y), width: px(C.w), height: px(C.h), zIndex: 10 + k, transformOrigin: "50% 60%" });
+      var Cb = fitBelow(C, headBottom(b.onScreen), W, H, u);
+      outer.dataset.fit = Cb === C ? "box" : "below";
+      Object.assign(outer.style, { position: "absolute", left: px(Cb.x), top: px(Cb.y), width: px(Cb.w), height: px(Cb.h), zIndex: 10 + k, transformOrigin: "50% 60%" });
       var inner = document.createElement("div");
       Object.assign(inner.style, { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", borderRadius: px(3 * u), overflow: "hidden",
         boxShadow: "0 " + px(2.4 * u) + " " + px(6 * u) + " rgba(0, 0, 0, 0.42), 0 0 0 " + px(0.22 * u) + " " + rgba(ink, 0.3) });
@@ -81,7 +107,7 @@
         tl.to(outer, { opacity: 1, y: 0, scale: 1, rotation: tilt, duration: 0.8, ease: "expo.out" }, tIn);
       }
       gsap.set(sheen, { x: 0 });
-      tl.to(sheen, { x: C.w * 2.7, duration: 1.1, ease: "power2.inOut" }, k === 0 ? 0.3 : tIn + 0.35);
+      tl.to(sheen, { x: Cb.w * 2.7, duration: 1.1, ease: "power2.inOut" }, k === 0 ? 0.3 : tIn + 0.35);
       gsap.set(pic, { scale: 1.08 });
       tl.to(pic, { scale: 1, duration: Math.max(0.8, tEnd - tIn), ease: "sine.out" }, tIn);
       // The bob lives on the inner box (its own transform), so it never fights the outer box's tweens.
@@ -98,6 +124,6 @@
     });
   }
 
-  G.PulseFloat = { build: build, cardBox: cardBox, bob: bob };
+  G.PulseFloat = { build: build, cardBox: cardBox, bob: bob, fitBelow: fitBelow };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseFloat;
 })(typeof window !== "undefined" ? window : globalThis);

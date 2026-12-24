@@ -80,6 +80,32 @@
     return { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
   }
 
+  /** Audit 28: the drawing moves down (and shrinks, keeping its shape) until it starts 2 units under the headline's last
+   *  row, so a three-row line on square never runs into the drawing. `bottom` = the headline's bottom in frame px
+   *  (0 = unknown). Never smaller than 0.28 H. Pure (tests). */
+  function fitBelow(C, bottom, W, H, u) {
+    if (!(bottom > 0) || W >= H * 1.2 || bottom + 2 * u <= C.y) return C;
+    var y = bottom + 2 * u, h = Math.max(0.28 * H, Math.min(C.h, 0.965 * H - y)), w = (h * C.w) / C.h;
+    return { x: C.x + (C.w - w) / 2, y: y, w: w, h: h };
+  }
+
+  /** The headline's bottom (frame px; layout only, transforms ignored — or, with `rect`, as drawn at build: a centred
+   *  statement card is placed by a transform) of the card whose words are `text`; 0 if none. */
+  function headBottom(text, rect) {
+    var key = String(text || "").replace(/\*/g, "").replace(/\s+/g, "");
+    if (!key || typeof document === "undefined") return 0;
+    var cards = document.querySelectorAll("#cards .card .head");
+    for (var j = 0; j < cards.length; j++) {
+      var hd = cards[j];
+      if (String(hd.textContent || "").replace(/\*/g, "").replace(/\s+/g, "") !== key) continue;
+      var y = hd.offsetHeight, n = hd, root = document.getElementById("cards");
+      if (rect && root) { var rr = root.getBoundingClientRect(), hr = hd.getBoundingClientRect(); return ((hr.bottom - rr.top) * (root.offsetWidth || 1)) / Math.max(1, rr.width); }
+      while (n && n !== root && n !== document.body) { y += n.offsetTop; n = n.offsetParent; }
+      return y;
+    }
+    return 0;
+  }
+
   function build(o) {
     var tl = o.tl, gsap = o.gsap, S = o.S, B = o.B, el = o.el;
     var W = S.width, H = S.height, u = Math.min(W, H) / 100, wide = W >= H * 0.9;
@@ -94,7 +120,7 @@
     Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", backgroundColor: page,
       backgroundImage: "radial-gradient(circle, " + mix(ground, "#f7f4ec", 0.72) + " " + px(0.22 * u) + ", rgba(0,0,0,0) " + px(0.3 * u) + ")", backgroundSize: px(4 * u) + " " + px(4 * u), backgroundPosition: px(2 * u) + " " + px(2 * u) });
     el("fx").appendChild(host);
-    var R = frameRect(W, H);
+    var R0 = frameRect(W, H);
     var boilers = []; // { set(phase) }
 
     beats.forEach(function (q, k) {
@@ -106,7 +132,8 @@
         var sv0 = document.createElementNS(SVGNS, "svg");
         sv0.setAttribute("width", W); sv0.setAttribute("height", H);
         Object.assign(sv0.style, { position: "absolute", left: 0, top: 0, zIndex: 40 });
-        var y0 = (wide ? 0.82 : 0.62) * H;
+        // Audit 28: under the statement's last row (a four-row line on 9:16 reached past 0.62 H and the stroke crossed it).
+        var y0 = Math.min(0.94 * H, Math.max((wide ? 0.82 : 0.62) * H, headBottom(b.onScreen, true) + 2.2 * u));
         var vs = [0, 1, 2].map(function (v) { return stroke([0.22 * W, y0], [0.78 * W, y0 - 1.2 * u], 2 * u, 1.4 * u, 60 + i * 7 + v); });
         var ul = document.createElementNS(SVGNS, "path");
         ul.setAttribute("d", vs[0]);
@@ -123,6 +150,7 @@
         return;
       }
       var m = el("bi" + i);
+      var R = fitBelow(R0, headBottom(b.onScreen), W, H, u);
       var fxk = Number.isFinite(b.focusX) ? b.focusX : 0.5, fyk = Number.isFinite(b.focusY) ? b.focusY : 0.5;
       var grp = document.createElement("div");
       Object.assign(grp.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 10 + k });
@@ -178,11 +206,14 @@
         Object.assign(scv.style, { position: "absolute", left: 0, top: 0, zIndex: 80 });
         var gap = 10 * u;
         var sp = document.createElementNS(SVGNS, "path");
-        sp.setAttribute("d", scribble(R.x - 2 * u, R.y - 3 * u, R.w + 4 * u, R.h + 6 * u, gap, 900 + i));
+        // The scribble covers this drawing and the next one (audit 28: they can sit at different places).
+        var nR = fitBelow(R0, headBottom(nb.onScreen), W, H, u);
+        var Ux = Math.min(R.x, nR.x), Uy = Math.min(R.y, nR.y), Uw = Math.max(R.x + R.w, nR.x + nR.w) - Ux, Uh = Math.max(R.y + R.h, nR.y + nR.h) - Uy;
+        sp.setAttribute("d", scribble(Ux - 2 * u, Uy - 3 * u, Uw + 4 * u, Uh + 6 * u, gap, 900 + i));
         sp.setAttribute("fill", "none"); sp.setAttribute("stroke", ink); sp.setAttribute("stroke-width", f1(gap * 1.25)); sp.setAttribute("stroke-linecap", "round"); sp.setAttribute("stroke-linejoin", "round");
         scv.appendChild(sp);
         host.appendChild(scv);
-        var SL = sp.getTotalLength ? sp.getTotalLength() : (R.w + 4 * gap) * (R.h / gap + 2);
+        var SL = sp.getTotalLength ? sp.getTotalLength() : (Uw + 4 * gap) * (Uh / gap + 2);
         sp.setAttribute("stroke-dasharray", f1(SL)); sp.setAttribute("stroke-dashoffset", f1(SL));
         gsap.set(scv, { opacity: 0 });
         tl.set(scv, { opacity: 1 }, tc - 0.5);
@@ -204,5 +235,5 @@
     tl.to(clock, { t: D, duration: D, ease: "none", onUpdate: function () { last = -1; apply(); } }, 0);
   }
 
-  G.PulseDrawn = { build: build, wobble: wobble, stroke: stroke, loop: loop, scribble: scribble, frameRect: frameRect };
+  G.PulseDrawn = { build: build, wobble: wobble, stroke: stroke, loop: loop, scribble: scribble, frameRect: frameRect, fitBelow: fitBelow };
 })(typeof window !== "undefined" ? window : globalThis);
