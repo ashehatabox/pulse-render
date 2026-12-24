@@ -17133,7 +17133,7 @@
 
       // Captions under the picture, unless the card already says the words.
       const caps = el("caps");
-      const plain = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").trim();
+      const plain = (t) => String(t || "").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "").trim();
       const onAt = (t) => B.find((b) => t >= b.start && t < b.start + b.seconds);
       if (data.footageAudio) caps.classList.add("talk");
       // The lit word: the accent as its colour when it reads on the dark pill, else as a highlight behind white text.

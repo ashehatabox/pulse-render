@@ -36,7 +36,8 @@
       .toLowerCase()
       .normalize("NFKC")
       .replace(/[\u2019']s$/u, "")
-      .replace(/[^\p{L}\p{N}]+/gu, "");
+      .replace(/[\u0591-\u05C7\u0610-\u061A\u064B-\u065F\u0670]/g, "")
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
   }
 
   /** Equal, or one is the other plus a plural "s" / "es" (the worker's sameWord). */

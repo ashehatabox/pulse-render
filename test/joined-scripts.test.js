@@ -6,6 +6,9 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { pageLanguage, scriptFonts } from "../src/build.js";
+import { cardRoom, saysMore } from "../src/card-captions.js";
+import { misread, placeWords } from "../src/heard-line.js";
+import { normWord } from "../src/word-locks.js";
 import { endsClause, endsSentence, fontLanguages, hasMarks } from "../src/lang.js";
 
 const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
@@ -106,4 +109,27 @@ test("the page is marked with the language of its words", async () => {
   for (const bad of [undefined, "", '"><script>', "Turkish"]) assert.equal(pageLanguage('<html lang="en">', bad), '<html lang="en">');
   const root = new URL("../templates/", import.meta.url);
   for (const t of await readdir(root)) assert.match(await readFile(new URL(`${t}/index.html`, root), "utf8").catch(() => '<html lang="en">'), /<html lang="en">/, t);
+});
+
+test("Hindi vowel signs are part of a word, Arabic vowel points aren't", () => {
+  assert.notEqual(normWord("की"), normWord("का"));
+  assert.equal(normWord("नहीं।"), "नहीं");
+  assert.equal(normWord("خُبْز"), normWord("خبز"));
+  // "जल्दी" and "जल्द" share their letters but not their signs; the voice says more than the card only by whole words.
+  assert.equal(saysMore("जल्दी नहीं", "जल्दी नहीं"), false);
+  assert.equal(saysMore("कभी नहीं", "रोटी सुबह बनती है"), true);
+});
+
+test("a taller row counts when captions share the frame with a text card", () => {
+  const room = (line, size = "9:16", language) => cardRoom({ size, data: { language } }, line);
+  assert.ok(room("जल्दी नहीं। कभी नहीं") && room("لا نستعجل أبدا", "9:16", "ar"));
+  assert.ok(!room("हम अपनी रोटी में कभी जल्दी नहीं करते") && !room("जल्दी नहीं", "1:1") && !room("कभी जल्दी नहीं", "16:9"));
+  assert.ok(room("We never rush the dough here"));
+});
+
+test("a Hindi line is matched with what the reader heard, breathed consonants and all", () => {
+  const heard = ["जोबीस", "गंटे", "का", "देर्या"].map((w, i) => ({ w, start: i, end: i + 0.8 }));
+  assert.ok(placeWords("चौबीस घंटे का धैर्य।", heard, 4, "hi").slice(1).every((w) => !w.guess));
+  assert.equal(misread("चौबीस घंटे का धैर्य।", heard, "hi"), null);
+  assert.equal(misread("चौबीस घंटे का धैर्य।", ["नमस्ते", "दुनिया", "आप", "कैसे"].map((w, i) => ({ w, start: i, end: i + 0.8 })), "hi")?.kind, "other");
 });
