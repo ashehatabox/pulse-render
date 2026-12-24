@@ -729,6 +729,34 @@ export const LOOKS = {
     captionSkin: "slam",
     pacing: { min: 1.8, max: 4.5, hook: "frame 0 is the first flat two-colour poster, its disc slamming in, the line in heavy capitals" },
   },
+  // Look 48 — ASCII type picture: one dark page of monospaced type; each photo printed row by row in characters picked
+  // by shape (six zones a cell); the line typed after a prompt; hard cuts with a three-frame glyph scramble.
+  "ascii-type": {
+    style: "minimal",
+    world: "ascii",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.2, max: 5, hook: "frame 0 is the first picture half printed in characters under the cursor, the line already typed" },
+  },
+  // Look 49 — Marquetry: lacquered wooden panels; each photo cut into four veneers by its light and laid in piece by
+  // piece; every cut slides the next panel in from the right.
+  "marquetry": {
+    style: "minimal",
+    world: "inlay",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first inlaid picture with its last veneers settling in, the line in maple below" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -780,7 +808,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

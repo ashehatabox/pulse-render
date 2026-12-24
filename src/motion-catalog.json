@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 475,
+ "count": 477,
  "items": [
   {
    "id": "shot.macro",
@@ -14788,6 +14788,84 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time: 8.5 s per output second on 9:16 (19.6 s in 166-167 s), 6.4 on 1:1 (126 s); plain Director 9.6-10.2 on these containers: about 0.65-0.9x, inside the 2x budget (each two-level picture is computed once at build; per frame only stepped transforms and visibility switches)"
+  },
+  {
+   "id": "look.ascii-type",
+   "name": "ASCII type picture",
+   "kind": "look",
+   "tags": {
+    "energy": "punchy",
+    "mood": [
+     "minimal",
+     "bold"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "launch",
+     "recap",
+     "behind-the-scenes"
+    ]
+   },
+   "use": {
+    "look": "ascii-type",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"ascii-type\" (src/looks.js LOOKS; data.lookWorld = \"ascii\", templates/director/lib/ascii-type.js). The whole video is ONE dark page of monospaced type (#fx z 6; root class look-ascii hides the Director's pictures and headline cards): ground = the brand's darkest tone pushed to near black, ink = its light tone (>= 12:1), accent = the brand accent lifted to >= 4.5:1. Each photo beat the owner's photo (cover crop at the focus) is turned ONCE at build into a picture made only of characters: a fixed grid (84 columns on 9:16, 64 on square, 78 on wide; cells 1:1.75), each cell reads the photo's light in six zones (2 x 3, stretched to the photo's 3-97 percentiles, a tone curve that puts the photo's median at 0.35, the six pushed apart round their mean) and takes the glyph whose own six-zone ink (an atlas measured from DejaVu Sans Mono bold at build) is nearest, so edges print as / \\ | _ ( ) and flat light as dots or dense letters; tone between a dim and the full ink by the cell's light, the brightest 3.5% of the photo in the accent. The picture PRINTS row by row (stepped inset clip, 0.75 s; on the first beat it starts 45% printed) under an accent block cursor; three frames before each HARD cut the old picture turns into a seeded jumble of glyphs. The line is TYPED after an accent \"> \" prompt at ~45 characters a second (frame 0: the first line already typed), the *emphasis* reversed on the accent; kicker in [ BRACKETS ] spaced capitals. 9:16: dotted rules at 0.11 H and 0.665 H, kicker 0.152 H, picture 0.188-0.526 H, line 0.538-0.643 H (inside 288-1248 px; the lower part is left clear); square/wide: picture left 0.5 W, words right from 0.58 W. Words-only beats: the line typed large. Captions: none of its own (no use.captions); minBeat about 2.2 s.",
+   "source": "Our own (run 114, Video styles run 40). 'ASCII art (shape-aware, not a brightness ramp ...)' in the Video styles plan section 6.3 [scout 2026-12-23 run 27: Codrops 2026/09/04 shape-aware ASCII renderer, code github edoardolunardi/ascii-logo, MIT] - the idea only (six zone samples, nearest glyph by shape); no code copied; written by us in 2D canvas with the system's DejaVu Sans Mono.",
+   "differsFrom": "look.pixel-world - pixel-world draws a side-scrolling game world through a pixel grid with a limited palette; ascii-type has no world, no colour palette and no pixels: the photo itself is made of typed characters chosen by shape on a plain dark page, printed row by row with a cursor, cut by a glyph scramble (greyscale test: rows of letters vs. square blocks); also look.receipt-flipbook (halftone dots on till paper, typewriter capitals), look.scifi-hud (console with a wireframe globe and targeting frames over the full-colour photo), look.kinetic-type (big moving words, no picture)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 6.1-6.4 s per output second on 9:16 (23.4 s in 143-150 s), 6.1-6.2 on 1:1 (143-144 s); plain Director 9.6-10.2 on these containers: about 0.6-0.7x, inside the 2x budget (each type picture and its scramble are painted once into canvases at build; per frame only stepped clips, a cursor transform and letter opacities)"
+  },
+  {
+   "id": "look.marquetry",
+   "name": "Marquetry",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "cinematic"
+    ],
+    "bestFor": [
+     "tips",
+     "story",
+     "list",
+     "behind-the-scenes",
+     "recap",
+     "problem-fix"
+    ]
+   },
+   "use": {
+    "look": "marquetry",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"marquetry\" (src/looks.js LOOKS; data.lookWorld = \"inlay\", templates/director/lib/marquetry.js). The whole video is lacquered wooden panels (#fx z 6; root class look-inlay hides the Director's pictures and headline cards): a walnut panel (the brand's dark tone pulled into walnut) painted once at half size without a repeat, a soft lacquer light from the upper left. Each photo beat the owner's photo (cover crop at the focus) is cut ONCE at build into FOUR pieces by its own light (thresholds at its 30/55/78 percentiles; each level's mask blurred and cut again so the pieces are big and cuttable) and each piece filled with a different veneer, its grain (bent value-noise bands + fine streaks, one 1024 px sheet per veneer, no visible repeat on the picture) running its own way: walnut, a veneer dyed in the brand accent, oak and pale maple for the lightest part; dark seams follow every edge between pieces and a maple stringing line frames the picture. The pieces are LAID IN darkest first (0.18 s apart, each settling 1.035 -> 1, 0.32 s), the seams come with the last, then one lacquer gleam crosses. Every cut slides the next panel in from the RIGHT (0.72 s power3.inOut centred on the beat) pushing the old one 0.38 W to the left into shade. Line in the head font in maple on the walnut (>= 7:1, a pressed inlay edge), the *emphasis* italic in the dyed veneer's colour (>= 4.5:1), the kicker in spaced oak capitals between stringing rules; words fade in 0.2 s after the beat. 9:16: kicker 0.152 H, picture 0.192-0.522 H, line 0.54-0.644 H (inside 288-1248 px); square/wide: picture left 0.5 W, words right from 0.6 W. Words-only beats: the line large on the walnut. Captions: none of its own (no use.captions); minBeat about 2.6 s.",
+   "source": "Our own (run 114, Video styles run 40). 'marquetry' in the Video styles plan section 6.3 photo treatments [PPPP], after the general craft of wood inlay pictures (public domain as a technique; no copy of any real piece); every grain, cut and seam computed by us in canvas from the owner's photo; the dyed veneer is the brand accent.",
+   "differsFrom": "look.mosaic - mosaic sets the photo in many small stone and glass tiles piece by piece from the middle out on a tiled wall with a marble plaque; marquetry cuts it into only FOUR big smooth-edged pieces by light, each a different wood GRAIN, laid in level by level on a lacquered walnut panel, and the cut is a whole panel sliding in from the right (greyscale test: flowing grain bands in a few big shapes vs. a grid of small tesserae); also look.duotone-opening (two flat colours, no texture, hard cuts), look.cut-paper (paper layers with drop shadows), look.cardboard-diorama (stand-up cards in a box)",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time: 8.0-9.0 s per output second on 9:16 (23.4 s in 188-210 s; 9.0 with the 1024 px veneer sheets), 6.0-6.1 on 1:1 (141-143 s); plain Director 9.6-10.2 on these containers: about 0.6-0.9x, inside the 2x budget (the panel, the veneer sheets and each inlaid picture are painted once into canvases at build; per frame only transforms and opacities)"
   }
  ]
 }
