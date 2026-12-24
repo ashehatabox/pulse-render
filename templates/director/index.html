@@ -2923,7 +2923,8 @@
       const headFamily = S.brand.headFont || S.brand.font;
       if (headFamily) set("--head", '"' + headFamily + '", "Pulse Sans", serif');
       if (S.width > S.height) box.classList.add("wide");
-      if (S.width === S.height) box.classList.add("square");
+      // 1:1 and 4:5: nearly as wide as tall.
+      else if (S.height < S.width * 1.3) box.classList.add("square");
       if (S.width === S.height) box.classList.add("even");
       // The CTA's text: the ground colour when it reads well on the accent, else dark or white, whichever reads better.
       const lum = (hex) => {
