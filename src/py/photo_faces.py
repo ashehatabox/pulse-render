@@ -1,11 +1,12 @@
 """The people in still photos (Video styles scout find S27 and the shot bible's "eyes" rule).
 
 usage: photo_faces.py <face_landmarker.task> <photo> [<photo> ...]
-Prints one JSON line: {"<photo>": {"w", "h", "faces": [{"x", "y", "w", "h", "ex", "ey", "yaw"}, ...]}, ...}
+Prints one JSON line: {"<photo>": {"w", "h", "faces": [{"x", "y", "w", "h", "ex", "ey", "yaw"}, ...], "turned"?}, ...}
   x, y, w, h  the face's box, ex, ey the point between the eyes: shares of the photo (0..1)
   yaw         degrees the face turns, negative toward the left of the picture
 Each photo is read once, whole. Reading it again in pieces found small faces, and "faces" in croissants and a pan of
 sauce too, so a small or hidden face is simply not reported.
+`turned` is there when a face was found only with the photo on its side (somebody lying down).
 Only the numbers leave this script. The model is MediaPipe's Face Landmarker (Apache 2.0, CPU).
 """
 import json
@@ -60,5 +61,8 @@ for path in sys.argv[2:]:
     rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
     faces = look(rgb)
     found[path] = {"w": w, "h": h, "faces": sorted(faces, key=lambda f: -f["w"] * f["h"])}
+    # Somebody lying down isn't found upright. Their box isn't used, only that a person is there.
+    if not faces and any(look(cv2.rotate(rgb, r)) for r in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE)):
+        found[path]["turned"] = True
 landmarker.close()
 print(json.dumps(found))

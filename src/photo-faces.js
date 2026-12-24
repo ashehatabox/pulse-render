@@ -9,7 +9,7 @@
 //     object-position) and the camera (`focusX/Y`) aim at their eyes;
 //   - a smaller person doing something: only the crop moves to keep them in, and
 //     the height stays, because what they do is usually below their face;
-//   - no clear face: nothing changes.
+//   - no clear face: the photo is framed on its product instead (photo-subject.js).
 //
 // A focus the plan chose always stays. The face itself goes on the beat as
 // `face` {x, y, w, h, yaw} (shares of the photo; yaw negative toward the left)
@@ -22,6 +22,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FACE_URL } from "./clean-cuts.js";
+import { SUBJECT_SCRIPT, eyeAt, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
 const SCRIPT = fileURLToPath(new URL("./py/photo_faces.py", import.meta.url));
@@ -117,25 +118,58 @@ export async function directorFaces(full, workDir, deps = {}) {
   const open = (b) => b && b.media && kinds[b.media] === "image" && files[b.media] && b.visual !== "slide" && b.fit !== "contain" && !["before", "after"].includes(b.media) && !OWN_FRAME.has(b.recipe);
   const ids = [...new Set(beats.filter(open).map((b) => b.media))];
   if (!ids.length) return full;
+  const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
+  const ask = async (...args) => JSON.parse(String(await (deps.run ?? run)(py, args, { quiet: true, full: true })).trim().split("\n").filter((l) => l.startsWith("{")).at(-1));
+  const path = (id) => join(workDir, files[id]);
   let read = {};
   try {
-    const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
-    const model = await (deps.model ?? faceModel)(deps);
-    const text = await (deps.run ?? run)(py, [SCRIPT, model, ...ids.map((id) => join(workDir, files[id]))], { quiet: true, full: true });
-    read = JSON.parse(String(text).trim().split("\n").filter((l) => l.startsWith("{")).at(-1));
+    read = await ask(SCRIPT, await (deps.model ?? faceModel)(deps), ...ids.map(path));
   } catch (e) {
+    // Without this reading a photo of a person could be cropped to their clothes, so the products wait too.
     (deps.log ?? console.log)(`Couldn't look for people in the photos (${String(e?.message ?? e).slice(0, 120)}); the framing stays.`);
     return full;
   }
+  const nobody = ids.filter((id) => read[path(id)] && !read[path(id)].faces?.length && !read[path(id)].turned);
+  let things = {};
+  if (nobody.length) {
+    try {
+      things = await ask(SUBJECT_SCRIPT, ...nobody.map(path));
+    } catch (e) {
+      (deps.log ?? console.log)(`Couldn't find the product in the photos (${String(e?.message ?? e).slice(0, 120)}); they keep their middle.`);
+    }
+  }
   const aspect = (Number(full.width) || 1080) / (Number(full.height) || 1920);
+  const placedAll = !!full.data.lookWorld || !!full.data.sceneStyle;
   let moved = false;
+  /** Where the eye was at the end of the shot before; one crop a photo, so a photo that comes back stands where it stood. */
+  let eye = null;
+  const crops = {};
   const out = beats.map((b) => {
-    const seen = open(b) ? read[join(workDir, files[b.media])] : null;
-    const aim = seen ? aimAt(seen.faces, { roomX: Math.max(1, seen.w / seen.h / aspect), roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed: b.recipe === "depth" || !!full.data.lookWorld || !!full.data.sceneStyle }) : null;
-    if (!aim) return b;
+    const seen = open(b) ? read[path(b.media)] : null;
+    if (!seen) {
+      eye = null;
+      return b;
+    }
+    const roomX = Math.max(1, seen.w / seen.h / aspect);
+    const placed = b.recipe === "depth" || placedAll;
+    const aim = aimAt(seen.faces, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed });
+    if (aim) {
+      eye = unaimed(b) ? (aim.crop || placed ? 0.5 : aim.focusX) : null;
+      moved = true;
+      const { face, ...focus } = aim;
+      return { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
+    }
+    const cols = things[path(b.media)]?.cols;
+    if (!cols || !unaimed(b)) {
+      eye = null;
+      return b;
+    }
+    const to = (crops[b.media] ??= { crop: subjectCrop(cols, roomX, eye) }).crop;
+    eye = to ? to.at : eyeAt(cols, roomX);
+    if (!to) return b;
     moved = true;
-    const { face, ...focus } = aim;
-    return { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
+    // A Look's print or a 3D move takes one number for the crop and the zoom.
+    return placed ? { ...b, focusX: to.crop } : { ...b, focusX: fix(clamp(to.at, 0.3, 0.7)), crop: { x: to.crop, y: 0.5 } };
   });
   return moved ? { ...full, data: { ...full.data, beats: out } } : full;
 }
