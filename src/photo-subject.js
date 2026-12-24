@@ -23,6 +23,9 @@ export const EDGE = 0.08;
 /** Crops that hold at least this share of the best one count as just as good. */
 const AS_GOOD = 0.96;
 
+/** Looks that draw a ring, a magnifier or a second ink round the focus: there it has to be on the thing itself, up and down too. */
+export const RINGED = new Set(["essay", "engrave", "blueprint"]);
+
 const fix = (n) => Math.round(n * 1000) / 1000;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
@@ -69,4 +72,14 @@ export function eyeAt(cols, room) {
   if (!Array.isArray(cols) || cols.length < 8) return null;
   const win = Math.min(1, 1 / Math.max(1, room));
   return fix(clamp((held(cols, (1 - win) / 2, (1 + win) / 2).mid - (1 - win) / 2) / win, 0, 1));
+}
+
+/**
+ * The focus for a Look that rings it. In those Looks one number is both the photo's position and the ring's middle: a
+ * photo at 70% shows its own 70% at 70% of the print, so the spot's place in the photo is the focus. `from` = the crop
+ * chosen for the product, when the middle wasn't good enough. Null when there is nothing to move.
+ */
+export function ringFocus(spot, from = null) {
+  if (Array.isArray(spot) && spot.length === 2 && spot.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) return { focusX: fix(clamp(spot[0], 0.2, 0.8)), focusY: fix(clamp(spot[1], 0.2, 0.8)) };
+  return from === null ? null : { focusX: from };
 }

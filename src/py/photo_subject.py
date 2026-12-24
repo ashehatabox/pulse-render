@@ -1,9 +1,11 @@
 """Where the subject of a still photo is (Video styles scout find S71).
 
 usage: photo_subject.py <photo> [<photo> ...]
-Prints one JSON line: {"<photo>": {"w", "h", "cols": [32 shares], "rows": [32 shares]}, ...}
+Prints one JSON line: {"<photo>": {"w", "h", "cols": [32 shares], "rows": [32 shares], "spot": [x, y] or null}, ...}
   cols  how much of what the eye goes to stands in each upright strip of the photo, left to right; adds up to 1
   rows  the same for each flat strip, top to bottom
+  spot  the place (shares of the photo) a circle of a third of its short side holds the most of it: what a drawn ring or a
+        magnifier should show; null when the photo's middle is as good
 What the eye goes to: detail that is in focus (a blurred background has none) in colours the photo's edge doesn't have.
 No model and nothing to download; about 0.05 s a photo. Only the numbers leave this script.
 """
@@ -15,6 +17,8 @@ import numpy as np
 
 LONG_SIDE = 480
 STRIPS = 32
+RING = 0.34
+RIM = 0.2
 
 
 def norm(a):
@@ -46,8 +50,17 @@ def read(img):
     total = float(pull.sum())
     if total <= 0:
         return None
+    # A ring near the photo's edge would be cut off, so its middle stays a fifth away from it.
+    ring = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * max(4, round(min(pull.shape) * RING / 2)) + 1,) * 2).astype(np.float32)
+    inside = cv2.filter2D(pull.astype(np.float32), -1, ring, borderType=cv2.BORDER_CONSTANT)
+    h, w = pull.shape
+    my, mx = round(h * RIM), round(w * RIM)
+    y, x = np.unravel_index(int(np.argmax(inside[my : h - my, mx : w - mx])), (h - 2 * my, w - 2 * mx))
+    # A photo whose middle holds nearly as much keeps it.
+    better = inside[y + my, x + mx] >= 1.25 * inside[h // 2, w // 2]
+    spot = [round((x + mx) / w, 3), round((y + my) / h, 3)] if better else None
     strips = lambda a: [round(float(p.sum()) / total, 4) for p in np.array_split(a, STRIPS)]
-    return {"cols": strips(pull.sum(axis=0)), "rows": strips(pull.sum(axis=1))}
+    return {"cols": strips(pull.sum(axis=0)), "rows": strips(pull.sum(axis=1)), "spot": spot}
 
 
 if __name__ == "__main__":

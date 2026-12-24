@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FACE_URL } from "./clean-cuts.js";
-import { SUBJECT_SCRIPT, eyeAt, subjectCrop } from "./photo-subject.js";
+import { RINGED, SUBJECT_SCRIPT, eyeAt, ringFocus, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
 const SCRIPT = fileURLToPath(new URL("./py/photo_faces.py", import.meta.url));
@@ -213,6 +213,11 @@ export async function directorFaces(full, workDir, deps = {}) {
     }
     const to = (crops[b.media] ??= { crop: subjectCrop(cols, roomX, eye) }).crop;
     eye = to ? to.at : eyeAt(cols, roomX);
+    if (RINGED.has(full.data.lookWorld)) {
+      const ring = ringFocus(things[path(b.media)].spot, to?.crop ?? null);
+      if (ring) moved = true;
+      return ring ? { ...b, ...ring } : b;
+    }
     if (!to) return b;
     moved = true;
     // A Look's print or a 3D move takes one number for the crop and the zoom.

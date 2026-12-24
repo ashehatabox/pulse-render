@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import { directorFaces } from "../src/photo-faces.js";
-import { EDGE, eyeAt, subjectCrop } from "../src/photo-subject.js";
+import { EDGE, RINGED, eyeAt, ringFocus, subjectCrop } from "../src/photo-subject.js";
 
 // Read from real stock photos (3:2) by src/py/photo_subject.py on 2026-12-24, in thousandths.
 const S = (a) => a.map((n) => n / 1000);
@@ -54,7 +54,7 @@ const deps = (faces = {}, broken = "") => ({
   log: () => {},
   run: async (_py, [script, ...rest]) => {
     if (broken && script.includes(broken)) throw new Error("no cv2");
-    const say = script.includes("photo_subject") ? { cols: BOWL, rows: BAG } : { faces: [], ...faces };
+    const say = script.includes("photo_subject") ? { cols: BOWL, rows: BAG, spot: faces.spot ?? null } : { faces: [], ...faces };
     return JSON.stringify(Object.fromEntries(rest.filter((f) => f.endsWith(".jpg")).map((f) => [f, { w: 1200, h: 800, ...say }])));
   },
 });
@@ -88,4 +88,27 @@ test("a small copy of a photo keeps the photo's own crop", async () => {
   assert.equal(photoAt({}), "50.0% 50.0%");
   // The focus of a cropped photo is a point of the frame, so nothing in the Director places a photo by it.
   assert.doesNotMatch(html, /backgroundPosition(?: =|:) (?:\((?:fx \* 100|Number\.isFinite\(\w+\.focusX)|fx \* 100)/);
+});
+
+test("a Look that draws a ring puts it on the product, up and down too", async () => {
+  assert.deepEqual(ringFocus([0.74, 0.62]), { focusX: 0.74, focusY: 0.62 });
+  assert.deepEqual(ringFocus([0.95, 0.1]), { focusX: 0.8, focusY: 0.2 });
+  // No better spot than the middle: the crop alone, or nothing.
+  assert.deepEqual(ringFocus(null, 0.8), { focusX: 0.8 });
+  for (const bad of [null, undefined, [0.5], [NaN, 0.5], [2, 0.5]]) assert.equal(ringFocus(bad), null);
+  const beat = { recipe: "drift", media: "p0" };
+  for (const lookWorld of RINGED) {
+    const [b] = (await directorFaces(spec([beat], { lookWorld }), "/w", deps({ spot: [0.74, 0.62] }))).data.beats;
+    assert.deepEqual([b.focusX, b.focusY, b.crop], [0.74, 0.62, undefined], lookWorld);
+  }
+  // Everywhere else the height stays with the middle, and a focus the plan chose always stays.
+  assert.equal((await directorFaces(spec([beat], { lookWorld: "collage" }), "/w", deps({ spot: [0.74, 0.62] }))).data.beats[0].focusY, undefined);
+  const chosen = spec([{ ...beat, focusX: 0.3, focusY: 0.4 }], { lookWorld: "essay" });
+  assert.equal(await directorFaces(chosen, "/w", deps({ spot: [0.74, 0.62] })), chosen);
+});
+
+test("every Look that rings its focus is known, and still reads it as the photo's own position", async () => {
+  const { LOOKS } = await import("../src/looks.js");
+  const worlds = new Set(Object.values(LOOKS).map((l) => l.data?.lookWorld ?? l.lookWorld ?? l.world));
+  for (const w of RINGED) assert.ok(worlds.has(w), w);
 });
