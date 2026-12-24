@@ -178,3 +178,12 @@ test("a caption group of long words comes down to two rows", () => {
   const a = html.indexOf("// <caption-size>"), b = html.indexOf("// </caption-size>");
   assert.match(html.slice(a, b), /rowsOf\(\) > 2/);
 });
+
+test("a line over a whole slide ends above it; beside it in a wide frame", () => {
+  const { free } = SF;
+  assert.match(html, /\.square \.pic\.whole \{ top: 41%/);
+  assert.ok(free({ W: 1080, H: 1080, slide: true }).bottom < 0.41 * 1080);
+  assert.ok(free({ W: 1080, H: 1920, slide: true }).bottom < 0.3 * 1920);
+  assert.equal(free({ W: 1920, H: 1080, slide: true }).bottom, Infinity);
+  assert.equal(free({ W: 1080, H: 1080 }).bottom, Infinity);
+});

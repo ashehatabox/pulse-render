@@ -5,7 +5,7 @@
 //
 // Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
 // times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
-// loudness still need a render. Media files are <id>.jpg. Needs Playwright with a Chromium, which is not a dependency of
+// loudness still need a render. Media files are <id>.jpg, a clip <id>.mp4. Needs Playwright with a Chromium, which is not a dependency of
 // this repo: it is looked up where Node finds global packages.
 // `--read` reads each still back (src/read-back.js, needs tesseract) and names the beats whose line isn't on the picture.
 // Look at those stills before believing it: a turned or outlined line can defeat the reader.
@@ -50,7 +50,7 @@ const spoken = async (full) => ({
     },
   },
 });
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css", ".mp4": "video/mp4" };
 /** The page's own long script waits (see below) until the fonts are in. */
 const held = (html) => {
   const at = html.lastIndexOf("<script>");
@@ -79,8 +79,8 @@ if (unknown.length) throw new Error(`No such Look: ${unknown.join(", ")}`);
 for (const look of styles || (a.looks ? a.looks.split(",") : Object.keys(LOOKS))) {
   const spec = normalizeSpec({ ...raw, data: { ...raw.data, look: styles || look === "none" ? undefined : look, ...(styles && { style: look }) } });
   const work = await mkdtemp(join(tmpdir(), "look-stills-"));
-  const local = async (u) => (String(u).startsWith("local:") ? new Response(await readFile(join(a.media, String(u).slice(6))), { headers: { "content-type": "image/jpeg" } }) : fetch(u));
-  const built = await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.jpg`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
+  const local = async (u) => (String(u).startsWith("local:") ? new Response(await readFile(join(a.media, String(u).slice(6))), { headers: { "content-type": /\.mp4$/.test(u) ? "video/mp4" : "image/jpeg" } }) : fetch(u));
+  const built = await buildProject(spec, work, Object.fromEntries(spec.media.map((m) => [m.id, `local:${m.id}.${m.kind === "video" ? "mp4" : "jpg"}`])), local, { depth: async (x) => x, prepare: a.captions ? spoken : undefined });
   const server = createServer(async (q, r) => {
     const path = decodeURIComponent(q.url.split("?")[0]);
     let body = await readFile(join(work, path === "/" ? "index.html" : path)).catch(() => null);

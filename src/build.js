@@ -14,6 +14,7 @@ import { clearCharts } from "./chart-captions.js";
 import { tidyLines } from "./emphasis.js";
 import { fontLanguages } from "./lang.js";
 import { giveCaptionRoom, giveLineRoom } from "./line-room.js";
+import { plainCards } from "./plain-cards.js";
 import { guardPattern } from "./pattern-guard.js";
 import { lendPhotos } from "./text-cards.js";
 import { placeGraphics } from "./heard.js";
@@ -289,6 +290,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // A photo waits while the line before it still needs to be read (after the 3D moves: those beats play a clip, not a photo).
   full = holdLines(full);
   if (spec.template === "director") full = await (opts.contrast ?? directorContrast)(full, workDir);
+  // The templates that aren't the Director get their sizes, button ink and reading direction here.
+  full = plainCards(full);
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");
   const filled = pageLanguage(fillTemplate(html, full), full.data?.language);

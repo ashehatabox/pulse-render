@@ -54,6 +54,8 @@
     if (o.pattern === "ranking") floor = 0.32 * H;
     if (o.pattern === "wishes") floor = (even ? 0.43 : 0.285) * H - 0.01 * Math.min(W, H);
     if (o.pattern === "wins") floor = (even ? 0.44 : 0.3) * H;
+    // A whole slide under its line (`.pic.whole`): the line ends above it, in a wide frame it stands beside it.
+    if (o.slide && W < H * 1.2) floor = (H / W < 1.4 ? 0.41 : 0.3) * H - 0.012 * H;
     return { top: -Infinity, bottom: floor, words: true };
   }
 

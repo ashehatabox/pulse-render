@@ -119,11 +119,20 @@
         object-fit: contain;
         filter: drop-shadow(0 1.2em 1.6em rgba(0, 0, 0, 0.22));
       }
+      /* Two rows of a headline reach 37% down a square frame, and 46% across a wide one. */
+      .square .pic.whole { top: 41%; height: 53%; }
       .wide .pic.whole {
-        left: 30%;
+        left: 48%;
         top: 8%;
-        width: 66%;
+        width: 48%;
         height: 84%;
+      }
+      /* With no line beside it the slide has the frame to itself (it stood low, under the empty place of a headline). */
+      #root .pic.whole.alone {
+        left: 2%;
+        top: 2%;
+        width: 96%;
+        height: 96%;
       }
       .card.onground:not(.solo) .head,
       .card.onground:not(.solo) .kicker {
@@ -834,6 +843,9 @@
       .style-minimal .head { font-size: calc(var(--unit) * 7.6); font-weight: 400; text-shadow: none; }
       .style-minimal .kicker { opacity: 0.85; }
       .style-minimal .shade { opacity: 0.6; }
+      /* Capitals take a row more: on a low frame the third row stood below the shade, white on a light crust. */
+      .style-bold #root.square .shade,
+      .style-bold #root.wide .shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.5) 26%, rgba(0, 0, 0, 0.36) 42%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%); }
       /* ---- Motion library (src/motion-catalog.js) ---- */
       /* shot.polaroid: the photo becomes a white-bordered print on the brand ground. */
       .pic.print {
@@ -13785,7 +13797,7 @@
             tl.fromTo(vid, { scale: 1.02, transformOrigin: origin }, { scale: 1.08, duration: mLen, ease: "none", immediateRender: false }, mStart);
           }
         } else if ((r === "drift" || r === "footage") && media) {
-          if (pic && b.fit === "contain") pic.classList.add("whole");
+          if (pic && b.fit === "contain") pic.classList.add("whole", ...(String(b.onScreen || "").trim() || b.kicker ? [] : ["alone"]));
           else shadeOn.push([t0, t1]);
           fadeIn(media, 18);
           const SHOT = BIBLE && pic && r === "drift" && b.shot && typeof b.shot === "object" && !subjIn && !portalIn && b.fit !== "contain" ? window.PulseShot.shot(b.shot) : null;
@@ -16015,7 +16027,7 @@
           tl.set(["#shade", "#shade2"], { zIndex: 6 }, a);
           tl.set(["#shade", "#shade2"], { zIndex: "auto" }, b);
         });
-      spans(B.flatMap((b, i) => ((b.bright || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut", "recapgrid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      spans(B.flatMap((b, i) => (((b.bright && b.fit !== "contain") || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut", "recapgrid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -16259,7 +16271,7 @@
           PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
         }
         // A text card with nothing behind it fits the page itself: every row inside the frame (and the film bars), every word inside the card.
-        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern }), el("root") || document.body, S.width, S.height);
+        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, slide: b.fit === "contain" }), el("root") || document.body, S.width, S.height);
         // text.glass: a frosted-glass pane behind the line (backdrop blur, a light rim and one sheen); the words sit on it.
         const glass = b.textFx === "glass" && i !== 0 && !solo && !SP.zine && !SP.tape && !SP.pastel && !SP.retro;
         let glassP = null;
