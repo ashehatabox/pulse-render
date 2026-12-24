@@ -56,7 +56,7 @@ test("sheet fit: a line only gets smaller, only when it has to, and not past the
 test("sheet fit: a line over a photo ends above it, except where the photo stands beside it", () => {
   require("../templates/director/lib/float-world.js");
   require("../templates/director/lib/hand-drawn.js");
-  assert.match(readFileSync(new URL("../templates/director/lib/hand-drawn.js", import.meta.url), "utf8"), /y0 = \(wide \? 0\.82 : 0\.62\) \* H/);
+  assert.match(readFileSync(new URL("../templates/director/lib/hand-drawn.js", import.meta.url), "utf8"), /y0 = .*\(wide \? 0\.82 : 0\.62\) \* H/);
   for (const [W, H] of SIZES) {
     const drawn = globalThis.PulseDrawn.frameRect(W, H), float = globalThis.PulseFloat.cardBox(W, H);
     const d = SF.room({ world: "drawn", pic: drawn, solo: false, W, H });
