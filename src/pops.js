@@ -74,6 +74,11 @@ const CUT_ROOM = 0.6;
 const NEAR_CUT = 0.4;
 const WHOLE_PICTURE = 0.25;
 
+/** The word the voice stresses swells for a moment on purpose, a block behind it more than thin letters: its edges come and go within a third of a second. */
+const SWELL = [0.05, 0.35];
+const SWELL_EDGES = 0.03; // seen: 0.005 to 0.018
+const swells = (p, b) => Number.isFinite(b?.stress?.at) && p.t >= b.stress.at - SWELL[0] && p.t <= b.stress.at + SWELL[1] && p.share < SWELL_EDGES;
+
 /**
  * The gate, or null when the picture couldn't be read. A named transition is made of pictures that last a frame or two,
  * so what happens in it doesn't count.
@@ -82,7 +87,7 @@ export function popGate(all, seconds, beats = []) {
   if (!all) return null;
   const cuts = (beats ?? []).filter((b) => Number.isFinite(b?.start) && b.start > 0);
   const named = (b) => b.transition && b.transition !== "dissolve";
-  const pops = all.filter((p) => !cuts.some((b) => (named(b) ? Math.abs(p.t - b.start) <= CUT_ROOM : Math.abs(p.t - b.start) <= NEAR_CUT && p.share < WHOLE_PICTURE)));
+  const pops = all.filter((p) => !(beats ?? []).some((b) => swells(p, b)) && !cuts.some((b) => (named(b) ? Math.abs(p.t - b.start) <= CUT_ROOM : Math.abs(p.t - b.start) <= NEAR_CUT && p.share < WHOLE_PICTURE)));
   const flickers = pops.length > Math.max(BY_DESIGN, (BY_DESIGN * seconds) / 10);
   const pass = !pops.length || flickers;
   return { id: "no-pops", pass, ...(pass ? {} : { note: `Something shows for a blink and is gone at ${pops.map((p) => `${p.t}s`).join(", ")}.`, at: pops.map((p) => p.t) }), soft: true };

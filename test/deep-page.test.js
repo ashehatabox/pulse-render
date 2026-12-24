@@ -40,6 +40,9 @@ test("a cut-out product stands in a dark studio, on a cream brand too", () => {
     assert.match(shot(name), /STUDIO/, name);
     assert.doesNotMatch(shot(name), /S\.brand\.ground/, name);
   }
+  // Two copies slide apart over a dark page, and the ring lies on the photo whatever the brand writes in.
+  assert.match(shot("spotdiff"), /plate\.style\.background = STUDIO/);
+  assert.match(shot("spotdiff"), /"stroke", LIGHT\)/);
 });
 
 test("a dark brand keeps its own ground and ink in the studio; a cream one takes its dark and light", () => {

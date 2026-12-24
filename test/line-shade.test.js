@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
@@ -79,4 +80,24 @@ test("in the bold style the shades reach the fourth row of a low frame", () => {
   assert.ok(ratio(54) >= 3, ratio(54).toFixed(1));
   // The style and shape classes stand on #root itself: a rule that looks for #root inside a style never applied.
   assert.doesNotMatch(html, /\.style-[a-z]+ #root/);
+});
+
+test("a product lifted off its own photo lies under the shades while its line is up", () => {
+  const page = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  const src = page.slice(page.indexOf("// <over the lift>"), page.indexOf("// </over the lift>"));
+  const run = (beats, { light = true, world = null, shadetop = false } = {}) => {
+    const sets = [];
+    const B = beats;
+    const el = (id) => id === "root" ? { classList: { contains: (c) => shadetop && c === "shadetop" } } : (B[Number(id.slice(2))]?.lift === undefined ? null : { classList: { contains: (c) => c === "lift" && B[Number(id.slice(2))].lift } });
+    new Function("B", "el", "tl", "recipeOf", "lightGround", "LOOKWORLD", "PAGE_FX", src)(B, el, { set: (_t, v, at) => sets.push([v.zIndex, Number(at.toFixed(2))]) }, (b) => b.recipe, light, world, ["bag"]);
+    return sets;
+  };
+  const lift = { start: 2, seconds: 3, recipe: "parallax", onScreen: "On a white coat", lift: true };
+  assert.deepEqual(run([lift]), [[3, 2], ["auto", 5]]);
+  // The opener after it lifts the shades higher a moment before its own beat; that isn't undone.
+  assert.deepEqual(run([lift, { start: 5, seconds: 3, recipe: "stamp", onScreen: "Posted" }]), [[3, 2], ["auto", 4.54]]);
+  // No line, no lift, words meant to stand behind the product, a Look or a pattern with its own order: nothing moves.
+  assert.deepEqual(run([{ ...lift, onScreen: "" }, { ...lift, lift: undefined }, { ...lift, recipe: "behind" }]), []);
+  assert.deepEqual(run([lift], { world: "essay" }), []);
+  assert.deepEqual(run([lift], { shadetop: true }), []);
 });

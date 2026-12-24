@@ -64,3 +64,11 @@ test("at a cut only a wrong picture counts, and in a named transition nothing do
   assert.deepEqual(popGate(all, 12, beats).at, [0.2, 7.5, 9]);
   assert.equal(popGate([{ t: 3.3, share: 0.6 }], 12, beats).pass, true);
 });
+
+test("the stressed word's own swell is meant; anything larger, or at another moment, is told", () => {
+  // Three moments of a bold square video with a block behind the word (run 56).
+  const beats = [{ start: 0 }, { start: 2.3, stress: { w: "slices.", at: 4.07, end: 4.29 } }, { start: 8.8, stress: { w: "whole.", at: 10.03, end: 10.39 } }];
+  assert.equal(popGate([{ t: 4.1, frames: 3, share: 0.006 }, { t: 10.23, frames: 2, share: 0.005 }], 28, beats).pass, true);
+  assert.deepEqual(popGate([{ t: 4.1, frames: 1, share: 0.05 }], 28, beats).at, [4.1]);
+  assert.deepEqual(popGate([{ t: 4.6, frames: 2, share: 0.006 }], 28, beats).at, [4.6]);
+});

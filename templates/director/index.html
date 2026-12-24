@@ -9855,7 +9855,6 @@
           const u = Math.min(W, H) / 100;
           const tall = H > W * 1.1;
           const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
-          const ink = /^#[0-9a-f]{6}$/i.test(S.brand.ink || "") ? S.brand.ink : "#fbf6ec";
           const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
           const w = document.createElement("div");
           w.className = "layer";
@@ -9878,7 +9877,7 @@
             w.parentNode.insertBefore(lay, w.nextSibling);
             const plate = document.createElement("div");
             plate.className = "spotplate";
-            plate.style.background = g;
+            plate.style.background = STUDIO; // seen at the edges while the copies slide: a cream brand flashed there
             lay.appendChild(plate);
             const src = pic.getAttribute("src");
             const pos = photoAt(b);
@@ -9903,9 +9902,8 @@
             badge.className = "spotbadge";
             const nm = String(S.brand.name || "").replace(/^the\s+/i, "").trim();
             const init = (nm.match(/[A-Za-z0-9À-￿]/) || ["*"])[0].toUpperCase();
-            Object.assign(badge.style, { left: (cx2 - BD / 2).toFixed(1) + "px", top: (cy2 - BD / 2).toFixed(1) + "px", width: BD.toFixed(1) + "px", height: BD.toFixed(1) + "px", background: acc, color: onAcc(lum(g) < 0.3 ? g : "#33241b", acc), fontSize: (BD * 0.56).toFixed(1) + "px", border: Math.max(2, 0.5 * u).toFixed(1) + "px dashed " + rgba(ink, 0.9), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
+            Object.assign(badge.style, { left: (cx2 - BD / 2).toFixed(1) + "px", top: (cy2 - BD / 2).toFixed(1) + "px", width: BD.toFixed(1) + "px", height: BD.toFixed(1) + "px", background: acc, color: onAcc(lum(g) < 0.3 ? g : "#33241b", acc), fontSize: (BD * 0.56).toFixed(1) + "px", border: Math.max(2, 0.5 * u).toFixed(1) + "px dashed " + rgba(LIGHT, 0.9), boxShadow: "0 " + (0.5 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.45)" });
             badge.textContent = init;
-            lay.appendChild(badge);
             const NS = "http://www.w3.org/2000/svg";
             const RR = BD * 0.95;
             const sv = document.createElementNS(NS, "svg");
@@ -9919,7 +9917,7 @@
             ring.setAttribute("cy", cc.toFixed(1));
             ring.setAttribute("r", RR.toFixed(1));
             ring.setAttribute("fill", "none");
-            ring.setAttribute("stroke", ink);
+            ring.setAttribute("stroke", LIGHT); // it lies on the photo, whatever the brand writes in
             ring.setAttribute("stroke-width", (0.75 * u).toFixed(2));
             ring.setAttribute("stroke-linecap", "round");
             ring.setAttribute("transform", "rotate(-90 " + cc.toFixed(1) + " " + cc.toFixed(1) + ")");
@@ -9929,6 +9927,9 @@
             sv.style.filter = "drop-shadow(0 0 " + (0.6 * u).toFixed(1) + "px rgba(0, 0, 0, 0.55))";
             sv.appendChild(ring);
             lay.appendChild(sv);
+            // The line's shade lies over the whole picture, this letter too: see-through, and meant.
+            badge.setAttribute("data-layout-allow-occlusion", "");
+            lay.appendChild(badge);
             const sh = (k) => (k === 0 ? 1 : -1) * (tall ? wh / 2 : ww / 2);
             gsap.set(lay, { opacity: 0 });
             gsap.set(badge, { scale: 0, opacity: 0 });
@@ -16107,6 +16108,21 @@
           tl.set(["#shade", "#shade2", "#shade3"], { zIndex: 6 }, a);
           tl.set(["#shade", "#shade2", "#shade3"], { zIndex: "auto" }, b);
         });
+      // <over the lift>
+      // A product lifted off its own photo stands over the shades, and in a wide or square frame it reaches up under the
+      // line: white words on a white coat with no shade at all. There the shades lie over the product too.
+      const OVER_LIFT = ["parallax", "dolly", "rack", "intro", "select", "contour", "comet", "jiggle", "sundial", "gridline", "rosette"];
+      const openerAt = (b, i) => !!b && lightGround && b.onScreen && (recipeOf(b, i) === "stamp" || PAGE_FX.some((k) => b[k]));
+      if (!LOOKWORLD && !el("root").classList.contains("shadetop"))
+        B.forEach((b, i) => {
+          const co = el("co" + i);
+          if (!b.onScreen || !co || !co.classList.contains("lift") || !OVER_LIFT.includes(recipeOf(b, i)) || openerAt(b, i)) return;
+          const z = b.start + b.seconds;
+          tl.set(["#shade", "#shade2", "#shade3"], { zIndex: 3 }, b.start);
+          // An opener drawn over the page lifts the shades a moment before its beat: it isn't taken back down.
+          tl.set(["#shade", "#shade2", "#shade3"], { zIndex: "auto" }, openerAt(B[i + 1], i + 1) ? z - 0.46 : z);
+        });
+      // </over the lift>
       spans(B.flatMap((b, i) => (((b.bright && b.fit !== "contain") || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut", "recapgrid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
