@@ -391,7 +391,13 @@
       var tallBand = !wide && (DOO || PIX) && !sc.title ? Math.min(0.46, Math.max(0.28, 0.15 + tallRows * 0.066)) : 0;
       var tallDy = tallBand ? tallBand - 0.28 : 0;
       var titleBand = !wide && sc.title ? Math.min(0.9, Math.max(0.64, 0.5 + rowsAt(b.onScreen, 9) * 0.062)) /* the card is centred near 45%: half its rows hang below */ : 0;
-      var dy = wide ? (longPix || (PIX && sc.title) ? 0.345 : 0.26) : (PIX ? 0.07 : 0) + tallDy;
+      // Audit 27: on square a pixel headline of four or more rows (bold capitals, about 11 letters a row; "STEAM FOR THE
+      // FIRST TWENTY MINUTES") printed its last row over the box's bottom border and the billboard. The box grows by one
+      // row (~0.12 H) for each row past three (at most two rows) and the set moves down by half of that, so the billboard
+      // still shows its photo under the box.
+      var sqRows = PIX && wide && W < 1.3 * H && !sc.title ? rowsAt(b.onScreen, 11) : 0;
+      var sqExtra = sqRows > 3 ? Math.min(2, sqRows - 3) * 0.12 : 0;
+      var dy = wide ? (longPix || (PIX && sc.title) ? 0.345 : 0.26) + 0.5 * sqExtra : (PIX ? 0.07 : 0) + tallDy;
       var floorY = (LY.floor + dy) * H;
       var wall = night ? mix(dark, "#101a33", 0.35) : mix(light, dark, 0.07);
       var floorC = night ? mix(dark, "#000000", 0.25) : mix(light, dark, 0.2);
@@ -492,7 +498,7 @@
         if (PIX) {
           // A quest dialogue box: solid dark, stepped (pixel) corners, a two-block light border, a blinking caret.
           // 9:16: the box starts at 4.5% so the headline (from ~9%) sits inside it, not on its top border (audit 23).
-          var bx = 3.5 * u, by = (wide ? 0.035 : 0.045) * H, bw = W - 2 * bx, bh = (sc.title ? (wide ? 0.84 : titleBand - 0.04) : wide ? (longPix ? 0.6 : 0.47) : 0.33 + tallDy) * H, c1 = 1.5 * u;
+          var bx = 3.5 * u, by = (wide ? 0.035 : 0.045) * H, bw = W - 2 * bx, bh = (sc.title ? (wide ? 0.84 : titleBand - 0.04) : wide ? (longPix ? 0.6 : 0.47) + sqExtra : 0.33 + tallDy) * H, c1 = 1.5 * u;
           var stepPoly = function (c) { return "polygon(" + ["0px " + (2 * c) + "px", c + "px " + (2 * c) + "px", c + "px " + c + "px", (2 * c) + "px " + c + "px", (2 * c) + "px 0px", "calc(100% - " + (2 * c) + "px) 0px", "calc(100% - " + (2 * c) + "px) " + c + "px", "calc(100% - " + c + "px) " + c + "px", "calc(100% - " + c + "px) " + (2 * c) + "px", "100% " + (2 * c) + "px", "100% calc(100% - " + (2 * c) + "px)", "calc(100% - " + c + "px) calc(100% - " + (2 * c) + "px)", "calc(100% - " + c + "px) calc(100% - " + c + "px)", "calc(100% - " + (2 * c) + "px) calc(100% - " + c + "px)", "calc(100% - " + (2 * c) + "px) 100%", (2 * c) + "px 100%", (2 * c) + "px calc(100% - " + c + "px)", c + "px calc(100% - " + c + "px)", c + "px calc(100% - " + (2 * c) + "px)", "0px calc(100% - " + (2 * c) + "px)"].join(", ") + ")"; };
           Object.assign(band.style, { left: (bx - 0.8 * u) + "px", top: (by - 0.8 * u) + "px", width: (bw + 1.6 * u) + "px", height: (bh + 1.6 * u) + "px", background: P.line, clipPath: stepPoly(c1) });
           var inner = document.createElement("div");

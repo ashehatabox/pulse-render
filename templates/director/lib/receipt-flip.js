@@ -178,6 +178,13 @@
           t.appendChild(ld);
         }
         print.appendChild(t);
+        // Audit 27: a four-row photo line on square ("STEAM FOR THE FIRST TWENTY MINUTES") ran onto the dashed rule under
+        // it; measured once at build, the line steps down until it ends above the rule (never under 2.8 units).
+        for (var g = 0; g < 8 && t.offsetHeight > lh && fs > 2.8 * u; g++) {
+          fs = Math.max(2.8 * u, fs * 0.92);
+          t.style.fontSize = px(fs);
+          if (t.firstChild && kick) t.firstChild.style.fontSize = px(Math.max(2.4 * u, fs * 0.42));
+        }
         if (!photo) { var th = t.offsetHeight; t.style.top = px(lineTop + Math.max(0, (lh - th) / 2)); }
       }
       // the print head: a paper cover shrinking down in eight steps
