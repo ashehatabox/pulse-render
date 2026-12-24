@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
+/** Every CSS rule whose selector ends in the word mask, with its padding and margin under the row. */
+const masks = [...html.matchAll(/^\s*([^{}\n]*\.mask)\s*\{([^}]*)\}/gm)].map(([, by, css]) => ({
+  by,
+  pad: Number(/padding-bottom:\s*([\d.]+)em/.exec(css)?.[1] ?? NaN),
+  back: Number(/margin-bottom:\s*(-?[\d.]+)em/.exec(css)?.[1] ?? NaN),
+}));
+
+test("the emphasis word's underline stands inside the word's mask, whatever the font", () => {
+  // It was placed under the font's own box, which in a tall font (Playfair, Poppins) lies outside the mask: over photos,
+  // where the word itself stays light, the brand's accent was never on screen.
+  const line = Number(/\.card:not\(\.solo\) \.head em\.lined \.ul \{ bottom: -([\d.]+)em; \}/.exec(html)?.[1]);
+  assert.ok(line > 0);
+  assert.match(html, /\.card:not\(\.solo\) \.head em\.lined \{ display: inline-block; \}/, "measured from the row, not from the font");
+  const base = masks.find((m) => m.by.trim() === ".mask");
+  assert.ok(base.pad >= line + 0.05, `the mask reaches ${base.pad}em under the row, the line ${line}em`);
+  for (const m of masks.filter((x) => x.by.trim() !== ".mask" && !Number.isNaN(x.pad) && !/scrapbook/.test(x.by))) assert.ok(m.pad >= line + 0.05, `${m.by.trim()} cuts the underline off`);
+});
+
+test("the deeper mask leaves the rows where they were", () => {
+  const base = masks.find((m) => m.by.trim() === ".mask");
+  assert.equal(Number((base.pad + base.back).toFixed(2)), 0.1);
+  // A waiting word starts at 124% of its row; only the empty top of its letters may come into the mask.
+  assert.ok(1.04 * 1.24 + 0.15 > 1.04 + base.pad);
+});
+
+test("a line leaves whole: what is drawn round a word goes before the word", () => {
+  const at = html.indexOf('querySelectorAll("em .ul, em .ring, em .hl")');
+  assert.ok(at > 0);
+  const leave = html.slice(at, at + 420);
+  assert.match(leave, /gone - 0\.42/);
+  // Past the row and the mask's own room, or the tails and the line stay up until the card fades.
+  assert.ok(Number(/yPercent: -(\d+)/.exec(leave)[1]) * 1.04 > 126);
+});
+
+test("a text card's coloured word has no line under it, which touched the next row", () => {
+  assert.match(html, /\.card\.solo \.head em:not\(\.blank\) \.ul \{ display: none; \}/);
+});

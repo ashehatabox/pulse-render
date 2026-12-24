@@ -257,11 +257,14 @@
         margin-right: auto;
         transform-origin: center center;
       }
+      /* The mask reaches 0.26em under the row and takes 0.16em of it back, so rows stand as they did: a tall headline font
+         (Playfair) hangs its tails and the emphasis word's underline there, and both were cut off at 0.1em. */
       .mask {
         display: inline-block;
         overflow: hidden;
         vertical-align: top;
-        padding-bottom: 0.1em;
+        padding-bottom: 0.26em;
+        margin-bottom: -0.16em;
         margin-right: 0.24em;
       }
       /* An italic letter leans out of its box (the f of "leaf", the d of "hand"): room for it inside the mask, taken back outside. */
@@ -315,14 +318,14 @@
       #root.rtl .head { line-height: 1.26; }
       /* Paper strips are as tall as the font: the second one lay over the tails of the first row. */
       #root.rtl.style-scrapbook .card:not(.solo) .head { line-height: 2; }
-      #root.rtl .mask { padding-top: 0.16em; margin-top: -0.16em; padding-bottom: 0.24em; margin-bottom: -0.14em; }
+      #root.rtl .mask { padding-top: 0.16em; margin-top: -0.16em; padding-bottom: 0.26em; margin-bottom: -0.16em; }
       #root.rtl .cap span.box { line-height: 1.95; }
       #root.rtl .cap .w { position: relative; }
       #root.rtl.square:not(.style-cinematic) .cap { top: 70%; }
       /* Writing with marks above its letters (Hindi, Thai, Vietnamese…). The words' masks were cut for Latin and took the marks
          off, which spells another word: "नहीं" stood as "नहा", "Ấm" as "Âm". */
       #root.marks .head { line-height: 1.3; }
-      #root.marks .mask { padding-top: 0.26em; margin-top: -0.26em; padding-bottom: 0.24em; margin-bottom: -0.14em; }
+      #root.marks .mask { padding-top: 0.26em; margin-top: -0.26em; padding-bottom: 0.26em; margin-bottom: -0.16em; }
       #root.marks .cap span.box { line-height: 1.8; }
       /* Scripts with no italics (a browser only slants them) whose letters hang on one line: never slanted, never spaced out. */
       #root.upright, #root.upright * { font-style: normal; letter-spacing: 0 !important; }
@@ -618,6 +621,12 @@
         transform-origin: left center;
         transform: scaleX(0);
       }
+      /* Over a photo the underline is the only place the accent shows. Measured from the row, not from the font: a tall font
+         (Playfair, Poppins) put it under its own box, outside the word's mask, and it was never seen. */
+      .card:not(.solo) .head em.lined { display: inline-block; }
+      .card:not(.solo) .head em.lined .ul { bottom: -0.2em; }
+      /* On a text card the word itself is in the accent, and a line under it would touch the next row. */
+      .card.solo .head em:not(.blank) .ul { display: none; }
       /* Stacked words: one per line, huge, punched in. */
       .card.stack .head {
         font-size: calc(var(--unit) * 15);
@@ -669,7 +678,7 @@
       .style-playful .head { font-family: var(--body); font-weight: 700; }
       .style-playful .card:not(.solo) .head { text-shadow: none; line-height: 1.25; }
       .style-playful .card:not(.solo) .wd { background: rgba(255, 255, 255, 0.94); color: #1a1a1a; padding: 0.02em 0.16em; border-radius: 0.22em; }
-      .style-playful .card:not(.solo) .mask { margin-right: 0.12em; padding-bottom: 0.14em; }
+      .style-playful .card:not(.solo) .mask { margin-right: 0.12em; padding-bottom: 0.3em; }
       .style-playful .card { transform-origin: left top; }
       .style-playful .kicker { background: var(--accent); color: var(--cta-ink, #111) !important; border-radius: 999px; padding: 0.35em 0.9em; transform: rotate(-3deg); }
       .style-playful .cap span.box { border-radius: 999px; background: rgba(255, 255, 255, 0.94); }
@@ -2448,7 +2457,9 @@
       .style-scrapbook .card:not(.solo) .head { display: inline; background: #f7f0e3; color: #2b241f; text-shadow: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0.04em 0.26em 0.1em; line-height: 1.36; font-size: calc(var(--unit) * 8.8); box-shadow: 0 0.05em 0.2em rgba(0, 0, 0, 0.35); }
       .style-scrapbook .card:not(.solo) .head em { color: #2b241f; }
       .style-scrapbook .card:not(.solo) .head em .ul { background: var(--accent); height: 0.12em; opacity: 0.9; }
-      .style-scrapbook .card:not(.solo) .mask { padding-bottom: 0.04em; }
+      .style-scrapbook .card:not(.solo) .mask { padding-bottom: 0.2em; }
+      /* The strip ends higher than a plain row: the line stays on its paper. */
+      .style-scrapbook .card:not(.solo) .head em.lined .ul { bottom: 0.02em; }
       .style-scrapbook .card { transform-origin: 0% 0%; }
       .style-scrapbook .card:not(.solo) .kicker { display: table; background: var(--accent); color: var(--cta-ink, #111); text-shadow: none; opacity: 0.92; padding: 0.42em 1em; margin-bottom: calc(var(--unit) * 1.8); clip-path: polygon(0% 8%, 3% 0%, 6% 10%, 9% 2%, 100% 0%, 97% 30%, 100% 55%, 96% 78%, 100% 100%, 8% 96%, 5% 100%, 2% 90%, 0% 100%, 3% 50%); transform: rotate(-2deg); }
       .style-scrapbook .card:not(.solo)::before { content: ""; position: absolute; left: calc(var(--unit) * -3.5); top: calc(var(--unit) * -2.4); width: calc(var(--unit) * 13); height: calc(var(--unit) * 4.2); background: rgba(255, 255, 255, 0.62); transform: rotate(-24deg); clip-path: polygon(0% 10%, 4% 0%, 8% 12%, 100% 0%, 96% 40%, 100% 70%, 97% 100%, 6% 92%, 2% 100%, 3% 60%); z-index: 2; box-shadow: inset 0 0 calc(var(--unit) * 0.6) rgba(0, 0, 0, 0.08); }
@@ -2628,7 +2639,7 @@
       .style-retro .card:not(.solo) .head { text-shadow: 0.045em 0.045em 0 var(--accent), 0.09em 0.09em 0 var(--retro-deep), 0 0.12em 0.6em rgba(0, 0, 0, 0.3); }
       .style-retro .card:not(.solo) .head em { color: var(--photo-ink, #fff); text-shadow: 0.045em 0.045em 0 var(--retro-deep), 0.09em 0.09em 0 rgba(0, 0, 0, 0.4); }
       .style-retro .card:not(.solo) .head em .ul { background: var(--accent); }
-      .style-retro .card:not(.solo) .mask { padding-right: 0.11em; margin-right: 0.13em; padding-bottom: 0.16em; }
+      .style-retro .card:not(.solo) .mask { padding-right: 0.11em; margin-right: 0.13em; padding-bottom: 0.32em; }
       .style-retro .card:not(.solo) .kicker { letter-spacing: 0.22em; }
       .retrostripes { display: flex; flex-direction: column; gap: calc(var(--unit) * 0.55); margin-bottom: calc(var(--unit) * 1.6); width: calc(var(--unit) * 22); }
       .retrostripes i { display: block; height: calc(var(--unit) * 0.9); border-radius: 999px; transform-origin: 0% 50%; }
@@ -2659,7 +2670,7 @@
       .gobolight { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; }
       /* text.block: an accent block wipes over each word and off again, leaving the word. */
       .mask.hasblk { position: relative; }
-      .mask .blk { position: absolute; left: -0.04em; right: -0.04em; top: 0.06em; bottom: 0.1em; background: var(--accent); transform: scaleX(0); transform-origin: 0% 50%; pointer-events: none; }
+      .mask .blk { position: absolute; left: -0.04em; right: -0.04em; top: 0.06em; bottom: 0.26em; background: var(--accent); transform: scaleX(0); transform-origin: 0% 50%; pointer-events: none; }
       /* text.gifttag: a cream paper gift tag hanging on an accent string from a pin. */
       .gtag { position: absolute; width: 0; height: 0; z-index: 6; opacity: 0; pointer-events: none; }
       .gtag .gdrop, .gtag .gswing { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
@@ -16075,6 +16086,7 @@
             } else {
               ul.className = "ul";
               e.appendChild(ul);
+              if (STYLE !== "playful") e.classList.add("lined");
             }
             // text.slot: the emphasis word rolls like a slot reel through the plan's other words and lands on itself.
             const reel = b.textFx === "slot" && STYLE !== "bold" && Array.isArray(b.slot) ? b.slot.filter((x) => typeof x === "string" && x.trim()).slice(0, 3) : [];
@@ -17217,7 +17229,10 @@
           tl.to(c, { opacity: 0, y: -18, rotation: i % 2 ? 4 : -4, duration: 0.3, ease: OUT }, gone - 0.32);
         } else {
           // An outline line has a filled twin: word k of both copies leaves at the same moment, so they never drift apart.
-          tl.to(words, { yPercent: -110, duration: 0.3, ease: OUT, stagger: (k) => (k % Math.max(1, nWords)) * 0.025 }, gone - 0.4);
+          // Far enough for the tails and the underline too; the lines drawn round a word go first, so none is left standing alone.
+          const drawn = c.querySelectorAll("em .ul, em .ring, em .hl");
+          if (drawn.length) tl.to(drawn, { opacity: 0, duration: 0.16, ease: "none" }, gone - 0.42);
+          tl.to(words, { yPercent: -128, duration: 0.3, ease: OUT, stagger: (k) => (k % Math.max(1, nWords)) * 0.025 }, gone - 0.4);
           tl.to(c, { opacity: 0, duration: 0.15, ease: OUT }, gone - 0.15);
         }
       });
