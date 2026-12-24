@@ -28,3 +28,19 @@ test("on a dark brand the shots that shrink the photo ask for the shade too: the
   assert.equal(pale("maze", true), true);
   assert.equal(pale("drift", false), false);
 });
+
+test("in the cinematic style the shade reaches as far down as its bars push the line", () => {
+  // The alpha of a gradient at a share of the height, between its stops.
+  const at = (css, y) => {
+    const stops = [...css.matchAll(/rgba\(0, 0, 0, ([\d.]+)\) (\d+)%/g)].map((m) => [Number(m[2]), Number(m[1])]);
+    const k = stops.findIndex(([p]) => p >= y);
+    const [[a, x], [b, z]] = [stops[Math.max(0, k - 1)], stops[k]];
+    return a === b ? z : x + ((z - x) * (y - a)) / (b - a);
+  };
+  const css = (name) => html.match(new RegExp(`\\.style-cinematic \\.${name} \\{ background: ([^;]+);`))[1];
+  // The third row of a line ends at about 34% there. Over a light brand's own page only the second shade is on.
+  const left = 1 - at(css("shade2"), 34);
+  const lum = ((left + 0.055) / 1.055) ** 2.4;
+  assert.ok(at(css("shade"), 34) > 0.3);
+  assert.ok(1.05 / (lum + 0.05) >= 4, `${(1.05 / (lum + 0.05)).toFixed(1)}:1`);
+});

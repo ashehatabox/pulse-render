@@ -842,6 +842,10 @@
       .style-cinematic .cap { top: 77%; }
       .style-minimal .head { font-size: calc(var(--unit) * 7.6); font-weight: 400; text-shadow: none; }
       .style-minimal .kicker { opacity: 0.85; }
+      /* The film bars push the line down by 9% of the height, so its shade reaches further too: a third row stood in white on
+         pale grey over a light brand's page (stills, 2026-12-24). */
+      .style-cinematic .shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.44) 26%, rgba(0, 0, 0, 0.32) 37%, rgba(0, 0, 0, 0) 53%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%); }
+      .style-cinematic .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.53) 34%, rgba(0, 0, 0, 0.36) 41%, rgba(0, 0, 0, 0) 58%); }
       .style-minimal .shade { opacity: 0.6; }
       /* Capitals take a row more: on a low frame the third row stood below the shade, white on a light crust. */
       .style-bold #root.square .shade,

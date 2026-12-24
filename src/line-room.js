@@ -23,6 +23,8 @@ const shots = () => (known ??= crowdedShots(JSON.parse(readFileSync(new URL("./m
 const TALL_IN_45 = ["turntable", "memory"];
 /** In 4:5 a line of this many words has two rows even at its smallest, and those reach the object (stills, 2026-12-24). */
 export const LONG_LINE = 5;
+/** Between the film bars of a wide frame the line stands lower, and a third row reaches these two. */
+const LOW_IN_BARS = ["turntable", "stamp"];
 const wordsIn = (line) => String(line ?? "").trim().split(/\s+/).filter(Boolean).length;
 
 /** As the templates decide it: 4:5 still has the room of a tall frame. */
@@ -35,9 +37,11 @@ export function giveLineRoom(spec, crowded = shots()) {
   // Upright, the template takes the line down in size until it stands above the object (sheet-fit.js); 4:5 is too short for that.
   const short = !isWide(spec) && Number(spec.height) / Number(spec.width) < 1.4;
   if (!isWide(spec) && !short) return spec;
+  const barred = isWide(spec) && spec.data.style === "cinematic";
+  const long = (b) => wordsIn(b.onScreen) >= LONG_LINE;
   let moved = false;
   const out = beats.map((b) => {
-    if (!b?.media || !String(b.onScreen ?? "").trim() || !(crowded.has(b.recipe) || (short && TALL_IN_45.includes(b.recipe))) || (short && wordsIn(b.onScreen) < LONG_LINE)) return b;
+    if (!b?.media || !String(b.onScreen ?? "").trim() || !(crowded.has(b.recipe) || (short && TALL_IN_45.includes(b.recipe)) || (barred && long(b) && LOW_IN_BARS.includes(b.recipe))) || (short && !long(b))) return b;
     moved = true;
     return { ...b, recipe: "drift" };
   });

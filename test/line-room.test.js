@@ -30,6 +30,9 @@ test("in square and wide a line gets the plain shot, a beat with no line keeps i
   assert.equal(giveLineRoom(tall), tall, "upright, the template fits the line itself");
   const portrait = spec("4:5", [beat(), beat({ onScreen: "Made by *hand*" }), beat({ recipe: "turntable" }), beat({ recipe: "arch" })]);
   assert.deepEqual(giveLineRoom(portrait).data.beats.map((b) => b.recipe), ["drift", "vinyl", "drift", "arch"]);
+  const bars = spec("16:9", [beat({ recipe: "turntable" }), beat({ recipe: "stamp", onScreen: "By *hand*" })]);
+  assert.deepEqual(giveLineRoom({ ...bars, data: { ...bars.data, style: "cinematic" } }).data.beats.map((b) => b.recipe), ["drift", "stamp"]);
+  assert.equal(giveLineRoom(bars), bars);
   const other = { ...spec("1:1", [beat()]), template: "slideshow" };
   assert.equal(giveLineRoom(other), other);
   assert.equal(giveLineRoom(undefined), undefined);
