@@ -3510,7 +3510,7 @@
       const RUNS_ON = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.visual === "footage" && p.visual === "footage" && b.media && b.media === p.media && Math.abs(Number(p.from || 0) + Number(p.seconds) - Number(b.from || 0)) <= 0.05 && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
       // beat.turnCut (the story's turn): the video's one hard cut. Everything else dissolves, so this one is felt.
       const TURNS = (list, i) => { const b = list[i], p = list[i - 1]; return !!(b && p && b.turnCut === true && !b.split && b.media && p.media && b.media !== p.media && ["drift", "macro"].includes(b.recipe || "drift") && (!b.transition || b.transition === "dissolve" || b.transition === "cut")); };
-      const LATE_CUTS = { zoom: 0.2, blackout: 0.1, whip: 0.2, bounce: 0, leak: 0.35, switch: 0.35, ripple: 0.3, spin: 0.3, pixel: 0.2, pass: 0.25, frost: 0.3, shake: 0.05, twirl: 0.3, goo: 0.3, reeded: 0.35, bokeh: 0.2, drape: 0.25, glitch: 0.4, ink: 0.4, luma: 0.4, halftone: 0.4 };
+      const LATE_CUTS = { zoom: 0.2, blackout: 0.1, whip: 0.2, bounce: 0, leak: 0.35, switch: 0.35, ripple: 0.3, spin: 0.3, pixel: 0.2, pass: 0.25, frost: 0.3, shake: 0.05, twirl: 0.3, goo: 0.3, reeded: 0.35, bokeh: 0.2, drape: 0.25, glitch: 0.4, ink: 0.4, luma: 0.4, halftone: 0.4, smoke: 0.3, peel: 0.35, burn: 0.35, pinch: 0.35, match: 0.4, swirl: 0.4, stutter: 0.4, clock: 0.45, blinds: 0.45, tiles: 0.45, scan: 0.45, melt: 0.45, disintegrate: 0.45, blink: 0.45 };
       const lateCut = (i) => {
         const late = LATE_CUTS[String((B[i + 1] || {}).transition || "")];
         // Only between two photos, and after a shot every one of these transitions accepts (else it falls back to a dissolve).
@@ -3780,11 +3780,12 @@
       };
       const procFirst = PROC ? B.find((b, i) => recipeOf(b, i) === "proccut") : null;
       const procStart = procFirst ? procFirst.start : 0;
-      // transition.blackout: three frames of the brand ground on the beat, then a hard cut in.
+      // transition.blackout: three frames of the brand's own dark on the beat, then a hard cut in. A cut made of darkness (this
+      // one, the lens pass, the blink, the smoke) uses DARK: in S.brand.ground it was a white flash on a cream brand.
       const dip = (at) => {
         const d = document.createElement("div");
         d.className = "wipe";
-        Object.assign(d.style, { background: S.brand.ground, top: "0", bottom: "0", left: "0", width: "100%", zIndex: "9" });
+        Object.assign(d.style, { background: DARK, top: "0", bottom: "0", left: "0", width: "100%", zIndex: "9" });
         el("wipes").appendChild(d);
         tl.set(d, { opacity: 1 }, at - 0.1);
         tl.set(d, { opacity: 0 }, at);
@@ -5016,7 +5017,7 @@
           const u = Math.min(W, H) / 100;
           const bd = document.createElement("div");
           bd.className = "lenspass";
-          const g = S.brand.ground || "#2b2420";
+          const g = DARK;
           // The deep shade as hex, so it can also be given an alpha.
           const d = "#" + ((parseInt((/^#?([0-9a-f]{6})$/i.exec(g) || [0, "2b2420"])[1], 16) >> 0) & 0xffffff).toString(16).padStart(6, "0").match(/../g).map((h) => Math.round(parseInt(h, 16) * 0.45).toString(16).padStart(2, "0")).join("");
           bd.style.width = (3.2 * W).toFixed(0) + "px";
@@ -5122,7 +5123,7 @@
           const W = S.width;
           const H = S.height;
           const NS = "http://www.w3.org/2000/svg";
-          const hx = (S.brand.ground || "#33241b").replace("#", "");
+          const hx = DARK.replace("#", "");
           const gv = hx.length === 6 ? [0, 2, 4].map((k) => parseInt(hx.slice(k, k + 2), 16) / 255) : [0.2, 0.14, 0.1];
           const sv = document.createElementNS(NS, "svg");
           sv.setAttribute("width", String(W));
@@ -5193,7 +5194,7 @@
           tl.fromTo(pr, { p: 0 }, { p: 1, duration: 0.52, ease: "power1.in", immediateRender: false, onUpdate: () => setF(pr.p) }, a);
           tl.fromTo(prevMedia, { filter: "brightness(1)" }, { filter: "brightness(0.7)", duration: 0.52, ease: "power1.in", immediateRender: false }, a);
           tl.set(node, { opacity: 1 }, t0 - 0.04);
-          tl.fromTo(pr, { p: 1 }, { p: 0, duration: 0.86, ease: "power2.inOut", immediateRender: false, onUpdate: () => setF(pr.p) }, t0);
+          tl.fromTo(pr, { p: 1 }, { p: 0, duration: 0.7, ease: "sine.inOut", immediateRender: false, onUpdate: () => setF(pr.p) }, t0);
           tl.to(sv, { y: -H * 0.16, duration: 0.86, ease: "power1.in" }, t0);
           tl.fromTo(node, { filter: "brightness(0.72)" }, { filter: "brightness(1)", duration: 0.86, ease: "power2.out", immediateRender: false }, t0 - 0.04);
           tl.set(sv, { opacity: 0 }, t0 + 0.87);
@@ -5789,7 +5790,7 @@
           const W = S.width;
           const H = S.height;
           const u = Math.min(W, H) / 100;
-          const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+          const g = DARK;
           const host = document.createElement("div");
           host.className = "blinkfx";
           // Each lid is a dark sheet with an elliptical bite out of its open edge, so the edge arches like an eyelid; shut,
@@ -6054,7 +6055,8 @@
           const W = S.width;
           const H = S.height;
           const u = Math.min(W, H) / 100;
-          const g = /^#[0-9a-f]{6}$/i.test(S.brand.ground || "") ? S.brand.ground : "#33241b";
+          // The next line starts while the hem is still going up over it: light words, so a deep cloth in every brand.
+          const g = DARK;
           const acc = /^#[0-9a-f]{6}$/i.test(S.brand.accent || "") ? S.brand.accent : "#d99a4e";
           const hx = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
           const mixc = (h1, h2, f) => "rgb(" + hx(h1).map((v, k) => Math.round(v + (hx(h2)[k] - v) * f)).join(", ") + ")";
@@ -16749,9 +16751,9 @@
           // shot.unwrap: the line waits for the paper to tear open.
           if (b.recipe === "unwrap" && el("bi" + i)) at = t0 + 1.0;
           // transition.frost: the line waits until the frost has cleared from the middle.
-          if (b.transition === "frost" && i > 0 && el("bi" + i)) at += 0.45;
+          if (b.transition === "frost" && i > 0 && el("bi" + i)) at += 0.2;
           // transition.smoke: the smoke clears the top of the frame last, so the line waits for it.
-          if (b.transition === "smoke" && i > 0 && el("bi" + i)) at += 0.55;
+          if (b.transition === "smoke" && i > 0 && el("bi" + i)) at += 0.3;
           // text.beat: the words flash in one at a time, big, each replacing the last, on a steady beat; then the line lands.
           const fw = String(b.onScreen).split(/\s+/).filter(Boolean);
           if (b.textFx === "beat" && !solo && !typed && !pinned && fw.length >= 2 && fw.length <= 7 && t1 - at >= fw.length * 0.34 + 1.6 + reading(b.onScreen)) {

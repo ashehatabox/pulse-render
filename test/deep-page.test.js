@@ -54,3 +54,18 @@ test("a dark brand keeps its own ground and ink in the studio; a cream one takes
 test("a nested copy's frame is gone before it reaches the line", () => {
   assert.match(page, /d\.style\.outlineColor = rgba\(rim, on\)/);
 });
+
+test("a cut made of darkness is dark on a cream brand too, never a white flash", () => {
+  const from = (at, to) => page.slice(page.indexOf(at), page.indexOf(to, page.indexOf(at)));
+  // A new cut that covers the frame with a body, a lid, smoke or cloth belongs here.
+  for (const [name, code] of Object.entries({
+    blackout: from("const dip = (at) =>", "};"),
+    pass: from("const pass = (node) =>", "const frostIn ="),
+    smoke: from("const smoke = (node) =>", "const foldIn ="),
+    blink: from("const blink = (node) =>", "const dk ="),
+    drape: from("const drape = (node) =>", "const vel ="),
+  })) {
+    assert.match(code, /DARK/, name);
+    assert.doesNotMatch(code, /S\.brand\.ground/, name);
+  }
+});

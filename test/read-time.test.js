@@ -68,8 +68,14 @@ test("a line stays until a late cut begins: the template's table names real tran
     // Under the 0.6 s the next photo is on the page early, or the entry would take reading time away.
     assert.ok(late >= 0 && late < LEAD, name);
   }
-  // These start to change the picture as early as a dissolve does, so their lines leave as before.
-  for (const name of ["dissolve", "double", "blinds", "fold", "grid", "shatter", "spot"]) assert.equal(table[name], undefined, name);
+  // These start to change the picture half a second before the cut or sooner, so their lines leave as before.
+  for (const name of ["dissolve", "double", "fold", "grid", "shatter", "spot", "crumple", "swing", "flicker", "bite", "subject", "shred", "pleat", "rings", "lattice"]) assert.equal(table[name], undefined, name);
+});
+
+test("a line waits for frost or smoke to clear, and no longer than that", () => {
+  const wait = (name) => Number(new RegExp(`b\\.transition === "${name}" && i > 0 && el\\("bi" \\+ i\\)\\) at \\+= ([\\d.]+);`).exec(html)[1]);
+  // It stood on a picture that had been clear for a quarter of a second, and a line of eight was whole for 0.75 s of a 3 s beat.
+  for (const name of ["frost", "smoke"]) assert.ok(wait(name) > 0 && wait(name) <= 0.3, name);
 });
 
 test("a repeated frame (beat.again) cuts on its beat, and only when it really is the same photo", () => {
