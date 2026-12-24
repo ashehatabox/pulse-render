@@ -17486,8 +17486,14 @@
         // </caption-size>
         const next = groups[gi + 1] ? groups[gi + 1].start - 0.08 : Infinity;
         const end = Math.min(g.end + 0.25, endAt, next);
-        tl.fromTo(d, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, Math.max(0, g.start - 0.08));
-        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, Math.max(g.start + 0.2, end - 0.12));
+        // <caption-swap> While the voice runs on, one line takes the other's place on the same frame. Fading one out and
+        // the next one in left the photo bare for a frame or two, a blink at every change of line.
+        const runsOn = (k) => k >= 0 && !!groups[k + 1] && groups[k + 1].start - 0.08 <= groups[k].end + 0.25 && groups[k + 1].start - 0.08 >= groups[k].start + 0.2 && groups[k + 1].start - 0.08 < endAt;
+        if (runsOn(gi - 1)) tl.set(d, { opacity: 1 }, g.start - 0.08);
+        else tl.fromTo(d, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, Math.max(0, g.start - 0.08));
+        if (runsOn(gi)) tl.set(d, { opacity: 0 }, next);
+        else tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, Math.max(g.start + 0.2, end - 0.12));
+        // </caption-swap>
       });
 
       // text.time-roll: a day-in-the-life log. Beats carry the owner's own times ("8:10am") and a task

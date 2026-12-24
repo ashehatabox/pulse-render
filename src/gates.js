@@ -9,6 +9,7 @@
 //   G3  the end hold and the last beat aren't too long
 //   G5  no unseeded randomness or wall-clock time in the project's scripts (every render must match)
 //   lines   every beat's line can be read back from the finished picture (read-back.js; a note, never a failure)
+//   pops    nothing shows for one to three frames and is gone again (pops.js; a note, never a failure)
 //   layout  HyperFrames `check`: text outside the platform safe zone, text overlaps and contrast,
 //           sampled at the contact-sheet times
 //
@@ -23,6 +24,7 @@ import { HYPERFRAMES, run } from "./render.js";
 import { findFlashes, tooMany } from "./flashes.js";
 import { saidGate } from "./heard-line.js";
 import { roomGate } from "./voice-room.js";
+import { popGate, readPops } from "./pops.js";
 import { PIECES, readBack, readGate } from "./read-back.js";
 import { stimulation } from "./stimulation.js";
 
@@ -421,5 +423,7 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   const said = saidGate(misreads);
   if (said) verdict.gates.push(said);
   if (room) verdict.gates.push(roomGate(room));
+  const pops = popGate(await readPops(videoFile, info), d, beats);
+  if (pops) verdict.gates.push(pops);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }
