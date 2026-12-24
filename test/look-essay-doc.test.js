@@ -36,6 +36,17 @@ test("essay: paper is the brand's light colour, ink its dark one; bars keep read
   assert.equal(ES.loop(10, 10, 5, 4, 3), ES.loop(10, 10, 5, 4, 3));
 });
 
+test("essay: every part of a lineup is drawn to one scale, a range starts at its low end", () => {
+  const small = ES.rows([{ value: 3 }, { value: 12 }], 24, 600);
+  const large = ES.rows([{ value: 12 }, { value: 24, from: 18 }], 24, 600);
+  assert.equal(small[1].w, large[0].w);
+  assert.equal(small[1].w, 0.5);
+  // The room for the figures is the whole lineup's, not one part's, or the tracks would differ in length.
+  assert.equal(ES.figureLetters([{ chart: { scale: 9, items: [{ text: "$3" }] } }, {}, { chart: { scale: 9, items: [{ text: "$24–$36" }] } }, { chart: { items: [{ text: "$1,000,000" }] } }]), 7);
+  assert.deepEqual([large[1].x, large[1].w], [0.75, 0.25]);
+  for (const n of [2, 6]) for (const r of ES.rows(Array.from({ length: n }, () => ({ value: 5 })), 5, 600)) assert.ok(r.y >= 0 && r.y + r.h <= 600.001 && r.x + r.w <= 1);
+});
+
 test("documentary: moves change in turn and stay inside the photo; lower third inside the band", () => {
   assert.deepEqual([0, 1, 2, 3].map((k) => DOC.move(k).kind), ["push", "drift", "hold", "push"]);
   for (let k = 0; k < 6; k++) for (const p of [0, 0.5, 1]) {

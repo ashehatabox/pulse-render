@@ -236,6 +236,12 @@ ends above the caption row: no Look, caption skin or whole-video pattern; up to 
 the bold style up to five words in 9:16. The worker marks the caption groups with `overCard`. To see it in stills:
 `node scripts/look-stills.js … --looks none --captions`.
 
+## A lineup (`chart.scale`)
+A "bars" chart that is one part of a range (Pulse's Lineup chart Format) carries `chapter` (also the beat's kicker), `n`,
+`of` and `scale`, the largest value of the whole lineup. The video essay then draws a row per thing instead of upright
+bars, every part to that one scale and with a track of the same length, so bars can be compared across parts. An item with
+`from` starts there ("$24–$36"). The short marks at the lower right say which part it is.
+
 ## Captions and drawn charts (`src/chart-captions.js`)
 
 The video essay draws `beat.chart` and `beat.map` where the voice captions go, and they covered the labels and the source.
