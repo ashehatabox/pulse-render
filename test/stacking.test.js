@@ -24,3 +24,23 @@ test("a line without a full stop doesn't run on into the next beat's caption", (
   // The owner's own talk runs on over its cuts as before.
   assert.deepEqual(lines({}), ["Shaped by feel The crust sings"]);
 });
+
+test("a cut that lifts, folds or crushes the old picture takes its planned shot along", async () => {
+  // Inside the shot's own wrappers a z-index goes nowhere: with a planned camera move the next photo lay over the swing,
+  // fold, melt, crumple, pinch, pleat, rings and disintegrate cuts from their first frame (stills, 2026-12-23).
+  const src = await read("index.html");
+  assert.doesNotMatch(src, /wrap(Of|It)\(prevMedia[,)]/);
+  assert.doesNotMatch(src, /prevMedia\.parentNode\.insertBefore\((top|w|lay), prevMedia\)/);
+  assert.doesNotMatch(src, /children\.length === 1\) top = top\.parentNode/);
+  const body = src.slice(src.indexOf("const topOf = "), src.indexOf("// A copy of that wrapper"));
+  const topOf = new Function(`${body}; return topOf;`)();
+  const box = (id, cls, pics, parentNode) => ({ id, parentNode, classList: { contains: (c) => c === cls }, querySelectorAll: () => ({ length: pics }) });
+  const root = box("root", "", 9, null);
+  const shot = box("", "layer", 1, root);
+  const move = box("", "layer", 1, shot);
+  assert.equal(topOf(box("bi3", "pic", 0, move)), shot);
+  // A frame that holds two pictures is the pattern's own: only the picture's part of it goes.
+  const pair = box("", "layer", 2, root);
+  const own = box("", "layer", 1, pair);
+  assert.equal(topOf(box("bi3", "pic", 0, own)), own);
+});

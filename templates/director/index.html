@@ -3419,6 +3419,45 @@
         const b = B[i];
         return Math.max(b.start + 0.8, Math.min(b.start + b.seconds, nextMediaAt(i)) - (cardToEnd(i) ? 0.2 : 0.35));
       };
+      // The outermost wrapper that holds only this picture: its grade, its planned shot (camera move, soft edges, light) and
+      // the transition it came in with. A transition that lifts, folds or crushes the old picture has to take all of it: inside
+      // the shot's own wrappers a z-index goes nowhere, so the next picture lay over the effect from its first frame.
+      const topOf = (n) => {
+        let t = n;
+        while (t.parentNode && t.parentNode.id !== "root" && t.parentNode.classList && t.parentNode.classList.contains("layer") && t.parentNode.querySelectorAll(".pic, .vid").length <= 1) t = t.parentNode;
+        return t;
+      };
+      // A copy of that wrapper with everything in it, and a function that brings the copy to the original's pose.
+      const twinOf = (all) => {
+        const node = all.cloneNode(true);
+        const to = [node, ...node.querySelectorAll("*")];
+        const from = [all, ...all.querySelectorAll("*")];
+        to.forEach((e) => {
+          e.removeAttribute("id");
+          e.classList.remove("clip");
+          ["data-start", "data-duration", "data-track-index"].forEach((q) => e.removeAttribute(q));
+          if (e.style && e.style.visibility) e.style.visibility = "";
+        });
+        const sync = () => to.forEach((e, k) => {
+          const o = from[k];
+          if (!o || !o.style || !e.style) return;
+          ["transform", "opacity", "filter", "clipPath"].forEach((q) => { e.style[q] = o.style[q]; });
+        });
+        return { node, sync };
+      };
+      // The camera move and the grade of a picture's wrappers as one transform and one filter, for effects that draw the
+      // photo many times over (a whole copy each time would be too slow).
+      const poseOf = (n, all) => {
+        let m = new DOMMatrix();
+        const fs = [];
+        for (let e = n; e; e = e === all ? null : e.parentNode) {
+          const c = getComputedStyle(e);
+          const [ox, oy] = c.transformOrigin.split(" ").map(parseFloat);
+          if (c.transform !== "none") m = new DOMMatrix().translate(e.offsetLeft + ox, e.offsetTop + oy).multiply(new DOMMatrix(c.transform)).translate(-ox - e.offsetLeft, -oy - e.offsetTop).multiply(m);
+          if (c.filter !== "none") fs.push(c.filter);
+        }
+        return { transform: m.isIdentity ? "none" : m.toString(), filter: fs.length ? fs.join(" ") : "none" };
+      };
       const startOf = (node, fallback) => (node ? Number(node.getAttribute("data-start")) : fallback);
       const lenOf = (node, fallback) => (node ? Number(node.getAttribute("data-duration")) : fallback);
 
@@ -3831,7 +3870,7 @@
           };
           const dark = document.createElement("div");
           dark.className = "tvdark";
-          const oldW = wrapOf(prevMedia);
+          const oldW = wrapOf(topOf(prevMedia));
           oldW.parentNode.insertBefore(dark, oldW);
           const newW = wrapOf(node);
           const a = Math.max(mStart + 0.01, t0 - 0.42);
@@ -4112,7 +4151,7 @@
             w.style.filter = "url(#" + id + ")";
             return w;
           };
-          const oldW = wrapOf(prevMedia, "ripa" + i);
+          const oldW = wrapOf(topOf(prevMedia), "ripa" + i);
           const newW = wrapOf(node, "ripb" + i);
           const PEAK = 9 * u;
           const a = Math.max(mStart + 0.01, t0 - 0.45);
@@ -4159,8 +4198,7 @@
             return w;
           };
           // The old picture may already sit in a wrapper from its own cut-in: lift the outermost one, so it stacks over the new.
-          let top = prevMedia;
-          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const top = topOf(prevMedia);
           const oldW = wrapOf(top);
           const newW = wrapOf(node);
           const a = Math.max(mStart + 0.01, t0 - 0.7);
@@ -4208,8 +4246,7 @@
             w.appendChild(n);
             return w;
           };
-          let top = prevMedia;
-          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const top = topOf(prevMedia);
           const oldW = wrapOf(top);
           const ball = wrapOf(oldW);
           const newW = wrapOf(node);
@@ -4252,8 +4289,7 @@
             w.appendChild(n);
             return w;
           };
-          let top = prevMedia;
-          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const top = topOf(prevMedia);
           const hid = wrapIt(top);
           const newW = wrapIt(node);
           const N = W > H * 1.1 ? 14 : W >= H * 0.9 ? 11 : 9;
@@ -4380,8 +4416,7 @@
             w.appendChild(n);
             return w;
           };
-          let top = prevMedia;
-          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const top = topOf(prevMedia);
           const oldW = wrapOf(top);
           const newW = wrapOf(node);
           const a = Math.max(mStart + 0.01, t0 - 1.0);
@@ -4425,7 +4460,7 @@
           const tall = Math.max(S.width, S.height) / Math.min(S.width, S.height);
           const A = 24;
           const big = (Math.cos((A * Math.PI) / 180) + tall * Math.sin((A * Math.PI) / 180)) * 1.04;
-          const oldW = wrapOf(prevMedia);
+          const oldW = wrapOf(topOf(prevMedia));
           const newW = wrapOf(node);
           tl.fromTo(oldW, { rotation: 0, scale: 1, filter: "blur(0px)" }, { rotation: -dir * A, scale: big, filter: "blur(12px)", duration: 0.3, ease: "power2.in", immediateRender: false }, t0 - 0.3);
           tl.set(node, { opacity: 1 }, t0);
@@ -4498,8 +4533,9 @@
           whips += 1;
           const w = document.createElement("div");
           w.className = "layer";
-          prevMedia.parentNode.insertBefore(w, prevMedia);
-          w.appendChild(prevMedia);
+          const all = topOf(prevMedia);
+          all.parentNode.insertBefore(w, all);
+          w.appendChild(all);
           const a = Math.max(mStart + 0.01, t0 - 0.6);
           tl.set(w, { zIndex: 3, transformOrigin: dir > 0 ? "0% 0%" : "100% 0%", filter: "drop-shadow(0px 24px 36px rgba(0, 0, 0, 0.55))" }, a);
           tl.fromTo(w, { rotation: 0 }, { rotation: dir * 6, duration: 0.14, ease: "back.out(2)", immediateRender: false }, a);
@@ -4549,7 +4585,7 @@
             w.appendChild(n);
             return w;
           };
-          const oldW = wrapOf(prevMedia);
+          const oldW = wrapOf(topOf(prevMedia));
           const newW = wrapOf(node);
           const k = S.width / 1080;
           const LV = [1, 6, 12, 22, 38, 60];
@@ -5007,13 +5043,16 @@
           const H = S.height;
           const top = document.createElement("div");
           top.className = "layer";
-          prevMedia.parentNode.insertBefore(top, prevMedia);
-          top.appendChild(prevMedia);
+          const all = topOf(prevMedia);
+          const twin = twinOf(all);
+          all.parentNode.insertBefore(top, all);
+          top.appendChild(all);
           const flap = document.createElement("div");
           flap.className = "layer";
           top.parentNode.insertBefore(flap, top.nextSibling);
           const copy = document.createElement("div");
-          Object.assign(copy.style, { position: "absolute", inset: "0", backgroundImage: "url(\"" + (prevMedia.getAttribute("src") || "") + "\")", backgroundSize: "cover", backgroundPosition: prevMedia.style.objectPosition || "50% 50%", transformOrigin: "50% 50%" });
+          Object.assign(copy.style, { position: "absolute", inset: "0" });
+          copy.appendChild(twin.node);
           const back = document.createElement("div");
           Object.assign(back.style, { position: "absolute", inset: "0", background: "linear-gradient(180deg, #efe4d0 50%, #f8f1e4 100%)", opacity: "0" });
           flap.appendChild(copy);
@@ -5037,7 +5076,7 @@
             top.style.transform = "translateY(" + y.toFixed(1) + "px)";
             flap.style.clipPath = "inset(50% 0 0 0)";
             flap.style.transform = "translateY(" + y.toFixed(1) + "px) perspective(" + P + "px) rotateX(" + rot.toFixed(2) + "deg)";
-            copy.style.transform = prevMedia.style.transform;
+            twin.sync();
             copy.style.filter = "brightness(" + (1 - 0.45 * Math.min(1, rot / 90)).toFixed(3) + ")";
             back.style.opacity = rot > 90 ? "1" : "0";
             back.style.filter = "brightness(" + (0.62 + 0.38 * Math.max(0, (rot - 90) / 90)).toFixed(3) + ")";
@@ -5375,7 +5414,7 @@
             w.style.filter = "url(#" + id + ")";
             return w;
           };
-          const oldW = wrapOf(prevMedia, "reda" + i);
+          const oldW = wrapOf(topOf(prevMedia), "reda" + i);
           const newW = wrapOf(node, "redb" + i);
           // The rib highlights: a thin light line at each rib's right edge and a soft shade at its left, same pitch.
           const sheen = document.createElement("div");
@@ -5513,7 +5552,8 @@
           const N = 36;
           const lay = document.createElement("div");
           lay.className = "layer pinchfx";
-          prevMedia.parentNode.insertBefore(lay, prevMedia.nextSibling);
+          const all = topOf(prevMedia);
+          all.parentNode.insertBefore(lay, all.nextSibling);
           // An oval clip that closes in ahead of the rings' outer edges keeps the drain round; the blur on the outer
           // layer softens its rim.
           const clipper = document.createElement("div");
@@ -5538,11 +5578,19 @@
             // Inner rings shrink much faster than outer ones: that difference is the pinch.
             rings.push({ wrap, copy, d: 0.62 * Math.pow((rIn + rOut) / 2 / R, 0.8) });
           }
+          // The planned shot's light lies over the rings as it lay over the photo.
+          all.querySelectorAll(".shotlight, .shotgobo, .shothaze").forEach((l) => {
+            const c = l.cloneNode(true);
+            c.style.opacity = "1";
+            clipper.appendChild(c);
+          });
           gsap.set(lay, { opacity: 0 });
           const pose = (p) => {
+            const now = poseOf(prevMedia, all);
             rings.forEach((q) => {
-              q.copy.style.transform = prevMedia.style.transform;
-              q.copy.style.transformOrigin = prevMedia.style.transformOrigin;
+              q.copy.style.transform = now.transform;
+              q.copy.style.transformOrigin = "0 0";
+              q.copy.style.filter = now.filter;
               // Each ring starts shrinking later the further out it is: the middle collapses first, the edges follow.
               const qq = Math.min(1, Math.max(0, (p - q.d) / (1 - q.d)));
               q.wrap.style.transform = "scale(" + Math.max(0.001, Math.pow(1 - qq, 1.6)).toFixed(4) + ")";
@@ -6527,8 +6575,7 @@
             w.appendChild(n);
             return w;
           };
-          let top = prevMedia;
-          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const top = topOf(prevMedia);
           const hid = wrapIt(top);
           const newW = wrapIt(node);
           const N = W > H * 1.1 ? 10 : W >= H * 0.9 ? 8 : 7;
@@ -6640,8 +6687,7 @@
             w.appendChild(n);
             return w;
           };
-          let top = prevMedia;
-          while (top.parentNode && top.parentNode.id !== "root" && top.parentNode.classList.contains("layer") && top.parentNode.children.length === 1) top = top.parentNode;
+          const top = topOf(prevMedia);
           const hid = wrapIt(top);
           const newW = wrapIt(node);
           const N = 5;
