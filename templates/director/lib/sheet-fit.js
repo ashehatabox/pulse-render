@@ -35,6 +35,17 @@
     return null;
   }
 
+  /**
+   * Shots that turn the photo into an object, and where its highest point comes in an upright frame (share of the height,
+   * read off stills every 0.8 s with no line, 2026-12-24). Their catalog entries promise room for a line of one or two rows;
+   * a planned line has up to eight words, four or five rows in the bold style, and ran across the plate, the sleeve and the
+   * cards. A new shot of this kind belongs here, with the height its own drawing starts at.
+   */
+  var OBJECT_TOP = {
+    turntable: 0.3, memory: 0.28, maze: 0.29, vinyl: 0.37, popup: 0.38, serve: 0.28, layers: 0.32, pegdrop: 0.31, spintop: 0.29,
+    cradle: 0.38, juggle: 0.34, screensaver: 0.335, vortex: 0.42, billiards: 0.33, popout: 0.34, stamp: 0.33, coin: 0.29, jackbox: 0.3, shell: 0.42
+  };
+
   /** The page a plain text card stands on: a margin at the top and bottom, more under the film bars (9% of the height). Pure (tests). */
   function page(o) {
     var edge = (o.bars ? 0.09 * o.H : 0) + 0.05 * Math.min(o.W, o.H);
@@ -48,6 +59,8 @@
    */
   function free(o) {
     var W = o.W, H = o.H, even = W >= H * 0.9, floor = Infinity;
+    // An object stands in the middle of an upright frame (in square and wide the worker gives such a beat a drift instead).
+    if (!even && OBJECT_TOP[o.shot]) floor = (OBJECT_TOP[o.shot] - 0.012) * H;
     if (o.pattern === "dump" && W < H * 1.2) floor = (even ? 0.42 : 0.32) * H - 0.03 * W;
     if (o.pattern === "collect") floor = (even ? 0.42 : 0.32) * H - 0.01 * H;
     // The numbered board, the wish's tag and the pennants start at these heights in the template.
@@ -99,6 +112,6 @@
     return size;
   }
 
-  G.PulseSheetFit = { room: room, page: page, free: free, fit: fit, words: words, MIN: MIN };
+  G.PulseSheetFit = { room: room, page: page, free: free, fit: fit, words: words, MIN: MIN, OBJECT_TOP: OBJECT_TOP };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseSheetFit;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -16302,7 +16302,7 @@
           PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
         }
         // A text card with nothing behind it fits the page itself: every row inside the frame (and the film bars), every word inside the card.
-        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, slide: b.fit === "contain" }), el("root") || document.body, S.width, S.height);
+        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i) }), el("root") || document.body, S.width, S.height);
         // text.glass: a frosted-glass pane behind the line (backdrop blur, a light rim and one sheen); the words sit on it.
         const glass = b.textFx === "glass" && i !== 0 && !solo && !SP.zine && !SP.tape && !SP.pastel && !SP.retro;
         let glassP = null;

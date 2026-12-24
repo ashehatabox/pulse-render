@@ -19,16 +19,25 @@ export function crowdedShots(items) {
 let known;
 const shots = () => (known ??= crowdedShots(JSON.parse(readFileSync(new URL("./motion-catalog.json", import.meta.url), "utf8")).items));
 
+/** Objects that stand clear of a line in 1:1 and 16:9 (or carry no such limit) but not of a long one in 4:5. */
+const TALL_IN_45 = ["turntable", "memory"];
+/** In 4:5 a line of this many words has two rows even at its smallest, and those reach the object (stills, 2026-12-24). */
+export const LONG_LINE = 5;
+const wordsIn = (line) => String(line ?? "").trim().split(/\s+/).filter(Boolean).length;
+
 /** As the templates decide it: 4:5 still has the room of a tall frame. */
 export const isWide = (spec) => Number(spec?.width) >= Number(spec?.height) * 0.9;
 
 /** The spec with a plain drift where a line and an object would share too little room. Pure. */
 export function giveLineRoom(spec, crowded = shots()) {
   const beats = spec?.data?.beats;
-  if (spec?.template !== "director" || !Array.isArray(beats) || !isWide(spec)) return spec;
+  if (spec?.template !== "director" || !Array.isArray(beats)) return spec;
+  // Upright, the template takes the line down in size until it stands above the object (sheet-fit.js); 4:5 is too short for that.
+  const short = !isWide(spec) && Number(spec.height) / Number(spec.width) < 1.4;
+  if (!isWide(spec) && !short) return spec;
   let moved = false;
   const out = beats.map((b) => {
-    if (!b?.media || !String(b.onScreen ?? "").trim() || !crowded.has(b.recipe)) return b;
+    if (!b?.media || !String(b.onScreen ?? "").trim() || !(crowded.has(b.recipe) || (short && TALL_IN_45.includes(b.recipe))) || (short && wordsIn(b.onScreen) < LONG_LINE)) return b;
     moved = true;
     return { ...b, recipe: "drift" };
   });

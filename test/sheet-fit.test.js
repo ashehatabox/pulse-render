@@ -187,3 +187,20 @@ test("a line over a whole slide ends above it; beside it in a wide frame", () =>
   assert.equal(free({ W: 1920, H: 1080, slide: true }).bottom, Infinity);
   assert.equal(free({ W: 1080, H: 1080 }).bottom, Infinity);
 });
+
+test("in an upright frame a long line ends above the object its photo turns into", () => {
+  const { items } = JSON.parse(readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8"));
+  const recipes = new Set(items.filter((i) => i.kind === "shot").map((i) => i.use.recipe));
+  for (const [shot, top] of Object.entries(SF.OBJECT_TOP)) {
+    assert.ok(recipes.has(shot), `${shot} is a shot of the catalog`);
+    const r = SF.free({ W: 1080, H: 1920, shot });
+    assert.ok(r.bottom < top * 1920 && r.bottom > 0.25 * 1920, shot);
+    assert.equal(SF.free({ W: 1080, H: 1080, shot }).bottom, Infinity, "square and wide get a drift from the worker");
+  }
+  assert.equal(SF.free({ W: 1080, H: 1920, shot: "drift" }).bottom, Infinity);
+  assert.match(html, /PulseSheetFit\.free\(\{[^}]*shot: LOOKWORLD \? null : recipeOf\(b, i\)/);
+  // A shot whose catalog entry only promises room for a short line is on the list. (Whack and slingshot start under 45%.)
+  const promised = items.filter((i) => i.kind === "shot" && i.use.recipe && Object.keys(i.use).length === 1 && /on portrait \(a one-line headline fits\)/.test(i.safe)).map((i) => i.use.recipe);
+  assert.ok(promised.length >= 6);
+  for (const r of promised) assert.ok(SF.OBJECT_TOP[r], `${r} needs its height in OBJECT_TOP`);
+});
