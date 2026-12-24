@@ -131,6 +131,29 @@ test("green-screen: plan and composite filter (type 12)", async () => {
   assert.match(square, /scale=-2:778,/);
 });
 
+test("green-screen: a tall picture scrolls with the video, not with the clip it was cut from", async () => {
+  const { clipParts, compositeFilter, playedAt } = await import("../src/greenscreen.js");
+  const beats = [
+    { visual: "footage", media: "f0", from: 20, seconds: 4 },
+    { visual: "text", seconds: 2 },
+    { visual: "footage", media: "f0", from: 5, seconds: 6 },
+    { visual: "end", seconds: 3 },
+  ];
+  const parts = clipParts({ data: { beats } }, "f0");
+  assert.deepEqual(parts, [{ from: 20, seconds: 4, start: 0 }, { from: 5, seconds: 6, start: 4 }]);
+  const { at, seconds } = playedAt(parts);
+  assert.equal(seconds, 10);
+  const clock = (t) => new Function("t", "between", "iff", `return ${at.replaceAll("if(", "iff(")}`)(t, (x, a, b) => x >= a && x <= b, (c, a, b) => (c ? a : b));
+  assert.equal(clock(20), 0);
+  assert.equal(clock(23), 3);
+  assert.equal(clock(5), 4);
+  assert.equal(clock(11), 10);
+  // An edge a clean cut moved by less than half a second stays on the clock.
+  assert.ok(Math.abs(clock(19.7) + 0.3) < 1e-9);
+  // Down at the last line a second before the owner's last part ends, whatever the end card adds.
+  assert.match(compositeFilter(1080, 1920, "centre", "#2b1d14", 15, null, parts), /-1\)\/8\.00\)'/);
+});
+
 test("run keeps all of stdout for a long JSON answer (the whisper words of a long clip)", async () => {
   const { run } = await import("../src/render.js");
   // About 40 kB on one line, like whisper's words for a few minutes of talk.

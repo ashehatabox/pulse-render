@@ -19,3 +19,12 @@ test("in a wide frame a lifted cut-out stays on its own photo", () => {
   assert.doesNotMatch(html, /\.wide \.cut[,\s{]/);
   assert.match(html, /\.wide \.cut:not\(\.lift\)/);
 });
+
+test("on a dark brand the shots that shrink the photo ask for the shade too: they open and close on the whole photo", () => {
+  const rule = html.match(/const pale = \(b, i\) => ([^\n]+);/)[1];
+  const pale = (recipe, lightGround) => new Function("b", "i", "recipeOf", "BARE", "ON_GROUND", "lightGround", `return ${rule}`)({}, 0, () => recipe, list("BARE"), list("ON_GROUND"), lightGround);
+  assert.equal(pale("shell", false), true);
+  assert.equal(pale("shell", true), false);
+  assert.equal(pale("maze", true), true);
+  assert.equal(pale("drift", false), false);
+});

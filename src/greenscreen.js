@@ -32,6 +32,31 @@ export function greenScreenPlan(spec) {
   return { person: person.id, background: background.id, side };
 }
 
+/** The parts of the owner's clip the video plays, in order: {from, seconds} in the clip, `start` in the video. */
+export function clipParts(spec, person) {
+  let start = 0;
+  return (spec?.data?.beats ?? []).flatMap((b) => {
+    if (b.visual !== "footage" || (b.media ?? person) !== person) return [];
+    const part = { from: Number(b.from) || 0, seconds: Number(b.seconds) || 0, start };
+    if (!(part.seconds > 0)) return [];
+    start += part.seconds;
+    return [part];
+  });
+}
+
+/**
+ * The picture is laid behind the clip before the video is cut, so its scroll ran on the clip's own clock: with parts from
+ * later in a long clip a menu stood at its last line from the first second, and with an end card its last lines never came.
+ * This is the video's clock as ffmpeg's `t` (the clip's time) sees it. A clean cut may move an edge by up to half a second.
+ */
+export function playedAt(parts) {
+  const r = (n) => String(Math.round(n * 1000) / 1000);
+  const said = (p, pad) => `between(t,${r(Math.max(0, p.from - pad))},${r(p.from + p.seconds + pad)})`;
+  const clock = (p) => `t+${r(p.start)}-${r(p.from)}`;
+  const at = [...parts.map((p) => [said(p, 0), clock(p)]), ...parts.map((p) => [said(p, 0.5), clock(p)])].reduceRight((rest, [when, then]) => `if(${when},${then},${rest})`, "0");
+  return { at: `(${at})`, seconds: parts.reduce((s, p) => s + p.seconds, 0) };
+}
+
 /**
  * The ffmpeg filter. Tall and square videos: the headline area at the top
  * stays brand colour, the picture (fit to width; a tall one scrolls) fills the
@@ -39,9 +64,10 @@ export function greenScreenPlan(spec) {
  * (38% of the height). Wide videos: the picture fills the lower-left 62% and
  * the person stands on the right. The mask is eroded a pixel and feathered so the edge isn't hard.
  */
-export function compositeFilter(w, h, side, ground = "#101820", seconds = 12, win = null) {
-  // A tall picture scrolls over the clip, leaving a second at each end.
-  const scroll = Math.max(2, Number(seconds) - 2).toFixed(2);
+export function compositeFilter(w, h, side, ground = "#101820", seconds = 12, win = null, parts = []) {
+  // A tall picture scrolls over the video, leaving a second at each end.
+  const played = parts.length ? playedAt(parts) : { at: "t", seconds: Number(seconds) };
+  const scroll = Math.max(1, played.seconds - 2).toFixed(2);
   const even = (n) => Math.round(n / 2) * 2;
   // Wide and square videos put the picture on the left and the person on the right; tall ones stack them.
   const wide = w >= h;
@@ -60,7 +86,7 @@ export function compositeFilter(w, h, side, ground = "#101820", seconds = 12, wi
   return [
     `color=c=${ground.replace("#", "0x")}:s=${w}x${h}:r=30[g]`,
     // The picture fits the band's width; a tall one (a long screenshot or menu) scrolls slowly from top to bottom.
-    `[1:v]scale=${bw}:-2,setsar=1,crop=${bw}:'min(ih,${bh})':0:'max(0,ih-${bh})*min(1,max(0,t-1)/${scroll})',pad=${bw}:${bh}:0:'(oh-ih)/2':color=${ground.replace("#", "0x")}[pic]`,
+    `[1:v]scale=${bw}:-2,setsar=1,crop=${bw}:'min(ih,${bh})':0:'max(0,ih-${bh})*min(1,max(0,${played.at}-1)/${scroll})',pad=${bw}:${bh}:0:'(oh-ih)/2':color=${ground.replace("#", "0x")}[pic]`,
     `[g][pic]overlay=x=0:y=${top}:shortest=1,format=yuv420p[bg]`,
     // A landscape clip is cut to a 3:4 window around its middle, where the person usually is, so they stand beside the picture.
     // A person far from the camera gets a window around where they stand instead (personWindow), so they aren't tiny.
@@ -200,7 +226,7 @@ export async function makeGreenScreen(plan, files, spec, work, deps = {}) {
   await runImpl(
     "ffmpeg",
     ["-v", "error", "-y", "-i", files[plan.person], "-loop", "1", "-i", files[plan.background], "-i", mask,
-      "-t", String(deps.seconds ?? 180), "-filter_complex", compositeFilter(spec.width, spec.height, plan.side, spec.brand?.ground, spec.durationSeconds, win), "-map", "[v]", "-map", "0:a?",
+      "-t", String(deps.seconds ?? 180), "-filter_complex", compositeFilter(spec.width, spec.height, plan.side, spec.brand?.ground, spec.durationSeconds, win, clipParts(spec, plan.person)), "-map", "[v]", "-map", "0:a?",
       "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-g", "15", "-r", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out],
     { quiet: true },
   );
