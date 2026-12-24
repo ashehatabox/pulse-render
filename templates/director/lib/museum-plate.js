@@ -151,7 +151,7 @@
       var kick = typeof b.kicker === "string" && b.kicker.trim() ? b.kicker.trim() : brandName;
       var rl = document.createElement("div");
       rl.className = "muserail";
-      Object.assign(rl.style, { position: "absolute", left: px(L.rail.x), top: px(L.rail.y), width: px(L.rail.w), fontSize: px((wide ? 2.3 : 2.7) * u), color: P.soft, zIndex: 5, display: "flex", justifyContent: "space-between" });
+      Object.assign(rl.style, { position: "absolute", left: px(L.rail.x), top: px(L.rail.y), width: px(L.rail.w), fontSize: px(2.7 * u), color: P.soft, zIndex: 5, display: "flex", justifyContent: "space-between" });
       rl.innerHTML = "<span></span><span></span>";
       rl.firstChild.textContent = kick;
       rl.lastChild.textContent = roman(k + 1) + ".";

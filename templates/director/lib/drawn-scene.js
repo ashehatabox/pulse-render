@@ -328,6 +328,9 @@
       if (sc) { scenes[i] = sc; idx.push(i); }
     });
     if (!idx.length) return;
+    // A words-only beat stands in its own scene, which is dark (night room, dark sky box, dark set); the Director writes it
+    // in the brand ink, which on a light brand (cream ground, brown ink) printed brown on brown (audit 29): use the light ink.
+    if (STY && lum(ink) < 0.5) document.documentElement.classList.add("scene-light-words");
     var seed = 7;
     String(S.brand.name || "scene").split("").forEach(function (ch) { seed = (seed * 31 + ch.charCodeAt(0)) >>> 0; });
     var defs = document.createElementNS(NS, "svg");

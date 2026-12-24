@@ -132,7 +132,7 @@
           var q = document.createElement("div");
           q.className = "stillline";
           Object.assign(q.style, { position: "absolute", left: px(Q.x), width: px(Q.w), zIndex: 5 });
-          q.innerHTML = (kick ? '<div class="stillkick" style="font-size:' + px((wide ? 2.2 : 2.6) * u) + '">' + esc(kick) + "</div>" : "") + '<div class="stilltext" style="font-size:' + px((wide ? 5.4 : 7) * u) + '">' + emph(line) + "</div>";
+          q.innerHTML = (kick ? '<div class="stillkick" style="font-size:' + px(2.7 * u) + '">' + esc(kick) + "</div>" : "") + '<div class="stilltext" style="font-size:' + px((wide ? 5.4 : 7) * u) + '">' + emph(line) + "</div>";
           sc.appendChild(q);
           q.style.top = px(Q.bottom - q.offsetHeight);
           // audit 25: the line held only ~0.3 s on a 3.6 s beat; it now arrives as the cross-fade settles and leaves as the next one starts
@@ -145,7 +145,7 @@
         var it = document.createElement("div");
         it.className = "stilltitle";
         Object.assign(it.style, { position: "absolute", left: px(12 * u), width: px(W - 24 * u), textAlign: "center", fontSize: px((wide ? 6 : 7) * u), zIndex: 3 });
-        it.innerHTML = (kick ? '<div class="stillkick" style="font-size:' + px(2.6 * u) + ';margin-bottom:1.1em">' + esc(kick) + "</div>" : "") + emph(line);
+        it.innerHTML = (kick ? '<div class="stillkick" style="font-size:' + px(2.7 * u) + ';margin-bottom:1.1em">' + esc(kick) + "</div>" : "") + emph(line);
         sc.appendChild(it);
         it.style.top = px((H - it.offsetHeight) / 2 - (wide ? 0 : 0.05 * H));
         if (k > 0) { gsap.set(it, { opacity: 0 }); tl.to(it, { opacity: 1, duration: 0.7, ease: "sine.out" }, b.start + 0.1); }

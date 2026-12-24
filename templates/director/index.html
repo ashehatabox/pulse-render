@@ -261,6 +261,8 @@
         text-shadow: none;
         font-size: calc(var(--unit) * 11.5);
       }
+      /* Audit 29: drawn scenes put words-only beats on a dark set; a dark brand ink gives way to the light one there. */
+      .scene-light-words .card.solo .head { color: var(--photo-ink, #ffffff); }
       .head em {
         font-style: italic;
         color: var(--em, var(--accent));
@@ -910,8 +912,8 @@
       .bdtext em { font-style: italic; }
       .bdw { display: inline-block; }
       .bdkick { font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; font-size: calc(var(--unit) * 3.2); margin-bottom: 0.8em; }
-      .look-drawn .card .head, .look-drawn .card .kicker, .look-drawn .card .head em { color: var(--ground) !important; text-shadow: none !important; }
-      .look-drawn .card .head em { color: var(--accent-deep, var(--ground)) !important; }
+      .look-drawn .card .head, .look-drawn .card .kicker, .look-drawn .card .head em { color: var(--drawn-ink, var(--ground)) !important; text-shadow: none !important; }
+      .look-drawn .card .head em { color: var(--drawn-em, var(--accent-deep, var(--ground))) !important; }
       .look-drawn.look-tall .card:not(.solo) .head { font-size: calc(var(--unit) * 8.6) !important; }
       /* Look part "deep shade" (data.lookShade = "deep"): every line over a photo gets a deeper top band and a heavier head. */
       .look-deep .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.66) 26%, rgba(0, 0, 0, 0.28) 40%, rgba(0, 0, 0, 0) 54%); }

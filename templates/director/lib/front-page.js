@@ -58,11 +58,11 @@
       L.page = { x: (W - pw) / 2, y: 0.04 * H, w: pw, h: ph };
       var xa = L.page.x + 4 * u, wa = pw - 8 * u, y = L.page.y;
       L.mast = { x: xa, y: y + 0.035 * H, w: wa, h: 0.085 * H };
-      L.date = { x: xa, y: y + 0.13 * H, w: wa, h: 0.025 * H };
+      L.date = { x: xa, y: y + 0.13 * H, w: wa, h: 0.034 * H };
       L.head = { x: xa, y: y + 0.17 * H, w: wa, h: 0.19 * H };
       var picW = wa * 0.6;
       L.pic = { x: xa, y: y + 0.375 * H, w: picW, h: 0.43 * H };
-      L.cap = { x: xa, y: y + 0.815 * H, w: picW, h: 0.03 * H };
+      L.cap = { x: xa, y: y + 0.815 * H, w: picW, h: 0.034 * H };
       L.cols = { x: xa + picW + 2.4 * u, y: y + 0.375 * H, w: wa - picW - 2.4 * u, h: 0.5 * H, n: 2 };
       L.stHead = { x: xa, y: y + 0.18 * H, w: wa, h: 0.4 * H };
     }
@@ -159,7 +159,7 @@
         gsap.set(im, { scale: 1 });
         tl.to(im, { scale: 1.06, duration: Math.max(1, (tNext != null ? tNext : endT) - t0), ease: "none" }, t0);
         if (kick) {
-          var cp = div(pg, { left: px(lx(L.cap.x)), top: px(ly(L.cap.y)), width: px(L.cap.w), height: px(L.cap.h), fontSize: px(Math.min(L.cap.h * 0.8, 2.5 * u)), color: P.ink, display: "flex", alignItems: "center" }, "presscap");
+          var cp = div(pg, { left: px(lx(L.cap.x)), top: px(ly(L.cap.y)), width: px(L.cap.w), height: px(L.cap.h), fontSize: px(Math.min(L.cap.h * 0.86, 2.7 * u)), color: P.ink, display: "flex", alignItems: "center" }, "presscap");
           cp.textContent = kick;
         }
         var cl = bars(L.cols, k, u), svg = '<svg width="' + L.page.w.toFixed(0) + '" height="' + L.page.h.toFixed(0) + '" style="position:absolute;left:0;top:0">';
@@ -168,7 +168,7 @@
         for (var c = 1; c < L.cols.n; c++) { var rx = lx(L.cols.x + c * (cw + gap) - gap / 2); svg += '<rect x="' + rx.toFixed(1) + '" y="' + ly(L.cols.y).toFixed(1) + '" width="1" height="' + L.cols.h.toFixed(1) + '" fill="' + P.rule + '" opacity="0.5"/>'; }
         pg.insertAdjacentHTML("beforeend", svg + "</svg>");
       } else {
-        if (kick) { var sk = div(pg, { left: px(lx(hb.x)), top: px(ly(hb.y) + 0.6 * u), width: px(hb.w), textAlign: "center", fontSize: px(2.5 * u), color: P.ink }, "presscap"); sk.textContent = kick; }
+        if (kick) { var sk = div(pg, { left: px(lx(hb.x)), top: px(ly(hb.y) + 0.6 * u), width: px(hb.w), textAlign: "center", fontSize: px(2.7 * u), color: P.ink }, "presscap"); sk.textContent = kick; }
         var sb = bars({ x: L.cols.x, y: hb.y + hb.h + 2 * u, w: L.cols.w, h: Math.max(4 * u, L.page.y + L.page.h - (hb.y + hb.h) - 6 * u), n: L.tall ? 4 : 3 }, k, u), sv = '<svg width="' + L.page.w.toFixed(0) + '" height="' + L.page.h.toFixed(0) + '" style="position:absolute;left:0;top:0">';
         if (!L.tall) sb = bars({ x: L.mast.x, y: hb.y + hb.h + 2 * u, w: L.mast.w, h: Math.max(4 * u, L.page.y + L.page.h - (hb.y + hb.h) - 6 * u), n: 3 }, k, u);
         sb.forEach(function (q) { sv += '<rect x="' + lx(q.x).toFixed(1) + '" y="' + ly(q.y).toFixed(1) + '" width="' + q.w.toFixed(1) + '" height="' + (0.62 * u).toFixed(1) + '" fill="' + P.grey + '"/>'; });

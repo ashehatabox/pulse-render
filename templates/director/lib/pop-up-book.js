@@ -215,7 +215,7 @@
           var pad = 3 * u, fbox = div(fr, { left: px(pad), top: px(pad * 0.7), width: px(L.front.w - 2 * pad), height: px(L.front.h - 1.4 * pad), display: "flex", flexDirection: "column", justifyContent: "center" });
           var room = L.front.h - 1.4 * pad;
           if (kick) {
-            var kt = div(fr, { left: px(pad), top: px(-5.6 * u), height: px(6.4 * u), padding: "0 " + px(2.4 * u), lineHeight: px(6.4 * u), background: P.tab, color: P.onTab, fontSize: px(4 * u), borderRadius: px(0.8 * u) + " " + px(0.8 * u) + " 0 0" }, "popkick");
+            var kt = div(fr, { left: px(pad), top: px(-6.8 * u), height: px(7.6 * u), padding: "0 " + px(2.6 * u), lineHeight: px(7.6 * u), background: P.tab, color: P.onTab, fontSize: px(5 * u), borderRadius: px(0.8 * u) + " " + px(0.8 * u) + " 0 0" }, "popkick");
             kt.textContent = kick;
           }
           if (line) {

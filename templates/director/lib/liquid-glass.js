@@ -133,7 +133,7 @@
       var kick = typeof b.kicker === "string" && b.kicker.trim() ? b.kicker.trim() : "";
       if (kick) {
         var kd = document.createElement("div");
-        Object.assign(kd.style, { fontFamily: "var(--body)", fontWeight: 700, fontSize: px((wide ? 2.5 : 2.9) * u), letterSpacing: "0.16em", textTransform: "uppercase", opacity: 0.86, marginBottom: px(1.2 * u), whiteSpace: "nowrap" });
+        Object.assign(kd.style, { fontFamily: "var(--body)", fontWeight: 700, fontSize: px((wide ? 2.7 : 2.9) * u), letterSpacing: "0.16em", textTransform: "uppercase", opacity: 0.86, marginBottom: px(1.2 * u), whiteSpace: "nowrap" });
         kd.textContent = kick;
         tb.appendChild(kd);
       }

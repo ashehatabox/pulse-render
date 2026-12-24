@@ -106,11 +106,31 @@
     return 0;
   }
 
+  var chans = function (h) { var m = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(h); if (m) return [+m[1], +m[2], +m[3]]; var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  var relL = function (h) { return chans(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (t, v, k) { return t + v * [0.2126, 0.7152, 0.0722][k]; }, 0); };
+  var ratio = function (a, b) { var x = relL(a), y = relL(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  /** The colour the words are written in on the page: the ground where it reads, else the brand ink, else a dark ground. Pure (tests). */
+  function wordsInk(ground, ink, page) {
+    if (ratio(ground, page) >= 4.5) return ground;
+    if (ratio(ink, page) >= 4.5) return ink;
+    return mix(ground, "#000000", 0.82);
+  }
+  /** The emphasis colour on the page: the accent where it reads (3:1, it is large and underlined), else the accent darkened until it does. Pure (tests). */
+  function emInk(accent, page) {
+    for (var f = 0; f <= 0.8; f += 0.1) { var c = f ? mix(accent, "#000000", f) : accent; if (ratio(c, page) >= 3.5) return c; }
+    return mix(accent, "#000000", 0.8);
+  }
+
   function build(o) {
     var tl = o.tl, gsap = o.gsap, S = o.S, B = o.B, el = o.el;
     var W = S.width, H = S.height, u = Math.min(W, H) / 100, wide = W >= H * 0.9;
     var ground = hexOk(S.brand.ground, "#222222"), accent = hexOk(S.brand.accent, "#d99a4e");
     var page = mix(ground, "#f7f4ec", 0.95), ink = mix(ground, "#000000", 0.25);
+    // The words are written in the brand ground on the pale page; a light ground (cream, white) would print cream on cream
+    // (audit 29), so they then take the brand's own dark ink, or the ground taken down to a dark brown-black.
+    var words = wordsInk(ground, hexOk(S.brand.ink, "#111111"), page), em = emInk(accent, page);
+    if (words !== ground) document.documentElement.style.setProperty("--drawn-ink", words);
+    if (words !== ground) document.documentElement.style.setProperty("--drawn-em", em);
     var isPhoto = function (i) { var m = el("bi" + i); return !!(m && m.tagName === "IMG" && o.recipeOf(B[i], i) !== "statement"); };
     var beats = [];
     (B || []).forEach(function (b, i) { if (b && i !== o.endIdx && b.visual !== "end") beats.push({ i: i, photo: isPhoto(i) }); });
@@ -235,5 +255,5 @@
     tl.to(clock, { t: D, duration: D, ease: "none", onUpdate: function () { last = -1; apply(); } }, 0);
   }
 
-  G.PulseDrawn = { build: build, wobble: wobble, stroke: stroke, loop: loop, scribble: scribble, frameRect: frameRect, fitBelow: fitBelow };
+  G.PulseDrawn = { build: build, wordsInk: wordsInk, emInk: emInk, wobble: wobble, stroke: stroke, loop: loop, scribble: scribble, frameRect: frameRect, fitBelow: fitBelow };
 })(typeof window !== "undefined" ? window : globalThis);
