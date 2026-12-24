@@ -571,6 +571,21 @@ export const LOOKS = {
     captionSkin: "chips",
     pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first stop of the painted background: the picture card standing, the cartouche set" },
   },
+  // Look 37 — Mid-century TV: one living-room wall with an atomic print and one cartoon TV set; the photo plays on it in
+  // black and white, the line on a boomerang banner; everything on twos, the set breathing rubber-hose style; the
+  // channel changes between beats (knob, CRT collapse, static, roll).
+  "mid-century-tv": {
+    style: "bold",
+    world: "tele",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the picture already on the set with its banner" },
+  },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
   // character step at 8 frames a second; the camera trucks with the walker.
@@ -622,7 +637,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa"].includes(raw.world) ? raw.world : undefined,
+    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
