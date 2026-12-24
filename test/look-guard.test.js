@@ -71,9 +71,9 @@ test("a text card between photos stays out of the Look that prints it in cream o
 
 test("right-to-left words only go into Looks that set them right to left", () => {
   const ar = (look, language = "ar") => guardLook(spec([photo, end], { look, data: { language } }), LOOKS, quiet).data.look;
-  for (const look of ["kinetic-type", "fast-cut", "bold-minimal", "designed-board"]) assert.equal(ar(look), undefined, look);
-  for (const look of ["analog-film", "cut-paper", "hand-drawn", "pov-doodle", "neon-silhouette"]) assert.equal(ar(look), look);
-  assert.equal(ar("kinetic-type", "es"), "kinetic-type");
+  for (const look of ["fast-cut", "bold-minimal", "liquid-glass", "risograph", "poster-reel"]) assert.equal(ar(look), undefined, look);
+  for (const look of ["analog-film", "cut-paper", "hand-drawn", "pov-doodle", "neon-silhouette", "kinetic-type", "designed-board", "museum-catalogue"]) assert.equal(ar(look), look);
+  assert.equal(ar("fast-cut", "es"), "fast-cut");
 });
 
 test("a Look that says it keeps clips gets them; other templates pass through", () => {

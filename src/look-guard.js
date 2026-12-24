@@ -13,8 +13,6 @@ import { LOOKS } from "./looks.js";
 
 /** What today's Looks keep, seen in local renders; a Look's own `keeps` wins. */
 // Kinetic type prints its big words over a speaker's face, so it takes stock clips but not the owner's own footage.
-// Kinetic type, fast-cut, bold-minimal, designed-board and liquid glass set their own words, left to right: Arabic
-// words on one row came out in the wrong order, and *…*؟ kept its asterisks. The others use the Director's own cards.
 const KEEPS = {
   "analog-film": ["clips", "footage", "rtl"],
   "kinetic-type": ["clips"],
@@ -23,6 +21,13 @@ const KEEPS = {
   "pov-doodle": ["rtl"],
   "neon-silhouette": ["rtl"],
 };
+/**
+ * Looks that set an Arabic line well: read in stills of one plan in every Look, 9:16 and 1:1 (2026-12-23), once the whole
+ * page runs right to left. Left out: neobrutalist-poster, risograph, bold-minimal, bento-grid and fast-cut cut the tops or
+ * the tails off the letters; poster-reel and memphis-80s run a second row into the number or the photo; scifi-hud's cursor
+ * covers the last letter; liquid-glass slants the word; showcase-3d wasn't looked at.
+ */
+for (const id of ["blueprint-explainer", "cinemagraph", "designed-board", "documentary", "engraved-documentary", "frutiger-aero", "ink-cartoon", "kinetic-type", "museum-catalogue", "picture-book", "pixel-world", "receipt-flipbook", "shader-worlds", "silent-film", "video-essay"]) KEEPS[id] = [...(KEEPS[id] ?? []), "rtl"];
 const RTL = /^(ar|he|fa|ur)(-|$)/i;
 
 /** Looks that show nothing, or an empty first card, when no beat has a picture (seen in stills of every Look, 2026-12-23). */

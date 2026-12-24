@@ -57,3 +57,10 @@ test("a second script in one video is named even when one package covers both", 
   assert.deepEqual(fontLanguages(spec({ name: "مخبز" }, "रोटी", "hi")), ["hi"]);
   assert.deepEqual(fontLanguages(spec({ name: "مخبز" }, "रोटी", "hi"), { all: true }), ["hi", "ar"]);
 });
+
+test("the page of a right-to-left video runs right to left, and its words keep their spaces on the right side", async () => {
+  assert.match(html, /#root\.rtl \{ direction: rtl; \}/);
+  // A space set as marginRight stands on the wrong side of the word there: two words touched.
+  const dir = new URL("../templates/director/lib/", import.meta.url);
+  for (const f of ["bento-grid", "frutiger-aero", "ink-cartoon", "memphis-80s", "museum-plate", "poster-reel", "scifi-hud"]) assert.doesNotMatch(await readFile(new URL(`${f}.js`, dir), "utf8"), /spans\.length - 1\]\.style\.marginRight/, f);
+});

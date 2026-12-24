@@ -309,6 +309,7 @@
       /* Right-to-left words. Arabic has no italics: a browser only slants the letters, so an emphasised word is bold instead.
          Its marks stand higher and its tails hang lower than Latin ones, so the masks give more room, and two caption
          rows stand further apart (the second row's pill covered the tails of the first). */
+      #root.rtl { direction: rtl; }
       #root.rtl * { font-style: normal; }
       #root.rtl .head em { font-weight: 700; }
       #root.rtl .head { line-height: 1.26; }
@@ -717,11 +718,11 @@
       /* Look parts "engrave" (lib/engraved-doc.js) and "blueprint" (lib/blueprint.js): their own pages and sheets in #fx. */
       .look-engrave .pic, .look-engrave .vid, .look-engrave #glow, .look-blueprint .pic, .look-blueprint .vid, .look-blueprint #glow { visibility: hidden !important; }
       .engline { font-family: var(--head); font-weight: 400; line-height: 1.22; }
-      .engword { display: inline-block; margin-right: 0.27em; }
+      .engword { display: inline-block; margin-inline-end: 0.27em; }
       .engem { font-style: italic; }
       .engkick { font-family: var(--head); font-weight: 400; font-variant: small-caps; letter-spacing: 0.16em; white-space: nowrap; }
       .bpline { font-family: var(--body); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.18; }
-      .bpword { display: inline-block; margin-right: 0.34em; }
+      .bpword { display: inline-block; margin-inline-end: 0.34em; }
       .bpkick, .bptitle { font-family: var(--body); font-weight: 600; text-transform: uppercase; letter-spacing: 0.22em; white-space: nowrap; }
       /* Look parts "silent" (lib/silent-film.js) and "memphis" (lib/memphis-80s.js): their own gate and pages in #fx. */
       .look-silent .pic, .look-silent .vid, .look-silent #glow, .look-memphis .pic, .look-memphis .vid, .look-memphis #glow { visibility: hidden !important; }
@@ -16435,6 +16436,8 @@
           }
         } else {
           let at = t0 + (r === "hero" ? 0.55 : r === "iris" ? 0.6 : r === "reveal" ? 1.0 : r === "peekopen" ? 1.3 : r === "recapgrid" ? 0.35 : r === "triptych" ? 0.5 : r === "filmstrip" ? 1.2 : r === "tree" ? 0.25 : r === "puzzle" ? 1.7 : r === "crop" ? 1.35 : r === "stamp" ? 1.5 : 0.15);
+          // A text card straight after a picture: its first word starts with the cut. At 0.15 s the page stood bare for up to 0.2 s.
+          if (r === "statement" && i > 0 && !b.media && !b.transition && B[i - 1].media && !kick) at = t0 + 0.02;
           // shot.unwrap: the line waits for the paper to tear open.
           if (b.recipe === "unwrap" && el("bi" + i)) at = t0 + 1.0;
           // transition.frost: the line waits until the frost has cleared from the middle.
