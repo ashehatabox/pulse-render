@@ -2535,7 +2535,7 @@
       .poll .opts { display: flex; gap: calc(var(--unit) * 2.6); }
       .poll .opt { position: relative; flex: 1 1 0; overflow: hidden; border-radius: 999px; background: #ece6dc; padding: calc(var(--unit) * 2.9) calc(var(--unit) * 2); }
       .poll .opt .fill { position: absolute; inset: 0; background: var(--accent); transform-origin: 0% 50%; transform: scaleX(0); }
-      .poll .opt .lb { position: relative; font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * 5.6); line-height: 1; color: #1d1712; white-space: nowrap; }
+      .poll .opt .lb { position: relative; font-family: var(--body); font-weight: 700; font-size: calc(var(--unit) * var(--opt, 5.6)); line-height: 1; color: #1d1712; white-space: nowrap; }
       .poll .opt .lb.on { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--poll-ink, #1d1712); opacity: 0; }
       .poll .tap { position: absolute; width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); margin: calc(var(--unit) * -4.5) 0 0 calc(var(--unit) * -4.5); border-radius: 50%; border: calc(var(--unit) * 0.7) solid var(--accent); opacity: 0; pointer-events: none; }
       /* text.redact: a line on a cream sheet whose words sit under black redaction bars that lift one by one. */
@@ -17842,6 +17842,9 @@
         }
         const opts = document.createElement("div");
         opts.className = "opts";
+        // One size for both pills, down until the longer name fits inside its pill ("Cinnamon bun" ran off both ends).
+        const room = ((S.width > S.height * 1.4 ? 96 : S.width / u - 18) - 10.6) / 2 - 4;
+        opts.style.setProperty("--opt", Math.min(5.6, room / (0.62 * Math.max(oa.length, ob.length))).toFixed(2));
         const mk = (t) => {
           const o = document.createElement("div");
           o.className = "opt";
@@ -36346,6 +36349,11 @@
             // Under a two-row line in every shape.
             const top = (S.width < S.height * 0.7 ? 0.37 : S.width < S.height * 0.9 ? 0.4 : S.width < S.height * 1.4 ? 0.45 : 0.42) * S.height;
             bub.style.top = top.toFixed(1) + "px";
+            // A long question stays on two rows, or the answer under it would reach the captions of a square frame.
+            if (q.length > 34) {
+              bub.style.fontSize = (4.8 * u).toFixed(1) + "px";
+              bub.style.maxWidth = (S.width - 16 * u).toFixed(1) + "px";
+            }
             under = top + bub.offsetHeight;
           }
           const at = i === 0 ? 0 : t0 + 0.3;
@@ -36367,9 +36375,9 @@
           if (both) {
             const fs = Math.min(S.width >= S.height * 0.9 ? 7.4 : 9, 70 / (0.56 * a.length));
             st.style.fontSize = (fs * u).toFixed(1) + "px";
-            // Its top edge overlaps the bubble's lower edge a little, right of the tail.
+            // Its top edge overlaps the bubble's lower edge a little, clear of the question's last row, right of the tail.
             st.style.left = Math.min(0.56 * S.width, 62 * u) + "px";
-            st.style.top = (under + 0.62 * fs * u).toFixed(1) + "px";
+            st.style.top = (under + (0.52 * fs + 1.2) * u).toFixed(1) + "px";
           }
           const at = both ? said : t0 + 0.25;
           tl.set(st, { opacity: 1 }, at);

@@ -58,6 +58,7 @@ test("a question is read before its answer lands, and neither comes without the 
 
 test("names are never cut, and nobody is left out of the credits", () => {
   assert.match(piece("text.poll"), /oa\.length > 12 \|\| ob\.length > 12\) return/);
+  assert.match(piece("text.poll"), /"--opt", Math\.min\(5\.6, room \/ \(0\.62 \* Math\.max\(oa\.length, ob\.length\)\)\)/);
   const c = piece("text.credits");
   assert.match(c, /all !== b\.credits\.length \|\| at \+ span\(pairs\) > out/);
   assert.doesNotMatch(c, /while \(pairs\.length/);
