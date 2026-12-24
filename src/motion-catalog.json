@@ -3217,9 +3217,10 @@
      "item",
      "item",
      "item"
-    ]
+    ],
+    "details": "list"
    },
-   "safe": "b.checklist = 2–4 short items in the owner's own words (≤ 24 characters each: what's in the box, what's baked today, what a service includes) on a photo beat (not split, triptych, filmstrip, tree, pip, recap grid or brand-card beats). A dark rounded panel (66% black, warm-white text, body font bold) sits at 35% height (41% on square and wide, under a two-line headline) and fades up 0.5 s in; one item at a time writes in from the left (0.4 s power3.out clip wipe) and 0.34 s later a hand-drawn accent tick draws into its box (0.26 s) and the box nods (116%); items are 0.75 s apart. Items that can't be ticked and read ≥ 0.9 s before the picture leaves are dropped (so ~0.75 s per item + 2.1 s); the panel lifts away with the picture. On beat 0 the panel is there at frame 0. Headline (top 30%) and captions (70–85%) stay clear.",
+   "safe": "b.checklist = 2–4 short items in the owner's own words (≤ 24 characters each: what's in the box, what's baked today, what a service includes) on a photo beat (not split, triptych, filmstrip, tree, pip, recap grid or brand-card beats). A dark rounded panel (66% black, warm-white text, body font bold) sits at 35% height (41% on square and wide, under a two-line headline) and fades up 0.5 s in; one item at a time writes in from the left (0.4 s power3.out clip wipe) and 0.34 s later a hand-drawn accent tick draws into its box (0.26 s) and the box nods (116%); items are 0.75 s apart. On a short beat they come quicker (down to 0.42 s apart); when even that leaves no 0.9 s to read the last one, the list isn't drawn at all, never cut short (about 5 s for four items). In square and wide frames a long list comes down in size so it stands above the captions; the panel lifts away with the picture. On beat 0 the panel is there at frame 0. Headline (top 30%) and captions (70–85%) stay clear.",
    "source": "Trend: \"Guys, I'm looking for a job\" (SocialBee weekly roundup, Nov 19 2026, https://socialbee.com/blog/latest-instagram-trends/) — a list of lines over a clip; plus ManyChat's 2026 'repeatable formats' (https://manychat.com/blog/instagram-trends-for-creators-2026/). Rebuilt as a product checklist — the list rhythm only, no text, sticker or layout copied. Code is our own (SVG stroke ticks, clip wipes).",
    "differsFrom": "text.stack — stack piles the headline's own words as big type; checklist is a separate panel of short list items that write in and get ticked one by one (and unlike text.toggle it is a list with drawn ticks, not one settings switch; unlike template.stages nothing is numbered and the picture doesn't change).",
    "scores": {
@@ -4712,7 +4713,8 @@
     ]
    },
    "use": {
-    "pin": "<place>"
+    "pin": "<place>",
+    "details": "place"
    },
    "safe": "b.pin = the owner's real town or street (≤ 24 characters, e.g. \"Kitchener, ON\") on a photo beat ≥ 3 s (not grid, split, tree, pip, equation, puzzle or brand-card beats). A map pin in the accent (white edge and hole) drops onto the photo low on the left (64% height; 66% square/wide): it falls (0.38 s, power2.in) while its ground shadow grows, squashes on landing and settles (back.out), two accent rings ripple out from the point, and a white chip with the place name unrolls out of the pin to the right (clip-path, 0.45 s, power3.out). It holds to be read; the chip rolls back in and the pin lifts away before the shot leaves. Once a video — the 'find us' beat.",
    "source": "The location sticker / map-pin drop of local-shop Reels and Instagram's own location stickers (evergreen; run 24) — idea only, no sticker or map copied. Code is our own (SVG pin, CSS chip and rings).",
@@ -4992,7 +4994,8 @@
      "<tag>",
      "<tag>",
      "<tag>"
-    ]
+    ],
+    "details": "tags"
    },
    "safe": "b.chips = [\"Slow-fermented\", \"Hand-scored\", \"Weekend only\"] — 2–4 short tags, ≤ 18 characters each, the owner's own words (never invented claims). On a photo beat ≥ 2.6 s (≈ 3.6 s for three tags) whose headline is ≤ 7 words; not with a badge, pin, poll, checklist, receipt or definition on the same beat, not on hero shots. Rounded chips pop in one after another under the headline, left-aligned with it (27–28% height on portrait, 42–47% on square/wide, lower with a kicker), wrapping to a second row: each grows out of a dot with a soft overshoot (0.45 s back.out(1.7), 0.13 s apart, a small tilt that settles). The first chip is the accent with dark text, the rest cream with an accent dot. They hold still to be read and leave in reverse order (0.28 s ease-in) before the shot leaves; skipped when the beat is too short to read them.",
    "source": "Keyword / tag-pill text templates in Reels and Edits (aesthetic tag rows under a title) and the queue's \"hashtag chips\" idea (run 26) — idea only. Code is our own.",
@@ -5337,9 +5340,10 @@
      "month": "<Dec>",
      "day": "<6>",
      "label": "<short line>"
-    }
+    },
+    "details": "date"
    },
-   "safe": "b.calendar = { month: \"Dec\", day: 6, label: \"Market day\" } — the owner's real date (month ≤ 4 letters, day 1–31; label optional, ≤ 14 characters, the owner's words) on a photo beat ≥ 3.7 s, not the first; not with a badge, pin, gift tag, seal or like. A small tear-off desk calendar (two binding rings, the month on an accent band, a big day number in the heading font, the label under it) drops in on the right just under the headline zone (33% height portrait, 50% square/wide; 0.5 s back.out) with a blank top sheet; 0.85 s later the sheet lifts at one corner and is torn off, turning and falling out of frame (0.7 s power2.in), leaving a torn stub under the rings and the owner's date. Holds; leaves with a small shrink (0.3 s ease-in). The template adds no dates of its own.",
+   "safe": "b.calendar = { month: \"Dec\", day: 6, label: \"Market day\" } — the owner's real date (month ≤ 4 letters, day 1–31; label optional, ≤ 14 characters, the owner's words) on a photo beat ≥ 3.7 s, not the first; not with a badge, pin, gift tag, seal or like. A small tear-off desk calendar (two binding rings, the month on an accent band, a big day number in the heading font, the label under it) drops in on the right just under the headline zone (33% height portrait, 44% square/wide; 0.5 s back.out) with a blank top sheet; 0.85 s later the sheet lifts at one corner and is torn off, turning and falling out of frame (0.7 s power2.in), leaving a torn stub under the rings and the owner's date. Holds; leaves with a small shrink (0.3 s ease-in). The template adds no dates of its own.",
    "source": "December kick-off posts ('It's time' Christmas-season openers, Nuelink's December 2026 Instagram trends, https://blog.nuelink.com/trending-on-instagram-december-2026/) and tear-off calendar date reveals for markets and opening days (run 28) — idea only. Code is our own (DOM sheets, GSAP).",
    "differsFrom": "template.advent — advent turns every shot into a door that swings open on a big number; calendar is one small desk calendar on a single shot whose top sheet is torn off to show the owner's date (unlike text.slot's rolling word or text.countdown's numbers).",
    "scores": {
