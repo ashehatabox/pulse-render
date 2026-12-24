@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { scriptFonts } from "../src/build.js";
-import { endsClause, endsSentence, fontLanguages } from "../src/lang.js";
+import { pageLanguage, scriptFonts } from "../src/build.js";
+import { endsClause, endsSentence, fontLanguages, hasMarks } from "../src/lang.js";
 
 const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
 const block = html.split("// <letters>")[1].split("// </letters>")[0];
@@ -63,4 +63,47 @@ test("the page of a right-to-left video runs right to left, and its words keep t
   // A space set as marginRight stands on the wrong side of the word there: two words touched.
   const dir = new URL("../templates/director/lib/", import.meta.url);
   for (const f of ["bento-grid", "frutiger-aero", "ink-cartoon", "memphis-80s", "museum-plate", "poster-reel", "scifi-hud"]) assert.doesNotMatch(await readFile(new URL(`${f}.js`, dir), "utf8"), /spans\.length - 1\]\.style\.marginRight/, f);
+});
+
+test("letters the Latin file doesn't have come from the brand's own font, italics included", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "script-"));
+  const faces = ["normal", "italic"].map((st) => `@font-face { font-family: "Lora"; src: url("a"); font-weight: 400; font-style: ${st}; }`).join("\n");
+  const asked = [];
+  const net = async (u) => (asked.push(u.split("/files/")[1]), new Response(woff));
+  // Polish, and a Latin video with none of those letters.
+  const css = await scriptFonts(spec({ font: "Lora" }, "Świeży *chleb* żytni", "pl"), dir, net, faces);
+  assert.match(css, /"Lora"; src: url\("assets\/fonts\/lora-latin-ext-400-normal/);
+  assert.match(css, /"Lora"; src: url\("assets\/fonts\/lora-latin-ext-400-italic/);
+  assert.match(css, /"Pulse Sans"; src: url\("assets\/fonts\/dm-sans-latin-ext-500/);
+  assert.ok(!asked.some((f) => /vietnamese|cyrillic|greek/.test(f)));
+  assert.equal(await scriptFonts(spec({ font: "Lora" }, "Pain d’été, cœur fondant", "fr"), dir, async () => assert.fail("not asked"), faces), "");
+  const viet = await scriptFonts(spec({ font: "Lora" }, "Ủ bột", "vi"), dir, net, faces);
+  assert.match(viet, /lora-vietnamese-400-normal.*U\+1EA0-1EF9/);
+  assert.match(await scriptFonts(spec({ font: "Lora" }, "Свежий хлеб", "ru"), dir, net, faces), /lora-cyrillic-400-normal/);
+});
+
+const marks = new Function(`${html.split("// <marks>")[1].split("// </marks>")[0]}; return marksOf;`)();
+
+test("words with marks above their letters get the room for them; scripts with no italics are never slanted or spaced out", () => {
+  assert.deepEqual(marks(["Fresh bread", "Été à Montréal", "Świeży chleb", undefined]), []);
+  assert.deepEqual(marks(["Ấm"]), ["marks"]);
+  // The same letter typed as a base and two marks.
+  assert.deepEqual(marks(["Ấm".normalize("NFD")]), ["marks"]);
+  for (const line of ["नहीं", "น้ำ", "রুটি"]) assert.deepEqual(marks([line]), ["marks", "upright"], line);
+  // The Look guard asks the same question outside the page.
+  for (const line of ["Fresh", "Été", "Świeży", "Ấm", "नहीं", "น้ำ", "الخبز"]) assert.equal(hasMarks(line), marks([line]).includes("marks"), line);
+  assert.match(html, /#root\.marks \.mask \{ padding-top: 0\.26em/);
+  assert.match(html, /RTL \|\| MARKS\.length \? 142/);
+});
+
+test("in a wide frame a right-to-left line stands at the right, and the product moves over to the left", () => {
+  assert.match(html, /#root\.rtl\.wide \.card:not\(\.center\):not\(\.solo\) \{ left: 40%;/);
+  assert.match(html, /#root\.rtl\.wide \.cut,\s+#root\.rtl\.wide \.sweep \{ left: 32%; \}/);
+});
+
+test("the page is marked with the language of its words", async () => {
+  assert.equal(pageLanguage('<html lang="en">', "tr"), '<html lang="tr">');
+  for (const bad of [undefined, "", '"><script>', "Turkish"]) assert.equal(pageLanguage('<html lang="en">', bad), '<html lang="en">');
+  const root = new URL("../templates/", import.meta.url);
+  for (const t of await readdir(root)) assert.match(await readFile(new URL(`${t}/index.html`, root), "utf8").catch(() => '<html lang="en">'), /<html lang="en">/, t);
 });

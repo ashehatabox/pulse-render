@@ -319,6 +319,14 @@
       #root.rtl .cap span.box { line-height: 1.95; }
       #root.rtl .cap .w { position: relative; }
       #root.rtl.square:not(.style-cinematic) .cap { top: 70%; }
+      /* Writing with marks above its letters (Hindi, Thai, Vietnamese…). The words' masks were cut for Latin and took the marks
+         off, which spells another word: "नहीं" stood as "नहा", "Ấm" as "Âm". */
+      #root.marks .head { line-height: 1.3; }
+      #root.marks .mask { padding-top: 0.26em; margin-top: -0.26em; padding-bottom: 0.24em; margin-bottom: -0.14em; }
+      #root.marks .cap span.box { line-height: 1.8; }
+      /* Scripts with no italics (a browser only slants them) whose letters hang on one line: never slanted, never spaced out. */
+      #root.upright, #root.upright * { font-style: normal; letter-spacing: 0 !important; }
+      #root.upright .head em { font-weight: 700; }
       /* The owner's own speech (footage sound): the captions carry the words, so they are bigger, on a darker pill, and
          sit lower, under a face that fills the frame. */
       .talk .cap { top: 80%; }
@@ -2874,6 +2882,10 @@
         top: auto;
         bottom: calc(var(--unit) * 6);
       }
+      /* A right-to-left line starts at the right edge, so in a wide frame the words and the product change sides. */
+      #root.rtl.wide .card:not(.center):not(.solo) { left: 40%; right: calc(var(--unit) * 8); }
+      #root.rtl.wide .cut,
+      #root.rtl.wide .sweep { left: 32%; }
       /* The film bars cover the bottom 9%: captions stand on them, not under them (a square one may take two rows). */
       .style-cinematic.wide .cap { top: auto; bottom: calc(9% + var(--unit) * 2.5); }
       .style-cinematic.square .cap { top: auto; bottom: calc(9% + var(--unit) * 1.5); }
@@ -3521,6 +3533,16 @@
       // Right-to-left languages: headlines and captions read from the right.
       const RTL = /^(ar|he|fa|ur)$/.test(String((S.data && S.data.language) || ""));
       if (RTL) document.getElementById("root").classList.add("rtl");
+      // <marks>
+      // What the words on screen need: "marks" = room above the letters, "upright" = a script with no italics.
+      const marksOf = (texts) => {
+        const all = texts.map((t) => String(t || "").normalize("NFC")).join(" ");
+        const upright = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(all);
+        return [...(upright || /[\u1EA0-\u1EF9]/.test(all) ? ["marks"] : []), ...(upright ? ["upright"] : [])];
+      };
+      // </marks>
+      const MARKS = marksOf([(S.brand || {}).name, (S.brand || {}).cta, (S.data || {}).cta, ...((S.data && S.data.beats) || []).flatMap((b) => [b.onScreen, b.kicker])]);
+      if (MARKS.length) document.getElementById("root").classList.add(...MARKS);
       // <letters>
       // What a word can be taken apart into. Letters of joined scripts (Arabic, Hindi…) only make a word together, and a
       // row of separate letters runs the wrong way in a right-to-left line (there "24" came out as "42"), so such a word stays whole.
@@ -16685,7 +16707,7 @@
           }
           else if (SP.wordIn === "fade") tl.fromTo(words, { yPercent: 0, opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power2.out", stagger: ST(0.12) }, w0);
           // 124, not 110: a tall letter (the "ld" of "sold") reaches over its row, and its tips showed under the mask while the word waited for the voice.
-          else tl.fromTo(words, { yPercent: RTL ? 142 : 124, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
+          else tl.fromTo(words, { yPercent: RTL || MARKS.length ? 142 : 124, rotation: 2.5 }, { yPercent: 0, rotation: 0, duration: 0.85, ease: IN, stagger: ST(0.075) }, w0);
           // E13: a heard number or *accent* word pulses once (scale 1 → 1.1 → 1 on its mask) as it is said.
           if (LKP) LKP.marks.forEach((m) => {
             const wd = words[m.k];

@@ -187,3 +187,6 @@ export async function ensureFonts(language, { runImpl = run, env = process.env, 
   if (!present) log(`${pkg} installed but fontconfig still has no "${l}" font.`);
   return { language: l, pkg, installed: true, present };
 }
+
+/** Words with marks standing above their letters (Hindi and its relatives, Thai, Vietnamese…), which need more room than Latin ones. The Director template has the same test (between its <marks> lines). */
+export const hasMarks = (text) => /[\u1EA0-\u1EF9\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(String(text ?? "").normalize("NFC"));

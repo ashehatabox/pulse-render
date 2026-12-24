@@ -76,6 +76,17 @@ test("right-to-left words only go into Looks that set them right to left", () =>
   assert.equal(ar("fast-cut", "es"), "fast-cut");
 });
 
+test("words with marks above their letters stay out of the Looks that cut them off", () => {
+  const said = (look, onScreen, looks = LOOKS) => guardLook(spec([{ ...photo, onScreen }, end], { look }), looks, quiet).data;
+  for (const look of ["bold-minimal", "kinetic-type", "neobrutalist-poster", "risograph", "ink-cartoon"]) {
+    assert.deepEqual(said(look, "कभी नहीं").lookLeftOff, { look, loses: ["marks"] });
+    assert.equal(said(look, "Ổ bánh mì").look, undefined);
+    assert.equal(said(look, "Été à Montréal").look, look);
+  }
+  assert.equal(said("video-essay", "कभी नहीं").look, "video-essay");
+  assert.equal(said("risograph", "कभी नहीं", { risograph: { keeps: ["marks"] } }).look, "risograph");
+});
+
 test("a Look that says it keeps clips gets them; other templates pass through", () => {
   const looks = { mine: { world: "collage", keeps: ["clips", "footage"] } };
   assert.equal(guardLook(spec([clip], { look: "mine" }), looks, quiet).data.look, "mine");
