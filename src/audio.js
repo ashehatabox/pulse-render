@@ -32,6 +32,8 @@ import { clipGains, clipLevels, planJoins, readWav, roomTone, toneGaps, writeTon
 import { splitCuts } from "./split-cuts.js";
 import { misreadLine, placeWords } from "./heard-line.js";
 import { sayable } from "./sayable.js";
+import { lineSpeed } from "./line-pace.js";
+import { musicLeadIn } from "./sound-file.js";
 import { extraDuck, PHONE, quieter, readStems, roomLeft, wordMargins } from "./voice-room.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -429,7 +431,7 @@ const HF_ENV = { ...process.env, CI: "true", HYPERFRAMES_AGENT: "1", HYPERFRAMES
 /** Kokoro through HyperFrames (needs kokoro-onnx in HYPERFRAMES_PYTHON's Python). */
 export async function kokoro(text, voice, speed, outFile) {
   const v = KOKORO_VOICES.includes(voice) ? voice : "af_heart";
-  const s = Math.min(1.1, Math.max(0.85, Number(speed) || 0.95));
+  const s = Math.min(1.1, Math.max(0.8, Number(speed) || 0.95));
   await run("npx", ["-y", HYPERFRAMES, "tts", text, "--voice", v, "--speed", String(s), "--output", outFile], { env: HF_ENV, quiet: true });
 }
 
@@ -622,7 +624,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       else {
         file = join(dir, `${line.id}.wav`);
         // The free voice reads short forms by their letters ("Dec." as "deck"); the caption keeps what was written.
-        await tts(sayable(line.text, data.language), voice.voice, voice.speed, file);
+        await tts(sayable(line.text, data.language), voice.voice, lineSpeed(voice.speed, beats[line.beat], { calm: data.calm === true }), file);
       }
       let s = await seconds(file, runImpl);
       // A line read much slower than its beat was planned for (some voices drag) is brought
@@ -647,9 +649,16 @@ export async function prepareAudio(full, workDir, deps = {}) {
   if (mood !== "none" && (data.music?.volume ?? 0.45) > 0) {
     track = pickTrack(mood, full.renderId || full.text?.title || "");
     if (track) {
-      const file = join(dir, `music-${track.id}.mp3`);
+      let file = join(dir, `music-${track.id}.mp3`);
       if (deps.musicFile) await runImpl("cp", [deps.musicFile, file], { quiet: true });
       else await download(track.url, file, fetchImpl);
+      // A track that opens on silence starts where it is first heard; its beats are measured from there too.
+      const lead = await (deps.leadIn ?? musicLeadIn)(file);
+      if (lead) {
+        const whole = file;
+        file = join(dir, `music-${track.id}.wav`);
+        await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-ss", String(lead), "-i", whole, "-c:a", "pcm_s16le", file], { quiet: true });
+      }
       music = { file, volume: Number(data.music?.volume ?? 0.45), id: track.id };
     }
   }

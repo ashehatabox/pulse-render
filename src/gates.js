@@ -8,6 +8,7 @@
 //   G2  no frozen stretch inside the video (identical frames for 1.5 s or more reads as static)
 //   G3  the end hold and the last beat aren't too long
 //   G5  no unseeded randomness or wall-clock time in the project's scripts (every render must match)
+//   sound   the sound track can be heard, runs as long as the picture and never drops out (sound-file.js)
 //   lines   every beat's line can be read back from the finished picture (read-back.js; a note, never a failure)
 //   pops    nothing shows for one to three frames and is gone again (pops.js; a note, never a failure)
 //   layout  HyperFrames `check`: text outside the platform safe zone, text overlaps and contrast,
@@ -26,6 +27,7 @@ import { saidGate } from "./heard-line.js";
 import { roomGate } from "./voice-room.js";
 import { popGate, readPops } from "./pops.js";
 import { PIECES, readBack, readGate } from "./read-back.js";
+import { checkSound } from "./sound-file.js";
 import { stimulation } from "./stimulation.js";
 
 export const FREEZE_SECONDS = 1.5; // a still stretch this long is noted (a reading hold may be meant)
@@ -388,7 +390,7 @@ export async function layoutCheck(workDir, width, height, times = [], beats = []
 }
 
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null, room = null }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null, room = null, music = false, hush = null }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -419,6 +421,12 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
   const flash = await findFlashes(videoFile, info);
   const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm, flash });
+  // Has a sound track: can it be heard, and is it whole (sound-file.js)?
+  const heard = wantsSound && info.hasAudio ? await checkSound(videoFile, { words, music, hush }) : null;
+  if (heard) {
+    verdict.gates.splice(verdict.gates.findIndex((g) => g.id === "sound"), 1, ...heard);
+    if (heard.some((g) => !g.soft && !g.pass)) verdict.pass = false;
+  }
   const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes, beats, words) : null;
   const profile = await stimulation(videoFile, info, lufs, beats);
   const read = PIECES.has(world) ? null : readGate(await readBack(videoFile, beats, { groups }));
