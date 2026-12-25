@@ -23,6 +23,7 @@
 (function (G) {
   "use strict";
 
+  var PEAK_LEAD = 0.2; // the payoff's punch-in starts this long before its word
   var LEAD = 0.18; // a word starts its entrance this long before it is said, so it is readable as it is heard
   var JOB_WINDOW = 3.0; // beat.job: the line is in within this many seconds of the beat's start
   var FIRST_WAIT = 0.7; // the card's first word waits at most this long for the voice
@@ -35,7 +36,8 @@
       .toLowerCase()
       .normalize("NFKC")
       .replace(/[\u2019']s$/u, "")
-      .replace(/[^\p{L}\p{N}]+/gu, "");
+      .replace(/[\u0591-\u05C7\u0610-\u061A\u064B-\u065F\u0670]/g, "")
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
   }
 
   /** Equal, or one is the other plus a plural "s" / "es" (the worker's sameWord). */
@@ -150,7 +152,12 @@
     var beat = (o && o.beat) || {};
     var s = beat.stress;
     if (!s || !num(s.at)) return null;
-    var at = s.at - 0.05;
+    // On the line that lands the story, the picture moves a moment before the word (scout find S55), so the eye is there
+    // when it is said; elsewhere it moves with the word. No room for the lead: it moves with the word there too.
+    var e = beat.energy;
+    var lands = !!e && (e.peak === true || e.intent === "payoff");
+    var at = s.at - (lands ? PEAK_LEAD : 0.05);
+    if (lands && num(o.from) && at < o.from) at = Math.min(o.from, s.at - 0.05);
     if (num(o.from) && at < o.from) return null;
     if (num(o.to) && at > o.to) return null;
     return +at.toFixed(3);

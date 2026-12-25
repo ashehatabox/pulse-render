@@ -237,6 +237,9 @@
         tx.style.fontSize = px(fs);
         var maxH = photo ? (wide ? L.card.h : 0.645 * H - L.card.y) : L.card.h;
         while (fs > lo && card.offsetHeight > maxH) { fs -= 0.25 * u; tx.style.fontSize = px(fs); }
+        // The card's own padding, and a long word stays on the card (lib/sheet-fit.js).
+        var cs = getComputedStyle(card);
+        window.PulseSheetFit.words(tx, words, card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
         if (!photo) card.style.top = px(L.card.y + Math.max(0, (L.card.h - card.offsetHeight) / 2));
       }
       // Dim veils on the pinned things only (never the board), faded in once the camera has left this station.

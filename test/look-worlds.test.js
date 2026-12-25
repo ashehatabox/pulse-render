@@ -75,8 +75,8 @@ test("looks: cut-paper and hand-drawn set their world and style", () => {
 test("template: loads both parts, skips the brand wipe and drops the shade under a paper world", () => {
   assert.match(html, /<script src="lib\/paper-collage.js"><\/script>/);
   assert.match(html, /<script src="lib\/hand-drawn.js"><\/script>/);
-  assert.match(html, /LISTP \|\| BUILDUP \|\| LOOKWORLD\) return;/);
-  assert.match(html, /\.look-paper #shade, \.look-paper #shade2 \{ display: none !important; \}/);
+  assert.match(html, /LISTP \|\| BUILDUP \|\| LOOKWORLD\)\) WIPED\.add\(i \+ 1\);/);
+  assert.match(html, /\.look-paper #shade, \.look-paper #shade2, \.look-paper #shade3 \{ display: none !important; \}/);
   for (const f of ["paper-collage.js", "hand-drawn.js"]) {
     const s = src(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
     assert.doesNotMatch(s, /Math\.random|Date\.now|performance\.now|setTimeout|setInterval/);

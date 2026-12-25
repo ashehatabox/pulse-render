@@ -61,3 +61,10 @@ test("neobrutalist-poster and picture-book expand to their parts and are catalog
     assert.ok(e && e.kind === "look" && e.use.look === id && !e.retired && e.engine && e.renderCost);
   }
 });
+
+test("poster: in 16:9 the beat's number stands under the line, not on it", () => {
+  const L = PO.layout(1920, 1080, true);
+  // The numeral is 20 units high there, centred on num.y.
+  assert.ok(L.num.y - 0.1 * 1080 >= L.type.y + L.type.h, JSON.stringify([L.num, L.type]));
+  assert.ok(L.num.y + 0.1 * 1080 <= 1080);
+});

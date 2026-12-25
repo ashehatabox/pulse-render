@@ -109,7 +109,7 @@
         var em = /^\*[^*]+\*$/.test(seg), txt = em ? seg.slice(1, -1) : seg;
         txt.split(/(\s+)/).forEach(function (w) {
           if (!w) return;
-          if (/^\s+$/.test(w)) { if (spans.length) spans[spans.length - 1].style.marginRight = spaced ? "0.5em" : "0.22em"; return; }
+          if (/^\s+$/.test(w)) { if (spans.length) spans[spans.length - 1].style.marginInlineEnd = spaced ? "0.5em" : "0.22em"; return; }
           var s = document.createElement("span");
           s.className = "reelword";
           s.textContent = w;

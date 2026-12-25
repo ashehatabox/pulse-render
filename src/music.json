@@ -3,28 +3,28 @@
   "url": "https://assets.mixkit.co/music/{id}/{id}.mp3",
   "moods": {
     "calm": [
-      { "id": 443, "title": "Serene View", "genre": "Chillout", "seconds": 114 },
-      { "id": 127, "title": "Valley Sunset", "genre": "Ambient", "seconds": 134 },
-      { "id": 22, "title": "Piano Reflections", "genre": "Corporate", "seconds": 199 },
-      { "id": 292, "title": "Relax Beat", "genre": "Ambient", "seconds": 108 }
+      { "id": 443, "title": "Serene View", "genre": "Chillout", "seconds": 114, "level": -15.5, "until": 94, "lifts": [], "from": 0 },
+      { "id": 127, "title": "Valley Sunset", "genre": "Ambient", "seconds": 134, "level": -16.6, "until": 114, "lifts": [], "from": 4 },
+      { "id": 22, "title": "Piano Reflections", "genre": "Corporate", "seconds": 199, "level": -11.9, "until": 196, "lifts": [], "from": 0 },
+      { "id": 292, "title": "Relax Beat", "genre": "Ambient", "seconds": 108, "level": -31.5, "until": 96, "lifts": [56.35, 31.7], "from": 0 }
     ],
     "warm": [
-      { "id": 493, "title": "Beautiful Dream", "genre": "Jazz", "seconds": 97 },
-      { "id": 39, "title": "Latin Lovers", "genre": "Jazz", "seconds": 95 },
-      { "id": 683, "title": "Classical vibes 3", "genre": "Film score", "seconds": 125 },
-      { "id": 40, "title": "Lounging By Moonlight", "genre": "Jazz", "seconds": 94 }
+      { "id": 493, "title": "Beautiful Dream", "genre": "Jazz", "seconds": 97, "level": -11, "until": 92, "lifts": [], "from": 0 },
+      { "id": 39, "title": "Latin Lovers", "genre": "Jazz", "seconds": 95, "level": -11.2, "until": 90, "lifts": [], "from": 0 },
+      { "id": 683, "title": "Classical vibes 3", "genre": "Film score", "seconds": 125, "level": -14, "until": 118, "lifts": [76.8], "from": 0 },
+      { "id": 40, "title": "Lounging By Moonlight", "genre": "Jazz", "seconds": 94, "level": -10.3, "until": 92, "lifts": [], "from": 4 }
     ],
     "upbeat": [
-      { "id": 839, "title": "Tears of Joy", "genre": "Folk pop", "seconds": 140 },
-      { "id": 801, "title": "Happy Home", "genre": "Pop", "seconds": 110 },
-      { "id": 532, "title": "A Happy Child", "genre": "Folk pop", "seconds": 112 },
-      { "id": 821, "title": "At the Playhouse", "genre": "Pop", "seconds": 91 }
+      { "id": 839, "title": "Tears of Joy", "genre": "Folk pop", "seconds": 140, "level": -9.8, "until": 134, "lifts": [], "from": 0 },
+      { "id": 801, "title": "Happy Home", "genre": "Pop", "seconds": 110, "level": -10.4, "until": 108, "lifts": [88.9], "from": 0 },
+      { "id": 532, "title": "A Happy Child", "genre": "Folk pop", "seconds": 112, "level": -12.1, "until": 108, "lifts": [], "from": 0 },
+      { "id": 821, "title": "At the Playhouse", "genre": "Pop", "seconds": 91, "level": -10.8, "until": 88, "lifts": [4.35], "from": 0 }
     ],
     "hopeful": [
-      { "id": 684, "title": "Classical vibes 4", "genre": "Film score", "seconds": 137 },
-      { "id": 587, "title": "Discover", "genre": "Orchestral pop", "seconds": 144 },
-      { "id": 31, "title": "Dreaming Big", "genre": "Film score", "seconds": 110 },
-      { "id": 32, "title": "Driving Ambition", "genre": "Film score", "seconds": 102 }
+      { "id": 684, "title": "Classical vibes 4", "genre": "Film score", "seconds": 137, "level": -13.6, "until": 126, "lifts": [], "from": 0 },
+      { "id": 587, "title": "Discover", "genre": "Orchestral pop", "seconds": 144, "level": -12.6, "until": 134, "lifts": [37.9, 77.55, 46.5], "from": 30 },
+      { "id": 31, "title": "Dreaming Big", "genre": "Film score", "seconds": 110, "level": -11.5, "until": 104, "lifts": [73], "from": 2 },
+      { "id": 32, "title": "Driving Ambition", "genre": "Film score", "seconds": 102, "level": -9.6, "until": 94, "lifts": [37.7], "from": 0 }
     ]
   }
 }

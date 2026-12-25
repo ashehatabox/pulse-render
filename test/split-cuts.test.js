@@ -51,6 +51,20 @@ test("a shown word keeps its picture: the cut stays straight when a lock is in t
   same({ locks: [{ at: 4.15, end: 4.35 }] }, "j");
 });
 
+test("a beat that stands on after its line, or has a list to read, keeps its time", () => {
+  // The line ends at 3.4 s. Up to a breath later the next picture may come in under it; a beat planned to 5.4 s was cut back by 2.8 s.
+  const late = beats({ kind: "l", offset: 0.8 });
+  late[0].seconds = 5.4;
+  late[1].start = 5.4;
+  assert.equal(splitCuts(late, words)[1].start, 5.4);
+  for (const drawn of [{ checklist: ["Flour", "Salt"] }, { chips: ["a", "b"] }, { calendar: { month: "Dec", day: 6 } }, { pin: "Kitchener" }, { timeline: ["Mix", "Rest", "Bake"] }, { leader: [["Batard", "Daily"]] }, { define: { word: "Batard", means: "A loaf" } }]) {
+    const l = beats({ kind: "l", offset: 0.8 });
+    Object.assign(l[0], drawn);
+    assert.equal(splitCuts(l, words)[1].start, 4);
+    assert.equal(splitCuts(beats({ kind: "j", offset: 0.5 }, { beat: drawn }), words)[1].start, 4);
+  }
+});
+
 test("a named transition keeps its own timing", () => {
   assert.equal(splitCuts(beats({ kind: "j", offset: 0.5 }, { beat: { transition: "whip" } }), words)[1].start, 4);
   assert.ok(splitCuts(beats({ kind: "j", offset: 0.5 }, { beat: { transition: "wipe" } }), words)[1].split);

@@ -114,6 +114,13 @@
       t.innerHTML = html;
       return t;
     };
+    // The rows share one size: the longest one, second ink and all, stays in its box (lib/sheet-fit.js).
+    var rowsFit = function (t, box) {
+      var rs = Array.prototype.slice.call(t.querySelectorAll(".risorow"));
+      var fs = Math.min.apply(null, rs.map(function (r) { return window.PulseSheetFit.words(r, [r], box.w - 0.7 * u); }));
+      rs.forEach(function (r) { r.style.fontSize = px(fs); });
+      return t;
+    };
     var sheets = [];
     shown.forEach(function (i, k) {
       var b = B[i], photo = isPhoto(i), L = layout(W, H, photo);
@@ -171,14 +178,14 @@
         for (var s = s0; s < s1; s += 1) { var w = wobble(s, u); tl.set(pb, { x: R.x + w.x, y: R.y + w.y }, s / 6); }
         gsap.set(cam, { scale: 1 });
         tl.to(cam, { scale: 1.045, duration: Math.max(0.8, tNext - t0), ease: "none" }, t0);
-        if (line || kick) sc.appendChild(printType(L.type, line || "", kick, false));
+        if (line || kick) rowsFit(sc.appendChild(printType(L.type, line || "", kick, false)), L.type);
       } else {
         var pl = document.createElement("div");
         var bx = L.type;
         Object.assign(pl.style, { position: "absolute", left: px(bx.x - 3 * u), top: px(bx.y + bx.h * 0.18), width: px(bx.w + 6 * u), height: px(bx.h * 0.64), background: I.a, mixBlendMode: "multiply", zIndex: 2, transform: "rotate(-2.2deg)" });
         sc.appendChild(pl);
         var t = printType(bx, line, kick, true);
-        sc.appendChild(t);
+        rowsFit(sc.appendChild(t), bx);
         t.style.top = px(bx.y + (bx.h - t.offsetHeight) / 2);
         var th = t.offsetHeight;
         pl.style.top = px(bx.y + (bx.h - th) / 2 + th * 0.12);

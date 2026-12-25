@@ -29,8 +29,9 @@
   var rgba = function (h, a) { var n = parseInt(h.slice(1), 16); return "rgba(" + ((n >> 16) & 255) + ", " + ((n >> 8) & 255) + ", " + (n & 255) + ", " + a + ")"; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
-  /** The pane's box for beat k: { x, y, w, h, r }. Alternates left/right; statements centred and larger. Pure (tests). */
-  function paneBox(W, H, k, statement) {
+  /** The pane's box for beat k: { x, y, w, h, r }. Alternates left/right; statements centred and larger. `at` = [top,
+   *  height] in shares of the frame, set where the pane has to stay off a face (src/look-faces.js). Pure (tests). */
+  function paneBox(W, H, k, statement, at) {
     var u = Math.min(W, H) / 100, wide = W >= H * 0.9;
     if (statement) {
       var sw = W - (wide ? 20 : 14) * u, sh = wide ? 0.42 * H : 0.3 * H;
@@ -40,6 +41,7 @@
     var left = k % 2 === 0;
     var x = left ? (wide ? 6 : 6) * u : W - w - 6 * u;
     var y = wide ? 0.07 * H : 0.165 * H; // 9:16: 317 px down at 1920 (inside the safe band)
+    if (at && at.length === 2 && at[0] >= 0 && at[1] > 0.1 && at[0] + at[1] <= 1) { y = at[0] * H; h = at[1] * H; }
     return { x: x, y: y, w: w, h: h, r: 4.2 * u };
   }
 
@@ -86,6 +88,8 @@
       if (o.paint) o.paint(d);
       return { el: d, fx: fx * W, fy: fy * H };
     };
+    // A pane that has to stay off somebody's face stands where the worker put it (src/look-faces.js).
+    shown.forEach(function (i, k) { if (B[i].pane && !stmt(i)) boxes[k] = paneBox(W, H, k, false, B[i].pane); });
     // Transform: scale s about (ox, oy), then an extra magnification m about (mx, my).
     var tf = function (s, ox, oy, m, mx, my) {
       var tx = ox - s * ox, ty = oy - s * oy;
@@ -141,7 +145,7 @@
       var head = document.createElement("div");
       Object.assign(head.style, { fontFamily: "var(--head)", fontWeight: 700, lineHeight: 1.08, textWrap: "balance", textShadow: "0 " + px(0.2 * u) + " " + px(1.2 * u) + " " + rgba(ground, 0.7) });
       var wordEls = [];
-      line.split(/\s+/).filter(Boolean).slice(0, 14).forEach(function (w, j) {
+      line.split(/\s+/).filter(Boolean).forEach(function (w, j) {
         var e = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
         if (j) head.appendChild(document.createTextNode(" "));
         var s = document.createElement("span");
@@ -162,6 +166,8 @@
       var plain = line.replace(/\*/g, ""), tw = bx.w - 9 * u;
       var need = function (f) { var per = Math.max(1, Math.floor(tw / (0.6 * f))), n = 0, cur = 0; plain.split(/\s+/).forEach(function (w) { if (cur && cur + 1 + w.length > per) { n++; cur = w.length; } else cur += (cur ? 1 : 0) + w.length; }); return (n + 1) * 1.1 * f; };
       for (var guard = 0; guard < 24 && (head.offsetHeight > room2 || need(fs) > room2); guard++) { fs *= 0.93; head.style.fontSize = px(fs); }
+      // A long word stays on the pane (lib/sheet-fit.js).
+      fs = window.PulseSheetFit.words(head, wordEls, tw);
       // The bead: a clear drop riding the pane's lower edge.
       var bead = copy(i, "brightness(1.08) saturate(1.2)");
       var beadRim = document.createElement("div");
@@ -170,7 +176,8 @@
         boxShadow: "inset " + px(0.4 * u) + " " + px(0.5 * u) + " " + px(0.5 * u) + " " + rgba("#ffffff", 0.7) + ", inset " + px(-0.4 * u) + " " + px(-0.6 * u) + " " + px(0.8 * u) + " " + rgba("#000000", 0.4) + ", 0 " + px(0.5 * u) + " " + px(1.4 * u) + " " + rgba("#000000", 0.3) });
       sc.appendChild(bead.el);
       sc.appendChild(beadRim);
-      if (st) { bead.el.style.display = "none"; beadRim.style.display = "none"; }
+      // Not over a person: under a pane above a face it would hang on their brow.
+      if (st || b.face || b.pane) { bead.el.style.display = "none"; beadRim.style.display = "none"; }
 
       // One clock per scene: the push of every copy, the pane's shape (arrival flow from the last pane), the bead.
       var prev = k > 0 ? boxes[k - 1] : null;

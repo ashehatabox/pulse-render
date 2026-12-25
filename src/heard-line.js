@@ -12,7 +12,10 @@ import { alike } from "./read-back.js";
 
 const fix = (n) => Number(n.toFixed(3));
 
-const letters = (s) => String(s ?? "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/%/g, "percent").replace(/&/g, "and").replace(/[^\p{L}\p{N}]+/gu, "");
+// The reader mixes up breathed and plain Hindi consonants ("घंटे" came back as "गंटे", "सिर्फ" as "सिर्प"), and with its
+// vowel signs off a short word is only two or three letters, so one mix-up lost it.
+const BREATH = Object.fromEntries([..."खकघगछचझजठटढडथतधदफपभबशसषसणनवब".matchAll(/(.)(.)/gu)].map((m) => [m[1], m[2]]));
+const letters = (s) => String(s ?? "").normalize("NFKD").replace(/\p{M}/gu, "").replace(/[ख-ष]/gu, (c) => BREATH[c] ?? c).toLowerCase().replace(/%/g, "percent").replace(/&/g, "and").replace(/[^\p{L}\p{N}]+/gu, "");
 
 const UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];

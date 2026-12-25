@@ -23,7 +23,7 @@ test("every shot that shrinks its photo on the brand's ground shades its line th
 test("the paper openers lift the shade over their own page, under the words", () => {
   const page = list("PAGE_FX");
   for (const k of page) assert.ok(items.some((m) => m.use?.[k]), k);
-  assert.match(html, /tl\.set\(\["#shade", "#shade2"\], \{ zIndex: 6 \}, a\)/);
+  assert.match(html, /tl\.set\(\["#shade", "#shade2", "#shade3"\], \{ zIndex: 6 \}, a\)/);
   assert.match(html, /id="cards"[^>]*z-index: 7/);
 });
 
@@ -32,4 +32,10 @@ test("a text card straight into the end card leaves later, and the name starts s
   assert.match(html, /const cardToEnd = \(i\) => i >= 0 && i \+ 1 === endIdx && recipeOf\(B\[i\], i\) === "statement"/);
   assert.match(html, /cardToEnd\(i\) \? 0\.2 : 0\.35/);
   assert.match(html, /endAt \+ \(cardToEnd\(endIdx - 1\) \? 0\.05 : 0\.2\)/);
+});
+
+test("the recap's last grid stands on the brand's page, so its line is written in the brand's ink", () => {
+  // White on cream in stills of a nine-photo recap (2026-12-23); the notes shot got the shade of its neighbours.
+  assert.match(html, /recipeOf\(b, i\) === "recapgrid" \? " onground"/);
+  assert.ok(list("ON_GROUND").includes("notes"));
 });

@@ -50,7 +50,7 @@
   /** The line as phrases of one or two words (≤ 16 characters; three when a small word joins), emphasis words alone (a
    * small word before one joins it); *marks* stripped. Pure (tests). */
   function phrases(text) {
-    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 12);
+    var words = String(text || "").split(/\s+/).filter(Boolean);
     var out = [], cur = [];
     var len = function (ws) { return ws.join(" ").length; };
     words.forEach(function (w) {
@@ -74,7 +74,18 @@
   }
   var SMALL = /^(a|an|the|to|of|on|in|at|for|and|or|but|with|by|our|your|my|its|is|it's|every|this|that)$/i;
 
-  /** Which phrase each cut shows: every phrase at least once, in order, spread over the cuts. Pure (tests). */
+  /** No more phrases than there are cuts to show them: the shortest neighbours are said together, in order. Pure (tests). */
+  function fitPhrases(ph, nCuts) {
+    var out = ph.slice();
+    while (nCuts > 0 && out.length > nCuts) {
+      var at = 0;
+      for (var k = 1; k + 1 < out.length; k++) if ((out[k] + out[k + 1]).length < (out[at] + out[at + 1]).length) at = k;
+      out.splice(at, 2, out[at] + " " + out[at + 1]);
+    }
+    return out;
+  }
+
+  /** Which phrase each cut shows (never more phrases than cuts, see fitPhrases): every phrase at least once, in order, spread over the cuts. Pure (tests). */
   function assign(nCuts, nPhrases) {
     var out = [];
     for (var c = 0; c < nCuts; c++) out.push(nPhrases ? Math.min(nPhrases - 1, Math.floor(c * nPhrases / nCuts)) : -1);
@@ -130,7 +141,7 @@
       var t0 = i === 0 ? 0 : b.start;
       var t1 = b.start + b.seconds;
       var cs = cuts(t0, t1, grid);
-      var ph = phrases(line);
+      var ph = fitPhrases(phrases(line), cs.length);
       var map = assign(cs.length, ph.length);
       var pk = photos.indexOf(i);
       cs.forEach(function (tc, c) {
@@ -195,6 +206,6 @@
     });
   }
 
-  G.PulseStack = { build: build, cuts: cuts, phrases: phrases, assign: assign, frame: frame };
+  G.PulseStack = { build: build, cuts: cuts, phrases: phrases, fitPhrases: fitPhrases, assign: assign, frame: frame };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseStack;
 })(typeof window !== "undefined" ? window : globalThis);

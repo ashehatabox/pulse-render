@@ -64,6 +64,12 @@ test("word locks: the stress punch-in only inside the beat's window", () => {
   assert.equal(WL.punch({ beat: beat({ stress: { w: "48", at: 4.2 } }), from: 4.35, to: 8 }), null);
   assert.equal(WL.punch({ beat: beat({ stress: { w: "48", at: 8.9 } }), from: 4.35, to: 8 }), null);
   assert.equal(WL.punch({ beat: beat(), from: 4.35, to: 8 }), null);
+  // On the payoff the picture moves 0.2 s before the word; with no room for that it moves with the word.
+  const lands = (at) => WL.punch({ beat: beat({ stress: { w: "48", at }, energy: { intent: "payoff", level: 92 } }), from: 4.35, to: 8 });
+  assert.equal(lands(6.1), 5.9);
+  assert.equal(lands(4.45), 4.35);
+  assert.equal(lands(4.2), null);
+  assert.equal(WL.punch({ beat: beat({ stress: { w: "48", at: 6.1 }, energy: { intent: "list", level: 50 } }), from: 4.35, to: 8 }), 6.05);
 });
 
 test("word locks: the Director and the type card are wired (and can be switched off)", () => {

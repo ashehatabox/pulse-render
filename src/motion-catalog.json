@@ -1313,9 +1313,10 @@
    },
    "use": {
     "ask": "<a question customers really ask>",
-    "answer": "<short answer on a later beat>"
+    "answer": "<short answer on a later beat>",
+    "details": "ask"
    },
-   "safe": "b.ask ≤ 48 characters and only a question the owner says customers ask (never invented); the bubble sits at 55% height, left, clear of the headline and captions, and pops from its tail (LAND) with the words following; b.answer ≤ 14 characters, stamped in the accent at 47% height with a 4° tilt, held ≥ 1.2 s. Either can be used alone.",
+   "safe": "b.ask ≤ 48 characters and only a question the owner says customers ask (never invented); the bubble sits at 55% height, left, clear of the headline and captions, and pops from its tail (LAND) with the words following; b.answer ≤ 14 characters, stamped in the accent at 47% height with a 4° tilt, held ≥ 1.2 s. Either can be used alone. Both on one beat: the bubble stands under a two-row line (37% portrait, 45% square), the question is read first, then the answer (≤ 18 characters) lands on its lower edge; needs 2.55 s + reading, else neither shows.",
    "source": "Trend: instagram.com/reel/DgPwHDeRg-K (spoon-ring cart, 21x median, Nov 27 2026; vidIQ watch: opens on a viewer-style question 'You sell spoons in the park?', the answer 'Yea…' lands mid-video on the beat) — idea only, rebuilt as our own bubble (accent bar, brand font), not Instagram's comment sticker. Code is our own.",
    "differsFrom": "text.kicker-fade — a kicker is a small label above the headline; here a question appears as a white speech bubble with a tail and an accent bar, and its answer comes back later as a big tilted accent stamp, so the video plays as a question and its reply.",
    "scores": {
@@ -3217,9 +3218,10 @@
      "item",
      "item",
      "item"
-    ]
+    ],
+    "details": "list"
    },
-   "safe": "b.checklist = 2–4 short items in the owner's own words (≤ 24 characters each: what's in the box, what's baked today, what a service includes) on a photo beat (not split, triptych, filmstrip, tree, pip, recap grid or brand-card beats). A dark rounded panel (66% black, warm-white text, body font bold) sits at 35% height (41% on square and wide, under a two-line headline) and fades up 0.5 s in; one item at a time writes in from the left (0.4 s power3.out clip wipe) and 0.34 s later a hand-drawn accent tick draws into its box (0.26 s) and the box nods (116%); items are 0.75 s apart. Items that can't be ticked and read ≥ 0.9 s before the picture leaves are dropped (so ~0.75 s per item + 2.1 s); the panel lifts away with the picture. On beat 0 the panel is there at frame 0. Headline (top 30%) and captions (70–85%) stay clear.",
+   "safe": "b.checklist = 2–4 short items in the owner's own words (≤ 24 characters each: what's in the box, what's baked today, what a service includes) on a photo beat (not split, triptych, filmstrip, tree, pip, recap grid or brand-card beats). A dark rounded panel (66% black, warm-white text, body font bold) sits at 35% height (41% on square and wide, under a two-line headline) and fades up 0.5 s in; one item at a time writes in from the left (0.4 s power3.out clip wipe) and 0.34 s later a hand-drawn accent tick draws into its box (0.26 s) and the box nods (116%); items are 0.75 s apart. On a short beat they come quicker (down to 0.42 s apart); when even that leaves no 0.9 s to read the last one, the list isn't drawn at all, never cut short (about 5 s for four items). In square and wide frames a long list comes down in size so it stands above the captions; the panel lifts away with the picture. On beat 0 the panel is there at frame 0. Headline (top 30%) and captions (70–85%) stay clear.",
    "source": "Trend: \"Guys, I'm looking for a job\" (SocialBee weekly roundup, Nov 19 2026, https://socialbee.com/blog/latest-instagram-trends/) — a list of lines over a clip; plus ManyChat's 2026 'repeatable formats' (https://manychat.com/blog/instagram-trends-for-creators-2026/). Rebuilt as a product checklist — the list rhythm only, no text, sticker or layout copied. Code is our own (SVG stroke ticks, clip wipes).",
    "differsFrom": "text.stack — stack piles the headline's own words as big type; checklist is a separate panel of short list items that write in and get ticked one by one (and unlike text.toggle it is a list with drawn ticks, not one settings switch; unlike template.stages nothing is numbered and the picture doesn't change).",
    "scores": {
@@ -3252,7 +3254,8 @@
      "a": "<option>",
      "b": "<option>",
      "pick": "a"
-    }
+    },
+    "details": "pick"
    },
    "safe": "b.poll = { q, a, b, pick } on a photo beat ≥ 2.6 s (not tree, triptych, filmstrip, pip, recap grid or brand-card beats): q ≤ 34 characters (may be empty), options ≤ 12 characters each, pick \"a\" or \"b\" — the owner's own choice or recommendation, never a vote count; no numbers or percentages are drawn. A cream sticker (question in the heading font, two grey pills) pops in at 37% height (41% on square/wide) 0.4 s into the beat (0.5 s back.out); 0.9 s later a tap ring lands on the picked pill, which squeezes, fills with the accent from the left (0.42 s power3.out; label ink picked by contrast) while the other pill fades to 42%, and the sticker nods once; it lifts away with the picture. Headline and captions stay clear.",
    "source": "Trend: 'Games' — this-or-that and side-by-side picks in ManyChat's 2026 creator trends (https://manychat.com/blog/instagram-trends-for-creators-2026/), and Instagram's own poll-sticker look in Reels/Stories — idea only, no sticker artwork copied. Code is our own.",
@@ -4651,7 +4654,8 @@
      "say": "<say>",
      "kind": "<kind>",
      "means": "<meaning>"
-    }
+    },
+    "details": "word"
    },
    "safe": "b.define = { word, say?, kind?, means } in the owner's own words (word ≤ 16 characters, say ≤ 24, kind ≤ 12, means ≤ 64) on a photo beat, not the first; about 4.8 s for a 7-word meaning (it skips itself when it can't be read in time). A white search pill with a magnifier slides in below the headline zone (33% height; 36% and 82% size on square/wide) and the word is typed into it (0.05 s a letter, accent caret); then the entry unfolds out of the pill (clip-path, 0.5 s, power3.out): the headword in the heading font, /pronunciation/ and the word kind (accent italic), a hairline, \"1.\" and the meaning. It holds, then lifts away. Good for a product's own name, a craft word (sourdough, laminated), a local word.",
    "source": "The 'definition' post format (a word defined like a dictionary entry — Reels and carousels, Canva dictionary templates; evergreen, run 24) plus the search-bar typing of 'look it up' Reels — idea only. Code is our own.",
@@ -4682,7 +4686,8 @@
     ]
    },
    "use": {
-    "badge": "<short line>"
+    "badge": "<short line>",
+    "details": "badge"
    },
    "safe": "b.badge = a short true line in the owner's words (≤ 22 characters: \"Baked fresh daily\", \"Hand made\") on a photo beat ≥ 3 s (2.4 s only when the next shot is a hard cut — audit run 28) (not grid, split, tree, pip, equation, puzzle, intro, gallery or brand-card beats). A round badge — a dark disc with an accent rim, the line set round its edge in caps (twice when ≤ 12 characters, once otherwise; the size fits the circle) and a small accent disc with a four-point star in the middle — spins in on the right at ~56% height (60% square/wide; scale 0.35 → 1 with a quarter turn, 0.65 s, back.out(1.3)); the ring of words then turns slowly and steadily (20°/s, linear) while the centre stays still, and it shrinks away (ease-in) before the shot leaves. Once a video.",
    "source": "Rotating circular text badges ('spinning text' stickers and Canva circle-text animations used on shop Reels and Stories; evergreen, run 24) — idea only, no sticker copied. Code is our own (SVG textPath with a fixed textLength).",
@@ -4712,7 +4717,8 @@
     ]
    },
    "use": {
-    "pin": "<place>"
+    "pin": "<place>",
+    "details": "place"
    },
    "safe": "b.pin = the owner's real town or street (≤ 24 characters, e.g. \"Kitchener, ON\") on a photo beat ≥ 3 s (not grid, split, tree, pip, equation, puzzle or brand-card beats). A map pin in the accent (white edge and hole) drops onto the photo low on the left (64% height; 66% square/wide): it falls (0.38 s, power2.in) while its ground shadow grows, squashes on landing and settles (back.out), two accent rings ripple out from the point, and a white chip with the place name unrolls out of the pin to the right (clip-path, 0.45 s, power3.out). It holds to be read; the chip rolls back in and the pin lifts away before the shot leaves. Once a video — the 'find us' beat.",
    "source": "The location sticker / map-pin drop of local-shop Reels and Instagram's own location stickers (evergreen; run 24) — idea only, no sticker or map copied. Code is our own (SVG pin, CSS chip and rings).",
@@ -4992,7 +4998,8 @@
      "<tag>",
      "<tag>",
      "<tag>"
-    ]
+    ],
+    "details": "tags"
    },
    "safe": "b.chips = [\"Slow-fermented\", \"Hand-scored\", \"Weekend only\"] — 2–4 short tags, ≤ 18 characters each, the owner's own words (never invented claims). On a photo beat ≥ 2.6 s (≈ 3.6 s for three tags) whose headline is ≤ 7 words; not with a badge, pin, poll, checklist, receipt or definition on the same beat, not on hero shots. Rounded chips pop in one after another under the headline, left-aligned with it (27–28% height on portrait, 42–47% on square/wide, lower with a kicker), wrapping to a second row: each grows out of a dot with a soft overshoot (0.45 s back.out(1.7), 0.13 s apart, a small tilt that settles). The first chip is the accent with dark text, the rest cream with an accent dot. They hold still to be read and leave in reverse order (0.28 s ease-in) before the shot leaves; skipped when the beat is too short to read them.",
    "source": "Keyword / tag-pill text templates in Reels and Edits (aesthetic tag rows under a title) and the queue's \"hashtag chips\" idea (run 26) — idea only. Code is our own.",
@@ -5152,9 +5159,10 @@
       "role": "<role>",
       "name": "<name>"
      }
-    ]
+    ],
+    "details": "credits"
    },
-   "safe": "b.credits = [{ role: \"Baked by\", name: \"Maya\" }, ...] — 2–3 pairs of the owner's real people, places or suppliers (never invented); role ≤ 18 characters, name ≤ 22. On a beat of ≈ 5.4 s for two pairs (≈ 7.4 s for three; audit run 28: 5 s dropped to one pair before a dissolve); pairs that don't fit are dropped, and with fewer than two nothing shows. Not with a badge, pin, poll, checklist, receipt, definition, chips or measure on the same beat. Film opening-credit style, centred a little below the middle (55% portrait, 60% square/wide) on a soft dark scrim: the small spaced accent role line fades up (0.5 s power3.out), the big name rises out of its mask and sharpens (0.7 s expo.out); each pair holds to be read and leaves (0.3 s ease-in) as the next starts.",
+   "safe": "b.credits = [{ role: \"Baked by\", name: \"Maya\" }, ...] — 2–3 pairs of the owner's real people, places or suppliers (never invented); role ≤ 18 characters, name ≤ 22. On a beat of 5 s for two pairs (7 s for three); all of them or none, so nobody the plan names is left out. Not with a badge, pin, poll, checklist, receipt, definition, chips or measure on the same beat. Film opening-credit style, centred a little below the middle (55% portrait, 60% square/wide) on a soft dark scrim: the small spaced accent role line fades up (0.5 s power3.out), the big name rises out of its mask and sharpens (0.7 s expo.out); each pair holds to be read and leaves (0.3 s ease-in) as the next starts.",
    "source": "The 'movie opening credits' Reels format (\"directed by / starring\" over everyday shots), common in CapCut / Edits title templates (run 27) — idea only. Code is our own.",
    "differsFrom": "text.kicker-fade — a kicker is one small label above each headline; credits run a sequence of role + name pairs in one spot, each replacing the last like film titles (unlike shot.stack / text.stack's piled big words or text.receipt's itemised list).",
    "scores": {
@@ -5337,9 +5345,10 @@
      "month": "<Dec>",
      "day": "<6>",
      "label": "<short line>"
-    }
+    },
+    "details": "date"
    },
-   "safe": "b.calendar = { month: \"Dec\", day: 6, label: \"Market day\" } — the owner's real date (month ≤ 4 letters, day 1–31; label optional, ≤ 14 characters, the owner's words) on a photo beat ≥ 3.7 s, not the first; not with a badge, pin, gift tag, seal or like. A small tear-off desk calendar (two binding rings, the month on an accent band, a big day number in the heading font, the label under it) drops in on the right just under the headline zone (33% height portrait, 50% square/wide; 0.5 s back.out) with a blank top sheet; 0.85 s later the sheet lifts at one corner and is torn off, turning and falling out of frame (0.7 s power2.in), leaving a torn stub under the rings and the owner's date. Holds; leaves with a small shrink (0.3 s ease-in). The template adds no dates of its own.",
+   "safe": "b.calendar = { month: \"Dec\", day: 6, label: \"Market day\" } — the owner's real date (month ≤ 4 letters, day 1–31; label optional, ≤ 14 characters, the owner's words) on a photo beat ≥ 3.7 s, not the first; not with a badge, pin, gift tag, seal or like. A small tear-off desk calendar (two binding rings, the month on an accent band, a big day number in the heading font, the label under it) drops in on the right just under the headline zone (33% height portrait, 44% square/wide; 0.5 s back.out) with a blank top sheet; 0.85 s later the sheet lifts at one corner and is torn off, turning and falling out of frame (0.7 s power2.in), leaving a torn stub under the rings and the owner's date. Holds; leaves with a small shrink (0.3 s ease-in). The template adds no dates of its own.",
    "source": "December kick-off posts ('It's time' Christmas-season openers, Nuelink's December 2026 Instagram trends, https://blog.nuelink.com/trending-on-instagram-december-2026/) and tear-off calendar date reveals for markets and opening days (run 28) — idea only. Code is our own (DOM sheets, GSAP).",
    "differsFrom": "template.advent — advent turns every shot into a door that swings open on a big number; calendar is one small desk calendar on a single shot whose top sheet is torn off to show the owner's date (unlike text.slot's rolling word or text.countdown's numbers).",
    "scores": {
@@ -7776,7 +7785,8 @@
     ]
    },
    "use": {
-    "leader": "[\"<item>\", \"<detail>\"] | [[item, detail], …]"
+    "leader": "[\"<item>\", \"<detail>\"] | [[item, detail], …]",
+    "details": "rows"
    },
    "safe": "b.leader = [\"<item>\", \"<detail>\"] or up to three pairs ([[\"Seeded rye\", \"Saturday\"], [\"Batard\", \"Daily\"]]) — the owner's words, item ≤ 16 characters, detail ≤ 14, each row ≤ 28 together — on a photo beat; ≈ 1.95 s + 0.5 s a row + reading before a dissolve (≈ 4.4 s for two short rows). A dark menu band with two fine accent rules (drawn out from the middle) fades in; on each row the item rises in on the left (heading font, italic, cream), a row of accent dots runs out from it to the right (0.022 s a dot, ≤ 0.5 s), and the detail lands at the right end of the leader with a small overshoot (body font, bold, accent); rows follow 0.5 s apart. Held to be read, the band lifts away (0.3 s ease-in). The template adds no prices or numbers of its own. 47% height portrait under a headline (40% without), 60% square/wide (50% without). Not with another sticker, a receipt, credits or a checklist; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
    "source": "Printed menus and price lists with dotted leaders, as in the New Year menu and bistro-card templates of Kapwing and Canva (https://kapwing.com/explore/new-years-eve-celebration-menu-template-with-gold-accents-and-festive-illustrations) (run 44) — idea only. Code is our own (positioned spans, estimated widths, GSAP staggered dots).",
@@ -9124,9 +9134,10 @@
      "<step>",
      "<step>",
      "<step>"
-    ]
+    ],
+    "details": "steps"
    },
-   "safe": "b.timeline = [\"<step>\", …] (2–4 steps on portrait, 2–3 on square/wide, each 2–18 characters, the owner's own words in order — times only when the owner writes them) on a photo beat; needs ≈ 0.75 s + 0.45 s a step + max(1.2 s, reading of all steps − 0.45 s a step after the first) before the shot leaves (≈ 4.3 s for three steps of eight words in all, ≈ 5 s for four steps of eleven words, before a dissolve). A fine accent spine grows down the middle one step at a time; at each step a round node pops (cream core, accent ring) and the step comes in on a small ink card from the spine's side, alternating right and left, a short tick joining card and node (0.42 s expo.out). Holds while read, folds away (0.3 s ease-in). Between 35% and 68% height on portrait (46–72% square/wide), cards ≤ 44% of the width (36%). No dates or numbers of its own. One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
+   "safe": "b.timeline = [\"<step>\", …] (2–4 steps, each 2–18 characters, the owner's own words in order — times only when the owner writes them) on a photo beat; needs ≈ 0.75 s + 0.45 s a step + max(1.2 s, reading of all steps − 0.45 s a step after the first) before the shot leaves (≈ 4.3 s for three steps of eight words in all, ≈ 5 s for four steps of eleven words, before a dissolve). A fine accent spine grows down the middle one step at a time; at each step a round node pops (cream core, accent ring) and the step comes in on a small ink card from the spine's side, alternating right and left, a short tick joining card and node (0.42 s expo.out). Holds while read, folds away (0.3 s ease-in). Between 35% and 68% height on portrait (42–74% on wide, 45–74% on square), cards ≤ 44% of the width (36%). No dates or numbers of its own. One sticker per beat; not on grids, split, pip, statement cards, shot.stamp or kaleido.",
    "source": "CodePen 'Simple timeline' by Ana Tudor (alternating vertical timeline; dev.to/alvaromontoro '10 cool CodePen demos — August 2025', https://dev.to/alvaromontoro/10-cool-codepen-demos-august-2025-2g8a) and the process/'how it's made' timeline carousels (run 53) — idea only; our own code (a scaleY-grown spine, HTML cards).",
    "differsFrom": "text.checklist — checklist ticks items down a list; timeline grows a spine that reaches each step in turn with a node and alternates the steps left and right of it (unlike template.routine's section pills, template.stages' photo stages or the map route line skipped earlier).",
    "scores": {

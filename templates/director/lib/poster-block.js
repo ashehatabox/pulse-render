@@ -52,7 +52,7 @@
     var u = Math.min(W, H) / 100, wide = W >= H * 0.9;
     if (W >= H * 1.2) {
       return photo
-        ? { pill: { x: 6 * u, y: 0.12 * H }, type: { x: 6 * u, y: 0.24 * H, w: 0.46 * W, h: 0.5 * H }, win: { x: 0.56 * W, y: 0.14 * H, w: 0.36 * W, h: 0.66 * H }, plane: { x: 0.5 * W, y: 0.08 * H, w: 0.46 * W, h: 0.8 * H }, num: { x: 0.02 * W, y: 0.5 * H }, star: { x: 0.86 * W, y: 0.7 * H } }
+        ? { pill: { x: 6 * u, y: 0.12 * H }, type: { x: 6 * u, y: 0.24 * H, w: 0.46 * W, h: 0.5 * H }, win: { x: 0.56 * W, y: 0.14 * H, w: 0.36 * W, h: 0.66 * H }, plane: { x: 0.5 * W, y: 0.08 * H, w: 0.46 * W, h: 0.8 * H }, num: { x: 0.03 * W, y: 0.86 * H }, star: { x: 0.86 * W, y: 0.7 * H } }
         : { pill: { x: 0.2 * W, y: 0.16 * H }, type: { x: 0.2 * W, y: 0.28 * H, w: 0.6 * W, h: 0.5 * H }, win: null, plane: { x: 0.14 * W, y: 0.12 * H, w: 0.72 * W, h: 0.76 * H }, num: { x: 0.66 * W, y: 0.46 * H }, star: { x: 0.8 * W, y: 0.08 * H } };
     }
     if (wide) {

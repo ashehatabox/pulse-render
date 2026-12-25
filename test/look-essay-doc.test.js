@@ -36,6 +36,17 @@ test("essay: paper is the brand's light colour, ink its dark one; bars keep read
   assert.equal(ES.loop(10, 10, 5, 4, 3), ES.loop(10, 10, 5, 4, 3));
 });
 
+test("essay: every part of a lineup is drawn to one scale, a range starts at its low end", () => {
+  const small = ES.rows([{ value: 3 }, { value: 12 }], 24, 600);
+  const large = ES.rows([{ value: 12 }, { value: 24, from: 18 }], 24, 600);
+  assert.equal(small[1].w, large[0].w);
+  assert.equal(small[1].w, 0.5);
+  // The room for the figures is the whole lineup's, not one part's, or the tracks would differ in length.
+  assert.equal(ES.figureLetters([{ chart: { scale: 9, items: [{ text: "$3" }] } }, {}, { chart: { scale: 9, items: [{ text: "$24–$36" }] } }, { chart: { items: [{ text: "$1,000,000" }] } }]), 7);
+  assert.deepEqual([large[1].x, large[1].w], [0.75, 0.25]);
+  for (const n of [2, 6]) for (const r of ES.rows(Array.from({ length: n }, () => ({ value: 5 })), 5, 600)) assert.ok(r.y >= 0 && r.y + r.h <= 600.001 && r.x + r.w <= 1);
+});
+
 test("documentary: moves change in turn and stay inside the photo; lower third inside the band", () => {
   assert.deepEqual([0, 1, 2, 3].map((k) => DOC.move(k).kind), ["push", "drift", "hold", "push"]);
   for (let k = 0; k < 6; k++) for (const p of [0, 0.5, 1]) {
@@ -61,4 +72,18 @@ test("video-essay and documentary expand to their parts and are catalogued", () 
     const e = MOTION.find((m) => m.id === "look." + id);
     assert.ok(e && e.kind === "look" && e.use.look === id && !e.retired && e.engine && e.renderCost);
   }
+});
+
+test("documentary: a title between titles is not cut short by a dissolve", () => {
+  const src = readFileSync(new URL("../templates/director/lib/documentary.js", import.meta.url), "utf8");
+  // In a 2 s beat the title used to be gone after 1.1 s, with a black screen until the next one.
+  assert.match(src, /isPhoto\(t\) \? 0\.9 : 0\.3/);
+  assert.doesNotMatch(src, /tNext - 0\.9 - 0\.5/);
+});
+
+test("documentary: a joined word stays on one row and keeps its emphasis", () => {
+  const w = globalThis.PulseDoc.words;
+  assert.equal(w("Each batard: hand-shaped", "#f00"), 'Each batard: <span style="white-space:nowrap">hand-shaped</span>');
+  assert.equal(w("and *hand-scored*", "#f00"), 'and <em style="color:#f00"><span style="white-space:nowrap">hand-scored</span></em>');
+  assert.equal(w("a <b> & *c*", "#f00"), 'a &lt;b&gt; &amp; <em style="color:#f00">c</em>');
 });
