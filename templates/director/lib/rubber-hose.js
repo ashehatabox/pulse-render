@@ -244,10 +244,11 @@
         for (var t2 = 0; t2 < 16 && (tx.scrollHeight > R.h + 1 || tx.scrollWidth > R.w + 1) && f > 3 * u; t2++) { f *= 0.92; tx.style.fontSize = px(f); }
         return box;
       };
+      // a words-only beat without a kicker draws no ribbon (it stood empty beside the signboard: audit 32)
       var rs = svg(lay, W, H, 0);
-      node(rs, "path", { d: rib.left, fill: P.g2, stroke: P.ink, "stroke-width": lw, "stroke-linejoin": "round" });
-      node(rs, "path", { d: rib.right, fill: P.g2, stroke: P.ink, "stroke-width": lw, "stroke-linejoin": "round" });
-      node(rs, "path", { d: rib.body, fill: P.banner, stroke: P.ink, "stroke-width": lw * 1.3, "stroke-linejoin": "round" });
+      if (photo || kick) node(rs, "path", { d: rib.left, fill: P.g2, stroke: P.ink, "stroke-width": lw, "stroke-linejoin": "round" });
+      if (photo || kick) node(rs, "path", { d: rib.right, fill: P.g2, stroke: P.ink, "stroke-width": lw, "stroke-linejoin": "round" });
+      if (photo || kick) node(rs, "path", { d: rib.body, fill: P.banner, stroke: P.ink, "stroke-width": lw * 1.3, "stroke-linejoin": "round" });
       var tPad = Math.min(Bn.h * 0.55, Bn.w * 0.08) + 1.6 * u, inR = { x: Bn.x + tPad, y: Bn.y + 0.8 * u, w: Bn.w - 2 * tPad, h: Bn.h - 1.6 * u };
       if (photo) {
         if (kick) { var kt = div(lay, { left: px(L.kick.x), top: px(L.kick.y), width: px(L.kick.w), height: px(L.kick.h), display: "flex", alignItems: "center", justifyContent: "center", color: P.kick, fontSize: px(Math.max(28, 3.4 * u)) }, "hosekick"); kt.textContent = kick; kt.style.textShadow = "0 0 " + px(0.6 * u) + " " + P.paper + ", 0 0 " + px(0.6 * u) + " " + P.paper; }

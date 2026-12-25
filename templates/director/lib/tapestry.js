@@ -238,6 +238,7 @@
       var Bd = L.band;
       var band = div(strip, { left: px(X + Bd.x), top: px(Bd.y), width: px(Bd.w), height: px(Bd.h), background: P.linen, backgroundImage: "repeating-linear-gradient(0deg, rgba(0,0,0,0.045) 0 1px, rgba(0,0,0,0) 1px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0 1px, rgba(0,0,0,0) 1px 5px)", boxShadow: "0 0 0 " + px(0.5 * u) + " " + P.woolDark + ", inset 0 0 0 " + px(0.7 * u) + " " + P.linen + ", inset 0 0 0 " + px(1 * u) + " " + P.madder });
       band.setAttribute("data-why", photo ? "the scene's line lettered on the linen band, the key word in the accent wool" : "the kicker on the linen band");
+      if (!photo && !kick) band.style.display = "none"; // nothing to letter on it: no empty band under the scene (audit 32)
       var words = function (par, R, text, kickT, base, lines) {
         var box = div(par, { left: px(R.x), top: px(R.y), width: px(R.w), height: px(R.h), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" });
         var kh = 0;

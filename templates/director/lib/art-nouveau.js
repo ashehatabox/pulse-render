@@ -252,9 +252,11 @@
       lay.setAttribute("data-why", photo ? "this photo's line on the lettering panel" : "a words-only beat: the line large in the window, the kicker on the panel");
       if (photo) { if (line || kick) words(lay, { x: Pa.x + inPad, y: Pa.y + inPad * 0.6, w: Pa.w - 2 * inPad, h: Pa.h - 1.2 * inPad }, line, kick, (L.tall ? 6.2 : 6.6) * u, L.tall ? 2 : 5); }
       else {
-        var wr = { x: Wn.x + 3 * u, y: Wn.y + Wn.w * 0.42, w: Wn.w - 6 * u, h: Wn.h * 0.5 - Wn.w * 0.1 };
-        words(lay, wr, line, "", (L.tall ? 7.6 : 6) * u, 4);
-        if (kick) words(lay, { x: Pa.x + inPad, y: Pa.y + inPad * 0.6, w: Pa.w - 2 * inPad, h: Pa.h - 1.2 * inPad }, "", kick, 4 * u, 1);
+        // audit 32: the line goes on the lettering panel, large (inside the narrow square window it shrank to about 3 u and
+        // left the panel empty); the window holds one big fleuron in the leaf colour
+        words(lay, { x: Pa.x + inPad, y: Pa.y + inPad * 0.6, w: Pa.w - 2 * inPad, h: Pa.h - 1.2 * inPad }, line, kick, (L.tall ? 7 : 7.4) * u, L.tall ? 3 : 5);
+        var orn = div(lay, { left: px(Wn.x), top: px(Wn.y + Wn.h * 0.12), width: px(Wn.w), height: px(Wn.h * 0.56), display: "flex", alignItems: "center", justifyContent: "center", color: mixH(P.leaf, P.emph, 0.35), fontSize: px(Math.min(Wn.w * 0.5, Wn.h * 0.4)), lineHeight: "1" }, "nvorn");
+        orn.textContent = "\u2766";
       }
       if (k > 0) {
         tl.set(lay, { visibility: "visible" }, t0 + 0.12);
