@@ -479,7 +479,7 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
   assert.ok(r.mix);
 });
 
-test("prepareAudio: a footage cut that clips a word moves with its sound, its captions and its beat (S22); a screen recording's doesn't", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+test("prepareAudio: a footage cut that clips a word moves with its sound, its captions and its beat (S22), also in a screen recording", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
   const work = await mkdtemp(join(tmpdir(), "fc-"));
   await mkdir(join(work, "assets", "media"), { recursive: true });
   execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=10", "-c:a", "aac", join(work, "assets", "media", "f0.mp4")]);
@@ -504,8 +504,12 @@ test("prepareAudio: a footage cut that clips a word moves with its sound, its ca
   assert.deepEqual(a.nudged, { head: 0, tail: Number((a.seconds - 3).toFixed(3)) });
   assert.ok(spec.audio.words.find((w) => w.w === "sourdough").end <= a.seconds);
   assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, Number((a.seconds + 0.02).toFixed(3))]);
-  const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, deps);
-  assert.equal(screen.spec.data.beats[0].seconds, 3);
+  // A screen recording: no faces are looked for, and a step waits for what the screen does next.
+  const demo = { ...deps, faces: async () => assert.fail("nobody is in a screen recording"), screens: async () => ({ 0: [{ start: 4.4, end: 4.6 }] }) };
+  const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, demo);
+  assert.equal(screen.spec.data.beats[0].seconds, 4.3);
+  assert.deepEqual(screen.spec.data.beats[0].nudged, { head: 0, tail: 1.3 });
+  assert.equal(screen.spec.data.beats[1].seconds, 3);
 });
 
 test("footage words: a word on a cut goes whole to the beat that has most of it", () => {

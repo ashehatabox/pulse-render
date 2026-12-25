@@ -394,9 +394,25 @@
             place(s, k * shift(s, fx, bw / 2, px, pw, bw), k * shift(s, fy, bh / 2, py, ph, bh));
           };
           const into = Math.min(1.1, len * 0.35);
+          // <answer> The button was pressed and the page answers (beat.answer, measured by the worker): the picture turns
+          // from the button to the part of the screen that changed, as close as shows all of it.
+          const a = b.answer && Array.isArray(b.answer.box) && b.answer.at > 0.2 + into ? b.answer : null;
+          const drift = (a ? a.at : len) - into - 0.2;
+          if (a) {
+            const [x0, x1, y0, y1] = a.box;
+            const s1 = Math.min(top, Math.max(1, Math.min((bw * 0.94) / Math.max(0.05, (x1 - x0) * pw), (bh * 0.94) / Math.max(0.05, (y1 - y0) * ph))));
+            const [ax, ay] = [px + ((x0 + x1) / 2) * pw, py + ((y0 + y1) / 2) * ph];
+            const s0 = top + 0.03 * top;
+            const from = [s0, shift(s0, fx, bw / 2, px, pw, bw), shift(s0, fy, bh / 2, py, ph, bh)];
+            const to = [s1, shift(s1, ax, bw / 2, px, pw, bw), shift(s1, ay, bh / 2, py, ph, bh)];
+            const turn = { q: 0 };
+            const mix = (k) => from[k] + (to[k] - from[k]) * turn.q;
+            tl.fromTo(turn, { q: 0 }, { q: 1, duration: 0.45, ease: "power2.out", immediateRender: false, onUpdate: () => place(mix(0), mix(1), mix(2)) }, start + a.at + 0.15);
+          }
+          // </answer>
           tl.fromTo(zoom, { z: 0 }, { z: 1, duration: into, ease: "power3.inOut", immediateRender: false, onUpdate: draw }, start + 0.2);
           // Then a slow drift closer while the step plays (about 3% more).
-          tl.fromTo(zoom, { z: 1 }, { z: 1.03, duration: Math.max(0.1, len - into - 0.2), ease: "none", immediateRender: false, onUpdate: draw }, start + 0.2 + into);
+          tl.fromTo(zoom, { z: 1 }, { z: 1.03, duration: Math.max(0.1, drift), ease: "none", immediateRender: false, onUpdate: draw }, start + 0.2 + into);
           return;
         }
         // No focus, and the recording's shape doesn't match the video (a desktop recording in 9:16,
