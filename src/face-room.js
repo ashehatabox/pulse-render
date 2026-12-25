@@ -77,21 +77,21 @@ const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
  * The crop's height (0..1, or null to leave it), whether the line stands under the face (`under`, the chin's height) and the
  * height it has to end at when it stays on top (`above`, the brow's); null when nothing has to change.
  * `face` {y, h, x, w, ey} in shares of the photo; `at` = {crop, focus} as the aim left them; `shape` = {width, height, bold,
- * bars, spoken, tall (a portrait), roomX, roomY, zoom, cropX}. Pure.
+ * bars, spoken, tall (a portrait), roomX, roomY, zoom, cropX, startAt (where the line begins, when not at its usual place), reachAt (how far across it goes, when that is known)}. Pure.
  */
 export function clearOf(face, line, at, shape) {
-  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false, topOnly = false, captionBand = CAPTIONS, foot = UNDER_FOOT } = shape;
+  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false, topOnly = false, captionBand = CAPTIONS, foot = UNDER_FOOT, startAt = null, reachAt = null } = shape;
   const u = Math.min(W, H) / 100 / H;
   const wide = W >= H * 1.2;
   const rows = rowsIn(line, bold, wide);
   const deep = (rows * 10.8 + (kicker ? 6.3 : 0) + (plate ? 8 : 0)) * u;
-  const start = (bars ? 0.09 : 0) + (wide ? 10 : 14) * u - (bars ? 6 * u : 0);
+  const start = startAt ?? (bars ? 0.09 : 0) + (wide ? 10 : 14) * u - (bars ? 6 * u : 0);
   // Under a face a long line comes down in size (sheet-fit.js, `least`), so it asks for three rows at most.
   const low = Math.min(deep, (3 * 10.8 + (kicker ? 6.3 : 0) + (plate ? 8 : 0)) * u);
   /** The line's own band, for a face that ends at `chin`: under it, it gives up to three tenths of its height to stay clear. */
   const bandOf = (place, chin) => (place === "top" ? [start, start + deep] : [foot - clamp(foot - chin - 0.01, SMALLER * low, low), foot]);
   // In a wide frame the line keeps to the left: a face beside it is clear of it.
-  const reach = wide ? Math.min(0.6, ((8 + (bold ? 15 * 7 : 22 * 5)) * Math.min(W, H)) / 100 / W) : 1;
+  const reach = wide ? reachAt ?? Math.min(0.6, ((8 + (bold ? 15 * 7 : 22 * 5)) * Math.min(W, H)) / 100 / W) : 1;
   const across = wide ? (() => {
     const left = face.x * roomX - cropX * (roomX - 1);
     const w = face.w * roomX;
@@ -126,7 +126,7 @@ export function clearOf(face, line, at, shape) {
   const moved = now.cost - best.cost >= WORTH;
   if (!moved) best = { place: "top", crop: free ? at : null, ...now };
   // A line that stays at the top and still reaches the eyes comes down in size until it ends at the brow.
-  const above = best.place === "top" && across > 0 && start + deep > best.brow && best.brow > start ? fix(best.brow) : null;
+  const above = best.place === "top" && across > (reachAt === null ? 0 : 0.2) && start + deep > best.brow && best.brow > start ? fix(best.brow) : null;
   if (!moved && above === null) return null;
   return { crop: moved && best.crop !== null ? fix(best.crop) : null, eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, foot - 0.12)) : null, above };
 }

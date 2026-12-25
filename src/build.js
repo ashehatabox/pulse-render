@@ -7,6 +7,7 @@ import { holdLines, readableShots } from "./read-time.js";
 import { sharpLenses } from "./sharp-lens.js";
 import { directorDepth } from "./depth.js";
 import { directorFaces } from "./photo-faces.js";
+import { directorClips } from "./clip-room.js";
 import { applyLook } from "./looks.js";
 import { guardLook } from "./look-guard.js";
 import { captionCards } from "./card-captions.js";
@@ -283,6 +284,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   // A photo of a person is framed on them (before the 3D moves are made from it).
   if (spec.template === "director") full = await (opts.faces ?? directorFaces)(full, workDir);
   if (opts.prepare) full = (await opts.prepare(full, workDir)).spec;
+  // The owner's clips are framed so the words stay off the speaker's face, now that their cuts are final.
+  if (spec.template === "director") full = await (opts.clips ?? directorClips)(full, workDir);
   // Graphics from the owner's spoken words get their video times now that the cuts are final (heard.js).
   if (full.data?.beats?.some((b) => b?.graphic)) full = { ...full, data: { ...full.data, beats: placeGraphics(full.data.beats) } };
   // A drawn chart keeps its labels and source clear of the voice captions.

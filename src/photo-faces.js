@@ -29,7 +29,7 @@ import { SKIN_FOOT, paneRoom, skinCaptions } from "./look-faces.js";
 import { RINGED, SUBJECT_SCRIPT, eyeAt, ringFocus, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
-const SCRIPT = fileURLToPath(new URL("./py/photo_faces.py", import.meta.url));
+export const FACE_SCRIPT = fileURLToPath(new URL("./py/photo_faces.py", import.meta.url));
 const PEOPLE_SCRIPT = fileURLToPath(new URL("./py/photo_people.py", import.meta.url));
 const PEOPLE_URL = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/latest/efficientdet_lite0.tflite";
 
@@ -144,7 +144,7 @@ export function headsOf(people = [], shape = 1) {
   });
 }
 
-async function model(deps, url, name) {
+export async function modelFile(deps, url, name) {
   const dir = join(process.env.RUNNER_TEMP ?? tmpdir(), "pulse-models");
   const file = join(dir, name);
   if (existsSync(file)) return file;
@@ -212,7 +212,7 @@ export async function directorFaces(full, workDir, deps = {}) {
   const path = (id) => join(workDir, files[id]);
   let read = {};
   try {
-    read = await ask(SCRIPT, await (deps.model ?? ((d) => model(d, FACE_URL, "face_landmarker.task")))(deps), ...ids.map(path));
+    read = await ask(FACE_SCRIPT, await (deps.model ?? ((d) => modelFile(d, FACE_URL, "face_landmarker.task")))(deps), ...ids.map(path));
   } catch (e) {
     // Without this reading a photo of a person could be cropped to their clothes, so the products wait too.
     (deps.log ?? console.log)(`Couldn't look for people in the photos (${String(e?.message ?? e).slice(0, 120)}); the framing stays.`);
@@ -222,7 +222,7 @@ export async function directorFaces(full, workDir, deps = {}) {
   let bodies = {};
   if (noFace.length) {
     try {
-      bodies = await ask(PEOPLE_SCRIPT, await (deps.model ?? ((d) => model(d, PEOPLE_URL, "efficientdet_lite0.tflite")))(deps), ...noFace.map(path));
+      bodies = await ask(PEOPLE_SCRIPT, await (deps.model ?? ((d) => modelFile(d, PEOPLE_URL, "efficientdet_lite0.tflite")))(deps), ...noFace.map(path));
     } catch (e) {
       (deps.log ?? console.log)(`Couldn't look for people turned away (${String(e?.message ?? e).slice(0, 120)}); those photos are framed on their product.`);
     }

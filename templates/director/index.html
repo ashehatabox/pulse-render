@@ -225,6 +225,8 @@
         top: auto;
         bottom: calc(var(--unit) * 30);
       }
+      /* Over the owner's clip in a square frame (no app buttons up there): higher, off the speaker's face (src/clip-room.js). */
+      .card.high { top: calc(var(--unit) * 7); }
       /* A person's face fills the top of the photo: the line stands under it, above the captions (src/face-room.js UNDER_FOOT). */
       .card.under,
       #root.has-time .card.under {
@@ -13865,22 +13867,25 @@
         } else if (r === "footage" && vid && !b.still && Number.isFinite(Number(b.from))) {
           // The owner's own footage (it carries the point in the clip it starts from). Framed on the subject (b.focusX/Y,
           // found when the clip was prepared), with a slow push-in so nothing is frozen.
-          shadeOn.push([t0, t1]);
-          vid.style.objectPosition = origin;
+          // A speaker with no line over them needs no shade: the captions stand on their own pill.
+          if (!b.framing || String(b.onScreen || "").trim() || b.kicker) shadeOn.push([t0, t1]);
+          // A clip with a face in it comes with its crop and how near it stands (src/clip-room.js).
+          vid.style.objectPosition = photoAt(b);
+          const near = b.framing && Number.isFinite(b.framing.from) && Number.isFinite(b.framing.to) ? b.framing : null;
           const prevB = B[i - 1];
           const sameClip = i > 0 && prevB && prevB.media && prevB.media === b.media && !!el("bv" + (i - 1));
           if (S.data && S.data.punchIn) {
             // Talking to camera: hard jump cuts that switch between a wide and a close frame on the face.
-            tl.set(vid, { opacity: 1, transformOrigin: fx * 100 + "% 32%" }, mStart);
+            tl.set(vid, { opacity: 1, transformOrigin: near ? origin : fx * 100 + "% 32%" }, mStart);
             const close = i % 2 === 1;
-            tl.fromTo(vid, { scale: close ? 1.22 : 1.0 }, { scale: close ? 1.25 : 1.03, duration: mLen, ease: "none", immediateRender: false }, mStart);
+            tl.fromTo(vid, { scale: near ? near.from : close ? 1.22 : 1.0 }, { scale: near ? near.to : close ? 1.25 : 1.03, duration: mLen, ease: "none", immediateRender: false }, mStart);
           } else if (sameClip) {
             // The next part of the same clip: a hard cut that switches framing, never a dissolve (dissolving one person
             // into themselves shows two faces at once).
             ownRun += 1;
             const close = ownRun % 2 === 1;
             tl.set(vid, { opacity: 1, transformOrigin: origin }, t0);
-            tl.fromTo(vid, { scale: close ? 1.12 : 1.02 }, { scale: close ? 1.17 : 1.07, duration: mLen, ease: "none", immediateRender: false }, t0);
+            tl.fromTo(vid, { scale: near ? near.from : close ? 1.12 : 1.02 }, { scale: near ? near.to : close ? 1.17 : 1.07, duration: mLen, ease: "none", immediateRender: false }, t0);
           } else {
             ownRun = 0;
             fadeIn(vid, 10);
@@ -16226,7 +16231,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (isUnder(b) && !solo ? " under" : "") + (baseRecipe(b, i) === "polaroid" && b.media ? " aside" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) || recipeOf(b, i) === "recapgrid" ? " onground" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (isUnder(b) && !solo ? " under" : b.high && !solo ? " high" : "") + (baseRecipe(b, i) === "polaroid" && b.media ? " aside" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) || recipeOf(b, i) === "recapgrid" ? " onground" : "");
         if (RTL) c.dir = "rtl";
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
