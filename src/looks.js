@@ -1097,6 +1097,34 @@ export const LOOKS = {
     captionSkin: "slam",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the first panel printed in dots, the caption box and the burst already up" },
   },
+  // Look 82 — Low-poly world: one small late-90s console world rendered low-res (snapping vertices, affine textures,
+  // fog, dither); each photo on a billboard the camera orbits; every cut a flight along the path to the next.
+  "lowpoly-world": {
+    style: "editorial",
+    world: "ps1",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first billboard in the low-poly world with its menu panel already open" },
+  },
+  // Look 83 — Contour map: one long survey sheet; each photo printed as a contour map of itself (layer tints, index
+  // contours, lettered grid), surveyed in ring by ring; the line the legend's title; every cut a pan along the sheet.
+  "contour-map": {
+    style: "editorial",
+    world: "topo",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first map face whole: tints, contours, grid letters and the legend's title" },
+  },
   // Look 80 — Bauhaus grid: one off-white sheet on a modular grid; each line a composition of the three primitive shapes,
   // the photo a hard black-and-white print in a circle or a square; every cut a grid shift with a sweeping colour band.
   "bauhaus-grid": {
@@ -1260,7 +1288,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
+    world: ["ps1", "topo", "bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
