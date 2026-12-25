@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 511,
+ "count": 513,
  "items": [
   {
    "id": "shot.macro",
@@ -16195,6 +16195,85 @@
    "added": "2026-12-25",
    "engine": "css",
    "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers), rendered alone: 15.5 s per output second on 9:16 and 9.9 on 1:1 (the 9:16 sheet is wide and its faces are large canvases under a slow drift); each relief, tint layer and contour set computed once per photo, contours re-stroked only while a face surveys in (35 stepped levels)"
+  },
+  {
+   "id": "look.swiss-grid",
+   "name": "Swiss grid",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "editorial",
+     "minimal"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "how-to",
+     "explainer",
+     "announcement"
+    ]
+   },
+   "use": {
+    "look": "swiss-grid",
+    "keeps": [
+     "words"
+    ],
+    "page": "light"
+   },
+   "safe": "data.look = \"swiss-grid\" (src/looks.js LOOKS; data.lookWorld = \"swiss\", templates/director/lib/swiss-grid.js). The whole video is ONE off-white page on ONE MODULAR GRID (six columns with gutters inside the margins, twelve fields down), drawn as faint hairlines the whole time (#fx z 6; root class look-swiss hides the Director's pictures and headline cards). Each beat the photo stands in FULL COLOUR in a hard-edged rectangle spanning whole grid fields (cover-fitted to its own field, a slow 1 -> 1.05 push); asymmetric layouts alternate (9:16: photo cols 2-6 / 1-4 / 3-5 of rows 7-12 under the words; 1:1 and 16:9: photo half left or right, words in the other three columns). The line is set FLUSH LEFT, RAGGED RIGHT, large and tight in the brand's body font (weight 800, leading 1.0, tracking -0.02em), each word rising out of its own masked line (power3.out, 0.06 s stagger), the emphasis in the brand colour darkened to >= 4.5:1 on the paper; the kicker small above a hairline rule; one SIGNAL-COLOUR bar wipes in where the eye starts and a small signal square sits in a corner field. Every cut the picture field RE-FLOWS along the grid: the next photo fades up inside the last field, then the field's edges travel from grid line to grid line to the next layout (0.6 s power3.inOut, an inset clip from a proxy), the grid lighting up in a signal tint while it moves. A words-only beat: the line set larger across the grid and the signal colour filling one block of fields that slides one column along. 9:16 kicker at 15.5%, words 17-54%, photo field 52-96% of the height. use.keeps words; use.page light; no use.captions.",
+   "source": "Our own (run 138, Video styles run 64). 'Swiss / International grid' from the Video styles plan section 6.3 queue (viashaan's 10-style list names Swiss; plan section 6.3 photo treatments: Bauhaus, Constructivism, Art Deco, Swiss), after the general grammar of 1950s-60s International Typographic Style posters and catalogues (a visible modular grid, asymmetric layouts, flush-left ragged-right type set large, hairline rules, one signal colour, photographs cropped hard into grid fields); nothing copied: no real poster, typeface, logo or layout; only the brand's colours and fonts, the owner's photos and words.",
+   "differsFrom": "look.bauhaus-grid - bauhaus-grid builds each line from a circle, a square and a triangle with the photo as a hard BLACK-AND-WHITE print inside a circle or square and a rolling circle; swiss-grid keeps the photo in FULL COLOUR in hard rectangles on a visible six-column grid and its cut is a RE-FLOW of the picture field along the grid lines, the type flush left and large. look.editorial-paper is one big serif word on cream with the photo in a rounded panel that splits; look.poster-reel cuts hard between different poster genres (one of them a Swiss layout); look.bold-minimal uses solid brand planes with one window. Greyscale test: faint column hairlines everywhere, one hard rectangle photo, big flush-left words, a short thick bar and a small square.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 9,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-25",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers), rendered alone: 7.4 s per output second on 9:16 and 6.2 on 1:1; plain DOM: one grid SVG drawn once, per beat one clipped field (an inset string from a proxy during the re-flow) and word masks moved by yPercent"
+  },
+  {
+   "id": "look.split-flap",
+   "name": "Split-flap board",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "retro"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "countdown",
+     "announcement",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "split-flap",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"split-flap\" (src/looks.js LOOKS; data.lookWorld = \"flap\", templates/director/lib/split-flap.js). The whole video is ONE dark SPLIT-FLAP BOARD drawn on one canvas from timeline time (#fx z 6; root class look-flap hides the Director's pictures and headline cards). The line sits on rows of large flaps (one fixed character grid for the whole video, 11-18 columns on 9:16, 8-12 on 1:1, sized for the longest line; upper case in the brand's head font; the emphasis letters in the brand colour lifted to >= 4.5:1 on the flap; words never split across rows); each flap has a top and bottom half with a HINGE line, and on its way to a new character it RIFFLES through 2-5 seeded characters (0.07 s a fall: the upper half folds down over the hinge with a cosine squash and a shadow), left to right and row by row (0.035 s a column, 0.09 s a row), so a new line arrives as a wave across the board. The kicker on a row of small flaps with a STATUS LAMP before it that blinks (1.6 Hz) so a held board never freezes. The photo on a PICTURE PANEL of 6 (9:16) / 7 (1:1) hinged STRIPS; every cut the strips FALL one after another from the top (0.2 s each, 0.06 s apart), the old picture's upper half folding over each hinge to show the next picture. A words-only beat: the strips fall to blank flaps (9:16: the panel gives way to more flap rows) and the line takes more rows. 9:16 kicker 15.5-19%, rows 19.5-43% (words-only to 64%), panel 45.5-91.5% of the height; 1:1 / 16:9 panel left, rows right. Frame 0: the first line's flaps still settling over the first picture. use.keeps words; no use.captions.",
+   "source": "Our own (run 138, Video styles run 64). After the general grammar of mechanical split-flap boards in old stations and airports (hinged two-part flaps, characters riffling through the drum before they settle, a wave across the rows, a status lamp); the picture panel of hinged strips is ours; nothing copied: no real board, station, airline, destination, time, gate, number, typeface or logo; only the brand's colours and fonts, the owner's photos and words.",
+   "differsFrom": "template.stages - stages has ONE split-flap numeral tile counting steps over normal photo beats; split-flap is a whole-video picture world: every character of every line on its own riffling flap on one dark board, the photo on a panel of hinged strips that fall at each cut. look.letter-board pops white plastic letters into a felt board; look.receipt-flipbook prints on till paper; look.fast-cut stacks phrases; look.typed-picture builds the photo from typewriter letters. Greyscale test: a dark grid of small hinged tiles with a line across each, spaced capitals, a striped photo panel with thin hinge lines, a blinking dot.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 9
+   },
+   "added": "2026-12-25",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers), rendered alone: 10.0 s per output second on 9:16 and 7.5 on 1:1; one full-frame canvas redrawn per frame (about 60 flaps with clipped glyphs, 6-7 picture strips from per-photo panel canvases cropped once, one sheen gradient)"
   }
  ]
 }
