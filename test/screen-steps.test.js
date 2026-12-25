@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { answers, screenChanges, stayForAnswers } from "../src/screen-steps.js";
+import { answers, hands, screenChanges, smallMoves, stayForAnswers } from "../src/screen-steps.js";
 
 const step = (beat, from, seconds, media = "f0") => ({ beat, media, from, seconds, at: 0 });
 const tails = (footage, more) => Object.fromEntries(stayForAnswers(footage, more).moved.map((m) => [m.beat, m.tail]));
@@ -63,4 +63,22 @@ test("the step knows where its answer is, when there is time to turn to it", () 
   assert.deepEqual(answers([step(0, 2, 1.5)], { 0: [menu] }), {});
   assert.deepEqual(answers([step(0, 2.9, 3)], { 0: [menu] }), {});
   assert.deepEqual(answers([step(0, 2, 3)], {}), {});
+});
+
+test("the pointer is followed to where it rests; a new page or two things far apart are no pointer", () => {
+  const [wide, tall] = [100, 50];
+  const page = (dots, ground = 240) => {
+    const b = Buffer.alloc(wide * tall, ground);
+    for (const [x, y] of dots) for (let k = 0; k < 4; k++) b[(y + (k >> 1)) * wide + x + (k % 2)] = 0;
+    return b;
+  };
+  const read = (...frames) => smallMoves(Buffer.concat(frames), wide * tall, 10, wide);
+  // A long jump (two places at once) isn't one; the last short step is.
+  assert.deepEqual(read(page([[10, 10]]), page([[60, 10]]), page([[62, 10]]), page([[62, 10]])), [{ t: 10.2, x: 0.62, y: 0.22 }]);
+  assert.deepEqual(read(page([]), page([], 40)), []);
+  const moves = { 0: [{ t: 2.5, x: 0.1, y: 0.1 }, { t: 3.5, x: 0.4, y: 0.4 }, { t: 4.5, x: 0.9, y: 0.9 }] };
+  assert.deepEqual(hands([step(0, 2, 3)], moves), { 0: { x: 0.9, y: 0.9 } });
+  // What the pointer does once the page has answered belongs to the next step.
+  assert.deepEqual(hands([step(0, 2, 3)], moves, { 0: { at: 2, box: [0, 1, 0, 1] } }), { 0: { x: 0.4, y: 0.4 } });
+  assert.deepEqual(hands([step(0, 2, 3)], {}), {});
 });

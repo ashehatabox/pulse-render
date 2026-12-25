@@ -379,6 +379,18 @@
           const btm = Math.max(0, 100 - ((bh - ty) / s / bh) * 100);
           gsap.set(v, { x: tx, y: ty, scale: s, clipPath: "inset(" + t.toFixed(2) + "% " + r.toFixed(2) + "% " + btm.toFixed(2) + "% " + l.toFixed(2) + "%)" });
         };
+        // <answer> The button was pressed and the page answers (beat.answer, measured by the worker): the picture turns
+        // from where it stands (scale, x, y) to the part of the screen that changed, as close as shows all of it.
+        const answerOf = (x, after) => (x.answer && Array.isArray(x.answer.box) && x.answer.at > after ? x.answer : null);
+        const turnTo = (a, most, from) => {
+          const [x0, x1, y0, y1] = a.box;
+          const s1 = Math.min(most, Math.max(1, Math.min((bw * 0.94) / Math.max(0.05, (x1 - x0) * pw), (bh * 0.94) / Math.max(0.05, (y1 - y0) * ph))));
+          const to = [s1, shift(s1, px + ((x0 + x1) / 2) * pw, bw / 2, px, pw, bw), shift(s1, py + ((y0 + y1) / 2) * ph, bh / 2, py, ph, bh)];
+          const turn = { q: 0 };
+          const mix = (k) => from[k] + (to[k] - from[k]) * turn.q;
+          tl.fromTo(turn, { q: 0 }, { q: 1, duration: 0.45, ease: "power2.out", immediateRender: false, onUpdate: () => place(mix(0), mix(1), mix(2)) }, start + a.at + 0.15);
+        };
+        // </answer>
         if (f) {
           const fx = px + Math.min(0.85, Math.max(0.15, f.x)) * pw;
           const fy = py + Math.min(0.85, Math.max(0.15, f.y)) * ph;
@@ -394,22 +406,12 @@
             place(s, k * shift(s, fx, bw / 2, px, pw, bw), k * shift(s, fy, bh / 2, py, ph, bh));
           };
           const into = Math.min(1.1, len * 0.35);
-          // <answer> The button was pressed and the page answers (beat.answer, measured by the worker): the picture turns
-          // from the button to the part of the screen that changed, as close as shows all of it.
-          const a = b.answer && Array.isArray(b.answer.box) && b.answer.at > 0.2 + into ? b.answer : null;
+          const a = answerOf(b, 0.2 + into);
           const drift = (a ? a.at : len) - into - 0.2;
           if (a) {
-            const [x0, x1, y0, y1] = a.box;
-            const s1 = Math.min(top, Math.max(1, Math.min((bw * 0.94) / Math.max(0.05, (x1 - x0) * pw), (bh * 0.94) / Math.max(0.05, (y1 - y0) * ph))));
-            const [ax, ay] = [px + ((x0 + x1) / 2) * pw, py + ((y0 + y1) / 2) * ph];
             const s0 = top + 0.03 * top;
-            const from = [s0, shift(s0, fx, bw / 2, px, pw, bw), shift(s0, fy, bh / 2, py, ph, bh)];
-            const to = [s1, shift(s1, ax, bw / 2, px, pw, bw), shift(s1, ay, bh / 2, py, ph, bh)];
-            const turn = { q: 0 };
-            const mix = (k) => from[k] + (to[k] - from[k]) * turn.q;
-            tl.fromTo(turn, { q: 0 }, { q: 1, duration: 0.45, ease: "power2.out", immediateRender: false, onUpdate: () => place(mix(0), mix(1), mix(2)) }, start + a.at + 0.15);
+            turnTo(a, top, [s0, shift(s0, fx, bw / 2, px, pw, bw), shift(s0, fy, bh / 2, py, ph, bh)]);
           }
-          // </answer>
           tl.fromTo(zoom, { z: 0 }, { z: 1, duration: into, ease: "power3.inOut", immediateRender: false, onUpdate: draw }, start + 0.2);
           // Then a slow drift closer while the step plays (about 3% more).
           tl.fromTo(zoom, { z: 1 }, { z: 1.03, duration: Math.max(0.1, drift), ease: "none", immediateRender: false, onUpdate: draw }, start + 0.2 + into);
@@ -430,7 +432,9 @@
             place(s, m.z * pan.x(s, m.p, px), m.z * pan.y(s, m.p, py));
           };
           tl.fromTo(m, { z: 0 }, { z: 1, duration: into, ease: "power3.inOut", immediateRender: false, onUpdate: draw }, start + hold + 0.1);
-          tl.fromTo(m, { p: 0 }, { p: 1, duration: Math.max(0.2, len - hold - 0.2), ease: "sine.inOut", immediateRender: false, onUpdate: draw }, start + hold + 0.1);
+          const a = answerOf(b, hold + into + 0.1);
+          if (a) turnTo(a, pan.scale, [pan.scale, pan.x(pan.scale, 1, px), pan.y(pan.scale, 1, py)]);
+          tl.fromTo(m, { p: 0 }, { p: 1, duration: Math.max(0.2, a ? a.at - hold - 0.1 : len - hold - 0.2), ease: "sine.inOut", immediateRender: false, onUpdate: draw }, start + hold + 0.1);
           return;
         }
         const ORIGINS = ["50% 50%", "30% 40%", "70% 40%", "50% 70%"];

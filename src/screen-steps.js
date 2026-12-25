@@ -11,6 +11,10 @@
 // The step's zoom stands on the button. What the button did is often a whole new page, and half of it was outside the
 // picture, so the step also carries `answer`: when it comes, and the part of the screen that changed. The template turns
 // to it.
+//
+// And when nobody could say what part of the screen a step is about (no `focus` from Pulse), the picture used to glide from
+// corner to corner, also over the empty half of a page. Whoever records a screen points at the thing they talk about, so
+// the step then looks where the pointer, or the typing, came to rest (`hands`).
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,7 +22,7 @@ import { join } from "node:path";
 import { run } from "./render.js";
 
 /** Seconds, except `share` (of the picture that changes from one look to the next) and `levels` (of 255). */
-export const STEP = { fps: 10, share: 0.015, levels: 20, join: 0.35, long: 1.5, wait: 1.3, hold: 0.7, least: 0.3, before: 0.04, gap: 0.05, turn: 0.6, edge: 0.02 };
+export const STEP = { fps: 10, share: 0.015, levels: 20, join: 0.35, long: 1.5, wait: 1.3, hold: 0.7, least: 0.3, before: 0.04, gap: 0.05, turn: 0.6, edge: 0.02, hand: 0.12, dots: 2 };
 const WIDE = 192;
 
 const fix = (n) => Math.round(n * 1000) / 1000;
@@ -105,9 +109,42 @@ export function answers(footage = [], changes = {}) {
   return out;
 }
 
+/** Grey frames → [{t, x, y}]: the moments only something small moved (the pointer, a letter being typed), and where (shares of the screen). */
+export function smallMoves(raw, size, offset = 0, wide = WIDE) {
+  const tall = Math.ceil(size / wide);
+  const out = [];
+  for (let f = 1; f < Math.floor(raw.length / size); f++) {
+    let [n, sx, sy, x0, x1, y0, y1] = [0, 0, 0, wide, 0, tall, 0];
+    for (let i = 0; i < size; i++) {
+      if (Math.abs(raw[f * size + i] - raw[(f - 1) * size + i]) <= STEP.levels) continue;
+      const [x, y] = [i % wide, Math.floor(i / wide)];
+      n += 1;
+      sx += x;
+      sy += y;
+      [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.max(y1, y)];
+    }
+    // A pointer on its way is seen in two places at once; when it slows down the two are one.
+    if (n < STEP.dots || n / size >= STEP.share || (x1 - x0) / wide > STEP.hand || (y1 - y0) / tall > STEP.hand * 1.8) continue;
+    out.push({ t: fix(offset + f / STEP.fps), x: fix((sx / n + 0.5) / wide), y: fix((sy / n + 0.5) / tall) });
+  }
+  return out;
+}
+
+/** Where each step's pointer came to rest before the screen answered (or by the step's end): beat → {x, y}. */
+export function hands(footage = [], moves = {}, seen = {}) {
+  const out = {};
+  for (const f of footage) {
+    const until = seen[f.beat] ? f.from + seen[f.beat].at : f.from + f.seconds;
+    const last = (moves[f.beat] ?? []).findLast((m) => m.t > f.from && m.t <= until + 0.001);
+    if (last) out[f.beat] = { x: last.x, y: last.y };
+  }
+  return out;
+}
+
 /** What the screen does during each step and just after it; a clip that can't be read has none, and its steps end as planned. */
 export async function readScreens(footage, files, sizes = {}, runImpl = run) {
   const out = {};
+  const moves = {};
   const dir = await mkdtemp(join(tmpdir(), "pulse-screen-"));
   try {
     for (const f of footage) {
@@ -116,7 +153,9 @@ export async function readScreens(footage, files, sizes = {}, runImpl = run) {
         const tall = Math.max(2, Math.round((WIDE * h) / w / 2) * 2);
         const file = join(dir, `${f.beat}.gray`);
         await runImpl("ffmpeg", ["-v", "error", "-y", "-ss", f.from.toFixed(3), "-i", files[f.media], "-t", (f.seconds + STEP.wait + STEP.hold).toFixed(3), "-map", "0:v:0", "-vf", `fps=${STEP.fps},scale=${WIDE}:${tall}:flags=area`, "-pix_fmt", "gray", "-f", "rawvideo", file], { quiet: true });
-        out[f.beat] = screenChanges(await readFile(file), WIDE * tall, f.from, WIDE);
+        const raw = await readFile(file);
+        out[f.beat] = screenChanges(raw, WIDE * tall, f.from, WIDE);
+        moves[f.beat] = smallMoves(raw, WIDE * tall, f.from, WIDE);
       } catch (e) {
         console.warn(`Couldn't watch the screen in step ${f.beat}: ${String(e?.message ?? e).slice(0, 160)}`);
       }
@@ -124,5 +163,5 @@ export async function readScreens(footage, files, sizes = {}, runImpl = run) {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-  return out;
+  return { changes: out, moves };
 }

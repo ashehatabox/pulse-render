@@ -27,7 +27,7 @@ import { endsClause, endsSentence, goesOn, joinWord, lang, noSpaces, tailWord } 
 import { lockWords, speechPauses } from "./word-locks.js";
 import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
 import { cleanCuts, edgeWindows, readFaces, soundEndsIn } from "./clean-cuts.js";
-import { answers, readScreens, stayForAnswers } from "./screen-steps.js";
+import { answers, hands, readScreens, stayForAnswers } from "./screen-steps.js";
 import { clipGains, clipLevels, planJoins, readWav, roomTone, toneGaps, writeTone } from "./join-sound.js";
 import { splitCuts } from "./split-cuts.js";
 import { misreadLine, placeWords } from "./heard-line.js";
@@ -511,14 +511,15 @@ async function tidyCuts(footage, heard, full, workDir, dir, deps, runImpl) {
   // Nobody is in a screen recording: its cuts follow the words, and a step stays until the screen has answered.
   if (screen) {
     const { footage: clean, moved } = cleanCuts(footage, { heard, lengths });
-    const changes = await (deps.screens ?? readScreens)(clean, files, full.sizes, runImpl).catch(() => ({}));
+    const { changes = {}, moves = {} } = await (deps.screens ?? readScreens)(clean, files, full.sizes, runImpl).catch(() => ({}));
     const stay = stayForAnswers(clean, { changes, heard, lengths });
     for (const m of stay.moved) {
       const same = moved.find((x) => x.beat === m.beat);
       if (same) same.tail = fix(same.tail + m.tail);
       else moved.push({ beat: m.beat, head: 0, tail: m.tail });
     }
-    return { footage: stay.footage, moved, answers: answers(stay.footage, changes) };
+    const seen = answers(stay.footage, changes);
+    return { footage: stay.footage, moved, answers: seen, hands: hands(stay.footage, moves, seen) };
   }
   const looks = await (deps.faces ?? readFaces)(edgeWindows(footage), files, dir, { runImpl }).catch((e) => {
     console.warn(`Cuts follow the words only: ${String(e?.message ?? e).slice(0, 160)}`);
@@ -568,7 +569,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
     // S22: an edge that clips a word or lands in a blink moves a few frames; a screen demo's step waits for its answer.
     if (data.cleanCuts !== false) {
-      const { footage: clean, moved, answers: seen = {} } = await tidyCuts(footage, heard, full, workDir, dir, deps, runImpl).catch((e) => {
+      const { footage: clean, moved, answers: seen = {}, hands: pointed = {} } = await tidyCuts(footage, heard, full, workDir, dir, deps, runImpl).catch((e) => {
         console.warn(`Cuts left as planned: ${String(e?.message ?? e).slice(0, 160)}`);
         return { footage, moved: [] };
       });
@@ -581,7 +582,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
           return m ? { ...b, from: f.from, seconds: f.seconds, nudged: { head: m.head, tail: m.tail } } : b;
         });
       }
-      beats = beats.map((b, i) => (seen[i] ? { ...b, answer: seen[i] } : b));
+      beats = beats.map((b, i) => (seen[i] || pointed[i] ? { ...b, ...(seen[i] ? { answer: seen[i] } : {}), ...(pointed[i] && !b.focus && i > 0 ? { focus: pointed[i] } : {}) } : b));
     }
     // The beats' sounds overlap a little where they meet, at one level, and the room runs on under a card between them.
     const parts = footage.map((f) => ({ ...f, ...listened[f.beat], words: heard[f.beat] }));

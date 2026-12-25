@@ -505,11 +505,16 @@ test("prepareAudio: a footage cut that clips a word moves with its sound, its ca
   assert.ok(spec.audio.words.find((w) => w.w === "sourdough").end <= a.seconds);
   assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, Number((a.seconds + 0.02).toFixed(3))]);
   // A screen recording: no faces are looked for, and a step waits for what the screen does next.
-  const demo = { ...deps, faces: async () => assert.fail("nobody is in a screen recording"), screens: async () => ({ 0: [{ start: 4.4, end: 4.6 }] }) };
+  const demo = { ...deps, faces: async () => assert.fail("nobody is in a screen recording"), screens: async () => ({ changes: { 0: [{ start: 4.4, end: 4.6 }] }, moves: { 0: [{ t: 2, x: 0.5, y: 0.5 }], 1: [{ t: 7, x: 0.2, y: 0.3 }, { t: 9.5, x: 0.9, y: 0.9 }] } }) };
   const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, demo);
   assert.equal(screen.spec.data.beats[0].seconds, 4.3);
   assert.deepEqual(screen.spec.data.beats[0].nudged, { head: 0, tail: 1.3 });
   assert.equal(screen.spec.data.beats[1].seconds, 3);
+  // Without a focus from Pulse a step looks where the pointer rested; the opening shows the whole screen first, and a given focus stays.
+  assert.deepEqual(screen.spec.data.beats[1].focus, { x: 0.2, y: 0.3 });
+  assert.equal(screen.spec.data.beats[0].focus, undefined);
+  const given = await prepareAudio({ ...full, template: "screen-demo", data: { ...full.data, beats: beats.map((b) => ({ ...b, focus: { x: 0.7, y: 0.7 } })) } }, work, demo);
+  assert.deepEqual(given.spec.data.beats[1].focus, { x: 0.7, y: 0.7 });
 });
 
 test("footage words: a word on a cut goes whole to the beat that has most of it", () => {
