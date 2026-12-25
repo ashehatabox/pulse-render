@@ -16,6 +16,7 @@ import { fontLanguages } from "./lang.js";
 import { giveCaptionRoom, giveLineRoom } from "./line-room.js";
 import { plainCards } from "./plain-cards.js";
 import { guardPattern } from "./pattern-guard.js";
+import { plainPhotos } from "./plain-photos.js";
 import { lendPhotos } from "./text-cards.js";
 import { placeGraphics } from "./heard.js";
 import { checkCustomBeats } from "./custom-motion.js";
@@ -254,7 +255,7 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   const shared = join(TEMPLATES_DIR, "_fonts");
   if (existsSync(shared)) await cp(shared, join(workDir, "assets", "fonts"), { recursive: true });
 
-  const files = {};
+  let files = {};
   for (const m of spec.media) {
     const url = mediaUrls[m.id];
     if (!url) throw new Error(`Media "${m.id}" has no download link.`);
@@ -265,12 +266,15 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
     await writeFile(join(workDir, "assets", "media", name), Buffer.from(await res.arrayBuffer()));
     files[m.id] = `assets/media/${name}`;
   }
+  // Upright, solid and large enough before anything reads them.
+  const plain = await (opts.photos ?? plainPhotos)(spec, files, workDir);
+  files = plain.files;
 
   let fontFaces = spec.brand?.font ? await brandFont(spec.brand.font, workDir, fetchImpl) : "";
   if (spec.brand?.headFont && spec.brand.headFont !== spec.brand.font) fontFaces += await brandFont(spec.brand.headFont, workDir, fetchImpl, console.log, "head");
   fontFaces += await scriptFonts(spec, workDir, fetchImpl, fontFaces);
 
-  let full = { ...spec, files };
+  let full = { ...spec, files, ...(Object.keys(plain.small).length ? { smallPhotos: plain.small } : {}) };
   // Screen demos zoom toward a point inside the recording, so they need each clip's shape.
   if (spec.template === "screen-demo") full.sizes = await videoSizes(spec, workDir, files, opts.probe ?? probe);
   if (spec.template === "director") full = checkCustomBeats(await (opts.cutouts ?? directorCutouts)(full, workDir));

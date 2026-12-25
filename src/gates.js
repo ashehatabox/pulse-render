@@ -389,8 +389,17 @@ export async function layoutCheck(workDir, width, height, times = [], beats = []
   }
 }
 
+/** Photos with too few pixels for the frame (plain-photos.js): told with the size they came in, never a fault of the video. */
+export function photoSizeGate(small, beats = []) {
+  const hits = beats.filter((b) => b?.media && small?.[b.still ?? b.media]);
+  if (!hits.length) return null;
+  const [w, h] = small[hits[0].still ?? hits[0].media];
+  const n = new Set(hits.map((b) => b.still ?? b.media)).size;
+  return { id: "photo-size", pass: false, soft: true, note: `This photo is small (${w} by ${h} pixels), so it stands on a soft copy of itself.${n > 1 ? ` ${n} photos in this video are.` : ""} With a larger copy it would fill the screen.`, at: hits.map((b) => round(Number(b.start) || 0)) };
+}
+
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null, room = null, music = false, hush = null }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null, room = null, music = false, hush = null, smallPhotos = null }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -434,6 +443,8 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   const said = saidGate(misreads);
   if (said) verdict.gates.push(said);
   if (room) verdict.gates.push(roomGate(room));
+  const size = photoSizeGate(smallPhotos, beats);
+  if (size) verdict.gates.push(size);
   const pops = popGate(await readPops(videoFile, info), d, beats);
   if (pops) verdict.gates.push(pops);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
