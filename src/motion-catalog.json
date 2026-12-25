@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 499,
+ "count": 501,
  "items": [
   {
    "id": "shot.macro",
@@ -15726,6 +15726,84 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 7.8 s per output second on 9:16, 7.0 on 1:1; below a plain Director video, inside the 2x budget: plates painted once to JPEG data URLs, the fan and borders drawn once as SVG; per frame one fan rotation, one push, one gleam, and during a cut one clip polygon"
+  },
+  {
+   "id": "look.paper-theatre",
+   "name": "Paper theatre",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "warm"
+    ],
+    "bestFor": [
+     "story",
+     "tips",
+     "behind-the-scenes",
+     "list",
+     "launch",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "paper-theatre",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"paper-theatre\" (src/looks.js LOOKS; data.lookWorld = \"toy\", templates/director/lib/paper-theatre.js). The whole video is ONE little printed paper theatre seen square on (#fx z 6; root class look-toy hides the Director's pictures and headline cards): a cream card proscenium with ink hairlines and hatched pilasters, a painted swag and tied curtains in the accent, a pill cartouche on the crown carrying the kicker (9:16 at 17.2%; 1:1 7.5%), footlights flickering on seeded steps; inside the opening (9:16 20.5-53.5%; 1:1 13.5-68.5%) a backdrop wash with painted paper hills and a sun (a second wash DROPS from the fly at the video's half), a raked floor in grooves, three pairs of cut-paper wing flats at three depths that move by depth as the stage creeps in (parallax). Each photo is a cut-out PRINT with a pale deckled paper edge, a stand and a slider WIRE, PUSHED ON from a wing (0.6 s), bobbing as a hand holds it, and pulled off to the other wing at the next cut while the next slides in from the opposite side. The line printed on the apron's TITLE STRIP (9:16 centred 59.2% = 54.3-64.1%; 1:1 centred 83%), emphasis italic in the accent darkened to >= 4.5:1 on card. A words-only beat is a PLAYBILL lowered from the fly with the line large on it (the strip shows three dots). 9:16 below the theatre (no words): its printed base with three hatched niches and a row of cut-paper audience heads in silhouette, breathing. use.keeps words; no use.captions (voice captions would sit on its strip).",
+   "source": "Our own (run 130, Video styles run 56). 'Paper theatre' from the Video styles plan section 6.3 explainer collage [KinGao294 g_alantok-778478, creator's prompt; ideas only], after the general grammar of 19th-century toy theatres (printed proscenium, flats in grooves, figures on sliders pushed on from the wings, painted backdrops); nothing copied, no real theatre, play, publisher or sheet; every part drawn by us from the brand's colours and the owner's photo.",
+   "differsFrom": "look.pop-up-book - pop-up-book is an open BOOK on a table whose spread pops up hinged paper layers and folds flat while a LEAF TURNS; paper-theatre is a PROSCENIUM stage seen square on with WING FLATS at three depths, prints pushed on SIDEWAYS from the wings on wire sliders, a backdrop DROPPED from the fly. look.cardboard-diorama is a kraft BOX stage at 12 steps a second with standees and a sign on strings; look.shadow-theatre is a lamp-lit SCREEN with coloured puppets in silhouette; look.cut-paper is one flat sheet with taped prints. Greyscale test: curtained arch + flats + footlights + title strip.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 13.8 s per output second on 9:16, 8.3 on 1:1; inside the 2x budget: each print painted once (sat. and line screen) to a JPEG data URL, the theatre drawn once as SVG; per frame three wing-flat scales, one print slide or bob, the footlight glow step"
+  },
+  {
+   "id": "look.pop-halftone",
+   "name": "Pop-art halftone",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "playful"
+    ],
+    "bestFor": [
+     "tips",
+     "offer",
+     "problem-fix",
+     "launch",
+     "list",
+     "reveal"
+    ]
+   },
+   "use": {
+    "look": "pop-halftone",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"pop-halftone\" (src/looks.js LOOKS; data.lookWorld = \"benday\", templates/director/lib/pop-halftone.js). The whole video is pop-art panels on printed paper with a faint dot field (#fx z 6; root class look-benday hides the Director's pictures and headline cards). Each photo is ONE big panel (9:16 6-94% x 20-62%; 1:1 6-94% both ways) with a thick black border, printed once from the photo (blurred to flat shapes first): a black KEY plate in the shadows, SOLID accent in the dark middle tones, a screen of big regular accent DOTS (0 degrees, about 1.7 u) whose size follows the tone in the middle, a finer 45-degree screen of a light POP colour (process yellow leaned to the accent) in the light tones, bare paper in the highlights; a slow push into the dots toward the product. The line in comic capitals in a pale rectangular CAPTION BOX with a hard black offset shadow (9:16 15.5-26%; 1:1 top-left 8-28%), emphasis in the accent (>= 3:1 on the box, else darkened); the kicker in a jagged 12-point BURST (9:16 centred 76% x 58.5%; 1:1 80% x 80%) that pops once and breathes. Every cut a DOT SWELL: a full-frame accent dot screen grows into solid colour (0.28 s) and shrinks off the next panel (0.32 s). Words-only beat: the caption box large over the dot field with a smaller burst. 9:16 under the panel (no words): a pop-colour strip with a dot screen and paper speed lines. use.keeps words; no use.captions.",
+   "source": "Our own (run 130, Video styles run 56). 'Halftone pop comic' from the Video styles plan's motion library next-steps list (section 6.3 grammar), after the general look of 1960s pop-art panels blown up from comic printing (Ben-Day dots, a black key, process colours, caption boxes, bursts); nothing copied, no real artist, painting, comic, character or onomatopoeia; only the owner's words.",
+   "differsFrom": "look.ink-cartoon - ink-cartoon redraws the photo as a flat-tone CEL in five brand tones with outlines BOILING 12x a second, moves on 12 fps steps with speed strokes; pop-halftone prints it as big regular BEN-DAY DOTS under a black KEY plate in process colours, moves smoothly, and every cut is a DOT SWELL into solid colour. look.risograph is two brand inks with misregistered fine halftone on grid paper; look.neobrutalist-poster is bordered candy cards with hard shadows but no photo screen; look.duotone-opening is two flat levels without dots. Greyscale test: large regular dot screen + jagged burst + boxed caption.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 10.9 s per output second on 9:16, 7.7 on 1:1; inside the 2x budget: each panel painted once (blurred tone, dot screens, key plate) to a JPEG data URL; per frame one push, the burst scale, and during a cut one pattern radius"
   }
  ]
 }
