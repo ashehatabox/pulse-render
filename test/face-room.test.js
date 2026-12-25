@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { PLATES, UNDER_FOOT, clearOf, plainLine, rowsIn } from "../src/face-room.js";
-import { directorFaces } from "../src/photo-faces.js";
+import { directorFaces, facesTogether } from "../src/photo-faces.js";
 
 const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
 await import("../templates/director/lib/sheet-fit.js");
@@ -64,6 +64,31 @@ test("the spec carries it, and a focus the plan chose keeps its photo", async ()
   const [kept] = (await directorFaces(spec({ focusX: 0.3, focusY: 0.7 }), "/w", deps)).data.beats;
   assert.equal(kept.crop, undefined);
   assert.equal(kept.focusY, 0.7);
+});
+
+// A stock photo of three people at a table, and one of three with books (read the same way).
+const TABLE = [{ x: 0.825, y: 0.126, w: 0.11, h: 0.197, ex: 0.88, ey: 0.187 }, { x: 0.49, y: 0.144, w: 0.098, h: 0.17, ex: 0.54, ey: 0.207 }, { x: 0.259, y: 0.103, w: 0.091, h: 0.171, ex: 0.305, ey: 0.163 }];
+
+const fixed = (n) => Math.round(n * 1000) / 1000;
+test("two or three people count together, but only those in the frame", () => {
+  const all = facesTogether(TABLE);
+  assert.equal(all.x, 0.259);
+  assert.equal(all.y, 0.103);
+  assert.ok(Math.abs(all.y + all.h - 0.323) < 1e-9 && all.ey === 0.163 && all.tallest === 0.197);
+  // An upright crop round the middle keeps one of them; the largest face stands outside it.
+  const one = facesTogether(TABLE, 2.667, 0.6);
+  assert.deepEqual([one.x, fixed(one.w), one.tallest], [0.49, 0.098, 0.17]);
+  assert.equal(facesTogether([TABLE[0]], 2.667, 0), null);
+  // Somebody small behind them is no reason to move a line.
+  assert.equal(facesTogether([TABLE[0], { x: 0.1, y: 0.6, w: 0.04, h: 0.09, ex: 0.12, ey: 0.63 }]).y, 0.126);
+});
+
+test("a line that ran across two people's faces goes under both", async () => {
+  const deps = { model: async () => "m", run: async () => JSON.stringify({ "/w/a.jpg": { w: 1200, h: 800, faces: TABLE } }) };
+  const spec = { template: "director", width: 1080, height: 1080, media: [{ id: "p0", kind: "image" }], files: { p0: "a.jpg" }, data: { style: "editorial", beats: [{ media: "p0", recipe: "drift", onScreen: "Meet the people behind your order", voiceover: "Meet them" }] } };
+  const [b] = (await directorFaces(spec, "/w", deps)).data.beats;
+  assert.ok(b.under >= 0.3 && b.under < 0.62, String(b.under));
+  assert.equal(b.face, undefined);
 });
 
 test("the template's own numbers agree", () => {

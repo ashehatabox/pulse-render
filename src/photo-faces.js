@@ -33,7 +33,7 @@ const PEOPLE_SCRIPT = fileURLToPath(new URL("./py/photo_people.py", import.meta.
 const PEOPLE_URL = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/latest/efficientdet_lite0.tflite";
 
 /** Shares of the photo's height: a face this tall is the subject; a smaller one is somebody in a scene; under the least it's a passer-by. */
-export const FACE = { portrait: 0.2, least: 0.08, pair: 0.6 };
+export const FACE = { portrait: 0.2, least: 0.08, pair: 0.6, near: 0.3 };
 /** The recipes' own starting points, which mean "nobody looked": [recipe, x, y]. */
 const DEFAULTS = [["macro", 0.5, 0.5], ["iris", 0.5, 0.45], ["snap", 0.5, 0.45]];
 /** Recipes that place the photo themselves: a cut-out, or two photos that must stay lined up. */
@@ -141,10 +141,26 @@ async function model(deps, url, name) {
   return file;
 }
 
-/** The beat with its line clear of the person's face (face-room.js): the photo's crop moves, or the line goes under it. */
+/**
+ * Everybody a line has to stay clear of, as one face: the largest one in the frame once the
+ * photo is cropped at `cropX`, and each other there that is at least FACE.near of it; null when nobody is. From the top of the highest head to the lowest chin; the eyes are the highest pair.
+ */
+export function facesTogether(faces = [], roomX = 1, cropX = 0.5) {
+  const area = (f) => f.w * f.h;
+  const left = cropX * (1 - 1 / roomX);
+  const inFrame = (f) => f.x + f.w / 2 > left && f.x + f.w / 2 < left + 1 / roomX;
+  const all = faces.filter((f) => f && [f.x, f.y, f.w, f.h, f.ey].every(Number.isFinite) && inFrame(f)).sort((p, q) => area(q) - area(p));
+  if (!all.length) return null;
+  const group = all.filter((f, i) => i === 0 || (area(f) >= area(all[0]) * FACE.near && f.h >= FACE.least));
+  const [x, y] = [Math.min(...group.map((f) => f.x)), Math.min(...group.map((f) => f.y))];
+  return { x, y, w: Math.max(...group.map((f) => f.x + f.w)) - x, h: Math.max(...group.map((f) => f.y + f.h)) - y, ey: Math.min(...group.map((f) => f.ey)), tallest: all[0].h };
+}
+
+/** The beat with its line clear of the people's faces (face-room.js): the photo's crop moves, or the line goes under them. */
 function offFace(b, seen, { roomX, zoom, free }, full) {
-  const main = [...seen.faces].sort((p, q) => q.w * q.h - p.w * p.h)[0];
-  const tall = main.h >= FACE.portrait;
+  const main = facesTogether(seen.faces, roomX, b.crop?.x ?? 0.5);
+  if (!main) return b;
+  const tall = main.tallest >= FACE.portrait;
   const { width: W, height: H, data } = full;
   const to = clearOf(main, b.onScreen, free ? b.crop?.y : undefined, {
     width: Number(W) || 1080, height: Number(H) || 1920, bold: data.style === "bold", bars: data.style === "cinematic",
@@ -213,7 +229,7 @@ export async function directorFaces(full, workDir, deps = {}) {
       moved = true;
       const { face, ...focus } = aim;
       const next = { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
-      return placed || !face || !plainLine(b, full.data) ? next : offFace(next, seen, { roomX, zoom: zoomOf(b), free: unaimed(b) }, full);
+      return placed || !plainLine(b, full.data) ? next : offFace(next, seen, { roomX, zoom: zoomOf(b), free: unaimed(b) }, full);
     }
     const person = personAt(bodies[path(b.media)]?.people, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed });
     if (person) {
