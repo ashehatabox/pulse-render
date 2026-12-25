@@ -2631,6 +2631,8 @@
       .gridcam { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
       .gtile { position: absolute; background-size: cover; background-repeat: no-repeat; }
       /* shot.intro: the freeze-frame intro (dark mono still, the product in colour with a white outline, a name card). */
+      /* A still, soft copy of a portrait behind a drawing that would cover the face (see "off the face"). */
+      .softface { position: absolute; inset: 0; pointer-events: none; opacity: 0; background-size: cover; background-repeat: no-repeat; filter: blur(calc(var(--unit) * 2.4)) brightness(0.86); }
       .introdim { position: absolute; inset: 0; pointer-events: none; opacity: 0; display: none; background-size: cover; background-repeat: no-repeat; filter: grayscale(1) brightness(0.42) contrast(1.1); }
       .introflash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #fffaf2; }
       .introcard { position: absolute; left: 0; right: 0; opacity: 0; z-index: 6; padding: calc(var(--unit) * 2.6) calc(var(--unit) * 7) calc(var(--unit) * 3) calc(var(--unit) * 11); background: linear-gradient(90deg, rgba(12, 8, 6, 0.66) 0%, rgba(12, 8, 6, 0.4) 55%, rgba(12, 8, 6, 0) 100%); }
@@ -17991,6 +17993,7 @@
         const NS = "http://www.w3.org/2000/svg";
         const panel = document.createElement("div");
         panel.className = "checklist";
+        panel.dataset.beat = i;
         // Square and wide frames: lower, under a two-line headline.
         if (S.width >= S.height * 0.9) panel.style.top = "41%";
         const rows = list.map((t, n) => {
@@ -18016,10 +18019,12 @@
           return { row, svg, tick, tx };
         });
         el("cards").appendChild(panel);
+        // A line of three rows reaches lower than the list's own place in 4:5 and in a square: the list starts under it.
+        if (lineFoot[i] > 0 && lineFoot[i] + 2 * u > panel.offsetTop) panel.style.top = (lineFoot[i] + 2 * u).toFixed(1) + "px";
         // Square and wide frames: a long list comes down in size until it stands above the captions.
         if (S.width >= S.height * 0.9) {
           const film = S.data.style === "cinematic";
-          const most = (S.width > S.height * 1.2 ? (film ? 38 : 41) : film ? 30 : 33) * u;
+          const most = Math.min((S.width > S.height * 1.2 ? (film ? 38 : 41) : film ? 30 : 33) * u, 0.745 * S.height - panel.offsetTop);
           panel.style.left = panel.style.right = (8 * u).toFixed(1) + "px";
           for (let k = 0.95; panel.offsetHeight > most && k > 0.6; k -= 0.05) panel.style.setProperty("--unit", (k * u).toFixed(2) + "px");
         }
@@ -18056,6 +18061,7 @@
         const u = Math.min(S.width, S.height) / 100;
         const box = document.createElement("div");
         box.className = "poll";
+        box.dataset.beat = i;
         if (S.width >= S.height * 0.9) box.style.top = S.width < S.height * 1.4 && !String(po.q || "").trim() ? "46%" : "41%";
         // Across a 16:9 frame the two pills stood a metre apart.
         if (S.width > S.height * 1.4) box.style.left = box.style.right = (S.width - 96 * u) / 2 + "px";
@@ -18499,6 +18505,7 @@
         const at = b.start + 0.35;
         const box = document.createElement("div");
         box.className = "defn";
+        box.dataset.beat = i;
         // Square/wide: a little higher and at 82% size, so the entry ends above the caption band.
         if (wide) {
           // In 1:1 a two-row line reaches 43% of the height, so it starts under that, smaller.
@@ -18626,6 +18633,7 @@
         const R = 50;
         const box = document.createElement("div");
         box.className = "badgefx";
+        box.dataset.beat = i;
         const size = (wide ? 30 : 36) * u;
         box.style.width = size + "px";
         box.style.height = size + "px";
@@ -18700,6 +18708,7 @@
         if (out - landed < Math.max(0.9, reading(list.join(" ")) - 0.45)) return;
         const box = document.createElement("div");
         box.className = "chipsfx";
+        box.dataset.beat = i;
         box.style.top = H * (wide ? (b.kicker ? 0.48 : 0.44) : b.kicker ? 0.28 : 0.27) + "px";
         box.style.gap = (1.4 * u).toFixed(1) + "px " + (1.6 * u).toFixed(1) + "px";
         box.style.fontSize = ((wide ? 3.1 : 3.5) * u).toFixed(1) + "px";
@@ -18818,6 +18827,7 @@
         if (all < 2 || all !== b.credits.length || at + span(pairs) > out + 1e-6) return;
         const box = document.createElement("div");
         box.className = "creditsfx";
+        box.dataset.beat = i;
         // In a square frame two rows of captions start right under it.
         const top = H * (wide ? (W < H * 1.4 ? 0.56 : 0.6) : 0.55);
         box.style.top = top.toFixed(1) + "px";
@@ -24689,6 +24699,7 @@
         const left = (W - bw) / 2;
         const host = document.createElement("div");
         host.className = "leaderfx";
+        host.dataset.beat = i;
         const band = document.createElement("div");
         band.className = "ldband";
         Object.assign(band.style, { left: left.toFixed(1) + "px", top: top.toFixed(1) + "px", width: bw.toFixed(1) + "px", height: bh.toFixed(1) + "px", background: "linear-gradient(180deg, " + rgba(g, 0.8) + ", " + rgba(g, 0.92) + ")", boxShadow: "0 " + (0.8 * u).toFixed(1) + "px " + (2.4 * u).toFixed(1) + "px rgba(0, 0, 0, 0.35)" });
@@ -27395,6 +27406,7 @@
         const ch = 1.9 * fs;
         const host = document.createElement("div");
         host.className = "tlinefx";
+        host.dataset.beat = i;
         const lw = Math.max(3, 0.7 * u);
         // The spine: a shadow line under the accent line, both grown with scaleY from the top.
         const spine = document.createElement("div");
@@ -34774,6 +34786,7 @@
         const NS = "http://www.w3.org/2000/svg";
         const box = document.createElement("div");
         box.className = "pinfx";
+        box.dataset.beat = i;
         const sh = document.createElement("div");
         sh.className = "pinshadow";
         sh.style.left = px - 3.2 * u + "px";
@@ -35829,6 +35842,7 @@
         const ch = cw * 1.08;
         const box = document.createElement("div");
         box.className = "calfx";
+        box.dataset.beat = i;
         Object.assign(box.style, { width: cw.toFixed(1) + "px", height: ch.toFixed(1) + "px", left: (W * (wide ? 0.8 : 0.76) - cw / 2).toFixed(1) + "px", top: (H * (wide ? 0.44 : 0.33)).toFixed(1) + "px" });
         const sheet = (d) => {
           const sh = document.createElement("div");
@@ -36593,6 +36607,7 @@
         if (q) {
           const bub = document.createElement("div");
           bub.className = "askb";
+          bub.dataset.beat = i;
           const bar = document.createElement("span");
           bar.className = "bar";
           bub.appendChild(bar);
@@ -36628,6 +36643,7 @@
         if (a) {
           const st = document.createElement("div");
           st.className = "ansb";
+          st.dataset.beat = i;
           st.textContent = a;
           el("cards").appendChild(st);
           gsap.set(st, { xPercent: -50, yPercent: -50 });
@@ -37017,6 +37033,63 @@
       tl.to("#cta", { scale: 1.04, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, endAt + 1.8);
       tl.fromTo("#credits", { opacity: 0 }, { opacity: 0.7, duration: 0.6, ease: "power1.out" }, endAt + 1.3);
       tl.fromTo("#url", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: IN }, endAt + 1.05);
+
+      // <off the face> The small drawings of a beat (a list, tags, a date, a price row) have fixed places, and on a portrait
+      // those places are the person's eyes and mouth (twelve drawings on eight portraits, stills 2026-12-24). The worker says
+      // where the face stands (`b.faceBox`, shares of the frame, src/face-room.js). A drawing that reaches it moves to the
+      // nearest free place under the line and above the captions; when there is none, the photo goes softly out of focus
+      // behind it, and comes back before the cut. A new drawing marks its outer element with `dataset.beat`.
+      B.forEach((b, i) => {
+        const drawn = Array.isArray(b.faceBox) ? [...el("cards").querySelectorAll('[data-beat="' + i + '"]')] : [];
+        const pic = el("bi" + i);
+        if (!drawn.length || !pic) return;
+        const W = S.width;
+        const H = S.height;
+        const u = Math.min(W, H) / 100;
+        const parts = drawn.flatMap((n) => [n, ...n.querySelectorAll("*")]);
+        // Where it stands, measured as laid out: nothing has moved yet. A render doesn't answer gsap.getTweensOf or tl.seek
+        // here (the renderer collects the animations first), so neither may be asked: stills looked right and the video didn't.
+        const page = el("root").getBoundingClientRect();
+        const k = W / page.width;
+        const boxes = parts.map((n) => n.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1 && r.width * k < 0.97 * W);
+        if (!boxes.length) return;
+        const at = [Math.min(...boxes.map((r) => r.left)) - page.left, Math.min(...boxes.map((r) => r.top)) - page.top, Math.max(...boxes.map((r) => r.right)) - page.left, Math.max(...boxes.map((r) => r.bottom)) - page.top].map((n) => n * k);
+        const face = b.faceBox.map((n, j) => n * (j % 2 ? H : W));
+        const size = (face[2] - face[0]) * (face[3] - face[1]);
+        const hides = (dx, dy) => (Math.max(0, Math.min(at[2] + dx, face[2]) - Math.max(at[0] + dx, face[0])) * Math.max(0, Math.min(at[3] + dy, face[3]) - Math.max(at[1] + dy, face[1]))) / size;
+        if (hides(0, 0) <= 0.015) return;
+        const spoken = (S.audio && S.audio.groups && S.audio.groups.length) || b.voiceover;
+        const low = (spoken ? 0.735 : 0.86) * H;
+        const high = Math.max(lineFoot[i] || 0, 0.12 * H) + 1.5 * u;
+        const places = [];
+        [0, 6 * u - at[0], W - 6 * u - at[2]].forEach((dx) => {
+          [0, face[3] + 2 * u - at[1], low - at[3]].forEach((dy) => {
+            if (at[1] + dy >= high && at[3] + dy <= low + 0.5 && hides(dx, dy) <= 0.015) places.push([dx, dy]);
+          });
+        });
+        places.sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+        if (places.length) {
+          const shift = document.createElement("div");
+          shift.className = "layer";
+          shift.style.zIndex = "6";
+          shift.style.transform = "translate(" + places[0][0].toFixed(1) + "px, " + places[0][1].toFixed(1) + "px)";
+          drawn[0].parentNode.insertBefore(shift, drawn[0]);
+          drawn.forEach((n) => shift.appendChild(n));
+          return;
+        }
+        // A plain filter on an element that never moves is painted once; a backdrop-filter cost seconds a frame.
+        const soft = document.createElement("div");
+        soft.className = "softface";
+        soft.style.backgroundImage = 'url("' + pic.src + '")';
+        soft.style.backgroundPosition = getComputedStyle(pic).objectPosition || "50% 50%";
+        soft.style.transform = "scale(1.12)";
+        pic.parentNode.insertBefore(soft, pic.nextSibling);
+        // They all come in within the first second and leave with the line.
+        const on = i ? b.start + 0.4 : 0.1;
+        tl.fromTo(soft, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out", immediateRender: false }, on);
+        tl.to(soft, { opacity: 0, duration: 0.3, ease: "power1.in" }, Math.max(on + 0.6, leaveAt(i) - 0.05));
+      });
+      // </off the face>
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;

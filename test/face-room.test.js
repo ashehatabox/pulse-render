@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { PLATES, UNDER_FOOT, clearOf, plainLine, rowsIn } from "../src/face-room.js";
+import { DRAWINGS, FULL_PHOTO, PLATES, UNDER_FOOT, clearOf, drawnLine, drawnRoom, patternLine, plainLine, rowsIn } from "../src/face-room.js";
 import { directorFaces, facesTogether } from "../src/photo-faces.js";
 
 const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
@@ -100,4 +100,54 @@ test("the template's own numbers agree", () => {
   assert.ok(r.top > 0.6 * 1920 && r.bottom === Infinity && r.least >= 7);
   // The shade goes down with the line, and the top ones leave the face alone.
   assert.match(html, /tl\.set\("#shadeu", \{ opacity: 1 \}, 0\)/);
+});
+
+test("a drawing on a portrait: the face goes as high as the line allows, and the template hears where it is", () => {
+  const seen = drawnRoom(GLASSES, "Shaped slowly by one baker", 0.299, { ...square, roomY: 1.5 });
+  const [left, top, right, chin] = seen.box;
+  assert.ok(left > 0.2 && right < 0.8 && top < chin);
+  // Two rows end at 0.36 of a square frame: the photo comes down just far enough to bring the brow out from under them.
+  assert.ok(seen.crop < 0.299 && seen.crop > 0.15 && seen.above === null, JSON.stringify(seen));
+  // A photo as tall as the frame has nothing to give; the box is still told.
+  const fixed = drawnRoom(STREET, "Pick it up on Friday", undefined, { ...tall, roomX: 2.667, cropX: 0.45 });
+  assert.equal(fixed.crop, null);
+  assert.ok(fixed.box[3] > 0.6 && fixed.box[3] < 0.8);
+  // Somebody outside the frame is in nobody's way.
+  assert.equal(drawnRoom({ ...STREET, x: 0.9, w: 0.09 }, "Hi there", undefined, { ...tall, roomX: 2.667, cropX: 0 }), null);
+});
+
+test("each drawing the worker looks for is marked in the template, and only a plain photo counts", () => {
+  const b = { recipe: "drift", media: "p0", onScreen: "Ask her" };
+  for (const k of DRAWINGS) assert.equal(drawnLine({ ...b, [k]: ["a", "b"] }), true, k);
+  assert.equal(drawnLine(b), false);
+  assert.equal(drawnLine({ ...b, chips: ["a"], recipe: "coin" }), false);
+  assert.equal(drawnLine({ ...b, chips: ["a"] }, { lookWorld: "float" }), false);
+  for (const c of ["checklist", "poll", "defn", "badgefx", "chipsfx", "creditsfx", "leaderfx", "tlinefx", "pinfx", "calfx", "askb", "ansb"]) assert.match(html, new RegExp(`(\\w+)\\.className = "${c}";\\s+\\1\\.dataset\\.beat = i;`), c);
+  assert.equal(DRAWINGS.length, 12);
+});
+
+test("in a full-photo pattern the line stays at the top and the photo gives way", async () => {
+  const b = { recipe: "drift", media: "p0", onScreen: "He tastes every batch before you do", voiceover: "He tastes them all" };
+  assert.equal(patternLine(b, { pattern: "encore" }), true);
+  for (const p of ["divide", "shapes", "widen", "dump", undefined]) assert.equal(patternLine(b, { pattern: p }), false);
+  for (const p of Object.keys(FULL_PHOTO)) assert.ok(html.includes(`template.${p}`), p);
+  const spec = (data, beat) => ({ template: "director", width: 1080, height: 1080, media: [{ id: "p0", kind: "image" }], files: { p0: "a.jpg" }, data: { style: "editorial", beats: [{ ...b, ...beat }], ...data } });
+  const deps = { model: async () => "m", run: async () => JSON.stringify({ "/w/a.jpg": { w: 1000, h: 1500, faces: [GLASSES] } }) };
+  const [on] = (await directorFaces(spec({ pattern: "stages" }), "/w", deps)).data.beats;
+  assert.equal(on.under, undefined);
+  assert.equal(on.faceBox, undefined);
+  assert.ok(on.above > 0.1 || on.crop, JSON.stringify(on));
+  // With nothing of the pattern's own down there it goes under the face, as in a plain video.
+  const [low] = (await directorFaces(spec({ pattern: "encore" }), "/w", deps)).data.beats;
+  assert.ok(low.under > 0);
+  const [drawn] = (await directorFaces(spec({}, { checklist: ["Flour", "Salt"] }), "/w", deps)).data.beats;
+  assert.equal(drawn.under, undefined);
+  assert.equal(drawn.faceBox.length, 4);
+});
+
+test("placing a drawing asks the page, never the animations: a render collects those first and answers nothing", () => {
+  const at = html.indexOf("// <off the face>");
+  const code = html.slice(at, html.indexOf("// </off the face>", at)).split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+  assert.ok(at > 0 && code.includes("getBoundingClientRect"));
+  assert.doesNotMatch(code, /getTweensOf|tl\.seek/);
 });

@@ -53,6 +53,17 @@ export function plainLine(b, data = {}) {
   return b.textFx !== "echo" && !["custom", "graphic", "telop", "count", "frame"].some((k) => b[k]) && ![...extras()].some((k) => b[k]);
 }
 
+/**
+ * Whole-video patterns that keep the photo on the whole frame and the Director's own line over it (stills of 21 patterns on five
+ * portraits, 2026-12-24). In a square frame that line stood on the eyes there too. Where a pattern keeps its own furniture
+ * in the lower part of the frame (or its shade over the photo), the line stays at the top and only the photo and the line's size
+ * give way; in the ones marked `true` it may also go under the face.
+ */
+export const FULL_PHOTO = { ascend: false, collect: false, colorwalk: false, comeback: true, crescendo: true, daylight: false, encore: true, hop: false, ranking: false, refrain: false, spell: false, stages: false, stories: true, tally: false, velocity: true, wins: false, wishes: false };
+
+/** Whether a beat is a plain photo with a line in one of those patterns. */
+export const patternLine = (b, data = {}) => Object.hasOwn(FULL_PHOTO, String(data.pattern)) && plainLine(b, { ...data, pattern: undefined });
+
 const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
 /**
@@ -62,7 +73,7 @@ const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
  * bars, spoken, tall (a portrait), roomX, roomY, zoom, cropX}. Pure.
  */
 export function clearOf(face, line, at, shape) {
-  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false } = shape;
+  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false, topOnly = false } = shape;
   const u = Math.min(W, H) / 100 / H;
   const wide = W >= H * 1.2;
   const rows = rowsIn(line, bold, wide);
@@ -98,7 +109,7 @@ export function clearOf(face, line, at, shape) {
   const free = roomY > 1.02 && Number.isFinite(at);
   const now = weigh("top", free ? at : null);
   let best = { place: "top", crop: free ? at : null, ...now };
-  for (const place of wide ? ["top"] : ["top", "under"]) {
+  for (const place of wide || topOnly ? ["top"] : ["top", "under"]) {
     for (const crop of free ? Array.from({ length: 21 }, (_, k) => k / 20) : [null]) {
       const w = weigh(place, crop);
       const cost = w.cost + (place === "under" ? 0.03 : 0);
@@ -111,4 +122,53 @@ export function clearOf(face, line, at, shape) {
   const above = best.place === "top" && across > 0 && start + deep > best.brow && best.brow > start ? fix(best.brow) : null;
   if (!moved && above === null) return null;
   return { crop: moved && best.crop !== null ? fix(best.crop) : null, eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, UNDER_FOOT - 0.12)) : null, above };
+}
+
+/** The small drawings that say something of their own on a photo, with the fields each one reads (index.html marks them `dataset.beat`). */
+export const DRAWINGS = ["checklist", "poll", "define", "badge", "chips", "credits", "leader", "timeline", "pin", "calendar", "ask", "answer"];
+const DRAWN = new Set(DRAWINGS);
+
+/** Whether a beat is a plain photo with a line and one of those drawings, and nothing else in the frame. */
+export function drawnLine(b, data = {}) {
+  if (!DRAWINGS.some((k) => b?.[k])) return false;
+  return plainLine(Object.fromEntries(Object.entries(b).filter(([k]) => !DRAWN.has(k))), data);
+}
+
+/**
+ * A portrait behind a drawing (run 59). The line stays on top and the drawing has the middle of the frame, so the face goes as
+ * high as the line allows: whatever is left under the chin is room for the drawing. Returns the crop's height (or null), the
+ * eyes' height, `above` as in `clearOf`, and `box`: where the face ends up, [left, top, right, bottom] in shares of the frame,
+ * at the camera's closest. The template measures the drawing against it (<off the face>). Same `face`, `at` and `shape` as `clearOf`.
+ */
+export function drawnRoom(face, line, at, shape) {
+  const { width: W, height: H, bold = false, bars = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, focusX = 0.5, kicker = false, plate = false } = shape;
+  const u = Math.min(W, H) / 100 / H;
+  const wide = W >= H * 1.2;
+  const start = (bars ? 0.09 : 0) + (wide ? 10 : 14) * u - (bars ? 6 * u : 0);
+  const foot = start + (rowsIn(line, bold, wide) * 10.8 + (kicker ? 6.3 : 0) + (plate ? 8 : 0)) * u;
+  const place = (crop) => {
+    const shift = (crop ?? 0) * (roomY - 1);
+    const eye = face.ey * roomY - shift;
+    const fo = tall ? clamp(eye, 0.15, 0.7) : 0.5;
+    const see = (p) => fo + zoom * (p * roomY - shift - fo);
+    return { eye, top: see(face.y - 0.15 * face.h), chin: see(face.y + face.h), brow: see(face.ey - 0.13 * face.h) };
+  };
+  const free = roomY > 1.02 && Number.isFinite(at);
+  // A wide frame has no room under a face: there the photo and the line go where they would without a drawing.
+  const now = wide ? clearOf(face, line, at, shape) : null;
+  let crop = free ? (now?.crop ?? at) : null;
+  let best = place(crop);
+  // A line over somebody's hair is fine; over the brow it isn't.
+  if (free && !wide) {
+    for (let k = 0; k <= 20; k++) {
+      const p = place(k / 20);
+      const ok = p.brow >= foot;
+      const was = best.brow >= foot;
+      if (ok ? !was || p.chin < best.chin - 1e-9 : !was && p.brow > best.brow + 1e-9) [crop, best] = [k / 20, p];
+    }
+  }
+  const across = (p) => focusX + zoom * (p * roomX - cropX * (roomX - 1) - focusX);
+  const box = [across(face.x), best.top, across(face.x + face.w), best.chin].map((n) => fix(clamp(n, 0, 1)));
+  if (box[2] - box[0] < 0.02 || box[3] - box[1] < 0.02) return null;
+  return { crop: free && Math.abs(crop - at) > 0.02 ? fix(crop) : null, eye: fix(best.eye), above: wide ? (now?.above ?? null) : foot > best.brow && best.brow > start ? fix(best.brow) : null, box };
 }

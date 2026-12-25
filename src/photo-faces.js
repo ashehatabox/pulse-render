@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FACE_URL } from "./clean-cuts.js";
-import { PLATES, clearOf, plainLine } from "./face-room.js";
+import { FULL_PHOTO, PLATES, clearOf, drawnLine, drawnRoom, patternLine, plainLine } from "./face-room.js";
 import { RINGED, SUBJECT_SCRIPT, eyeAt, ringFocus, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
@@ -156,19 +156,23 @@ export function facesTogether(faces = [], roomX = 1, cropX = 0.5) {
   return { x, y, w: Math.max(...group.map((f) => f.x + f.w)) - x, h: Math.max(...group.map((f) => f.y + f.h)) - y, ey: Math.min(...group.map((f) => f.ey)), tallest: all[0].h };
 }
 
-/** The beat with its line clear of the people's faces (face-room.js): the photo's crop moves, or the line goes under them. */
-function offFace(b, seen, { roomX, zoom, free }, full) {
+/**
+ * The beat with its words clear of the people's faces (face-room.js): the photo's crop moves, or the line goes under them.
+ * `how` "top": in a pattern the line keeps its place at the top. `how` "drawn": a small drawing shares the frame, so the face
+ * goes as high as the line allows, and `faceBox` tells the template where it ends up.
+ */
+function offFace(b, seen, { roomX, zoom, free, how }, full) {
   const main = facesTogether(seen.faces, roomX, b.crop?.x ?? 0.5);
   if (!main) return b;
   const tall = main.tallest >= FACE.portrait;
   const { width: W, height: H, data } = full;
-  const to = clearOf(main, b.onScreen, free ? b.crop?.y : undefined, {
+  const to = (how === "drawn" ? drawnRoom : clearOf)(main, b.onScreen, free ? b.crop?.y : undefined, {
     width: Number(W) || 1080, height: Number(H) || 1920, bold: data.style === "bold", bars: data.style === "cinematic",
-    spoken: data.captions !== false && !!(b.voiceover || data.footageAudio), tall, kicker: !!b.kicker, plate: PLATES.has(data.style),
-    roomX, roomY: Math.max(1, (seen.h / seen.w) * ((Number(W) || 1080) / (Number(H) || 1920))), zoom, cropX: b.crop?.x ?? 0.5,
+    spoken: data.captions !== false && !!(b.voiceover || data.footageAudio), tall, kicker: !!b.kicker, plate: PLATES.has(data.style), topOnly: how === "top",
+    roomX, roomY: Math.max(1, (seen.h / seen.w) * ((Number(W) || 1080) / (Number(H) || 1920))), zoom, cropX: b.crop?.x ?? 0.5, focusX: b.focusX ?? 0.5,
   });
   if (!to) return b;
-  return { ...b, ...(to.crop === null ? {} : { crop: { x: b.crop?.x ?? 0.5, y: to.crop }, ...(tall ? { focusY: fix(clamp(to.eye, 0.15, 0.7)) } : {}) }), ...(to.under === null ? {} : { under: to.under }), ...(to.above === null ? {} : { above: to.above }) };
+  return { ...b, ...(to.crop === null ? {} : { crop: { x: b.crop?.x ?? 0.5, y: to.crop }, ...(tall ? { focusY: fix(clamp(to.eye, 0.15, 0.7)) } : {}) }), ...(Number.isFinite(to.under) ? { under: to.under } : {}), ...(to.above === null ? {} : { above: to.above }), ...(to.box ? { faceBox: to.box } : {}) };
 }
 
 /** For a Director video: the beats whose photo shows a person, aimed at them. Returns the new spec (or the same one). */
@@ -229,7 +233,8 @@ export async function directorFaces(full, workDir, deps = {}) {
       moved = true;
       const { face, ...focus } = aim;
       const next = { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
-      return placed || !plainLine(b, full.data) ? next : offFace(next, seen, { roomX, zoom: zoomOf(b), free: unaimed(b) }, full);
+      const how = plainLine(b, full.data) ? "line" : patternLine(b, full.data) ? (FULL_PHOTO[full.data.pattern] ? "line" : "top") : drawnLine(b, full.data) ? "drawn" : null;
+      return placed || !how ? next : offFace(next, seen, { roomX, zoom: zoomOf(b), free: unaimed(b), how }, full);
     }
     const person = personAt(bodies[path(b.media)]?.people, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed });
     if (person) {
