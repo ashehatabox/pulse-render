@@ -17,7 +17,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { FACE_URL } from "./clean-cuts.js";
-import { PLATES, UNDER_FOOT, clearOf, plainLine, rowsIn } from "./face-room.js";
+import { CARD_LOOKS, PLATES, UNDER_FOOT, cardLook, clearOf, plainLine, rowsIn } from "./face-room.js";
+import { SKIN_FOOT, skinCaptions } from "./look-faces.js";
 import { FACE, FACE_SCRIPT, facesTogether, modelFile } from "./photo-faces.js";
 import { run } from "./render.js";
 
@@ -92,9 +93,12 @@ export function clipRoom(full, seen, sizes) {
   const on = data.beats.map((b, i) => plays(b, kinds, full.files ?? {}) && !!seen[i]?.length && !!sizes[b.media]);
   const near = framings(data.beats, data.beats.map((b) => plays(b, kinds, full.files ?? {})), !!data.punchIn);
   const u = Math.min(W, H) / 100 / H;
-  const high = W === H && !bars;
-  const words = (b) => (plainLine({ ...b, recipe: undefined }, data) ? b.onScreen : "");
-  const shape = (b, extra) => ({ width: W, height: H, bold: data.style === "bold", bars, spoken: data.captions !== false && !!data.footageAudio, tall: true, kicker: !!b.kicker, plate: PLATES.has(data.style), captionBand: talkBand(W, H, data.style), foot: UNDER_FOOT, ...(W >= H * 1.2 ? { reachAt: lineReach(words(b), data.style === "bold", W, H) } : {}), ...(high ? { startAt: 7 * u } : {}), ...extra });
+  const high = W === H && !bars && !data.look;
+  // A Look that writes the Director's own card has captions of its own, higher up in an upright frame: there the line stays on top.
+  const band = data.captionSkin ? skinCaptions(W, H) : talkBand(W, H, data.style);
+  const onTop = !!data.look && aspect < 0.83;
+  const words = (b) => ((data.look ? cardLook : plainLine)({ ...b, recipe: undefined }, data) ? b.onScreen : "");
+  const shape = (b, extra) => ({ width: W, height: H, bold: data.style === "bold", bars, spoken: data.captions !== false && !!data.footageAudio, tall: true, kicker: !!b.kicker, plate: PLATES.has(data.style), captionBand: band, foot: data.captionSkin ? SKIN_FOOT : UNDER_FOOT, topOnly: onTop, ...(W >= H * 1.2 ? { reachAt: lineReach(words(b), data.style === "bold", W, H) } : {}), ...(high ? { startAt: 7 * u } : {}), ...extra });
   const out = [...data.beats];
   for (const id of new Set(data.beats.filter((_, i) => on[i]).map((b) => b.media))) {
     const mine = data.beats.map((b, i) => (on[i] && b.media === id ? i : -1)).filter((i) => i >= 0);
@@ -112,10 +116,11 @@ export function clipRoom(full, seen, sizes) {
     // Down: one crop for the clip, chosen for the line that takes most room.
     const longest = mine.map((i) => data.beats[i]).sort((p, q) => words(q).length - words(p).length)[0];
     const from = clamp(((whole.eyes * roomY - 0.42) / Math.max(0.001, roomY - 1)), 0, 1);
-    const to = clearOf(whole, words(longest), roomY > 1.02 ? from : undefined, shape(longest, { roomX, roomY, cropX, zoom: 1.1, topOnly: mine.length > 1 && W === H }));
+    const to = clearOf(whole, words(longest), roomY > 1.02 ? from : undefined, shape(longest, { roomX, roomY, cropX, zoom: 1.1, topOnly: onTop || (mine.length > 1 && W === H) }));
     const cropY = roomY > 1.02 ? (to?.crop ?? from) : 0.5;
     const inFrame = (f) => ({ x: f.x * roomX - cropX * (roomX - 1), w: f.w * roomX, y: f.y * roomY - cropY * (roomY - 1), h: f.h * roomY, ey: f.ey * roomY - cropY * (roomY - 1) });
     const eye = clamp(whole.eyes * roomY - cropY * (roomY - 1), 0.15, 0.7);
+    const chins = {};
     for (const i of mine) {
       const b = data.beats[i];
       const face = inFrame(facePath(seen[i], roomX, cropX) ?? whole);
@@ -127,10 +132,11 @@ export function clipRoom(full, seen, sizes) {
         const at = clearOf(face, line, undefined, shape(b, { roomX: 1, roomY: 1, cropX: 0.5, zoom: s + grow }));
         const y = (p) => eye + (s + grow) * (p - eye);
         // The mouth and chin behind the captions, and a line that has to move or come down in size, count against a near framing.
-        const chin = Math.max(0, y(face.y + face.h) - talkBand(W, H, data.style)[0]);
-        return { s, at, bad: (data.captions !== false && data.footageAudio ? chin : 0) + (line && at?.above ? 0.06 : 0) + (line && at?.under ? 0.04 : 0) };
+        const chin = Math.max(0, y(face.y + face.h) - band[0]);
+        return { s, at, chin: y(face.y + face.h), bad: (data.captions !== false && data.footageAudio ? chin : 0) + (line && at?.above ? 0.06 : 0) + (line && at?.under ? 0.04 : 0) };
       });
       const pick = tries.reduce((best, t) => (t.bad < best.bad - 0.02 ? t : best));
+      if (line) chins[i] = pick.chin;
       out[i] = {
         ...b,
         focusX: fix(clamp(face.x + face.w / 2, 0.1, 0.9)),
@@ -142,6 +148,14 @@ export function clipRoom(full, seen, sizes) {
         ...(line && Number.isFinite(pick.at?.above) ? { above: pick.at.above } : {}),
       };
     }
+    // One place for the lines of a clip: when one goes under the chin and the others can, they all do.
+    const lined = Object.keys(chins);
+    if (lined.some((i) => out[i].under !== undefined) && lined.every((i) => chins[i] < UNDER_FOOT - 0.09)) {
+      for (const i of lined) {
+        const { above, high: up, ...b } = out[i];
+        out[i] = { ...b, under: b.under ?? fix(clamp(chins[i], 0.3, UNDER_FOOT - 0.12)) };
+      }
+    }
   }
   return { ...full, data: { ...data, beats: out } };
 }
@@ -149,7 +163,7 @@ export function clipRoom(full, seen, sizes) {
 /** Looks at the owner's clips, cut as they will play, and frames them so the words stay off the faces. Anything that fails leaves the framing as it was. */
 export async function directorClips(full, workDir, deps = {}) {
   const { data } = full;
-  if (full.template !== "director" || !data?.beats || data.look || data.lookWorld || data.sceneStyle || data.pattern) return full;
+  if (full.template !== "director" || !data?.beats || (data.look && !CARD_LOOKS.has(data.look)) || data.lookWorld || data.sceneStyle || data.pattern) return full;
   const kinds = Object.fromEntries((full.media ?? []).map((m) => [m.id, m.kind]));
   const files = full.files ?? {};
   const mine = data.beats.map((b, i) => (plays(b, kinds, files) ? i : -1)).filter((i) => i >= 0);

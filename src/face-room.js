@@ -68,7 +68,7 @@ export const patternLine = (b, data = {}) => Object.hasOwn(FULL_PHOTO, String(da
  * Looks that draw no picture world of their own: the Director's card over the full photo. In an upright frame their voice
  * captions stand higher (lib/caption-skins.js), where a line under a face would be, so there the line stays at the top.
  */
-const CARD_LOOKS = new Set(["analog-film"]);
+export const CARD_LOOKS = new Set(["analog-film"]);
 export const cardLook = (b, data = {}) => CARD_LOOKS.has(data.look) && !data.pattern && plainLine(b, { ...data, look: undefined });
 
 const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));

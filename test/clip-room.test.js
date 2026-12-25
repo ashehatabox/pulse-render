@@ -89,7 +89,7 @@ test("a small face in a scene, a photo and a beat nobody looked at keep their fr
 test("a Look, a pattern or a failed reading leaves the video as it was", async () => {
   const dir = await mkdtemp(join(tmpdir(), "clip-room-"));
   const never = { run: async () => assert.fail("nobody should look") };
-  for (const data of [{ look: "analog-film" }, { pattern: "encore" }]) {
+  for (const data of [{ look: "kinetic-type" }, { look: "analog-film", pattern: "encore" }, { pattern: "encore" }]) {
     const full = spec(1080, 1920, [beat()], data);
     assert.equal(await directorClips(full, dir, never), full);
   }
@@ -99,4 +99,20 @@ test("a Look, a pattern or a failed reading leaves the video as it was", async (
   assert.match(said[0], /framing stays/);
   const read = await directorClips(full, dir, { model: async () => "m", run: async (cmd, args) => (cmd === "ffmpeg" ? "" : JSON.stringify(Object.fromEntries(args.slice(2).map((p) => [p, { w: 540, h: 960, faces: SELFIE }])))) });
   assert.ok(read.data.beats[0].framing);
+});
+
+test("in a Look with the Director's own card the line stays on top and clear of its captions", () => {
+  const beats = look(spec(1080, 1920, [beat(), beat({ from: 4 })], { look: "analog-film", captionSkin: "mono" }));
+  assert.ok(beats.every((b) => b.framing && b.under === undefined && b.high === undefined));
+  assert.ok(beats[1].framing.from < 1.22, "nearer, the chin would stand behind the captions");
+});
+
+test("the lines of one clip share one place when they can", () => {
+  const three = "Every loaf of this rye rests overnight here";
+  const beats = look(spec(1080, 1920, [beat({ onScreen: "Fresh rye" }), beat({ from: 4, onScreen: three })]), [face(0.3, 0.12, 0.42, 0.33)]);
+  assert.ok(beats[1].under > 0, "the long line goes under the chin");
+  assert.ok(beats[0].under > 0, "and takes the short one along");
+  // Nobody's chin is low enough for that in a close shot: each line keeps its own place.
+  const close = look(spec(1080, 1920, [beat({ onScreen: "Fresh rye" }), beat({ from: 4, onScreen: three })]), [face(0.2, 0.22, 0.6, 0.42)]);
+  assert.equal(close[0].under, undefined);
 });
