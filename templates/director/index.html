@@ -225,6 +225,22 @@
         top: auto;
         bottom: calc(var(--unit) * 30);
       }
+      /* A person's face fills the top of the photo: the line stands under it, above the captions (src/face-room.js UNDER_FOOT). */
+      .card.under,
+      #root.has-time .card.under {
+        top: auto !important;
+        bottom: 27%;
+      }
+      /* Its checked border hangs over the card's edge, onto the captions. */
+      .style-gingham .card.under { bottom: 30%; }
+      /* Right-to-left captions start higher in a square frame. */
+      #root.rtl.square:not(.style-cinematic) .card.under { bottom: 33%; }
+      .shadeu {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.62) 62%, rgba(0, 0, 0, 0.6) 100%);
+        opacity: 0;
+      }
       .kicker {
         display: inline-block;
         font-family: var(--body);
@@ -2974,6 +2990,7 @@
       <div id="shade" class="shade clip" data-start="0" data-duration="__DURATION__" data-track-index="80"></div>
       <div id="shade2" class="shade2 clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
       <div id="shade3" class="shade3"></div>
+      <div id="shadeu" class="shadeu"></div>
       <!--__CUTOUTS__-->
       <div id="sweeps" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="81"></div>
       <div id="fx" class="layer clip" data-start="0" data-duration="__DURATION__" data-track-index="84"></div>
@@ -16092,6 +16109,14 @@
       B.forEach((b, i) => {
         if (b.onScreen && pale(b, i)) shadeOn.push([b.start, b.start + b.seconds]);
       });
+      // A line under a face (`under`): the shade goes down there with it, and the face at the top keeps its light.
+      const isUnder = (b) => Number.isFinite(b.under);
+      shadeOn = shadeOn.filter(([a, z]) => !B.some((b) => isUnder(b) && (a + z) / 2 >= b.start && (a + z) / 2 < b.start + b.seconds));
+      spans(B.flatMap((b) => (isUnder(b) && b.onScreen ? [[b.start, b.start + b.seconds]] : []))).forEach(([a, b]) => {
+        if (a <= 0.01) tl.set("#shadeu", { opacity: 1 }, 0);
+        else tl.to("#shadeu", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
+        tl.to("#shadeu", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
+      });
       spans(shadeOn).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade", { opacity: 1 }, 0);
         else tl.to("#shade", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
@@ -16123,7 +16148,7 @@
           tl.set(["#shade", "#shade2", "#shade3"], { zIndex: "auto" }, openerAt(B[i + 1], i + 1) ? z - 0.46 : z);
         });
       // </over the lift>
-      spans(B.flatMap((b, i) => (((b.bright && b.fit !== "contain") || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut", "recapgrid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
+      spans(B.flatMap((b, i) => (((b.bright && b.fit !== "contain") || TREATED || LOOKDEEP || pageUnder(b, i)) && b.onScreen && !isUnder(b) && !["statement", "end", "tree", "turntable", "polaroid", "dumpcut", "recapgrid"].includes(recipeOf(b, i)) ? [[b.start + (recipeOf(b, i) === "arch" ? archOpen(b) + 0.3 : 0), b.start + b.seconds]] : []))).forEach(([a, b]) => {
         if (a <= 0.01) tl.set("#shade2", { opacity: 1 }, 0);
         else tl.to("#shade2", { opacity: 1, duration: 0.4, ease: "power1.out" }, a);
         tl.to("#shade2", { opacity: 0, duration: 0.3, ease: OUT }, Math.max(a + 0.4, b - 0.3));
@@ -16142,7 +16167,7 @@
         [0.55, 1].forEach((much) => spans(B.flatMap((b, i) => {
           const mid = b.start + b.seconds / 2;
           const lit = shadeOn.some(([a, z]) => a <= mid && z >= mid);
-          return lit && b.fit !== "contain" && runsLow(b.onScreen, S.width, S.height) === much && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : [];
+          return lit && !isUnder(b) && b.fit !== "contain" && runsLow(b.onScreen, S.width, S.height) === much && !["statement", "end"].includes(recipeOf(b, i)) ? [[b.start, b.start + b.seconds]] : [];
         })).forEach(([a, b]) => {
           if (a <= 0.01) tl.set("#shade3", { opacity: much }, 0);
           else tl.fromTo("#shade3", { opacity: 0 }, { opacity: much, duration: 0.4, ease: "power1.out", immediateRender: false }, a);
@@ -16193,7 +16218,7 @@
         const c = document.createElement("div");
         const stack = b.style === "stack" || (solo && b.onScreen.split(/\s+/).length <= 4);
         const typed = b.textFx === "type" && i !== 0;
-        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (baseRecipe(b, i) === "polaroid" && b.media ? " aside" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) || recipeOf(b, i) === "recapgrid" ? " onground" : "");
+        c.className = "card" + (solo ? " solo center" : r === "hero" ? " center-top" : "") + (stack ? " stack" : "") + (pinned ? " pinned" : "") + (typed ? " typed" : "") + (isUnder(b) && !solo ? " under" : "") + (baseRecipe(b, i) === "polaroid" && b.media ? " aside" : "") + (INV.has(i) ? " inv" : "") + ((b.fit === "contain" && b.media && baseRecipe(b, i) === "drift") || (b.media && (DUMP || ["tree", "turntable", "polaroid"].includes(baseRecipe(b, i)))) || recipeOf(b, i) === "recapgrid" ? " onground" : "");
         if (RTL) c.dir = "rtl";
         if (b.kicker && !(hasTimes && !solo)) {
           const k = document.createElement("div");
@@ -16402,7 +16427,7 @@
         // with the chip, further down: measured without it, the line was taken to stand higher than it does.
         const chipped = !box.classList.contains("has-time") && !!(hasTimes || data.loading || (WALK && data.walk) || (Array.isArray(data.routine) && data.routine.length > 1));
         if (chipped) box.classList.add("has-time");
-        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, tag: data.tallyLabel, first: i === B.findIndex((x) => x.media), slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i) }), el("root") || document.body, S.width, S.height);
+        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, tag: data.tallyLabel, first: i === B.findIndex((x) => x.media), slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i), under: !solo && isUnder(b) ? b.under : null }), el("root") || document.body, S.width, S.height);
         // Where the line ends, for a frame drawn round the picture under it (openAbove).
         if (!solo) {
           const heads = c.querySelectorAll(".head");
@@ -36171,7 +36196,7 @@
           tl.to(fl, { opacity: 0, duration: 0.32, ease: "power2.out" }, b.start);
         });
         const st = document.createElement("div");
-        st.className = "camstamp" + (S.height < S.width * 1.3 ? " low" : "");
+        st.className = "camstamp" + (S.height < S.width * 1.3 || B.some(isUnder) ? " low" : "");
         const given = typeof data.stamp === "string" && data.stamp.trim() ? data.stamp.trim().slice(0, 14) : "";
         const two = (n) => (n < 10 ? "0" : "") + n;
         const clock = (t) => "00:" + two(Math.floor(t / 60)) + ":" + two(Math.floor(t % 60));

@@ -24,6 +24,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FACE_URL } from "./clean-cuts.js";
+import { PLATES, clearOf, plainLine } from "./face-room.js";
 import { RINGED, SUBJECT_SCRIPT, eyeAt, ringFocus, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
@@ -140,6 +141,20 @@ async function model(deps, url, name) {
   return file;
 }
 
+/** The beat with its line clear of the person's face (face-room.js): the photo's crop moves, or the line goes under it. */
+function offFace(b, seen, { roomX, zoom, free }, full) {
+  const main = [...seen.faces].sort((p, q) => q.w * q.h - p.w * p.h)[0];
+  const tall = main.h >= FACE.portrait;
+  const { width: W, height: H, data } = full;
+  const to = clearOf(main, b.onScreen, free ? b.crop?.y : undefined, {
+    width: Number(W) || 1080, height: Number(H) || 1920, bold: data.style === "bold", bars: data.style === "cinematic",
+    spoken: data.captions !== false && !!(b.voiceover || data.footageAudio), tall, kicker: !!b.kicker, plate: PLATES.has(data.style),
+    roomX, roomY: Math.max(1, (seen.h / seen.w) * ((Number(W) || 1080) / (Number(H) || 1920))), zoom, cropX: b.crop?.x ?? 0.5,
+  });
+  if (!to) return b;
+  return { ...b, ...(to.crop === null ? {} : { crop: { x: b.crop?.x ?? 0.5, y: to.crop }, ...(tall ? { focusY: fix(clamp(to.eye, 0.15, 0.7)) } : {}) }), ...(to.under === null ? {} : { under: to.under }) };
+}
+
 /** For a Director video: the beats whose photo shows a person, aimed at them. Returns the new spec (or the same one). */
 export async function directorFaces(full, workDir, deps = {}) {
   if (full.template !== "director") return full;
@@ -197,7 +212,8 @@ export async function directorFaces(full, workDir, deps = {}) {
       eye = unaimed(b) ? (aim.crop || placed ? 0.5 : aim.focusX) : null;
       moved = true;
       const { face, ...focus } = aim;
-      return { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
+      const next = { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
+      return placed || !face || !plainLine(b, full.data) ? next : offFace(next, seen, { roomX, zoom: zoomOf(b), free: unaimed(b) }, full);
     }
     const person = personAt(bodies[path(b.media)]?.people, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed });
     if (person) {

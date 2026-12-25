@@ -1,0 +1,108 @@
+// A line stays off a person's face (Video styles 4b E11 "no text over a face", run 57).
+//
+// The line over a photo stands at the top, and a portrait's eyes were aimed at a little above the middle: in an upright
+// frame a third row ran across the forehead, in a square one the words stood on the eyes themselves (ten stock portraits
+// in stills, 2026-12-24). The photo and the line can both give way:
+//
+//   - the photo: where it is taller than the frame, the crop moves so the face stands clear of the words and the captions;
+//   - the line: in upright and square frames it may stand under the face instead, above the captions (`beat.under`).
+//
+// Both are weighed here with one count: how much of the face words would cover. What is there today wins unless the
+// other is clearly better. Sizes are the Director template's own (index.html: .card, .card.under, .cap), in hundredths of
+// the frame's short side; the template measures the real line and takes it down in size if it still reaches the face.
+import { readFileSync } from "node:fs";
+
+/** Shares of the frame's height: where a line under a face ends, and the row of the voice captions below it. */
+export const UNDER_FOOT = 0.73;
+const CAPTIONS = [0.75, 0.84];
+/** How much less of the face has to be covered before the line or the photo moves. */
+const WORTH = 0.08;
+/** The smallest a line under a face gets, of its usual size (sheet-fit.js: 7.4 of about 10.2 units). */
+const SMALLER = 0.72;
+
+/** Card styles that lay a paper, a plate or a label behind the words: it stands about this much higher and lower together (8 units). */
+export const PLATES = new Set(["chalk", "doily", "enamel", "gingham", "kraft", "marble", "pastel", "scrapbook", "tile", "watercolour", "zine"]);
+
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const fix = (n) => Math.round(n * 1000) / 1000;
+
+/** Rows a line takes, counted from its letters (as the template's `rowsOf`; the bold style's capitals are wider). */
+export function rowsIn(text, bold, wide) {
+  const room = bold ? (wide ? 15 : 11) : wide ? 22 : 18;
+  let n = 0;
+  let len = 0;
+  for (const w of String(text ?? "").replace(/\*/g, "").split(/\s+/).filter(Boolean)) {
+    if (len && len + 1 + w.length <= room) len += 1 + w.length;
+    else {
+      n += 1;
+      len = w.length;
+    }
+  }
+  return n;
+}
+
+let own;
+/** What a beat may carry that draws something of its own: every field the catalog's items set, but the ones that only change the words. */
+const extras = () => (own ??= new Set(JSON.parse(readFileSync(new URL("./motion-catalog.json", import.meta.url), "utf8")).items.filter((m) => ["text", "overlay", "shot"].includes(m.kind)).flatMap((m) => Object.keys(m.use ?? {})).filter((k) => !["recipe", "media", "style", "look", "captions", "details", "kicker", "onScreen", "textFx", "focus", "focusX", "focusY", "zoom", "shot"].includes(k))));
+
+/** Whether a beat is a plain photo with a line, in a video whose frame nothing else shares: only there may the line move. */
+export function plainLine(b, data = {}) {
+  if (!["drift", "macro", undefined].includes(b?.recipe) || !String(b?.onScreen ?? "").trim()) return false;
+  if (data.look || data.lookWorld || data.sceneStyle || data.pattern || data.loading || data.walk || data.routine || (data.beats ?? []).some((x) => x?.time)) return false;
+  return b.textFx !== "echo" && !["custom", "graphic", "telop", "count", "frame"].some((k) => b[k]) && ![...extras()].some((k) => b[k]);
+}
+
+const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
+
+/**
+ * The crop's height (0..1, or null when the photo has none to give) and whether the line stands under the face.
+ * `face` {y, h, x, w, ey} in shares of the photo; `at` = {crop, focus} as the aim left them; `shape` = {width, height, bold,
+ * bars, spoken, tall (a portrait), roomX, roomY, zoom, cropX}. Pure.
+ */
+export function clearOf(face, line, at, shape) {
+  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false } = shape;
+  const u = Math.min(W, H) / 100 / H;
+  const wide = W >= H * 1.2;
+  const rows = rowsIn(line, bold, wide);
+  const deep = (rows * 10.8 + (kicker ? 6.3 : 0) + (plate ? 8 : 0)) * u;
+  const start = (bars ? 0.09 : 0) + (wide ? 10 : 14) * u - (bars ? 6 * u : 0);
+  // Under a face a long line comes down in size (sheet-fit.js, `least`), so it asks for three rows at most.
+  const low = Math.min(deep, (3 * 10.8 + (kicker ? 6.3 : 0) + (plate ? 8 : 0)) * u);
+  /** The line's own band, for a face that ends at `chin`: under it, it gives up to three tenths of its height to stay clear. */
+  const bandOf = (place, chin) => (place === "top" ? [start, start + deep] : [UNDER_FOOT - clamp(UNDER_FOOT - chin - 0.01, SMALLER * low, low), UNDER_FOOT]);
+  // In a wide frame the line keeps to the left: a face beside it is clear of it.
+  const reach = wide ? Math.min(0.6, ((8 + (bold ? 15 * 7 : 22 * 5)) * Math.min(W, H)) / 100 / W) : 1;
+  const across = wide ? (() => {
+    const left = face.x * roomX - cropX * (roomX - 1);
+    const w = face.w * roomX;
+    return clamp((reach - left) / w, 0, 1);
+  })() : 1;
+  const weigh = (place, crop) => {
+    const shift = (crop ?? 0) * (roomY - 1);
+    const eye = face.ey * roomY - shift;
+    const fo = tall ? clamp(eye, 0.15, 0.7) : 0.5;
+    const see = (p) => fo + zoom * (p * roomY - shift - fo);
+    // The reader's box starts in the middle of the forehead.
+    const core = [see(face.y - 0.15 * face.h), see(face.y + face.h)];
+    const size = core[1] - core[0];
+    const band = bandOf(place, core[1]);
+    // In a wide frame a face takes most of the height, so a line over its forehead beats a mouth behind the captions.
+    const words = (over(band, core) / size) * across * (wide ? 0.7 : 1.5) + (place === "under" ? 0.3 * (1 - (band[1] - band[0]) / low) : 0);
+    const captions = spoken ? (over(CAPTIONS, core) / size) * 1.4 : 0;
+    // Hair may leave the frame, as in any close portrait; a forehead or a chin may not.
+    const cut = ((Math.max(0, 0.18 * size - core[0]) * 0.5 + Math.max(0, -core[0]) * 2 + Math.max(0, core[1] - 0.98) * 2.5) / size);
+    return { cost: words + captions + cut + (crop === null ? 0 : Math.abs(crop - at) * (tall ? 0.1 : 0.35)), eye, chin: core[1] };
+  };
+  const free = roomY > 1.02 && Number.isFinite(at);
+  const now = weigh("top", free ? at : null);
+  let best = { place: "top", crop: free ? at : null, ...now };
+  for (const place of wide ? ["top"] : ["top", "under"]) {
+    for (const crop of free ? Array.from({ length: 21 }, (_, k) => k / 20) : [null]) {
+      const w = weigh(place, crop);
+      const cost = w.cost + (place === "under" ? 0.03 : 0);
+      if (cost < best.cost - 1e-9) best = { place, crop, ...w, cost };
+    }
+  }
+  if (now.cost - best.cost < WORTH) return null;
+  return { crop: best.crop === null ? null : fix(best.crop), eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, UNDER_FOOT - 0.12)) : null };
+}

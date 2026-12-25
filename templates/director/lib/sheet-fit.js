@@ -82,6 +82,9 @@
     if (o.pattern === "advent" && W < H * 1.2) floor = (low ? 0.565 : 0.4) * H;
     // A whole slide under its line (`.pic.whole`): the line ends above it, in a wide frame it stands beside it.
     if (o.slide && W < H * 1.2) floor = (H / W < 1.4 ? 0.41 : 0.3) * H - 0.012 * H;
+    // A line under a face starts below the chin (src/face-room.js), with the whole of a
+    // style's paper or plate, and stays larger than the captions under it.
+    if (Number.isFinite(o.under)) return { top: o.under * H + 0.015 * Math.min(W, H), bottom: Infinity, words: true, least: 7.4, box: true };
     return { top: -Infinity, bottom: floor, words: true };
   }
 
@@ -99,10 +102,11 @@
     if (!r || !heads.length) return;
     var u = Math.min(W, H) / 100, f = root.getBoundingClientRect(), k = f.height / H || 1;
     var size = parseFloat(getComputedStyle(heads[0]).fontSize);
-    for (var n = 0; n < 24 && size > MIN * u; n++) {
-      var a = card.firstElementChild.getBoundingClientRect(), z = heads[heads.length - 1].getBoundingClientRect();
+    var least = (r.least || MIN) * u;
+    for (var n = 0; n < 24 && size > least; n++) {
+      var a = (r.box ? card : card.firstElementChild).getBoundingClientRect(), z = heads[heads.length - 1].getBoundingClientRect();
       if ((a.top - f.top) / k >= r.top && (z.bottom - f.top) / k <= r.bottom && !(r.words && tooWide(card))) return;
-      size = Math.max(MIN * u, size * 0.95);
+      size = Math.max(least, size * 0.95);
       for (var j = 0; j < heads.length; j++) heads[j].style.fontSize = size.toFixed(1) + "px";
     }
   }
