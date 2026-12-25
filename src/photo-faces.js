@@ -131,6 +131,19 @@ export function personAt(people = [], { roomX = 1, roomY = 1, zoom = 1, placed =
   return { focusX: fix(clamp(across.at, 0.1, 0.9)), ...crop };
 }
 
+/**
+ * Where the heads of people are whose faces nobody could find, as rough faces for the line to stay clear of: the chin a third
+ * down the box and the eyes a fifth, as on nine people of whom both were read (chin 0.29 to 0.40 of the box's height, 0.48 to
+ * 0.69 of its width). Never the beat's `face`: a guess is good enough to move a line, not to pin something to.
+ */
+export function headsOf(people = [], shape = 1) {
+  return people.filter((p) => p && [p.x, p.y, p.w, p.h, p.score].every(Number.isFinite) && p.score >= PERSON.score && p.h >= PERSON.tall && p.y > PERSON.top).map((p) => {
+    // Somebody seen from head to foot has a small head in a tall box: then the width tells more. `shape` = the photo's width ÷ height.
+    const chin = Math.min(0.34 * p.h, 0.6 * p.w * shape);
+    return { x: p.x + p.w * 0.25, y: p.y + chin * 0.38, w: p.w * 0.5, h: chin * 0.62, ey: p.y + chin * 0.6 };
+  });
+}
+
 async function model(deps, url, name) {
   const dir = join(process.env.RUNNER_TEMP ?? tmpdir(), "pulse-models");
   const file = join(dir, name);
@@ -255,7 +268,11 @@ export async function directorFaces(full, workDir, deps = {}) {
       eye = unaimed(b) ? (person.crop || placed ? 0.5 : person.focusX) : null;
       if (!unaimed(b)) return b;
       moved = true;
-      return { ...b, ...person };
+      const next = { ...b, ...person };
+      const heads = { ...seen, faces: headsOf(bodies[path(b.media)].people, seen.w / seen.h) };
+      if (full.data.lookWorld === "glass") return offPane(next, heads, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), free: true, side: cards % 2 }, full);
+      const how = plainLine(b, full.data) ? "line" : patternLine(b, full.data) ? (FULL_PHOTO[full.data.pattern] ? "line" : "top") : drawnLine(b, full.data) ? "drawn" : cardLook(b, full.data) ? (aspect < 0.83 ? "top" : "line") : null;
+      return placed || !how ? next : offFace(next, heads, { roomX, zoom: zoomOf(b), free: true, how }, full);
     }
     const cols = things[path(b.media)]?.cols;
     if (!cols || !unaimed(b)) {

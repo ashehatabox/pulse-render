@@ -287,6 +287,12 @@ To look at a plan in every Look without rendering it: `node scripts/look-stills.
 Before a new shot, text effect or overlay goes in: `node scripts/layout-sweep.js --what shot --only shot.<name> --media <dir with p0.jpg … p6.jpg>` puts it through the finished video's own layout check without rendering (also `--size`, `--style`, `--kit`). An error there costs a real video readability points and makes it render twice.
 (a few seconds a Look; try one plan with a text card between photos and one with words only before a new Look goes in).
 
+## The sound of the finished file, and how lines are read
+
+- A music track that opens on near-silence starts where it is first heard (`musicLeadIn` in `src/sound-file.js`); five of our sixteen do.
+- `checks.gates`: `sound` fails when nothing can be heard; `sound-whole` (a note) names sound that stops early, runs over, or drops out.
+- `src/line-pace.js`: with the free voice, a beat whose `energy.intent` is turn, linger or payoff is read slower (up to 12 words), a list item a little quicker. Not in a calm video.
+
 ## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
 
 `beat.graphic` {kind count | list | name | callout, text, label?, value?, n?, items?,

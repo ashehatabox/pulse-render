@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { beatImages } from "../src/build.js";
-import { aimAt, directorFaces, personAt, sideFocus, unaimed } from "../src/photo-faces.js";
+import { aimAt, directorFaces, headsOf, personAt, sideFocus, unaimed } from "../src/photo-faces.js";
 
 // Read from real stock photos by src/py/photo_faces.py on 2026-12-23.
 const PORTRAIT = { x: 0.2946, y: 0.2793, w: 0.4023, h: 0.3259, ex: 0.4932, ey: 0.3797, yaw: -1.2 };
@@ -122,6 +122,25 @@ test("hands over a bowl, a body without a head and a passer-by are nobody", () =
   for (const p of [{ x: 0.45, y: 0, w: 0.54, h: 0.31, score: 0.6 }, { x: 0.01, y: 0, w: 0.69, h: 0.77, score: 0.75 }, { ...DESK, h: 0.12 }, { ...DESK, score: 0.64 }]) assert.equal(personAt([p]), null);
   assert.equal(personAt([]), null);
   assert.equal(personAt(undefined), null);
+});
+
+test("a line stays off the head of somebody whose face nobody could find", async () => {
+  const [head] = headsOf([BAKER], 0.8);
+  assert.ok(head.y > BAKER.y && head.ey > head.y && head.y + head.h < BAKER.y + 0.4 * BAKER.h);
+  // Seen from head to foot, the head is small in its tall box.
+  const [far] = headsOf([{ x: 0.4, y: 0.1, w: 0.15, h: 0.85, score: 0.9 }], 0.8);
+  assert.ok(far.y + far.h < 0.1 + 0.1);
+  // Nobody whose head is outside the photo.
+  assert.deepEqual(headsOf([{ x: 0.1, y: 0, w: 0.6, h: 0.6, score: 0.9 }]), []);
+  const run = async (_, args) => JSON.stringify(Object.fromEntries(args.filter((a) => a.endsWith(".jpg")).map((p) => [p, args[0].includes("photo_people") ? { people: [BAKER] } : { w: 1600, h: 2000, faces: [] }])));
+  const spec = { template: "director", width: 1080, height: 1080, files: { p0: "b.jpg" }, media: [{ id: "p0", kind: "image" }], data: { style: "bold", beats: [{ media: "p0", recipe: "drift", onScreen: "She bubbles on the *counter* all day", voiceover: "She bubbles." }] } };
+  const [b] = (await directorFaces(spec, "/w", { run, model: async () => "m", log: () => {} })).data.beats;
+  assert.ok(b.under >= 0.3, JSON.stringify(b));
+  // A guess never becomes the beat's face.
+  assert.equal(b.face, undefined);
+  // Liquid glass moves its pane for them too.
+  const glass = (await directorFaces({ ...spec, data: { ...spec.data, style: undefined, look: "liquid-glass", lookWorld: "glass" } }, "/w", { run, model: async () => "m", log: () => {} })).data.beats[0];
+  assert.ok(glass.pane || Number.isFinite(glass.focusY), JSON.stringify(glass));
 });
 
 test("a render asks for people only where no face was found, and a photo with one isn't framed on its product", async () => {
