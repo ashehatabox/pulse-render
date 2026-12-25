@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 497,
+ "count": 499,
  "items": [
   {
    "id": "shot.macro",
@@ -15648,6 +15648,84 @@
    "added": "2026-12-24",
    "engine": "css",
    "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 7.9 s per output second on 9:16, 6.8 on 1:1; below a plain Director video, inside the 2x budget: each trace computed once (170 px Sobel + nearest-first chain); per frame stroke-dashoffset on three paths, one zoom and the beam dot"
+  },
+  {
+   "id": "look.vhs-tape",
+   "name": "VHS home tape",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "retro",
+     "playful"
+    ],
+    "bestFor": [
+     "tips",
+     "behind-the-scenes",
+     "story",
+     "problem-fix",
+     "list",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "vhs-tape",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"vhs-tape\" (src/looks.js LOOKS; data.lookWorld = \"vhs\", templates/director/lib/vhs-tape.js). The whole video plays as ONE home tape (#fx z 6; root class look-vhs hides the Director's pictures and headline cards): every photo FULL FRAME, painted once as a tape picture (360-line soft luma, colour smeared sideways and shifted right of the luma, lifted blacks, a faint warm cast toward the accent in the shadows, line noise), a slow handheld push toward the focus; over it fixed SCANLINES, a head-switching TEAR along the bottom 2.8% and a TRACKING BAND drifting up the picture; the picture plane jitters on seeded steps 12 a second. OSD in a blocky mono face (9:16 at 15.8% down, inside the band; 1:1 top-left 6%): PLAY ▶, the real elapsed tape counter H:MM:SS (never a date), the kicker on a dark chip in the accent; SP top right. The line in a camcorder TITLE GENERATOR: upper case on a black box (9:16 centred 56% = 48.5-63.5%, two to three rows; 1:1 centred 80%), the emphasis in the accent lifted to >= 5:1 on black, typed on in steps. Every cut a REWIND (0.55 s): OSD turns to ◀◀ REW, six noise bands slide up, the picture skews and slips, then PLAY on the next shot. A words-only beat is the VCR's BLUE SCREEN (VCR blue leaned toward the brand's darkest tone) with the line in OSD type and a blinking cursor. No full-frame flashes. use.keeps words; no use.captions (voice captions would sit on its title box).",
+   "source": "Our own (run 129, Video styles run 55). 'Retro VHS' from the Video styles plan section 6.3 photo treatments [G, I], after the general look of home video tape played back on a VCR (soft picture, chroma smear, scanlines, tracking noise, an on-screen display, the blue screen); nothing copied, no real maker, format or brand mark; every part drawn by us from the owner's photo and the brand's colours.",
+   "differsFrom": "look.analog-film - analog-film is cinema FILM: grain 12x a second, gate weave, warm fade, light leaks, a deep band under the line; vhs-tape is home VIDEO TAPE: a soft smeared picture with colour bleeding right of the edges, fixed SCANLINES, a TRACKING band and head-switching TEAR, an on-screen display (PLAY, tape counter) in mono capitals, the line on a black TITLE-GENERATOR box, every cut a REWIND, words-only beats on a BLUE SCREEN. look.retro-tv-spot plays an era TV ADVERT inside a chrome 4:3 screen with a sunburst, grid floor and star wipes; look.mid-century-tv is a cartoon TV set in a room; look.scifi-hud is a console with targeting brackets. Greyscale test: scanlines + tear + OSD rows + the boxed mono title.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 9,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 8.8 s per output second on 9:16, 6.9 on 1:1; below a plain Director video, inside the 2x budget: each tape picture painted once (360-line luma + row-blurred chroma) to a JPEG data URL; per frame one push transform, the jitter and tear sets, the tracking band and OSD visibility sets"
+  },
+  {
+   "id": "look.deco-poster",
+   "name": "Art Deco poster",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "luxe",
+     "elegant"
+    ],
+    "bestFor": [
+     "launch",
+     "offer",
+     "tips",
+     "list",
+     "reveal",
+     "story"
+    ]
+   },
+   "use": {
+    "look": "deco-poster",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"deco-poster\" (src/looks.js LOOKS; data.lookWorld = \"deco\", templates/director/lib/deco-poster.js). The whole video is ONE symmetrical poster wall (#fx z 6; root class look-deco hides the Director's pictures and headline cards) in the brand's deepest tone with ONE metal (the accent leaned toward brass, lifted to >= 5.2:1 on the wall): a SUNBURST fan of 34 thin rays and three rings from the bottom centre turning +/-2.5 degrees over the video, a double hairline border with stepped corners, and on 9:16 a fixed stepped FOUNTAIN motif at 70-90% (no words there). Each photo beat: the photo printed once as a two-tone plate (wall tone -> accent -> cream) inside a STEPPED window (three steps each side of its top) framed by two metal hairlines (9:16 19.5-50.5%; 1:1 13-63%), a slow level push and one metal gleam crossing it; the kicker in spaced capitals between « » above it (9:16 at 16.6%); the line in tall spaced upper case on a plaque with stepped ends (9:16 centred 58.3% = 52.1-64.5%; 1:1 centred 79%), the emphasis in the metal. Every cut a FAN WIPE (0.5 s) from the bottom centre sweeping left to right, its leading edge a bright metal rib with a glow (the new poster carries its own wall, fan and fountain only during the wipe). Words-only beat: the plaque large in the middle over the fan (9:16 30-54%), kicker above. use.keeps words; no use.captions (voice captions would sit on its plaque).",
+   "source": "Our own (run 129, Video styles run 55). 'Art Deco' from the Video styles plan section 6.3 photo treatments (Bauhaus, Constructivism, Art Deco, Swiss) [F, J], after the general visual grammar of 1920s-30s Art Deco posters and lobbies (symmetry, sunburst fan, ziggurat steps, double metal hairlines, chevrons, tall spaced capitals); nothing copied, no real building, poster, brand or emblem.",
+   "differsFrom": "look.arched-ornament - arched-ornament is a night WALL with a gold eight-point-STAR LATTICE and flat domes, every photo in the same POINTED ARCH, every cut ornamented DOORS closing and opening; deco-poster is a SUNBURST FAN with stepped-corner double borders, every photo a two-tone plate in a STEPPED (ziggurat) window, the line in tall SPACED CAPITALS on a stepped plaque, every cut a FAN WIPE from the bottom centre. look.museum-catalogue is parchment with hairlines and a serif; look.constructivist-montage is diagonal and asymmetric. Greyscale test: radiating rays + stepped window vs lattice + pointed arch.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-24",
+   "engine": "css",
+   "renderCost": "local 2-CPU, renders one at a time (whole worker pipeline incl. checks and covers): 7.8 s per output second on 9:16, 7.0 on 1:1; below a plain Director video, inside the 2x budget: plates painted once to JPEG data URLs, the fan and borders drawn once as SVG; per frame one fan rotation, one push, one gleam, and during a cut one clip polygon"
   }
  ]
 }
