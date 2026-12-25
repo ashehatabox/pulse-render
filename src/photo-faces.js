@@ -152,7 +152,7 @@ function offFace(b, seen, { roomX, zoom, free }, full) {
     roomX, roomY: Math.max(1, (seen.h / seen.w) * ((Number(W) || 1080) / (Number(H) || 1920))), zoom, cropX: b.crop?.x ?? 0.5,
   });
   if (!to) return b;
-  return { ...b, ...(to.crop === null ? {} : { crop: { x: b.crop?.x ?? 0.5, y: to.crop }, ...(tall ? { focusY: fix(clamp(to.eye, 0.15, 0.7)) } : {}) }), ...(to.under === null ? {} : { under: to.under }) };
+  return { ...b, ...(to.crop === null ? {} : { crop: { x: b.crop?.x ?? 0.5, y: to.crop }, ...(tall ? { focusY: fix(clamp(to.eye, 0.15, 0.7)) } : {}) }), ...(to.under === null ? {} : { under: to.under }), ...(to.above === null ? {} : { above: to.above }) };
 }
 
 /** For a Director video: the beats whose photo shows a person, aimed at them. Returns the new spec (or the same one). */

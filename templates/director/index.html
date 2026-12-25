@@ -16427,7 +16427,7 @@
         // with the chip, further down: measured without it, the line was taken to stand higher than it does.
         const chipped = !box.classList.contains("has-time") && !!(hasTimes || data.loading || (WALK && data.walk) || (Array.isArray(data.routine) && data.routine.length > 1));
         if (chipped) box.classList.add("has-time");
-        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, tag: data.tallyLabel, first: i === B.findIndex((x) => x.media), slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i), under: !solo && isUnder(b) ? b.under : null }), el("root") || document.body, S.width, S.height);
+        if (window.PulseSheetFit) PulseSheetFit.fit(c, solo ? PulseSheetFit.page({ W: S.width, H: S.height, bars: !!SP.letterbox }) : PulseSheetFit.free({ W: S.width, H: S.height, pattern: data.pattern, tag: data.tallyLabel, first: i === B.findIndex((x) => x.media), slide: b.fit === "contain", shot: LOOKWORLD ? null : recipeOf(b, i), under: !solo && isUnder(b) ? b.under : null, above: solo ? null : b.above }), el("root") || document.body, S.width, S.height);
         // Where the line ends, for a frame drawn round the picture under it (openAbove).
         if (!solo) {
           const heads = c.querySelectorAll(".head");

@@ -37,6 +37,15 @@ test("a wide frame keeps the line where it is and brings a cut-off head back in"
   assert.ok(w.crop < 0.223);
 });
 
+test("a line that has to stay above the eyes ends at the brow", () => {
+  const w = clearOf(GLASSES, "He tastes *every* batch before you do", 0.356, { width: 1920, height: 1080, bold: true, spoken: true, roomY: 2.667 });
+  assert.equal(w.under, null);
+  assert.ok(w.above > 0.2 && w.above < 0.42, String(w.above));
+  const r = PulseSheetFit.free({ W: 1920, H: 1080, above: w.above });
+  assert.equal(r.bottom, w.above * 1080);
+  assert.ok(r.least >= 7);
+});
+
 test("only a plain photo with a line, alone in its frame", () => {
   const b = { recipe: "drift", media: "p0", onScreen: "Ask her" };
   assert.equal(plainLine(b), true);

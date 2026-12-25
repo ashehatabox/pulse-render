@@ -85,6 +85,7 @@
     // A line under a face starts below the chin (src/face-room.js), with the whole of a
     // style's paper or plate, and stays larger than the captions under it.
     if (Number.isFinite(o.under)) return { top: o.under * H + 0.015 * Math.min(W, H), bottom: Infinity, words: true, least: 7.4, box: true };
+    if (Number.isFinite(o.above)) return { top: -Infinity, bottom: Math.min(floor, o.above * H), words: true, least: 7.4 };
     return { top: -Infinity, bottom: floor, words: true };
   }
 

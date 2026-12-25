@@ -5,7 +5,8 @@
 // in stills, 2026-12-24). The photo and the line can both give way:
 //
 //   - the photo: where it is taller than the frame, the crop moves so the face stands clear of the words and the captions;
-//   - the line: in upright and square frames it may stand under the face instead, above the captions (`beat.under`).
+//   - the line: in upright and square frames it may stand under the face instead, above the captions (`beat.under`);
+//   - and a line that has to stay above the eyes comes down in size until it ends at the brow (`beat.above`).
 //
 // Both are weighed here with one count: how much of the face words would cover. What is there today wins unless the
 // other is clearly better. Sizes are the Director template's own (index.html: .card, .card.under, .cap), in hundredths of
@@ -55,7 +56,8 @@ export function plainLine(b, data = {}) {
 const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
 /**
- * The crop's height (0..1, or null when the photo has none to give) and whether the line stands under the face.
+ * The crop's height (0..1, or null to leave it), whether the line stands under the face (`under`, the chin's height) and the
+ * height it has to end at when it stays on top (`above`, the brow's); null when nothing has to change.
  * `face` {y, h, x, w, ey} in shares of the photo; `at` = {crop, focus} as the aim left them; `shape` = {width, height, bold,
  * bars, spoken, tall (a portrait), roomX, roomY, zoom, cropX}. Pure.
  */
@@ -91,7 +93,7 @@ export function clearOf(face, line, at, shape) {
     const captions = spoken ? (over(CAPTIONS, core) / size) * 1.4 : 0;
     // Hair may leave the frame, as in any close portrait; a forehead or a chin may not.
     const cut = ((Math.max(0, 0.18 * size - core[0]) * 0.5 + Math.max(0, -core[0]) * 2 + Math.max(0, core[1] - 0.98) * 2.5) / size);
-    return { cost: words + captions + cut + (crop === null ? 0 : Math.abs(crop - at) * (tall ? 0.1 : 0.35)), eye, chin: core[1] };
+    return { cost: words + captions + cut + (crop === null ? 0 : Math.abs(crop - at) * (tall ? 0.1 : 0.35)), eye, chin: core[1], brow: see(face.ey - 0.13 * face.h) };
   };
   const free = roomY > 1.02 && Number.isFinite(at);
   const now = weigh("top", free ? at : null);
@@ -103,6 +105,10 @@ export function clearOf(face, line, at, shape) {
       if (cost < best.cost - 1e-9) best = { place, crop, ...w, cost };
     }
   }
-  if (now.cost - best.cost < WORTH) return null;
-  return { crop: best.crop === null ? null : fix(best.crop), eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, UNDER_FOOT - 0.12)) : null };
+  const moved = now.cost - best.cost >= WORTH;
+  if (!moved) best = { place: "top", crop: free ? at : null, ...now };
+  // A line that stays at the top and still reaches the eyes comes down in size until it ends at the brow.
+  const above = best.place === "top" && across > 0 && start + deep > best.brow && best.brow > start ? fix(best.brow) : null;
+  if (!moved && above === null) return null;
+  return { crop: moved && best.crop !== null ? fix(best.crop) : null, eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, UNDER_FOOT - 0.12)) : null, above };
 }
