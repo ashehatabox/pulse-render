@@ -90,6 +90,15 @@ any script runs.
   video gets longer; nothing is cut off. Lines start 0.15 s into their beat.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
   (calm, warm, upbeat, hopeful), picked from the render id.
+- **Where the music opens** (`src/music-lift.js`, plan 6.8): the cut of the video's peak (`beat.energy`, not in calm
+  videos, on footage or the owner's own audio). A track with a lift of its own (`lifts` in `music.json`) starts as far
+  in as it takes for that lift to land there (not with `music.snap`, whose cuts move onto the beat); music that left for
+  the key line comes back in one step on that cut; any other track plays 3 dB lower until it. The line on that cut waits
+  up to 0.45 s when its beat has room. Reported as `audio.lift` {at, by: track | return | step}.
+- **Tracks:** `data.music.pick` (a number, taken modulo the mood's list) says which one, so every version of a video
+  keeps its music; without it the render id decides, as before. `level`, `from`, `until` and `lifts` in `music.json` are
+  measured with `node scripts/measure-music.js --files <dir of <id>.mp3> --write`: **run it when a track is added.** A
+  track mastered far under the others is brought up, and a soft intro of 4 s or more is skipped.
 - **Mix:** music at `data.music.volume`, ducked `duckDb` (9) while lines play,
   dipped a further 3.5 dB around 1.8 kHz while a line is spoken so words stay
   clear (`VOICE_DIP`; pauses keep the full sound), made voices evened out

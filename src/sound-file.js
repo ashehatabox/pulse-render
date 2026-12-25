@@ -103,7 +103,7 @@ const read = (cmd, args) =>
     child.on("close", (code) => (code === 0 ? resolve(Buffer.concat(chunks)) : reject(new Error(`${cmd} stopped with ${code}`))));
   });
 
-const samplesOf = async (file, ...more) => {
+export const samplesOf = async (file, ...more) => {
   const pcm = await read("ffmpeg", ["-v", "error", "-i", file, "-map", "0:a:0", ...more, "-ac", "1", "-ar", String(RATE), "-f", "f32le", "-"]);
   return new Float32Array(pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + (pcm.length - (pcm.length % 4))));
 };

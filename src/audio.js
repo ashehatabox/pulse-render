@@ -34,6 +34,7 @@ import { misreadLine, placeWords } from "./heard-line.js";
 import { sayable } from "./sayable.js";
 import { lineSpeed } from "./line-pace.js";
 import { musicLeadIn } from "./sound-file.js";
+import { breath, hushUntil, levelGain, peakCut, startFor, stepExpression } from "./music-lift.js";
 import { extraDuck, PHONE, quieter, readStems, roomLeft, wordMargins } from "./voice-room.js";
 import { planSfx, renderSfx, sfxOptions } from "./sfx.js";
 
@@ -51,10 +52,11 @@ export function seedOf(s) {
   return h;
 }
 
-export function pickTrack(mood, seed = "") {
+/** `pick` is the video's own number (`data.music.pick`): every version of a video keeps its track, and a brand's next video gets the next one. */
+export function pickTrack(mood, seed = "", pick = null) {
   const list = MUSIC.moods[mood];
   if (!list || list.length === 0) return null;
-  const t = list[seedOf(seed) % list.length];
+  const t = list[(Number.isInteger(pick) && pick >= 0 ? pick : seedOf(seed)) % list.length];
   return { ...t, mood, url: MUSIC.url.replaceAll("{id}", String(t.id)) };
 }
 
@@ -311,15 +313,15 @@ export function hushSpan(voices = [], beat) {
 }
 
 /** The gain for that stretch: 1, down to 0 by its start, back to 1 after its end. */
-export function hushExpression([a, b]) {
-  return `1-max(0,min(1,min((t-${fix(a - HUSH.down)})/${HUSH.down},(${fix(b + HUSH.up)}-t)/${HUSH.up})))`;
+export function hushExpression([a, b], up = HUSH.up) {
+  return `1-max(0,min(1,min((t-${fix(a - HUSH.down)})/${HUSH.down},(${fix(b + up)}-t)/${up})))`;
 }
 
 /**
  * ffmpeg -filter_complex for the mix (before loudnorm). Inputs: the voice
  * files in order, then the music (if any). Output label [mix].
  */
-export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false, hush = null, stems = false }) {
+export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb = 9, fadeIn = 0.8, fadeOut = 2, sfxVolume = 0.35, sfxDuckDb = 6, evenVoice = false, hush = null, hushUp = HUSH.up, stems = false }) {
   const D = fix(duration);
   const f = [];
   voices.forEach((v, i) => {
@@ -352,7 +354,7 @@ export function mixGraph({ voices = [], music = null, sfx = [], duration, duckDb
       bed = "[bed]";
     }
     f.push(
-      `${bed}aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,${hush ? `volume='${hushExpression(hush)}':eval=frame,` : ""}afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
+      `${bed}aresample=48000,aformat=channel_layouts=stereo,atrim=end=${D},asetpts=N/SR/TB,apad=whole_dur=${D},volume=${round(music.volume, 0.01)},volume='${duckExpression(spans, duckDb)}':eval=frame,${hush ? `volume='${hushExpression(hush, hushUp)}':eval=frame,` : ""}${music.step ? `volume='${stepExpression(music.step)}':eval=frame,` : ""}afade=t=in:st=0:d=${fadeIn},afade=t=out:st=${fix(out)}:d=${fadeOut}[mus]`,
     );
     m = "[mus]";
   }
@@ -643,29 +645,37 @@ export async function prepareAudio(full, workDir, deps = {}) {
     }
   }
 
+  const planned = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
   const mood = data.music?.mood ?? "none";
   let music = null;
   let track = null;
+  let slid = null; // the cut the track's own lift lands on
   if (mood !== "none" && (data.music?.volume ?? 0.45) > 0) {
-    track = pickTrack(mood, full.renderId || full.text?.title || "");
+    track = pickTrack(mood, full.renderId || full.text?.title || "", data.music?.pick);
     if (track) {
       let file = join(dir, `music-${track.id}.mp3`);
       if (deps.musicFile) await runImpl("cp", [deps.musicFile, file], { quiet: true });
       else await download(track.url, file, fetchImpl);
       // A track that opens on silence starts where it is first heard; its beats are measured from there too.
-      const lead = await (deps.leadIn ?? musicLeadIn)(file);
+      let lead = Math.max(await (deps.leadIn ?? musicLeadIn)(file), track.from + planned.total <= track.until ? track.from : 0);
+      // Plan 6.8: with a lift of its own, it starts where that lift lands on the video's peak. Cuts that follow the beat move after this, so not there.
+      if (data.music?.snap !== true && !own && !footage.length && data.calm !== true) {
+        const lines = voices.map((v) => ({ ...v, at: fix(planned.beats[v.beat].start + 0.15) }));
+        const cut = peakCut(planned.beats, planned.total, hushSpan(lines, data.music?.hush));
+        const start = cut ? startFor(track, cut.at, planned.total) : null;
+        if (start !== null) [lead, slid] = [start, cut.at];
+      }
       if (lead) {
         const whole = file;
         file = join(dir, `music-${track.id}.wav`);
         await runImpl("ffmpeg", ["-y", "-hide_banner", "-v", "error", "-ss", String(lead), "-i", whole, "-c:a", "pcm_s16le", file], { quiet: true });
       }
-      music = { file, volume: Number(data.music?.volume ?? 0.45), id: track.id };
+      music = { file, volume: Number(data.music?.volume ?? 0.45) * Math.pow(10, levelGain(track) / 20), id: track.id };
     }
   }
 
   // E3: the music's beats, downbeats, sections and bar energy (null for a track with no steady beat).
   const beatTimes = music ? await (deps.beats ?? measureBeats)(music.file, Infinity, runImpl) : null;
-  const planned = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
   // Cuts move onto a beat only when the spec asks, and never on the owner's own sound or footage. Under a voice they only
   // move later, so every line keeps its room; with nothing said each goes to its nearest beat.
   const snap = beatTimes && data.music?.snap === true && !own && !footage.length;
@@ -674,6 +684,12 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
   // A line starts a beat after a short lead-in, so the cut lands first. Footage sound stays on its picture.
   for (const v of voices) v.at = own ? v.at : footage.length ? fix(timed.beats[v.beat].start) : fix(timed.beats[v.beat].start + 0.15);
+  // The music opens on the peak's cut; a line right on top of it would push it down again before it is heard.
+  if (music && !own && !footage.length && data.calm !== true) {
+    const cut = peakCut(timed.beats, duration, hushSpan(voices, data.music?.hush));
+    const line = cut && voices.find((v) => timed.beats[v.beat].start === cut.at);
+    if (line) line.at = fix(line.at + breath(timed.beats[line.beat], line));
+  }
 
   const allWords = [];
   const guessed = new Set(); // beats whose word times are all spread by length, not heard
@@ -723,12 +739,17 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const loud = data.loudness ?? {};
   // Never on the owner's own sound or footage.
   const hush = music && !own && !footage.length ? hushSpan(voices, data.music?.hush) : null;
-  if (hush) spec.audio.hush = { start: hush[0], end: hush[1] };
+  // The music opens on the peak's cut: by its own lift, by coming back there after the key line, or by one step up.
+  const opens = music && !own && !footage.length && data.calm !== true ? peakCut(timed.beats, duration, hush) : null;
+  const back = opens?.back ? hushUntil(hush, opens.at) : null;
+  if (opens && !opens.back && slid === null) music.step = opens.at;
+  if (opens) spec.audio.lift = { at: opens.at, by: slid !== null ? "track" : opens.back ? "return" : "step" };
+  if (hush) spec.audio.hush = { start: hush[0], end: back ? back.span[1] : hush[1] };
   const room = await tones(cutBeats).catch((e) => {
     console.warn(`No room tone: ${String(e?.message ?? e).slice(0, 160)}`);
     return [];
   });
-  let plan = { voices: [...voices, ...room], music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush };
+  let plan = { voices: [...voices, ...room], music, sfx, duration, duckDb: Number(data.music?.duckDb ?? 9), evenVoice: !own && !footage.length, hush: back?.span ?? hush, ...(back ? { hushUp: back.up } : {}) };
   // The tracks aren't equally loud and an owner may speak softly: the music goes down until every word stands clear of it.
   if (allWords.length && (music || sfx.length)) {
     try {
