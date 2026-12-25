@@ -1097,6 +1097,34 @@ export const LOOKS = {
     captionSkin: "slam",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the first panel printed in dots, the caption box and the burst already up" },
   },
+  // Look 80 — Bauhaus grid: one off-white sheet on a modular grid; each line a composition of the three primitive shapes,
+  // the photo a hard black-and-white print in a circle or a square; every cut a grid shift with a sweeping colour band.
+  "bauhaus-grid": {
+    style: "editorial",
+    world: "bauhaus",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first composition whole: the print in its circle, triangle, bar and line" },
+  },
+  // Look 81 — Golden hour: one evening; a low sun behind every photo, graded backlit, the line in the dark upper sky,
+  // grass in silhouette at the foot; the sun sinks as the story goes on; every cut a dip into the grass.
+  "golden-hour": {
+    style: "editorial",
+    world: "dusk",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first backlit photo under the low sun, its line already in the sky" },
+  },
   // Look 78 — Tarot card: one cloth table under a lamp; each line a tall card (the photo block-printed in an arched window,
   // the line on its title panel) dealt face down from the deck and turned face up at every cut.
   "tarot-card": {
@@ -1232,7 +1260,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
+    world: ["bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 507,
+ "count": 509,
  "items": [
   {
    "id": "shot.macro",
@@ -16038,6 +16038,84 @@
    "added": "2026-12-25",
    "engine": "css",
    "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers), rendered alone: 10.1 s per output second on 9:16 and 7.4 on 1:1; inside the 2x budget: the two band fields and each posterised photo painted once to JPEG data URLs; per frame one rotation of the band layer, and on 12 steps a second three blob path strings and the letters' sway transforms"
+  },
+  {
+   "id": "look.bauhaus-grid",
+   "name": "Bauhaus grid",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "modern"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "how-to",
+     "announcement",
+     "offer"
+    ]
+   },
+   "use": {
+    "look": "bauhaus-grid",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"bauhaus-grid\" (src/looks.js LOOKS; data.lookWorld = \"bauhaus\", templates/director/lib/bauhaus.js). The whole video is ONE off-white sheet with a faint MODULAR GRID (6 columns on 9:16, 8 on 1:1, 12 on 16:9; #fx z 6; root class look-bauhaus hides the Director's pictures and headline cards). Each beat is ONE composition of the three PRIMITIVE SHAPES on that grid: the photo printed ONCE as a hard black-and-white print (two smoothsteps on its own levels, shadows in the brand's dark, lights a shade under the paper so the shape's edge shows) inside a CIRCLE or a SQUARE (they alternate, `frameOf(k)`; 9:16 centred at 60% of the height, r 0.34 W; 1:1 and 16:9 at the left), one big right TRIANGLE in the accent at its foot, one thick black BAR on a grid row (9:16) or column (1:1), one small COUNTER CIRCLE in a colour turned 150 deg from the accent's hue, striped so it reads ROLLING along its grid line while the line is read, a thick rule over the words; the kicker in spaced capitals after a small accent square, the line FLUSH LEFT in the brand head font at weight 800 (9:16 kicker at 17.2%, line 20.7-34.2% of the height; ink >= 12:1 on the paper, the emphasis word in the accent >= 4.5:1). Every cut is a GRID SHIFT: each part slides off along its own row or column, never on a slant (`slideOf(k, part)`, 0.38 s ease-in), one flat band (accent, then ink) sweeps across the sheet (0.62 s), and the next composition slides in part by part (0.07 s apart, power4.out). A words-only beat: the line large and flush left (no kicker needed), a big accent circle and a bar below it (`wordsCircle()`, kept under the words' box). use.keeps words; no use.captions.",
+   "source": "Our own (run 136, Video styles run 62). 'Bauhaus' from the Video styles plan section 6.3 photo treatments, after the general grammar of 1920s school-of-design posters and books (a strict modular grid, circle / square / triangle in a few flat colours, thick rules and bars, flush-left sans lettering, the photograph as a hard black-and-white print cut into a primitive, right-angled placement); nothing copied: no real poster, book, school mark, typeface or slogan; only the brand's colours, the owner's photos and words.",
+   "differsFrom": "look.constructivist-montage - constructivist builds every poster on ONE SLANTED line with a black wedge, heavy capitals on a tilted bar and pushes along the slant; bauhaus-grid keeps everything ORTHOGONAL on a visible modular grid, the photo in a CIRCLE or SQUARE, the three primitives, flush-left lettering, cuts a grid shift with a sweeping band. look.memphis-80s is pastel squiggles, confetti and terrazzo; look.editorial-paper is one big serif word with a pill and print marks; look.neobrutalist-poster outlined cards with hard shadows; look.duotone-opening cuts the photo itself into two flat colours; look.bento-grid rounded tiles. Greyscale test: a faint square grid, a circle-or-square b/w print, a right triangle, a black bar, a small striped rolling circle, flush-left words.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-25",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers): 10.4 s per output second on 9:16 rendered alone (11.6 with stills running beside it), 7.5-8.0 on 1:1; inside the 2x budget: each photo printed once to a JPEG data URL, the grid one background; per frame a few translates (parts sliding on rows or columns, the rolling circle, the sweeping band)"
+  },
+  {
+   "id": "look.golden-hour",
+   "name": "Golden hour",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "warm",
+     "cinematic"
+    ],
+    "bestFor": [
+     "story",
+     "tips",
+     "list",
+     "behind-the-scenes",
+     "recap",
+     "announcement"
+    ]
+   },
+   "use": {
+    "look": "golden-hour",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"golden-hour\" (src/looks.js LOOKS; data.lookWorld = \"dusk\", templates/director/lib/golden-hour.js). The whole video is ONE EVENING (#fx z 6; root class look-dusk hides the Director's pictures and headline cards): a painted sky from deep blue-violet at the top to amber at the horizon (9:16 at 45% of the height, 1:1 and 16:9 at 40%), the brand accent warming the low light; ONE LOW SUN on the horizon (9:16 at 64% of the width) as the only light. Each photo fills the frame below the horizon, graded ONCE as a BACKLIT picture: shadows pulled toward the sky's deep tone, lights toward amber with highlights rolled off, the sun's BLOOM on its side, a falling-off vignette at the foot and a soft top edge that melts into the sky over the far hill line; it pushes in 4.5% toward the sun while read. A strip of GRASS BLADES in silhouette (three seeded layers) stands at the foot, swaying on twelve steps a second (`sway()`). The line sits in the DARK UPPER SKY in light lettering (9:16 kicker at 15.2%, line 18.6-31.6% of the height, above the sun's bloom; words >= 7:1 on the lightest sky they sit on, the emphasis word italic in pale amber >= 6:1), the kicker in spaced amber capitals; words rise in softly and leave 0.4 s before the cut. The light FALLS through the video with a stated reason (the day ends as the story ends): the sun sinks half its radius, the sky deepens (a night layer to 0.8) and stars come out, kept off the words. Every cut is a DIP INTO THE GRASS: the grass rises over the whole frame like a camera tilting down into it (0.34 s ease-in), the photo is changed behind it, and it falls back (0.55 s). A words-only beat: open sky over the far hill line and amber fields with a haze band, the line larger. use.keeps words; no use.captions.",
+   "source": "Our own (run 136, Video styles run 62). The queue's 'dusk silhouette' and the Video styles plan section 6.3 ('folk horror: flat black silhouettes, one warm light'), taken toward the general grammar of golden-hour backlit photography (one low sun behind the subject as the only light, a blue-violet to amber sky, warm rim and bloom, haze, a dark foreground in silhouette); nothing copied: no real film, photo, place or grade preset; only the brand's colours, the owner's photos and words.",
+   "differsFrom": "look.shadow-theatre - shadow-theatre turns the product into a COLOURED SHADOW PUPPET on a lamp-lit PAPER SCREEN; golden-hour keeps the owner's PHOTO whole, graded BACKLIT under a painted dusk sky with a low sun, grass in silhouette at the foot, the sun sinking over the video and every cut a dip into the grass. look.cinemagraph-calm holds a still photo with one looping patch; look.documentary is neutral full-screen photos with cross-fades and a lower third; look.cave-painting is a firelit rock wall; the drawn neon-silhouette scene is an indoor window and lamp cone. Greyscale test: a gradient sky with a bright disc on the horizon, the photo below it, a jagged dark grass strip at the foot rising over the frame at every cut.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-25",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers): 9.3 s per output second on 9:16 rendered alone (10.3 with a second job running), 9.0 on 1:1; inside the 2x budget: each photo graded once to a PNG data URL (alpha top edge), sky, hills and grass plain DOM/SVG; per frame the night layer opacity, the sun translate, three grass skews on 12 steps a second, at a cut one translate of the grass block"
   }
  ]
 }
