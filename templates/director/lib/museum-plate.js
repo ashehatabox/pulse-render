@@ -151,7 +151,7 @@
       var kick = typeof b.kicker === "string" && b.kicker.trim() ? b.kicker.trim() : brandName;
       var rl = document.createElement("div");
       rl.className = "muserail";
-      Object.assign(rl.style, { position: "absolute", left: px(L.rail.x), top: px(L.rail.y), width: px(L.rail.w), fontSize: px((wide ? 2.3 : 2.7) * u), color: P.soft, zIndex: 5, display: "flex", justifyContent: "space-between" });
+      Object.assign(rl.style, { position: "absolute", left: px(L.rail.x), top: px(L.rail.y), width: px(L.rail.w), fontSize: px(2.7 * u), color: P.soft, zIndex: 5, display: "flex", justifyContent: "space-between" });
       rl.innerHTML = "<span></span><span></span>";
       rl.firstChild.textContent = kick;
       rl.lastChild.textContent = roman(k + 1) + ".";
@@ -161,7 +161,7 @@
       var pn = document.createElement("div");
       pn.className = "musepage";
       pn.textContent = String(k + 1).padStart(2, "0") + " / " + String(shown.length).padStart(2, "0");
-      Object.assign(pn.style, { position: "absolute", left: px(L.foot.x - 40 * u), width: px(40 * u), top: px(L.foot.y), textAlign: "right", fontSize: px((wide ? 2 : 2.4) * u), color: P.soft, zIndex: 5, opacity: 0.8 });
+      Object.assign(pn.style, { position: "absolute", left: px(L.foot.x - 40 * u), width: px(40 * u), top: px(L.foot.y), textAlign: "right", fontSize: px((wide ? 2.6 : 2.8) * u), color: P.soft, zIndex: 5, opacity: 0.9 });
       pg.appendChild(pn);
       var line = typeof b.onScreen === "string" ? b.onScreen.trim() : "";
       if (photo) {

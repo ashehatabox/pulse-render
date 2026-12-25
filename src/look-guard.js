@@ -29,9 +29,18 @@ const RTL = /^(ar|he|fa|ur)(-|$)/i;
 const NEEDS_PHOTOS = new Set(["liquid-glass", "showcase-3d", "documentary"]);
 
 /** Looks that lose the words of a plain text card between photos: poster-reel sets every other one in cream on cream paper (stills of a live plan, 2026-12-23). `keeps: ["cards"]` lifts it. */
-const BLANK_CARDS = new Set(["poster-reel"]);
+// Audit 30 (2026-12-24, stills of all 67 Looks on two brands): showcase-3d's hall has a plinth for every photo and none for a
+// words-only card, so the last product and its line stood through the card and the card's words never showed.
+const BLANK_CARDS = new Set(["poster-reel", "showcase-3d"]);
 
-export const NEEDS = ["clips", "footage", "depth", "compare", "slides", "story", "rtl", "words", "cards"];
+/**
+ * Looks whose own big words fill the band where the time ladder (template.time-ladder, `beat.rung`) draws its rail and
+ * rolling label on the left edge: the label pill printed over "INTO THE OVEN" (stills of all 37 Looks with a ladder,
+ * audit 25, 2026-12-23). `keeps: ["ladder"]` lifts it. The lab dashboard and the repeat tag were clear in every Look.
+ */
+const LADDER_CLASH = new Set(["kinetic-type", "fast-cut", "bold-minimal", "poster-reel"]);
+
+export const NEEDS = ["clips", "footage", "depth", "compare", "slides", "story", "rtl", "words", "cards", "ladder"];
 
 /** What this video can't do without. */
 export function lookNeeds(spec = {}) {
@@ -50,8 +59,10 @@ export function lookNeeds(spec = {}) {
   if (beats.some((b) => b.fit === "contain")) needs.add("slides");
   // Words only: no beat has a photo or a clip.
   if (beats.length && !beats.some((b) => b.media && b.visual !== "end" && b.recipe !== "end")) needs.add("words");
-  if (beats.some((b) => b.recipe === "statement" && !b.media && b.visual !== "end")) needs.add("cards");
+  // A text card is a statement beat or a "text" visual with no photo of its own.
+  if (beats.some((b) => (b.recipe === "statement" || b.visual === "text") && !b.media && b.visual !== "end")) needs.add("cards");
   if (typeof data.language === "string" && RTL.test(data.language)) needs.add("rtl");
+  if (data.devices !== false && beats.some((b) => b.rung && typeof b.rung === "object" && b.visual !== "end")) needs.add("ladder");
   return NEEDS.filter((n) => needs.has(n));
 }
 
@@ -61,7 +72,7 @@ export function lookLoses(spec, look = spec?.data?.look, looks = LOOKS) {
   const entry = typeof look === "string" ? looks[look] : look;
   const id = typeof look === "string" ? look : look?.id;
   const keeps = Array.isArray(entry?.keeps) ? entry.keeps : (KEEPS[id] ?? []);
-  return lookNeeds(spec).filter((n) => !keeps.includes(n) && (n !== "words" || NEEDS_PHOTOS.has(id)) && (n !== "cards" || BLANK_CARDS.has(id)));
+  return lookNeeds(spec).filter((n) => !keeps.includes(n) && (n !== "words" || NEEDS_PHOTOS.has(id)) && (n !== "cards" || BLANK_CARDS.has(id)) && (n !== "ladder" || LADDER_CLASH.has(id)));
 }
 
 /** The spec without a Look that would hide part of the video; `data.lookLeftOff` says why. Pure. */

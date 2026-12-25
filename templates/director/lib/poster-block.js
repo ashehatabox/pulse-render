@@ -66,14 +66,22 @@
   }
 
   /** The line split into upper-case rows of at most `max` characters. Pure (tests). */
+  // Audit 33: a long statement (12 words) kept only its first five rows of nine letters and dropped "the crumb is still
+  // setting"; the rows now widen until the whole line fits in five (the card's type shrinks to the longest row).
   function rows(text, max) {
-    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 12), out = [], cur = "";
-    words.forEach(function (w) {
-      var plain = w.replace(/\*/g, "");
-      if (cur && (cur.replace(/\*/g, "") + " " + plain).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
-    });
-    if (cur) out.push(cur);
-    return out.slice(0, 5);
+    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 24);
+    var split = function (mx) {
+      var out = [], cur = "";
+      words.forEach(function (w) {
+        var plain = w.replace(/\*/g, "");
+        if (cur && (cur.replace(/\*/g, "") + " " + plain).length > mx) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+      });
+      if (cur) out.push(cur);
+      return out;
+    };
+    var out = split(max);
+    for (var mx = max + 2; out.length > 5 && mx <= max * 3; mx += 2) out = split(mx);
+    return out;
   }
 
   function build(o) {
@@ -169,6 +177,13 @@
         if (!photo) {
           var th = card.offsetHeight;
           card.style.top = px(L.type.y + Math.max(0, (L.type.h - th) / 2));
+          // Audit 26: the outlined numeral stood behind a tall card and showed only as a sliver. It now gets its own
+          // room under the card on the plane (the card moves up to make it), smaller if it must, never hidden behind.
+          var pb = L.plane.y + L.plane.h, room = pb - (parseFloat(card.style.top) + th) - 1.5 * u;
+          if (room < nfs * 0.8) { card.style.top = px(Math.max(L.plane.y + 2 * u, L.pill.y + 3.5 * u, L.type.y - 0.06 * H)); room = pb - (parseFloat(card.style.top) + th) - 1.5 * u; }
+          var nf2 = Math.min(nfs, room / 0.82);
+          if (nf2 < 7 * u) num.style.display = "none";
+          else Object.assign(num.style, { fontSize: px(nf2), top: px(pb - nf2 * 0.98) });
         }
         atoms.push(card);
       }

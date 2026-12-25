@@ -52,7 +52,7 @@
 
   /** Break a line into rows of at most `max` letters (emphasis kept on each word). Pure (tests). */
   function rows(text, max) {
-    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 14), out = [], cur = "";
+    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 24), out = [], cur = "";
     words.forEach(function (w) {
       var plain = w.replace(/\*/g, "");
       if (cur && (cur.replace(/\*/g, "") + " " + plain).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
@@ -106,7 +106,7 @@
       var rs = rows(line, maxRow), longest = 1;
       rs.forEach(function (r) { longest = Math.max(longest, r.replace(/\*/g, "").length); });
       var fs = Math.min((big ? 15 : 10.5) * u, box.w / (longest * 0.64), box.h / (rs.length * 1.04 + (kick ? 0.7 : 0)));
-      var html = kick ? '<div class="risokick" style="font-size:' + px(Math.max(2.4 * u, fs * 0.3)) + ";border:" + px(0.25 * u) + " solid " + I.b + '">' + esc(kick) + "</div>" : "";
+      var html = kick ? '<div class="risokick" style="font-size:' + px(Math.max(2.7 * u, fs * 0.3)) + ";border:" + px(0.25 * u) + " solid " + I.b + '">' + esc(kick) + "</div>" : "";
       rs.forEach(function (r) {
         html += '<div class="risorow" style="font-size:' + px(fs) + ";text-shadow:" + px(fs * 0.06) + " " + px(fs * 0.06) + " 0 " + I.a + '">' +
           r.split(" ").map(function (w) { var e = /^\*(.+)\*([.,!?;:]*)$/.exec(w); return e ? '<span class="risoem" style="background:' + I.a + '">' + esc(e[1]) + "</span>" + esc(e[2]) : esc(w); }).join(" ") + "</div>";

@@ -124,7 +124,7 @@
       var tb = document.createElement("div");
       tb.className = "estype";
       Object.assign(tb.style, { position: "absolute", left: px(L.type.x), top: px(L.type.y), width: px(L.type.w), zIndex: 5 });
-      if (kick) { var kd = document.createElement("div"); kd.className = "eskick"; kd.textContent = kick; kd.style.fontSize = px((wide ? 2.5 : 3) * u); kd.style.color = P.accent; tb.appendChild(kd); }
+      if (kick) { var kd = document.createElement("div"); kd.className = "eskick"; kd.textContent = kick; kd.style.fontSize = px((wide ? 2.7 : 3) * u); kd.style.color = P.accent; tb.appendChild(kd); }
       var hd = document.createElement("div");
       hd.className = "eshead";
       hd.innerHTML = words(line, "");
@@ -137,7 +137,7 @@
       hd.style.fontSize = px(Math.max(4.6 * u, fs));
       for (var guard = 0; guard < 8 && tb.offsetHeight > L.type.h && fs > 4.6 * u; guard++) { fs *= 0.9; hd.style.fontSize = px(fs); }
       if (kind === "statement") tb.style.top = px(L.type.y + Math.max(0, (L.type.h - tb.offsetHeight) / 2));
-      Array.prototype.forEach.call(hd.querySelectorAll(".esmark"), function (m) { m.style.background = P.accent; draws.push({ mark: m }); });
+      Array.prototype.forEach.call(hd.querySelectorAll(".esmark"), function (m) { m.style.background = mix(P.accent, "#ffffff", 0.45); /* audit 24: the full accent under dark words read about 2.7:1 on a deep red */ draws.push({ mark: m }); });
       var A = L.art;
       if (kind === "photo") {
         photoCount++;

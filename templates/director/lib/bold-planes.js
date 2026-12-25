@@ -28,14 +28,21 @@
   /** The line split into rows of one to three words (≤ `max` characters), an emphasis word may share a row. Pure (tests). */
   function rows(text, max) {
     max = max || 10;
-    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 10);
-    var out = [], cur = [];
+    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 24);
     var len = function (ws) { return ws.join(" ").replace(/\*/g, "").length; };
-    words.forEach(function (w) {
-      if (cur.length && (len(cur.concat([w])) > max || cur.length >= 3)) { out.push(cur); cur = []; }
-      cur.push(w);
-    });
-    if (cur.length) out.push(cur);
+    var pack = function (mx, per) {
+      var out = [], cur = [];
+      words.forEach(function (w) {
+        if (cur.length && (len(cur.concat([w])) > mx || cur.length >= per)) { out.push(cur); cur = []; }
+        cur.push(w);
+      });
+      if (cur.length) out.push(cur);
+      return out;
+    };
+    // Audit 33: past five rows the rest was merged into the last row, so a long statement's last row ran off the right edge
+    // at the type floor ("is still setting and a knife now t"); the rows now widen (more words a row) until five hold it.
+    var out = pack(max, 3);
+    for (var mx = max + 2; out.length > 5 && mx <= max * 4; mx += 2) out = pack(mx, 8);
     while (out.length > 5) { var a = out.pop(); out[out.length - 1] = out[out.length - 1].concat(a); }
     return out;
   }
@@ -133,7 +140,7 @@
       rowEls.forEach(function (r) { widest = Math.max(widest, r.scrollWidth); });
       var fs = 10 * u * L.type.w / widest;
       var hBudget = L.type.h - (kick ? 6 * u : 4 * u);
-      fs = Math.max(6 * u, Math.min(cap, fs, hBudget / (rs.length * 0.98)));
+      fs = Math.max(rs.length >= 5 ? 4.5 * u : 6 * u, Math.min(cap, fs, hBudget / (rs.length * 0.98)));
       head.style.fontSize = px(fs);
       if (!photo) {
         var th = tb.offsetHeight;

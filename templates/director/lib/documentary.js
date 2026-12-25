@@ -88,7 +88,7 @@
           lt.className = "doclt";
           Object.assign(lt.style, { position: "absolute", left: px(T.x), width: px(T.w), zIndex: 3 });
           var html = "";
-          if (kick) html += '<div class="dockick" style="font-size:' + px((wide ? 2.4 : 2.9) * u) + '">' + esc(kick) + "</div>";
+          if (kick) html += '<div class="dockick" style="font-size:' + px((wide ? 2.7 : 2.9) * u) + '">' + esc(kick) + "</div>";
           html += '<div class="docrule" style="background:' + accent + ";height:" + px(0.45 * u) + ";width:" + px((wide ? 14 : 18) * u) + ";margin:" + px(1.1 * u) + ' 0"></div>';
           if (line) html += '<div class="docline" style="font-size:' + px((wide ? 4.6 : 6) * u) + '">' + esc(line).replace(/\*([^*]+)\*/g, '<em style="color:' + accent + '">$1</em>') + "</div>";
           lt.innerHTML = html;

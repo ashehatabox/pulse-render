@@ -24,6 +24,7 @@
   var lum = function (h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   var toHex = function (r, g, b) { return "#" + [r, g, b].map(function (v) { return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"); }).join(""); };
   var mixH = function (a, b, t) { var x = rgb(a), y = rgb(b); return toHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); };
+  var con = function (x, y) { var p = lum(x), q = lum(y); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
 
   /** Seeded value in [0, 1) from two integers. Pure (tests). */
   function hash(a, b) {
@@ -40,7 +41,7 @@
     var ink = mixH(dark, "#000000", 0.35), paper = mixH(light, "#fff6e0", 0.3);
     var tones = [ink, mixH(ink, a, 0.55), a, mixH(a, paper, 0.55), paper];
     var ground = mixH(paper, a, 0.22);
-    return { ink: ink, paper: paper, accent: a, tones: tones, ground: ground, ground2: mixH(paper, a, 0.38), shadow: mixH(ground, ink, 0.3) };
+    return { ink: ink, paper: paper, accent: a, tones: tones, ground: ground, ground2: mixH(paper, a, 0.38), shadow: mixH(ground, ink, 0.3), onAccent: con(ink, a) >= con(paper, a) ? ink : paper };
   }
 
   /** feFunc tableValues for one channel (0 = R, 1 = G, 2 = B) of the five tones. Pure (tests). */
@@ -51,7 +52,7 @@
     var u = Math.min(W, H) / 100;
     if (W >= H * 0.9) {
       if (!photo) return { cap: { x: 0.16 * W, y: 0.2 * H, w: 0.64 * W, h: 0.5 * H } };
-      var ph = 0.7 * H, pw = Math.min(0.46 * W, ph * 0.95);
+      var ph = 0.7 * H, pw = Math.min((W >= H * 1.2 ? 0.46 : 0.42) * W, ph * 0.95); // audit 26: square gives the line a wider column
       return { panel: { x: 0.05 * W, y: 0.1 * H, w: pw, h: ph }, cap: { x: 0.05 * W + pw + 6 * u, y: 0.3 * H, w: W - (0.05 * W + pw + 6 * u) - 0.05 * W, h: 0.4 * H }, kick: { x: 0.05 * W + pw + 6 * u, y: 0.2 * H } };
     }
     if (!photo) return { cap: { x: 10 * u, y: 0.27 * H, w: W - 22 * u, h: 0.32 * H } };
@@ -144,12 +145,24 @@
           var s = document.createElement("span");
           s.className = "inkword";
           s.textContent = w;
-          if (em) { s.style.background = P.accent; s.style.color = lum(P.accent) > 0.4 ? P.ink : P.paper; s.style.padding = "0 0.12em"; s.style.borderRadius = "0.12em"; }
+          if (em) { s.style.background = P.accent; s.style.color = P.onAccent; s.style.padding = "0 0.12em"; s.style.borderRadius = "0.12em"; }
           c.appendChild(s);
           spans.push(s);
         });
       });
       pg.appendChild(c);
+      // Audit 26: fit() guesses 0.84 em a letter, so one long word ("Saturday's") set a whole line at the floor size.
+      // Grow the type (up to 1.45×) while the widest word still fits the box and the card stays inside its height.
+      if (!big && spans.length) {
+        var inner = box.w - 2 * 2.4 * u - 2 * 0.9 * u, widest = function () { return spans.reduce(function (m, sp) { return Math.max(m, sp.offsetWidth); }, 0); };
+        for (var g = 0; g < 8 && widest() > 0; g++) {
+          var nf = fs * 1.06;
+          if (nf > 1.45 * fs / Math.pow(1.06, g)) break;
+          c.style.fontSize = px(nf);
+          if (widest() > inner * 0.97 || c.offsetHeight > box.h) { c.style.fontSize = px(fs); break; }
+          fs = nf;
+        }
+      }
       var h = c.offsetHeight || fs * 2.6;
       c.style.top = px(box.y + Math.max(0, (box.h - h) / 2));
       return { node: c, spans: spans };
@@ -214,6 +227,9 @@
           pg.appendChild(kp2);
         }
         if (!first) { gsap.set(cp2.node, { scale: 0.4, rotation: -8 }); tl.to(cp2.node, { scale: 1, rotation: -2, duration: 0.25, ease: "steps(3)" }, t0 + 0.1); }
+        // Audit 31: a words-only page had nothing moving (no-freeze failed for 3.6 s); the card boils like the cels, three
+        // held drawings on twos (a tilt and a breath), never moving the words off their place.
+        for (var tb = t0 + 0.5, jb = 0; tb < tNext - 0.25; tb += 2 / 12, jb++) tl.set(cp2.node, { rotation: [-2, -1.3, -2.6][jb % 3], scale: [1, 1.012, 0.994][jb % 3] }, tb);
       }
       if (first) return;
       // the cut: three thick speed strokes cross the frame for three 12 fps frames, the old page goes on the slam

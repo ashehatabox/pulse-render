@@ -113,7 +113,13 @@
     // The hall needs a deep ground: a light brand ground is pulled toward black (the words stay in the ink colour).
     var lum = (function () { var c = rgb(ground); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; })();
     var hall = lum > 0.35 ? mixHex(ground, "#000000", 0.72) : ground;
+    // A dark brand ink in that darkened hall can't be read (audit 29: a cream page with brown ink printed brown on black):
+    // the words and the lights then take the brand's own light ground, or a warm white.
+    var relL = function (h) { return rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, k) { return s + v * [0.2126, 0.7152, 0.0722][k]; }, 0); };
+    var ratio = function (a, b) { var x = relL(a), y = relL(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    if (ratio(ink, hall) < 4.5) ink = ratio(ground, hall) >= 4.5 ? ground : "#f4efe6";
     var lit = mixHex(accent, ink, 0.22);
+    if (ratio(lit, hall) < 4.5) lit = mixHex(accent, ink, 0.5);
     var imgOf = function (i) { var m = el("bi" + i); return m && m.tagName === "IMG" ? m : null; };
     var cutOf = function (i) { var m = el("co" + i); return m && m.tagName === "IMG" && B[i] && B[i].lift ? m : null; };
     var stmt = function (i) { return o.recipeOf(B[i], i) === "statement"; };
@@ -361,7 +367,7 @@
       var kd = null, rule = null;
       if (kick) {
         kd = document.createElement("div");
-        Object.assign(kd.style, { fontFamily: "var(--body)", fontWeight: 700, fontSize: px((wide ? 2.5 : 2.8) * u), letterSpacing: "0.18em", textTransform: "uppercase", color: lit, whiteSpace: "nowrap" });
+        Object.assign(kd.style, { fontFamily: "var(--body)", fontWeight: 700, fontSize: px((wide ? 2.7 : 2.8) * u), letterSpacing: "0.18em", textTransform: "uppercase", color: lit, whiteSpace: "nowrap" });
         kd.textContent = kick;
         tb.appendChild(kd);
       }
@@ -372,7 +378,7 @@
       var head = document.createElement("div");
       Object.assign(head.style, { fontFamily: "var(--head)", fontWeight: 700, lineHeight: 1.08, textWrap: "balance", textShadow: "0 " + px(0.2 * u) + " " + px(1.4 * u) + " " + rgba(hall, 0.8) });
       var words = [];
-      line.split(/\s+/).filter(Boolean).slice(0, 14).forEach(function (w, j) {
+      line.split(/\s+/).filter(Boolean).slice(0, 24).forEach(function (w, j) {
         var e = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
         if (j) head.appendChild(document.createTextNode(" "));
         var m = document.createElement("span");

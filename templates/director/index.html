@@ -9,6 +9,7 @@
     <script src="lib/shot-layer.js"></script>
     <script src="lib/treatment.js"></script>
     <script src="lib/list-panel.js"></script>
+    <script src="lib/format-devices.js"></script>
     <script src="lib/type-card.js"></script>
     <script src="lib/layer-buildup.js"></script>
     <script src="lib/paper-collage.js"></script>
@@ -34,6 +35,61 @@
     <script src="lib/frutiger-aero.js"></script>
     <script src="lib/scifi-hud.js"></script>
     <script src="lib/bento-grid.js"></script>
+    <script src="lib/pop-up-book.js"></script>
+    <script src="lib/front-page.js"></script>
+    <script src="lib/blackboard.js"></script>
+    <script src="lib/shadow-theatre.js"></script>
+    <script src="lib/mid-century-tv.js"></script>
+    <script src="lib/cardboard-diorama.js"></script>
+    <script src="lib/editorial-paper.js"></script>
+    <script src="lib/red-figure.js"></script>
+    <script src="lib/iso-glow.js"></script>
+    <script src="lib/mosaic.js"></script>
+    <script src="lib/arched-ornament.js"></script>
+    <script src="lib/watercolour.js"></script>
+    <script src="lib/embroidery.js"></script>
+    <script src="lib/cave-wall.js"></script>
+    <script src="lib/duotone-cut.js"></script>
+    <script src="lib/ascii-type.js"></script>
+    <script src="lib/marquetry.js"></script>
+    <script src="lib/pinscreen.js"></script>
+    <script src="lib/crayon.js"></script>
+    <script src="lib/sand.js"></script>
+    <script src="lib/sumi-scroll.js"></script>
+    <script src="lib/stained-glass.js"></script>
+    <script src="lib/woodcut.js"></script>
+    <script src="lib/spiral-groove.js"></script>
+    <script src="lib/gouache.js"></script>
+    <script src="lib/op-art.js"></script>
+    <script src="lib/cloisonne.js"></script>
+    <script src="lib/ransom-note.js"></script>
+    <script src="lib/tv-spot.js"></script>
+    <script src="lib/noir.js"></script>
+    <script src="lib/orrery.js"></script>
+    <script src="lib/cubist.js"></script>
+    <script src="lib/hazard-poster.js"></script>
+    <script src="lib/constructivist.js"></script>
+    <script src="lib/oscilloscope.js"></script>
+    <script src="lib/vhs-tape.js"></script>
+    <script src="lib/deco-poster.js"></script>
+    <script src="lib/paper-theatre.js"></script>
+    <script src="lib/pop-halftone.js"></script>
+    <script src="lib/letterboard.js"></script>
+    <script src="lib/rubber-hose.js"></script>
+    <script src="lib/swiss-grid.js"></script>
+    <script src="lib/split-flap.js"></script>
+    <script src="lib/lowpoly.js"></script>
+    <script src="lib/contour-map.js"></script>
+    <script src="lib/bauhaus.js"></script>
+    <script src="lib/golden-hour.js"></script>
+    <script src="lib/tarot.js"></script>
+    <script src="lib/psychedelic.js"></script>
+    <script src="lib/tapestry.js"></script>
+    <script src="lib/art-nouveau.js"></script>
+    <script src="lib/illuminated.js"></script>
+    <script src="lib/neon-lines.js"></script>
+    <script src="lib/mid-century.js"></script>
+    <script src="lib/ligne-claire.js"></script>
     <!--__THREE__-->
     <script src="lib/showcase-3d.js"></script>
     <script src="lib/designed-board.js"></script>
@@ -229,6 +285,8 @@
         text-shadow: none;
         font-size: calc(var(--unit) * 11.5);
       }
+      /* Audit 29: drawn scenes put words-only beats on a dark set; a dark brand ink gives way to the light one there. */
+      .scene-light-words .card.solo .head { color: var(--photo-ink, #ffffff); }
       .head em {
         font-style: italic;
         color: var(--em, var(--accent));
@@ -661,6 +719,8 @@
       .look-paper #shade, .look-paper #shade2 { display: none !important; }
       /* Look part "float" (lib/float-world.js): the WebGL ground is the only backdrop; photos float as cards in #fx. */
       .look-float .pic, .look-float .vid, .look-float #glow { visibility: hidden !important; }
+      .float-pale .card .head, .float-pale .card .kicker { color: var(--float-ink) !important; text-shadow: none !important; }
+      .float-pale .card .head em { color: var(--float-em) !important; }
       /* Look part "glass" (lib/liquid-glass.js): full-frame photos and frosted glass panes drawn in #fx. */
       .look-glass .pic, .look-glass .vid, .look-glass #glow { visibility: hidden !important; }
       /* Look parts "essay" (lib/video-essay.js) and "doc" (lib/documentary.js): their own frames in #fx. */
@@ -727,6 +787,169 @@
       .bentoword { display: inline-block; }
       .bentokick { font-family: var(--body); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
       .bentonum { font-family: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+      /* Look parts "popup" (lib/pop-up-book.js) and "press" (lib/front-page.js): their own book / front pages in #fx. */
+      .look-popup .pic, .look-popup .vid, .look-popup #glow, .look-press .pic, .look-press .vid, .look-press #glow { visibility: hidden !important; }
+      .popline { font-family: var(--head); font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
+      .popword { display: inline-block; }
+      .popkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .popnum { font-family: var(--head); font-style: italic; }
+      .pressmast { font-family: var(--head); font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; line-height: 1; }
+      .pressmeta { font-family: var(--body); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+      .pressline { font-family: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+      /* Look parts "blackboard" (lib/blackboard.js) and "clair" (lib/ligne-claire.js). */
+      .look-blackboard .pic, .look-blackboard .vid, .look-blackboard #glow, .look-clair .pic, .look-clair .vid, .look-clair #glow { visibility: hidden !important; }
+      /* Look parts "shadow" (lib/shadow-theatre.js) and "upa" (lib/mid-century.js). */
+      .look-shadow .pic, .look-shadow .vid, .look-shadow #glow, .look-upa .pic, .look-upa .vid, .look-upa #glow { visibility: hidden !important; }
+      /* Look part "tele" (lib/mid-century-tv.js). */
+      .look-tele .pic, .look-tele .vid, .look-tele #glow { visibility: hidden !important; }
+      /* Look parts "carton" (lib/cardboard-diorama.js) and "folio" (lib/editorial-paper.js). */
+      .look-carton .pic, .look-carton .vid, .look-carton #glow, .look-folio .pic, .look-folio .vid, .look-folio #glow { visibility: hidden !important; }
+      .cartonline { font-family: var(--head); font-weight: 800; line-height: 1.08; letter-spacing: 0.005em; text-wrap: balance; }
+      .cartonkick, .cartontape { font-family: var(--body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "amphora" (lib/red-figure.js) and "iso" (lib/iso-glow.js). */
+      .look-amphora .pic, .look-amphora .vid, .look-amphora #glow, .look-iso .pic, .look-iso .vid, .look-iso #glow { visibility: hidden !important; }
+      .amphlabel { font-family: var(--head); font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; }
+      .amphline { font-family: var(--head); font-weight: 700; line-height: 1.16; letter-spacing: 0.01em; text-wrap: balance; }
+      .isoline { font-family: var(--body); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+      .isochip { font-family: var(--body); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "mosaic" (lib/mosaic.js) and "arcade" (lib/arched-ornament.js). */
+      .look-mosaic .pic, .look-mosaic .vid, .look-mosaic #glow, .look-arcade .pic, .look-arcade .vid, .look-arcade #glow { visibility: hidden !important; }
+      .mosaicline { font-family: var(--head); font-weight: 700; line-height: 1.14; letter-spacing: 0.005em; text-wrap: balance; }
+      .mosaickick, .arcadekick { font-family: var(--body); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; }
+      .arcadekick { font-family: var(--head); letter-spacing: 0.3em; }
+      .arcadeline { font-family: var(--head); font-weight: 600; line-height: 1.16; letter-spacing: 0.01em; text-wrap: balance; }
+      /* Look parts "wash" (lib/watercolour.js) and "hoop" (lib/embroidery.js). */
+      .look-wash .pic, .look-wash .vid, .look-wash #glow, .look-hoop .pic, .look-hoop .vid, .look-hoop #glow { visibility: hidden !important; }
+      .washline { font-family: var(--head); font-weight: 600; line-height: 1.16; letter-spacing: 0.005em; text-wrap: balance; }
+      .washkick { font-family: var(--body); font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; }
+      .hoopline { font-family: var(--head); font-weight: 700; line-height: 1.15; letter-spacing: 0.01em; text-wrap: balance; }
+      /* Look parts "cave" (lib/cave-wall.js) and "duo" (lib/duotone-cut.js). */
+      .look-cave .pic, .look-cave .vid, .look-cave #glow, .look-duo .pic, .look-duo .vid, .look-duo #glow { visibility: hidden !important; }
+      .caveline { font-family: var(--head); font-weight: 700; line-height: 1.14; letter-spacing: 0.01em; text-wrap: balance; }
+      .cavekick { font-family: var(--body); font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; }
+      .duoline { font-family: var(--head); font-weight: 900; line-height: 1.08; letter-spacing: -0.01em; text-transform: uppercase; text-wrap: balance; }
+      /* Look parts "ascii" (lib/ascii-type.js) and "inlay" (lib/marquetry.js). */
+      .look-ascii .pic, .look-ascii .vid, .look-ascii #glow, .look-inlay .pic, .look-inlay .vid, .look-inlay #glow { visibility: hidden !important; }
+      .asciiline { text-wrap: balance; }
+      .inlayline { font-family: var(--head); font-weight: 700; line-height: 1.16; letter-spacing: 0.005em; text-wrap: balance; }
+      /* Look parts "sand" (lib/sand.js) and "sumi" (lib/sumi-scroll.js). */
+      .look-sand .pic, .look-sand .vid, .look-sand #glow, .look-sumi .pic, .look-sumi .vid, .look-sumi #glow { visibility: hidden !important; }
+      .sandline { font-family: var(--head); font-weight: 700; line-height: 1.16; letter-spacing: 0.01em; text-wrap: balance; }
+      .sandkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "cloison" (lib/cloisonne.js) and "ransom" (lib/ransom-note.js). */
+      .look-cloison .pic, .look-cloison .vid, .look-cloison #glow, .look-ransom .pic, .look-ransom .vid, .look-ransom #glow { visibility: hidden !important; }
+      .cloiline { font-family: var(--head); font-weight: 600; line-height: 1.14; letter-spacing: 0.005em; text-wrap: balance; }
+      .cloikick { font-family: var(--body); font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "noir" (lib/noir.js) and "orrery" (lib/orrery.js). */
+      .look-noir .pic, .look-noir .vid, .look-noir #glow, .look-orrery .pic, .look-orrery .vid, .look-orrery #glow { visibility: hidden !important; }
+      .noirline { font-family: var(--head); font-weight: 700; line-height: 1.12; text-transform: uppercase; letter-spacing: 0.02em; text-wrap: balance; }
+      .orrline { font-family: var(--head); font-weight: 600; line-height: 1.16; text-wrap: balance; }
+      /* Look parts "spot" (lib/tv-spot.js) and "facet" (lib/cubist.js). */
+      .look-spot .pic, .look-spot .vid, .look-spot #glow, .look-facet .pic, .look-facet .vid, .look-facet #glow { visibility: hidden !important; }
+      .spotword { font-family: 'Arial Black', var(--head); font-weight: 900; line-height: 1.02; letter-spacing: 0.01em; white-space: nowrap; }
+      .spotkick { font-family: 'Arial Black', var(--body); font-weight: 900; line-height: 1.02; text-transform: uppercase; text-wrap: balance; }
+      .facetline { font-family: var(--head); font-weight: 700; line-height: 1.14; text-wrap: balance; }
+      /* Look parts "opart" (lib/op-art.js) and "hazard" (lib/hazard-poster.js). */
+      .look-opart .pic, .look-opart .vid, .look-opart #glow, .look-hazard .pic, .look-hazard .vid, .look-hazard #glow { visibility: hidden !important; }
+      .opline { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0; text-wrap: balance; white-space: normal; }
+      .opkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; }
+      .hazline { font-family: var(--head); font-weight: 900; line-height: 0.98; letter-spacing: -0.01em; text-transform: uppercase; text-wrap: balance; }
+      .hazkick { font-family: var(--body); font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "swiss" (lib/swiss-grid.js) and "flap" (lib/split-flap.js). */
+      .look-swiss .pic, .look-swiss .vid, .look-swiss #glow, .look-flap .pic, .look-flap .vid, .look-flap #glow { visibility: hidden !important; }
+      .swissline { font-family: var(--body); font-weight: 800; line-height: 1.0; letter-spacing: -0.02em; }
+      .swisskick { font-family: var(--body); font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+      /* Look parts "ps1" (lib/lowpoly.js) and "topo" (lib/contour-map.js). */
+      .look-ps1 .pic, .look-ps1 .vid, .look-ps1 #glow, .look-topo .pic, .look-topo .vid, .look-topo #glow { visibility: hidden !important; }
+      .ps1line { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0.005em; text-wrap: balance; }
+      .ps1kick { font-family: var(--body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .topoline { font-family: var(--head); font-weight: 700; line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
+      .topokick { font-family: var(--body); font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; }
+      .toporef { font-family: var(--body); font-weight: 600; }
+      /* Look parts "bauhaus" (lib/bauhaus.js) and "dusk" (lib/golden-hour.js). */
+      .look-bauhaus .pic, .look-bauhaus .vid, .look-bauhaus #glow, .look-dusk .pic, .look-dusk .vid, .look-dusk #glow { visibility: hidden !important; }
+      .bauline { font-family: var(--head); font-weight: 800; line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
+      .baukick { font-family: var(--body); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+      .duskline { font-family: var(--head); font-weight: 500; line-height: 1.14; letter-spacing: 0.015em; text-wrap: balance; }
+      .duskkick { font-family: var(--body); font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "tarot" (lib/tarot.js) and "psych" (lib/psychedelic.js). */
+      .look-tarot .pic, .look-tarot .vid, .look-tarot #glow, .look-psych .pic, .look-psych .vid, .look-psych #glow { visibility: hidden !important; }
+      .tarotline { font-family: var(--head); font-weight: 700; line-height: 1.16; letter-spacing: 0.01em; text-wrap: balance; }
+      .tarotkick { font-family: var(--head); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+      .tarotini { font-family: var(--head); font-weight: 700; line-height: 1; }
+      .psychline { font-family: var(--head); font-weight: 900; letter-spacing: 0.01em; text-wrap: balance; -webkit-text-stroke: 0.09em #1a1020; paint-order: stroke fill; text-shadow: 0.05em 0.06em 0 rgba(0,0,0,0.55); }
+      .psychkick { font-family: var(--body); font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "hose" (lib/rubber-hose.js) and "weave" (lib/tapestry.js). */
+      .look-hose .pic, .look-hose .vid, .look-hose #glow, .look-weave .pic, .look-weave .vid, .look-weave #glow { visibility: hidden !important; }
+      .hoseline { font-family: var(--head); font-weight: 800; letter-spacing: 0.01em; text-wrap: balance; }
+      .hosekick { font-family: var(--head); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .wvline { font-family: var(--head); font-weight: 700; line-height: 1.14; letter-spacing: 0.01em; text-wrap: balance; }
+      .wvkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "felt" (lib/letterboard.js) and "nouveau" (lib/art-nouveau.js). */
+      .look-felt .pic, .look-felt .vid, .look-felt #glow, .look-nouveau .pic, .look-nouveau .vid, .look-nouveau #glow { visibility: hidden !important; }
+      .feltch { font-family: "Arial", "DejaVu Sans", sans-serif; font-weight: 700; letter-spacing: 0; }
+      .feltkick { font-family: var(--head); font-weight: 700; text-align: center; }
+      .nvline { font-family: var(--head); font-weight: 600; line-height: 1.14; letter-spacing: 0.01em; text-wrap: balance; }
+      .nvkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "toy" (lib/paper-theatre.js) and "benday" (lib/pop-halftone.js). */
+      .look-toy .pic, .look-toy .vid, .look-toy #glow, .look-benday .pic, .look-benday .vid, .look-benday #glow { visibility: hidden !important; }
+      .toyline { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0.01em; text-wrap: balance; }
+      .toykick { font-family: var(--body); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+      .bendayline { font-family: "Arial Black", "DejaVu Sans", var(--body), sans-serif; font-weight: 900; line-height: 1.06; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; }
+      .bendaykick { font-family: "Arial Black", "DejaVu Sans", var(--body), sans-serif; font-weight: 900; line-height: 1.0; letter-spacing: 0.02em; text-transform: uppercase; }
+      /* Look parts "vhs" (lib/vhs-tape.js) and "deco" (lib/deco-poster.js). */
+      .look-vhs .pic, .look-vhs .vid, .look-vhs #glow, .look-deco .pic, .look-deco .vid, .look-deco #glow { visibility: hidden !important; }
+      .vhsosd { font-family: "DejaVu Sans Mono", "Liberation Mono", "Courier New", ui-monospace, monospace; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+      .vhstitle { font-family: "DejaVu Sans Mono", "Liberation Mono", "Courier New", ui-monospace, monospace; font-weight: 700; line-height: 1.18; letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance; }
+      .decoline { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0.08em; text-transform: uppercase; text-wrap: balance; }
+      .decokick { font-family: var(--body); font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "constr" (lib/constructivist.js) and "scope" (lib/oscilloscope.js). */
+      .look-constr .pic, .look-constr .vid, .look-constr #glow, .look-scope .pic, .look-scope .vid, .look-scope #glow { visibility: hidden !important; }
+      .constrline { font-family: var(--head); font-weight: 900; line-height: 1.0; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
+      .constrkick { font-family: var(--body); font-weight: 800; letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; }
+      .scopeline { font-family: var(--head); font-weight: 700; line-height: 1.14; text-wrap: balance; }
+      .scopekick { font-family: ui-monospace, "Courier New", monospace; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      /* Look parts "groove" (lib/spiral-groove.js) and "gouache" (lib/gouache.js). */
+      .look-groove .pic, .look-groove .vid, .look-groove #glow, .look-gouache .pic, .look-gouache .vid, .look-gouache #glow { visibility: hidden !important; }
+      .grooveline { font-family: var(--head); font-weight: 600; line-height: 1.16; letter-spacing: 0.005em; text-wrap: balance; }
+      .groovekick { font-family: var(--body); font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; }
+      .gouacheline { font-family: var(--head); font-weight: 700; line-height: 1.06; letter-spacing: 0.04em; text-transform: uppercase; text-wrap: balance; }
+      .gouachekick { font-family: var(--body); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; }
+      /* Look parts "relief" (lib/woodcut.js) and "vellum" (lib/illuminated.js). */
+      .look-relief .pic, .look-relief .vid, .look-relief #glow, .look-vellum .pic, .look-vellum .vid, .look-vellum #glow { visibility: hidden !important; }
+      .reliefline { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0; text-wrap: balance; }
+      .reliefkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; }
+      .vellumline { font-family: var(--head); font-weight: 600; line-height: 1.2; letter-spacing: 0.005em; text-wrap: pretty; }
+      .vellumkick { font-family: var(--head); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+      .vellumcap { font-family: var(--head); font-weight: 700; }
+      /* Look parts "leaded" (lib/stained-glass.js) and "tube" (lib/neon-lines.js). */
+      .look-leaded .pic, .look-leaded .vid, .look-leaded #glow, .look-tube .pic, .look-tube .vid, .look-tube #glow { visibility: hidden !important; }
+      .leadline { font-family: var(--head); font-weight: 700; line-height: 1.14; letter-spacing: 0.005em; text-wrap: balance; }
+      .leadkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+      .tubeline { font-family: var(--head); font-weight: 700; line-height: 1.16; letter-spacing: 0.01em; text-wrap: balance; }
+      .tubekick { font-family: var(--body); font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; }
+      .sumiline { font-family: var(--head); font-weight: 700; line-height: 1.16; letter-spacing: 0.005em; text-wrap: balance; }
+      .sumikick { font-family: var(--body); font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; }
+      .sumiseal { font-family: var(--head); font-weight: 700; line-height: 1; }
+      /* Look parts "pins" (lib/pinscreen.js) and "crayon" (lib/crayon.js). */
+      .look-pins .pic, .look-pins .vid, .look-pins #glow, .look-crayon .pic, .look-crayon .vid, .look-crayon #glow { visibility: hidden !important; }
+      .pinsline { font-family: var(--head); font-weight: 700; line-height: 1.14; letter-spacing: 0.005em; text-wrap: balance; }
+      .pinskick { font-family: var(--body); font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+      .crayline { font-family: var(--head); font-weight: 800; line-height: 1.12; letter-spacing: 0.01em; text-wrap: balance; }
+      .craykick { font-family: var(--body); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .inlaykick { font-family: var(--body); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap; }
+      .duokick { font-family: var(--body); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+      .hoopkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+      .foliomono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+      .foliobig { font-family: var(--head); font-weight: 400; line-height: 1; letter-spacing: -0.035em; }
+      .folioline { font-family: var(--body); font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+      .folioem { font-family: var(--head); font-style: italic; font-weight: 500; }
+      .bbline { font-family: var(--head); font-weight: 700; line-height: 1.12; letter-spacing: 0.005em; text-wrap: balance; }
+      .bbword { display: inline-block; }
+      .bbkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+      .clairline { font-family: var(--body); font-weight: 700; line-height: 1.18; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; }
+      .clairkick { font-family: var(--body); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+      .presscap { font-family: var(--body); font-style: italic; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .aeroline { font-family: var(--body); font-weight: 700; line-height: 1.15; letter-spacing: -0.005em; }
       .aeroword { display: inline-block; }
       .aerokick { font-family: var(--body); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
@@ -782,8 +1005,8 @@
       .bdtext em { font-style: italic; }
       .bdw { display: inline-block; }
       .bdkick { font-family: var(--body); font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; font-size: calc(var(--unit) * 3.2); margin-bottom: 0.8em; }
-      .look-drawn .card .head, .look-drawn .card .kicker, .look-drawn .card .head em { color: var(--ground) !important; text-shadow: none !important; }
-      .look-drawn .card .head em { color: var(--accent-deep, var(--ground)) !important; }
+      .look-drawn .card .head, .look-drawn .card .kicker, .look-drawn .card .head em { color: var(--drawn-ink, var(--ground)) !important; text-shadow: none !important; }
+      .look-drawn .card .head em { color: var(--drawn-em, var(--accent-deep, var(--ground))) !important; }
       .look-drawn.look-tall .card:not(.solo) .head { font-size: calc(var(--unit) * 8.6) !important; }
       /* Look part "deep shade" (data.lookShade = "deep"): every line over a photo gets a deeper top band and a heavier head. */
       .look-deep .shade2 { background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.66) 26%, rgba(0, 0, 0, 0.28) 40%, rgba(0, 0, 0, 0) 54%); }
@@ -2887,6 +3110,9 @@
       const D = S.durationSeconds;
       const data = S.data || {};
       const B = data.beats || [];
+      // Format devices (lib/format-devices.js): beat.rung / beat.trial / beat.again are drawn as the time ladder, the lab
+      // dashboard and the locked-repeat tag; their label travels as the beat's kicker too, so it comes off the kicker here.
+      const DEVICES = window.PulseDevices && data.devices !== false ? window.PulseDevices.prepare(B) : null;
       const A = S.audio || { groups: [] };
       const root = document.documentElement;
       const box = document.getElementById("root");
@@ -3149,9 +3375,9 @@
       const LOOKDEEP = data.lookShade === "deep";
       // Look parts "collage" (lib/paper-collage.js) and "drawn" (lib/hand-drawn.js): the whole video on one sheet of
       // paper / one sketchbook page in #fx (z 6) over the pictures; the shade goes and the words turn to page colours.
-      const LOOKWORLD = (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) || (data.lookWorld === "museum" && !!window.PulseMuseum) || (data.lookWorld === "receipt" && !!window.PulseReceipt) || (data.lookWorld === "silent" && !!window.PulseSilent) || (data.lookWorld === "memphis" && !!window.PulseMemphis) || (data.lookWorld === "engrave" && !!window.PulseEngrave) || (data.lookWorld === "blueprint" && !!window.PulseBlueprint) || (data.lookWorld === "ink" && !!window.PulseInk) || (data.lookWorld === "reel" && !!window.PulseReel) || (data.lookWorld === "aero" && !!window.PulseAero) || (data.lookWorld === "hud" && !!window.PulseHud) || (data.lookWorld === "bento" && !!window.PulseBento) ? data.lookWorld : "";
+      const LOOKWORLD = (data.lookWorld === "swiss" && !!window.PulseSwiss) || (data.lookWorld === "flap" && !!window.PulseFlap) || (data.lookWorld === "ps1" && !!window.PulsePs1) || (data.lookWorld === "topo" && !!window.PulseTopo) || (data.lookWorld === "bauhaus" && !!window.PulseBauhaus) || (data.lookWorld === "dusk" && !!window.PulseDusk) || (data.lookWorld === "tarot" && !!window.PulseTarot) || (data.lookWorld === "psych" && !!window.PulsePsych) || (data.lookWorld === "hose" && !!window.PulseHose) || (data.lookWorld === "weave" && !!window.PulseWeave) || (data.lookWorld === "felt" && !!window.PulseFelt) || (data.lookWorld === "nouveau" && !!window.PulseNouveau) || (data.lookWorld === "toy" && !!window.PulseToy) || (data.lookWorld === "benday" && !!window.PulseBenday) || (data.lookWorld === "vhs" && !!window.PulseVhs) || (data.lookWorld === "deco" && !!window.PulseDeco) || (data.lookWorld === "constr" && !!window.PulseConstr) || (data.lookWorld === "scope" && !!window.PulseScope) || (data.lookWorld === "noir" && !!window.PulseNoir) || (data.lookWorld === "orrery" && !!window.PulseOrrery) || (data.lookWorld === "spot" && !!window.PulseSpot) || (data.lookWorld === "facet" && !!window.PulseFacet) || (data.lookWorld === "cloison" && !!window.PulseCloison) || (data.lookWorld === "ransom" && !!window.PulseRansom) || (data.lookWorld === "opart" && !!window.PulseOpart) || (data.lookWorld === "hazard" && !!window.PulseHazard) || (data.lookWorld === "groove" && !!window.PulseGroove) || (data.lookWorld === "gouache" && !!window.PulseGouache) || (data.lookWorld === "relief" && !!window.PulseRelief) || (data.lookWorld === "vellum" && !!window.PulseVellum) || (data.lookWorld === "leaded" && !!window.PulseLeaded) || (data.lookWorld === "tube" && !!window.PulseTube) || (data.lookWorld === "sand" && !!window.PulseSand) || (data.lookWorld === "sumi" && !!window.PulseSumi) || (data.lookWorld === "pins" && !!window.PulsePins) || (data.lookWorld === "crayon" && !!window.PulseCrayon) || (data.lookWorld === "ascii" && !!window.PulseAscii) || (data.lookWorld === "inlay" && !!window.PulseInlay) || (data.lookWorld === "cave" && !!window.PulseCave) || (data.lookWorld === "duo" && !!window.PulseDuo) || (data.lookWorld === "wash" && !!window.PulseWash) || (data.lookWorld === "hoop" && !!window.PulseHoop) || (data.lookWorld === "mosaic" && !!window.PulseMosaic) || (data.lookWorld === "arcade" && !!window.PulseArcade) || (data.lookWorld === "amphora" && !!window.PulseAmphora) || (data.lookWorld === "iso" && !!window.PulseIso) || (data.lookWorld === "carton" && !!window.PulseCarton) || (data.lookWorld === "folio" && !!window.PulseFolio) || (data.lookWorld === "tele" && !!window.PulseTele) || (data.lookWorld === "collage" && !!window.PulseCollage) || (data.lookWorld === "drawn" && !!window.PulseDrawn) || (data.lookWorld === "stack" && !!window.PulseStack) || (data.lookWorld === "planes" && !!window.PulsePlanes) || (data.lookWorld === "float" && !!window.PulseFloat) || (data.lookWorld === "glass" && !!window.PulseGlass) || (data.lookWorld === "stage" && !!window.PulseStage) || (data.lookWorld === "board" && !!window.PulseBoard) || (data.lookWorld === "essay" && !!window.PulseEssay) || (data.lookWorld === "doc" && !!window.PulseDoc) || (data.lookWorld === "poster" && !!window.PulsePoster) || (data.lookWorld === "book" && !!window.PulseBook) || (data.lookWorld === "riso" && !!window.PulseRiso) || (data.lookWorld === "still" && !!window.PulseStill) || (data.lookWorld === "museum" && !!window.PulseMuseum) || (data.lookWorld === "receipt" && !!window.PulseReceipt) || (data.lookWorld === "silent" && !!window.PulseSilent) || (data.lookWorld === "memphis" && !!window.PulseMemphis) || (data.lookWorld === "engrave" && !!window.PulseEngrave) || (data.lookWorld === "blueprint" && !!window.PulseBlueprint) || (data.lookWorld === "ink" && !!window.PulseInk) || (data.lookWorld === "reel" && !!window.PulseReel) || (data.lookWorld === "aero" && !!window.PulseAero) || (data.lookWorld === "hud" && !!window.PulseHud) || (data.lookWorld === "bento" && !!window.PulseBento) || (data.lookWorld === "popup" && !!window.PulsePopup) || (data.lookWorld === "press" && !!window.PulsePress) || (data.lookWorld === "blackboard" && !!window.PulseBlackboard) || (data.lookWorld === "clair" && !!window.PulseClair) || (data.lookWorld === "shadow" && !!window.PulseShadow) || (data.lookWorld === "upa" && !!window.PulseUpa) ? data.lookWorld : "";
       // Look parts "stack" (lib/fast-stack.js) and "planes" (lib/bold-planes.js) set their own words: no headline cards.
-      const LOOKTYPE = LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still" || LOOKWORLD === "museum" || LOOKWORLD === "receipt" || LOOKWORLD === "silent" || LOOKWORLD === "memphis" || LOOKWORLD === "engrave" || LOOKWORLD === "blueprint" || LOOKWORLD === "ink" || LOOKWORLD === "reel" || LOOKWORLD === "aero" || LOOKWORLD === "hud" || LOOKWORLD === "bento";
+      const LOOKTYPE = LOOKWORLD === "tele" || LOOKWORLD === "carton" || LOOKWORLD === "folio" || LOOKWORLD === "amphora" || LOOKWORLD === "iso" || LOOKWORLD === "mosaic" || LOOKWORLD === "arcade" || LOOKWORLD === "wash" || LOOKWORLD === "hoop" || LOOKWORLD === "cave" || LOOKWORLD === "duo" || LOOKWORLD === "ascii" || LOOKWORLD === "inlay" || LOOKWORLD === "pins" || LOOKWORLD === "crayon" || LOOKWORLD === "sand" || LOOKWORLD === "sumi" || LOOKWORLD === "leaded" || LOOKWORLD === "tube" || LOOKWORLD === "relief" || LOOKWORLD === "vellum" || LOOKWORLD === "groove" || LOOKWORLD === "gouache" || LOOKWORLD === "opart" || LOOKWORLD === "hazard" || LOOKWORLD === "cloison" || LOOKWORLD === "ransom" || LOOKWORLD === "spot" || LOOKWORLD === "facet" || LOOKWORLD === "noir" || LOOKWORLD === "orrery" || LOOKWORLD === "stack" || LOOKWORLD === "planes" || LOOKWORLD === "board" || LOOKWORLD === "glass" || LOOKWORLD === "stage" || LOOKWORLD === "essay" || LOOKWORLD === "doc" || LOOKWORLD === "poster" || LOOKWORLD === "book" || LOOKWORLD === "riso" || LOOKWORLD === "still" || LOOKWORLD === "museum" || LOOKWORLD === "receipt" || LOOKWORLD === "silent" || LOOKWORLD === "memphis" || LOOKWORLD === "engrave" || LOOKWORLD === "blueprint" || LOOKWORLD === "ink" || LOOKWORLD === "reel" || LOOKWORLD === "aero" || LOOKWORLD === "hud" || LOOKWORLD === "bento" || LOOKWORLD === "popup" || LOOKWORLD === "press" || LOOKWORLD === "blackboard" || LOOKWORLD === "clair" || LOOKWORLD === "shadow" || LOOKWORLD === "upa" || LOOKWORLD === "constr" || LOOKWORLD === "scope" || LOOKWORLD === "vhs" || LOOKWORLD === "deco" || LOOKWORLD === "toy" || LOOKWORLD === "benday" || LOOKWORLD === "felt" || LOOKWORLD === "nouveau" || LOOKWORLD === "hose" || LOOKWORLD === "weave" || LOOKWORLD === "tarot" || LOOKWORLD === "psych" || LOOKWORLD === "bauhaus" || LOOKWORLD === "dusk" || LOOKWORLD === "ps1" || LOOKWORLD === "topo" || LOOKWORLD === "swiss" || LOOKWORLD === "flap";
       if (LOOKWORLD) box.classList.add("look-paper", "look-" + LOOKWORLD, S.width >= S.height * 0.9 ? "look-wide" : "look-tall");
       if (LOOKDEEP) box.classList.add("look-deep");
       if (LOOKDEEP && S.width >= S.height * 0.9) box.classList.add("look-sq");
@@ -13564,6 +13790,9 @@
           if (SHOT) {
             const plainIn = !first && (!b.transition || b.transition === "dissolve");
             window.PulseShot.apply({ tl, gsap, pic, i, t0, t1, mStart, mLen, first, leave: leaveAt(i), fx, fy, bb: b.again ? { ...BIBLE, realism: 0, weight: "none" } : BIBLE, sh: SHOT, plainIn, cut: sameAgain(i), width: S.width, graded: GRADED });
+          } else if (pic && b.again && DEVICES && DEVICES.again) {
+            // template.locked-repeat: a running gag's frame never moves, so every repeat is the same frame (one fixed crop).
+            tl.set(pic, { scale: 1.06, xPercent: 0, yPercent: 0 }, mStart);
           } else if (pic) {
             const m = DRIFTS[drifts % DRIFTS.length];
             drifts += 1;
@@ -29254,9 +29483,66 @@
       if (LOOKWORLD === "aero") window.PulseAero.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "hud") window.PulseHud.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "bento") window.PulseBento.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "popup") window.PulsePopup.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "press") window.PulsePress.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "blackboard") window.PulseBlackboard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "clair") window.PulseClair.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "shadow") window.PulseShadow.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "upa") window.PulseUpa.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "tele") window.PulseTele.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "carton") window.PulseCarton.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "folio") window.PulseFolio.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "amphora") window.PulseAmphora.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "iso") window.PulseIso.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "mosaic") window.PulseMosaic.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "arcade") window.PulseArcade.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "wash") window.PulseWash.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "hoop") window.PulseHoop.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "cave") window.PulseCave.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "duo") window.PulseDuo.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "ascii") window.PulseAscii.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "inlay") window.PulseInlay.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "pins") window.PulsePins.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "crayon") window.PulseCrayon.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "sand") window.PulseSand.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "sumi") window.PulseSumi.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "leaded") window.PulseLeaded.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "tube") window.PulseTube.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "relief") window.PulseRelief.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "vellum") window.PulseVellum.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "groove") window.PulseGroove.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "gouache") window.PulseGouache.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "opart") window.PulseOpart.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "cloison") window.PulseCloison.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "ransom") window.PulseRansom.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "noir") window.PulseNoir.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "orrery") window.PulseOrrery.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "spot") window.PulseSpot.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "facet") window.PulseFacet.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "hazard") window.PulseHazard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "swiss") window.PulseSwiss.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "flap") window.PulseFlap.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "ps1") window.PulsePs1.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "topo") window.PulseTopo.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "bauhaus") window.PulseBauhaus.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "dusk") window.PulseDusk.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "tarot") window.PulseTarot.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "psych") window.PulsePsych.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "hose") window.PulseHose.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "weave") window.PulseWeave.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "felt") window.PulseFelt.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      if (LOOKWORLD === "nouveau") window.PulseNouveau.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "toy") window.PulseToy.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "benday") window.PulseBenday.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "vhs") window.PulseVhs.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "deco") window.PulseDeco.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "constr") window.PulseConstr.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "scope") window.PulseScope.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "memphis") window.PulseMemphis.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "still") window.PulseStill.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "board") window.PulseBoard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
+      // template.time-ladder, template.lab-dashboard, template.locked-repeat: over any picture or Look world, in #cards.
+      if (DEVICES) window.PulseDevices.build({ tl, gsap, S, B, el, endIdx, endAt, data, P: DEVICES });
       // E16 drawn scenes (lib/drawn-scene.js): beat.scene = {layout, time, props, character, camera, boil} covers that beat's
       // picture in #fx (z 6) with a five-layer drawn set (sky, far, mid, near, foreground) and a doodle character.
       if (window.PulseScene && !LOOKWORLD) window.PulseScene.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });

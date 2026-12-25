@@ -433,6 +433,8 @@ export const LOOKS = {
     recipes: ["drift"],
     captionSkin: "slam",
     pacing: { min: 1.8, max: 4.5, hook: "frame 0 is the first poster finished: layout, photo and line" },
+    // audit 24: a text card between photos now prints its words dark on a light page (it took the photo layouts' cream)
+    keeps: ["cards"],
   },
   // Look 28 — Frutiger Aero: one continuous bright sky-to-grass world (2000s gloss) with slow light rays and soap
   // bubbles rising through it; each photo in a glossy aqua panel with its reflection; the line on a white glass pill,
@@ -478,6 +480,790 @@ export const LOOKS = {
     recipes: ["drift"],
     captionSkin: "chips",
     pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first arrangement complete: hero photo, two side photos, the line" },
+  },
+  // Look 31 — Pop-up book: one open book on a table in real 3D; each beat's spread pops up three hinged paper layers
+  // (the photo on card, a die-cut accent strip, the line on a front card) that face the camera square; between beats
+  // they fold flat and a leaf turns over the spine.
+  "pop-up-book": {
+    style: "minimal",
+    world: "popup",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first spread standing: photo card, accent strip, the line's card" },
+  },
+  // Look 32 — Front page: every beat a front page of the brand's own paper (masthead = the brand's name, the line as
+  // the headline, the photo as a black halftone, columns of grey type bars, never words); the next page spins in over
+  // the last; an accent pencil loop marks the emphasis word.
+  "front-page": {
+    style: "editorial",
+    world: "press",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first front page complete, the emphasis word already marked" },
+  },
+  // Look 33 — Chalkboard sketchnote: one classroom board in a wooden frame; every beat written anew in chalk (the
+  // photo pinned in colour with magnets, the line hand-written word by word, coloured-chalk underline, arrow and stars),
+  // then wiped by a felt eraser in three passes that leave a faint smear.
+  "chalkboard": {
+    style: "minimal",
+    world: "blackboard",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first board written: photo pinned, the line in chalk, arrow and underline drawn" },
+  },
+  // Look 34 — Ligne claire: the video read as a comic album page; each beat the next wide panel in reading order, the
+  // photo inked in one even clean line with flat daylight colours laid in under it, the line in a pale caption box; the
+  // camera glides down the page, a full page is covered by the next sliding in.
+  "ligne-claire": {
+    style: "minimal",
+    world: "clair",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 6, hook: "frame 0 is the first panel finished: line art, flat colours and the caption box" },
+  },
+  // Look 35 — Coloured shadow theatre: one small theatre with a paper screen lit by a lamp from behind; each product
+  // is a coloured painted-leather shadow puppet (its cut-out) on a rod that comes from near the lamp, sharpens against
+  // the screen, sways while read and pulls back blurred; the line is cut-out shadow lettering; the lamp dips between.
+  "shadow-theatre": {
+    style: "minimal",
+    world: "shadow",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "outline",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the lit screen with the first puppet sharp against it and its line" },
+  },
+  // Look 36 — Mid-century limited animation: one long flat painted background (angular hills, one-line trees,
+  // starbursts, ink printed off the fills) trucked along in held drawings at 12 a second, then held while read; each
+  // photo a slanted picture card on a stake that pops in three drawings; the line on a kidney-shaped cartouche.
+  "mid-century": {
+    style: "bold",
+    world: "upa",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first stop of the painted background: the picture card standing, the cartouche set" },
+  },
+  // Look 37 — Mid-century TV: one living-room wall with an atomic print and one cartoon TV set; the photo plays on it in
+  // black and white, the line on a boomerang banner; everything on twos, the set breathing rubber-hose style; the
+  // channel changes between beats (knob, CRT collapse, static, roll).
+  "mid-century-tv": {
+    style: "bold",
+    world: "tele",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the picture already on the set with its banner" },
+  },
+  // Look 38 — Cardboard diorama: one open cardboard box as a little stage; each beat a painted backdrop flat, the photo
+  // on a standee and the line on a sign hung on strings; stop-motion (twelve steps a second, the set boils); a plain
+  // cardboard flat slid across the opening by hand at every cut.
+  "cardboard-diorama": {
+    style: "minimal",
+    world: "carton",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first scene standing in the box: standee up, sign hung" },
+  },
+  // Look 39 — Editorial paper: one cream sheet on one fixed editorial grid (dot grid, crop marks, a barcode); one big
+  // serif word, the line in bold sans with an italic serif accent, an accent pill, the photo in a rounded panel that
+  // splits apart at every cut; smooth expo motion.
+  "editorial-paper": {
+    style: "minimal",
+    world: "folio",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 5.5, hook: "frame 0 is the first page set: big word, line, pill and photo panel in place" },
+  },
+  // Look 40 — Red-figure vase: the whole video is the body of one black-glazed vase; each beat a panel of its frieze,
+  // the photo painted as a red-figure picture (clay shapes, black relief lines), a spaced name label, key borders; every
+  // cut the vase turns.
+  "red-figure": {
+    style: "minimal",
+    world: "amphora",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first frieze panel painted on the vase, label and line in place" },
+  },
+  // Look 41 — Isometric glow world: one night grid seen in isometric projection with lit platforms joined by a glowing
+  // path; each beat the camera glides along the path to the next platform, where the photo stands as an upright card.
+  "iso-glow": {
+    style: "minimal",
+    world: "iso",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "glow",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first platform lit, its card standing, the path running on" },
+  },
+  // Look 42 — Mosaic: one tiled wall; each beat the owner's photo set into it as irregular stone and glass tesserae,
+  // tile by tile outward from the focus, lifted again at the cut; the line cut into a marble plaque.
+  mosaic: {
+    style: "minimal",
+    world: "mosaic",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first picture already set into the wall, plaque and kicker in place" },
+  },
+  // Look 43 — Arched ornament: one symmetrical night wall with a gold star lattice and domes; every photo in the same
+  // pointed arch; each cut a pair of ornamented doors closing and opening.
+  "arched-ornament": {
+    style: "minimal",
+    world: "arcade",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the arch open on the first photo, kicker above and cartouche below" },
+  },
+  // Look 44 — Watercolour storybook: one sheet of watercolour paper; each beat the owner's photo painted on it, pencil
+  // first, then three transparent washes light to dark with a ragged, bleeding edge; a wet cut into the next painting.
+  watercolour: {
+    style: "minimal",
+    world: "wash",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first painting already washed in, its last dark pass landing, the line lettered below" },
+  },
+  // Look 45 — Embroidery hoop: one piece of linen; each beat the owner's photo worked in cross-stitch in a wooden hoop,
+  // sewn row by row by a needle; the hoop slides off and the next slides in; the line sewn on a cotton tape.
+  embroidery: {
+    style: "minimal",
+    world: "hoop",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first hoop half sewn with the needle running along the row, the tape below" },
+  },
+  // Look 46 — Cave painting: one firelit limestone wall the camera trucks along; each beat the owner's photo painted on
+  // the rock in charcoal and ochre (outline first, pigment blown on from the focus point); the fire flickers on steps.
+  "cave-painting": {
+    style: "minimal",
+    world: "cave",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first painting on the firelit wall, its outline half drawn and the pigment blowing on, the line below" },
+  },
+  // Look 47 — Duotone opening: exactly two brand colours; each beat a flat two-level poster of the photo in a shape that
+  // changes every beat; every hard cut swaps the ground colour; everything on 24 fps steps.
+  "duotone-opening": {
+    style: "bold",
+    world: "duo",
+    stock: "clean-digital",
+    cadence: 24,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 1.8, max: 4.5, hook: "frame 0 is the first flat two-colour poster, its disc slamming in, the line in heavy capitals" },
+  },
+  // Look 48 — ASCII type picture: one dark page of monospaced type; each photo printed row by row in characters picked
+  // by shape (six zones a cell); the line typed after a prompt; hard cuts with a three-frame glyph scramble.
+  "ascii-type": {
+    style: "minimal",
+    world: "ascii",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.2, max: 5, hook: "frame 0 is the first picture half printed in characters under the cursor, the line already typed" },
+  },
+  // Look 49 — Marquetry: lacquered wooden panels; each photo cut into four veneers by its light and laid in piece by
+  // piece; every cut slides the next panel in from the right.
+  "marquetry": {
+    style: "minimal",
+    world: "inlay",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first inlaid picture with its last veneers settling in, the line in maple below" },
+  },
+  // Look 50 — Pinscreen: one field of steel pins; each photo pressed in as the pins' heights (light out, dark in), lit by
+  // one low lamp; every cut a press wave from the next focus through the same pins.
+  "pinscreen": {
+    style: "minimal",
+    world: "pins",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first picture rising out of the pins from its focus, the line already on the board" },
+  },
+  // Look 51 — Crayon drawing: a sketch pad of coloured paper; each photo drawn in wax crayon (an outline, then hatched
+  // fills in the photo's own colours with the paper's tooth showing); every cut the sheet flips up off the pad.
+  "crayon": {
+    style: "minimal",
+    world: "crayon",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first crayon drawing with its last colours going on, the line written in crayon below" },
+  },
+  // Look 52 — Sand animation: one lightbox; each photo laid in sand by thickness (dark = thick, light glowing through);
+  // every cut a hand sweeping the sand across the glass into the next picture; the line carved into the sand.
+  "sand-animation": {
+    style: "minimal",
+    world: "sand",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first picture glowing through the sand, the line already carved below it" },
+  },
+  // Look 53 — Dry ink scroll: one hanging scroll; each photo painted in black ink with a dry brush (thick ink, grey wash,
+  // bare paper, the edges breaking into streaks) in four strokes, one red seal; every cut a new sheet unrolling from the top.
+  "dry-ink": {
+    style: "minimal",
+    world: "sumi",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first ink painting with its last stroke going on, the red seal beside it and the line below" },
+  },
+  // Look 54 — Stained glass: one stone wall with one window; each photo cut into big panes of coloured glass in lead,
+  // lit from behind (the light comes on from the focus); every cut a cloud passing; the line painted on a glass label.
+  "stained-glass": {
+    style: "minimal",
+    world: "leaded",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first window already mostly lit, its line painted on the glass label below" },
+  },
+  // Look 55 — Neon lines: one brick wall at night; each photo traced into neon tubes in the brand's lights that power on
+  // in three sections; every cut a power cut; the line a neon word sign.
+  "neon-lines": {
+    style: "minimal",
+    world: "tube",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first neon sign on, its last section stuttering, the word sign lit below" },
+  },
+  // Look 56 — Woodcut print: one printer's bench; each photo carved into a woodcut (black masses, white gouges that follow
+  // the forms, one colour block off register); each beat the carved block first, then the print pulled off it.
+  "woodcut-print": {
+    style: "minimal",
+    world: "relief",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first print nearly pulled off its carved block, the line set under it on the sheet" },
+  },
+  // Look 57 — Illuminated page: one vellum page a beat; the photo a tempera miniature in gold, the line the page's text with
+  // a gilded initial and red rubrics, a vine border; each page illuminated in order as a scribe works.
+  "illuminated-page": {
+    style: "minimal",
+    world: "vellum",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first page fully illuminated: the miniature in gold, the gilded initial and the text written" },
+  },
+  // Look 58 — Spiral groove: one sheet of paper; each photo drawn by ONE continuous spiral wound out from its focus point,
+  // the line's width the photo's darkness (a record groove up close, the picture from further back); every cut the next spiral.
+  "spiral-groove": {
+    style: "minimal",
+    world: "groove",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first spiral almost wound out, the pen on its last turn, the line set under the disc" },
+  },
+  // Look 59 — Gouache poster: a run of painted travel-style posters; each photo in five flat gouache coats with dry-brush
+  // edges and fixed grain, darker coats swaying further (soft parallax), the palette turning warm to cool halfway.
+  "gouache-poster": {
+    style: "minimal",
+    world: "gouache",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first poster finished: five flat coats and the title in its deep band" },
+  },
+  // Look 60 — Op art: one field of parallel lines edge to edge; each photo bends the lines (dark pushes them down and
+  // swells them), the lines creep slowly so the field vibrates, and every cut morphs one photo's bends into the next.
+  "op-art": {
+    style: "minimal",
+    world: "opart",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first photo already standing in the bent lines, the label set beneath" },
+  },
+  // Look 61 — Industrial poster: two-colour work posters (signal accent and ink); the photo a hard black-and-white plate,
+  // the title heavy and upper case reversed out of an ink block, hazard bands creeping along the edges, every cut a roller shutter.
+  "industrial-poster": {
+    style: "minimal",
+    world: "hazard",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first poster finished: the plate, the ink title block and the hazard bands moving" },
+  },
+  // Look 62 — Cloisonné: one round enamel medallion on velvet; each photo fired into six enamels between raised gold wires,
+  // built as it is made (wires on copper, enamels poured colour by colour, one polish sheen); every cut a coin turn.
+  cloisonne: {
+    style: "minimal",
+    world: "cloison",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first medallion finished: enamel cells, gold wires and rim on the velvet" },
+  },
+  // Look 63 — Ransom-note collage: one crumpled sheet; each line pasted up as cut-out word labels of mismatched paper and
+  // type over a flat accent circle, the photo cut out by hand with halftone and grid patches; every cut a sweep off the sheet.
+  "ransom-collage": {
+    style: "minimal",
+    world: "ransom",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.6, max: 5, hook: "frame 0 is the first paste-up finished: circle, cut-out photo, patches and the ransom-note line" },
+  },
+  // Look 66 — Graphic noir: hard black and white with the product the only colour, a tilted panel under window-blind
+  // light, rain in front, a narration box; every cut a blind wipe.
+  "graphic-noir": {
+    style: "minimal",
+    world: "noir",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first panel finished: black and white with the product in colour, slats across it, rain, the narration box" },
+  },
+  // Look 67 — Botanical orrery: one celestial chart in gold on night blue; each photo a map circle travelling on its orbit
+  // round a gold sun, swung to the front to be read; leaf sprigs draw themselves.
+  "botanical-orrery": {
+    style: "minimal",
+    world: "orrery",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the chart finished: the first map circle at the front of its orbit, the sun, the stars and the line" },
+  },
+  // Look 64 — Retro TV spot: an era TV advert played straight: sunburst, grid floor, the photo zooming in from infinity in a
+  // chrome frame with chasing bulbs, fat chrome lettering, a star badge for the kicker; every cut a star wipe.
+  "retro-tv-spot": {
+    style: "minimal",
+    world: "spot",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first beat finished: sunburst turning, bulbs chasing, the photo in its chrome frame and the chrome line" },
+  },
+  // Look 65 — Cubist facets: each photo broken into angled shards, each shard its own viewpoint in an earth grade, on one
+  // earth canvas; shards assemble, drift between viewpoints and fly apart at the cut.
+  "cubist-facets": {
+    style: "minimal",
+    world: "facet",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first picture already assembled from its shards, the line on its paper plane" },
+  },
+  // Look 68 — Constructivist montage: posters on one diagonal axis: a circle, a piercing wedge, the photo as a hard print in
+  // a tilted frame, the line in heavy capitals on a slanted ink bar; every cut a diagonal push along the axis.
+  "constructivist-montage": {
+    style: "bold",
+    world: "constr",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first poster finished: circle, wedge, the tilted photo print and the slanted ink bar with the line" },
+  },
+  // Look 69 — Oscilloscope trace: one dark instrument; each photo read as its edges and drawn by one phosphor beam on a CRT
+  // screen with a graticule, kept alive by a refresh pass; the line typed on a readout; every cut a sine sweep.
+  oscilloscope: {
+    style: "minimal",
+    world: "scope",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first trace already drawn on the graticule, the beam refreshing it, the line on the readout" },
+  },
+  // Look 70 — VHS home tape: every photo full frame as a soft, colour-smeared tape picture under scanlines, a tracking band
+  // and a head-switching tear; an on-screen display (PLAY, the real tape counter, the kicker); the line in a camcorder
+  // title generator; every cut a rewind; a words-only beat the VCR's blue screen.
+  "vhs-tape": {
+    style: "minimal",
+    world: "vhs",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first shot already playing off the tape: PLAY and the counter on screen, the line typing on its black box" },
+  },
+  // Look 71 — Art Deco poster: one symmetrical wall with a slowly turning sunburst fan and a stepped double border; each photo a
+  // two-tone plate in a stepped window, the kicker between chevrons, the line in tall spaced capitals on a stepped plaque;
+  // every cut a fan wipe from the bottom centre.
+  "deco-poster": {
+    style: "luxe",
+    world: "deco",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first poster finished: the fan, the stepped window with the photo and the plaque with the line" },
+  },
+  // Look 72 — Paper theatre: one little printed toy theatre; flats at three depths in grooves, a backdrop dropped from the
+  // fly at the half; each photo a cut-out print with a pale paper edge pushed on from a wing on a wire slider and pulled off
+  // to the other at the cut; the line on the apron's title strip; a words-only beat a playbill lowered from the fly.
+  "paper-theatre": {
+    style: "editorial",
+    world: "toy",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the whole little theatre lit, the first print already standing centre stage, the line on the title strip" },
+  },
+  // Look 73 — Pop-art halftone: each photo one blown-up pop-art panel (black key, solid accent, big regular accent dots,
+  // a finer light pop-colour screen, bare paper), the line in a pale caption box, the kicker in a jagged burst; every cut a
+  // dot swell into solid colour and back.
+  "pop-halftone": {
+    style: "bold",
+    world: "benday",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "slam",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first panel printed in dots, the caption box and the burst already up" },
+  },
+  // Look 84 — Swiss grid: one page on one visible modular grid; each photo cropped hard into whole grid fields, the line
+  // flush left, large and tight; every cut the picture field re-flows along the grid to the next asymmetric layout.
+  "swiss-grid": {
+    style: "editorial",
+    world: "swiss",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 6, hook: "frame 0 is the first layout whole: grid, photo field, signal bar and the line set" },
+  },
+  // Look 85 — Split-flap board: one dark board of hinged flaps; the line riffles in character by character, the photo on a
+  // panel of hinged strips that fall one after another at every cut.
+  "split-flap": {
+    style: "editorial",
+    world: "flap",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the board with the first line's flaps still settling over the first picture" },
+  },
+  // Look 82 — Low-poly world: one small late-90s console world rendered low-res (snapping vertices, affine textures,
+  // fog, dither); each photo on a billboard the camera orbits; every cut a flight along the path to the next.
+  "lowpoly-world": {
+    style: "editorial",
+    world: "ps1",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "chips",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first billboard in the low-poly world with its menu panel already open" },
+  },
+  // Look 83 — Contour map: one long survey sheet; each photo printed as a contour map of itself (layer tints, index
+  // contours, lettered grid), surveyed in ring by ring; the line the legend's title; every cut a pan along the sheet.
+  "contour-map": {
+    style: "editorial",
+    world: "topo",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first map face whole: tints, contours, grid letters and the legend's title" },
+  },
+  // Look 80 — Bauhaus grid: one off-white sheet on a modular grid; each line a composition of the three primitive shapes,
+  // the photo a hard black-and-white print in a circle or a square; every cut a grid shift with a sweeping colour band.
+  "bauhaus-grid": {
+    style: "editorial",
+    world: "bauhaus",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the first composition whole: the print in its circle, triangle, bar and line" },
+  },
+  // Look 81 — Golden hour: one evening; a low sun behind every photo, graded backlit, the line in the dark upper sky,
+  // grass in silhouette at the foot; the sun sinks as the story goes on; every cut a dip into the grass.
+  "golden-hour": {
+    style: "editorial",
+    world: "dusk",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first backlit photo under the low sun, its line already in the sky" },
+  },
+  // Look 78 — Tarot card: one cloth table under a lamp; each line a tall card (the photo block-printed in an arched window,
+  // the line on its title panel) dealt face down from the deck and turned face up at every cut.
+  "tarot-card": {
+    style: "editorial",
+    world: "tarot",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first card face up on the cloth, its print and title panel whole" },
+  },
+  // Look 79 — Psychedelic poster: wavy concentric colour bands turning round the photo, posterised in a melting blob,
+  // the line in swollen outlined letters; every cut a melt-swirl.
+  "psychedelic-poster": {
+    style: "editorial",
+    world: "psych",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the whole poster: bands, the first blob and its swollen line" },
+  },
+  // Look 76 — Rubber hose bounce: one inked black-and-white cartoon meadow where everything bounces in one shared rhythm
+  // on twos; the photo in a thick ink frame, the line on a ribbon with hopping letters; every cut a squash-pop.
+  "rubber-hose": {
+    style: "editorial",
+    world: "hose",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the whole meadow mid-hop: the first photo in its ink frame and its line on the ribbon" },
+  },
+  // Look 77 — Woven tapestry: one long wall hanging the camera pans along; each photo woven in wool picks inside woven
+  // borders, the line on a stitched banderole; every cut a pan to the next woven scene.
+  "tapestry": {
+    style: "editorial",
+    world: "weave",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first woven scene whole, its banderole already lettered" },
+  },
+  // Look 74 — Letter board: one felt letter board on the brand's wall; every line set in plastic letters that pop into the
+  // grooves (the key word in the accent), pulled at the cut; each photo an instant print pegged above it.
+  "letterboard": {
+    style: "editorial",
+    world: "felt",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the board with the first line already set and the first print pegged above it" },
+  },
+  // Look 75 — Art Nouveau poster: a round-topped window before a turning ornamented halo, whiplash vines up both sides,
+  // flat muted colours with one dark contour; the line on a lettering panel; every cut a petal (pie) wipe round the halo.
+  "art-nouveau": {
+    style: "editorial",
+    world: "nouveau",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the whole poster: halo, vines, the first photo in the window and its line on the panel" },
   },
   // Look 20 — Pixel-art world: a daylight side-scroller. The set, the owner's photo on a framed billboard, the walking
   // character and the dialogue box are all drawn through one fixed pixel grid with a limited palette; camera and
@@ -530,7 +1316,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["collage", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento"].includes(raw.world) ? raw.world : undefined,
+    world: ["swiss", "flap", "ps1", "topo", "bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

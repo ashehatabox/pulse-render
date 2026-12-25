@@ -108,10 +108,23 @@
     });
 
     // Statement beats: a torn sheet of the brand ground behind the words (the solo card sits in the middle).
+    // Audit 26: a statement of four lines on square ran past the sheet (its last word printed over the photos), so the
+    // sheet grows to cover the tallest centred words card (layout box, before any transform) with a margin.
+    var solo = Array.prototype.slice.call(document.querySelectorAll("#cards .card.solo"));
+    var cover = solo.reduce(function (m, c) {
+      var top = 0, n = c; while (n && n.id !== "cards" && n !== document.body) { top += n.offsetTop || 0; n = n.offsetParent; }
+      return c.offsetHeight ? { top: Math.min(m.top, top), bot: Math.max(m.bot, top + c.offsetHeight) } : m;
+    }, { top: Infinity, bot: -Infinity });
     P.sheets.forEach(function (i, k) {
       var b = B[i], sw = wide ? 0.84 * W : 0.9 * W, sh = wide ? 0.64 * H : 0.38 * H;
+      var sy = (wide ? 0.42 : 0.47) * H - sh / 2;
+      if (cover.bot > cover.top) {
+        var ct = Math.max(1.5 * u, cover.top - 3.5 * u), cb = Math.min(H - 1.5 * u, cover.bot + 3.5 * u);
+        if (ct < sy) { sh += sy - ct; sy = ct; }
+        if (cb > sy + sh) sh = cb - sy;
+      }
       var s = document.createElement("div");
-      Object.assign(s.style, { position: "absolute", left: px((W - sw) / 2), top: px((wide ? 0.42 : 0.47) * H - sh / 2), width: px(sw), height: px(sh), background: ground, clipPath: torn(sw, sh, 2 * u, 1.8 * u, 500 + i), zIndex: 30 + i });
+      Object.assign(s.style, { position: "absolute", left: px((W - sw) / 2), top: px(sy), width: px(sw), height: px(sh), background: ground, clipPath: torn(sw, sh, 2 * u, 1.8 * u, 500 + i), zIndex: 30 + i });
       host.appendChild(s);
       // In before the words (lands 0.1 s before the beat), out in three held steps as the words leave.
       var t0 = i === 0 ? 0 : b.start - 0.44, t1 = b.start + b.seconds - (i + 1 === o.endIdx ? 0.05 : 0.62);

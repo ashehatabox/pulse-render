@@ -32,10 +32,51 @@
     return { x: (W - w) / 2, y: 0.305 * H, w: w, h: h };
   }
 
+  /** Audit 28: the card moves down (and shrinks, keeping its shape) until it starts 2 units under the headline's last
+   *  row, so a three-row line on square never prints over the photo. `bottom` = the headline's bottom in frame px
+   *  (0 = unknown). Never smaller than 0.28 H. Pure (tests). */
+  function fitBelow(C, bottom, W, H, u) {
+    if (!(bottom > 0) || W >= H * 1.2 || bottom + 2 * u <= C.y) return C;
+    var y = bottom + 2 * u, h = Math.max(0.28 * H, Math.min(C.h, 0.965 * H - y)), w = (h * C.w) / C.h;
+    return { x: C.x + (C.w - w) / 2, y: y, w: w, h: h };
+  }
+
+  /** The headline's bottom (frame px, layout only, transforms ignored) of the card whose words are `text`; 0 if none. */
+  function headBottom(text) {
+    var key = String(text || "").replace(/\*/g, "").replace(/\s+/g, "");
+    if (!key || typeof document === "undefined") return 0;
+    var cards = document.querySelectorAll("#cards .card .head");
+    for (var j = 0; j < cards.length; j++) {
+      var hd = cards[j];
+      if (String(hd.textContent || "").replace(/\*/g, "").replace(/\s+/g, "") !== key) continue;
+      var y = hd.offsetHeight, n = hd, root = document.getElementById("cards");
+      while (n && n !== root && n !== document.body) { y += n.offsetTop; n = n.offsetParent; }
+      return y;
+    }
+    return 0;
+  }
+
   /** Float offset at local time t for card k: { y (units), r (degrees) }. Pure (tests). */
   function bob(t, k) {
     var w = (2 * Math.PI) / 4.2;
     return { y: 1.2 * Math.sin(w * t + k * 1.3), r: 0.6 * Math.sin(w * t * 0.8 + k * 2.1) };
+  }
+
+  var hx = function (h, fb) { return /^#[0-9a-f]{6}$/i.test(String(h || "")) ? String(h) : fb; };
+  var chans = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  var mixH = function (a, b, t) { var x = chans(a), y = chans(b); return "#" + x.map(function (v, k) { return ("0" + Math.round(v + (y[k] - v) * t).toString(16)).slice(-2); }).join(""); };
+  var relL = function (h) { return chans(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (t, v, k) { return t + v * [0.2126, 0.7152, 0.0722][k]; }, 0); };
+  var ratio = function (a, b) { var x = relL(a), y = relL(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  /** Dark words for a pale silk (a light brand ground), or null when the ground is dark and the white headline reads. Pure (tests). */
+  function paleWords(ground, ink, accent) {
+    var g = hx(ground, "#101820"), a = hx(accent, "#f2b84b"), k = hx(ink, "#ffffff");
+    if (relL(g) < 0.35) return null;
+    // The silk's mid-tone: the ground with the accent's crests laid over about a third of it.
+    var page = mixH(g, a, 0.35);
+    var words = ratio(k, page) >= 4.5 ? k : mixH(g, "#000000", 0.85);
+    var em = mixH(a, "#000000", 0.8);
+    for (var f = 0; f <= 0.8; f += 0.1) { var c = f ? mixH(a, "#000000", f) : a; if (ratio(c, page) >= 3.5) { em = c; break; } }
+    return { words: words, em: em, page: page };
   }
 
   function build(o) {
@@ -43,6 +84,15 @@
     var W = S.width, H = S.height, u = Math.min(W, H) / 100;
     var ink = /^#[0-9a-f]{6}$/i.test(String(S.brand.ink || "")) ? S.brand.ink : "#ffffff";
     var isPhoto = function (i) { var m = el("bi" + i); return !!(m && m.tagName === "IMG" && o.recipeOf(B[i], i) !== "statement"); };
+    // Audit 30: on a light brand ground (cream, white) the silk is pale and the Director's white headline was nearly
+    // invisible on it. The words then take the brand's dark ink (or a dark ground), the emphasis a darkened accent.
+    var pale = paleWords(S.brand.ground, S.brand.ink, S.brand.accent);
+    if (pale && typeof document !== "undefined") {
+      var rootEl = document.getElementById("root");
+      if (rootEl) rootEl.classList.add("float-pale");
+      document.documentElement.style.setProperty("--float-ink", pale.words);
+      document.documentElement.style.setProperty("--float-em", pale.em);
+    }
     var host = document.createElement("div");
     host.className = "floatfx";
     Object.assign(host.style, { position: "absolute", left: 0, top: 0, width: W + "px", height: H + "px", zIndex: 6, overflow: "hidden", pointerEvents: "none" });
@@ -55,7 +105,9 @@
       var side = k % 2 ? 1 : -1;
       var outer = document.createElement("div");
       outer.className = "flcard";
-      Object.assign(outer.style, { position: "absolute", left: px(C.x), top: px(C.y), width: px(C.w), height: px(C.h), zIndex: 10 + k, transformOrigin: "50% 60%" });
+      var Cb = fitBelow(C, headBottom(b.onScreen), W, H, u);
+      outer.dataset.fit = Cb === C ? "box" : "below";
+      Object.assign(outer.style, { position: "absolute", left: px(Cb.x), top: px(Cb.y), width: px(Cb.w), height: px(Cb.h), zIndex: 10 + k, transformOrigin: "50% 60%" });
       var inner = document.createElement("div");
       Object.assign(inner.style, { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", borderRadius: px(3 * u), overflow: "hidden",
         boxShadow: "0 " + px(2.4 * u) + " " + px(6 * u) + " rgba(0, 0, 0, 0.42), 0 0 0 " + px(0.22 * u) + " " + rgba(ink, 0.3) });
@@ -81,7 +133,7 @@
         tl.to(outer, { opacity: 1, y: 0, scale: 1, rotation: tilt, duration: 0.8, ease: "expo.out" }, tIn);
       }
       gsap.set(sheen, { x: 0 });
-      tl.to(sheen, { x: C.w * 2.7, duration: 1.1, ease: "power2.inOut" }, k === 0 ? 0.3 : tIn + 0.35);
+      tl.to(sheen, { x: Cb.w * 2.7, duration: 1.1, ease: "power2.inOut" }, k === 0 ? 0.3 : tIn + 0.35);
       gsap.set(pic, { scale: 1.08 });
       tl.to(pic, { scale: 1, duration: Math.max(0.8, tEnd - tIn), ease: "sine.out" }, tIn);
       // The bob lives on the inner box (its own transform), so it never fights the outer box's tweens.
@@ -98,6 +150,6 @@
     });
   }
 
-  G.PulseFloat = { build: build, cardBox: cardBox, bob: bob };
+  G.PulseFloat = { build: build, cardBox: cardBox, bob: bob, fitBelow: fitBelow, paleWords: paleWords };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseFloat;
 })(typeof window !== "undefined" ? window : globalThis);
