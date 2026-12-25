@@ -25,7 +25,7 @@ import { run, HYPERFRAMES } from "./render.js";
 import { cutAudio, footageVoices, jumpBeats, listenWindow, realWords, sliceWords } from "./footage.js";
 import { endsClause, endsSentence, goesOn, joinWord, lang, noSpaces, tailWord } from "./lang.js";
 import { lockWords, speechPauses } from "./word-locks.js";
-import { measureBeats, snapCuts, cutTo } from "./music-beats.js";
+import { countCuts, cutTo, measureBeats, snapCuts } from "./music-beats.js";
 import { cleanCuts, edgeWindows, readFaces, soundEndsIn } from "./clean-cuts.js";
 import { answers, hands, readScreens, stayForAnswers } from "./screen-steps.js";
 import { clipGains, clipLevels, planJoins, readWav, roomTone, toneGaps, writeTone } from "./join-sound.js";
@@ -666,9 +666,10 @@ export async function prepareAudio(full, workDir, deps = {}) {
   // E3: the music's beats, downbeats, sections and bar energy (null for a track with no steady beat).
   const beatTimes = music ? await (deps.beats ?? measureBeats)(music.file, Infinity, runImpl) : null;
   const planned = own ? fitToAudio(beats, voices[0].seconds) : footage.length ? retime(beats, {}) : retime(beats, lineSeconds);
-  // Cuts move later onto a beat only when the spec asks, and never on the owner's own sound or footage.
+  // Cuts move onto a beat only when the spec asks, and never on the owner's own sound or footage. Under a voice they only
+  // move later, so every line keeps its room; with nothing said each goes to its nearest beat.
   const snap = beatTimes && data.music?.snap === true && !own && !footage.length;
-  const timed = snap ? { beats: snapCuts(planned.beats, beatTimes), total: 0 } : planned;
+  const timed = snap ? { beats: voices.length ? snapCuts(planned.beats, beatTimes) : countCuts(planned.beats, beatTimes, data.cut), total: 0 } : planned;
   if (snap) timed.total = Math.max(planned.total, fix(timed.beats.at(-1).start + timed.beats.at(-1).seconds));
   const duration = own ? timed.total : beats.length ? Math.max(timed.total, 2) : full.durationSeconds;
   // A line starts a beat after a short lead-in, so the cut lands first. Footage sound stays on its picture.

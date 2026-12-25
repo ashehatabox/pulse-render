@@ -13,6 +13,11 @@ import { noSpaces } from "./lang.js";
 export const LEAD = 0.6;
 export const LEAD_MIN = 0.15;
 /**
+ * A cut that was moved onto the music (`beat.onBeat`): the dissolve is half through on the beat itself. Started 0.6 s
+ * early like the others, the picture had changed about half a second before the beat it was meant to land on.
+ */
+export const ON_BEAT_LEAD = 0.07;
+/**
  * Looks whose pictures are their own copies, changing on the beat itself, over the Director's headline: the photo under
  * them is never seen, so waiting for its dissolve took the line away 0.95 s before anything on screen changed (stills of a
  * live plan, 2026-12-23: cut-paper stood without words for half a second of a 2 s opening).
@@ -99,6 +104,11 @@ export function holdLines(full) {
     if (!onBeat && isTurnCut(b, prev) && kinds[b.media] === "image" && kinds[prev.media] === "image") {
       moved = true;
       return { ...b, picLead: 0 };
+    }
+    // A cut on the music's beat, with a line before it or without one. (A clip lies over the next photo until its own end, so that cut is on the beat already.)
+    if (!onBeat && b?.onBeat && prev?.media !== b.media && kinds[b.media] === "image" && kinds[prev?.media] !== "video" && !b.split && b.recipe !== "unwrap" && PLAIN.has(String(b.transition ?? ""))) {
+      moved = true;
+      return { ...b, picLead: ON_BEAT_LEAD };
     }
     if (!b || !prev?.onScreen || kinds[b.media] !== "image" || b.split || b.recipe === "unwrap") return b;
     if (!PLAIN.has(String(b.transition ?? "")) || kinds[prev.media] === "video") return b;

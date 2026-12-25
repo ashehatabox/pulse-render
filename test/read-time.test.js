@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { beatImages } from "../src/build.js";
-import { LEAD, LEAD_MIN, OPENS_SLOWLY, holdLines, isTurnCut, landsAt, readHold, readableShots } from "../src/read-time.js";
+import { LEAD, LEAD_MIN, ON_BEAT_LEAD, OPENS_SLOWLY, holdLines, isTurnCut, landsAt, readHold, readableShots } from "../src/read-time.js";
 
 const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
 const CATALOG = JSON.parse(readFileSync(new URL("../src/motion-catalog.json", import.meta.url), "utf8")).items;
@@ -22,6 +22,34 @@ test("holdLines: a photo waits while the line before it is still being read", ()
   assert.equal(out[1].picLead, LEAD_MIN, "six words need more than a 2 s opening has");
   assert.equal(out[0].picLead, undefined);
   assert.ok(out[2].picLead > LEAD_MIN && out[2].picLead <= LEAD, "three words on 3 s need a little");
+});
+
+test("holdLines: a cut moved onto the music changes the picture on the beat, not half a second before it", () => {
+  const second = (x, data) => holdLines(full([opening[0], { ...opening[1], onBeat: true, ...x }], data)).data.beats[1].picLead;
+  assert.equal(second({}), ON_BEAT_LEAD);
+  assert.equal(holdLines(full([{ ...opening[0], onScreen: "" }, { ...opening[1], onBeat: true }])).data.beats[1].picLead, ON_BEAT_LEAD, "also with no line before it");
+  assert.equal(second({ transition: "burn" }), undefined, "a named transition keeps its own timing");
+  assert.equal(second({ split: { kind: "j" } }), undefined);
+  assert.equal(second({}, { lookWorld: "collage" }), LEAD_MIN);
+  // The dissolve's own curve in the template (power2.out over at least 0.35 s) is half through after a fifth of it.
+  assert.ok(html.includes("duration: Math.max(0.35, Math.min(0.7, t0 - mStart + 0.15)), ease: \"power2.out\" }, mStart)"));
+  assert.ok(Math.abs(0.35 * (1 - Math.cbrt(0.5)) - ON_BEAT_LEAD) < 0.01);
+});
+
+test("a line over a clip stays until the clip ends: the next photo lies under it, so nothing changes before the beat", () => {
+  const code = /const nextMediaAt = (\(i\) => \{[\s\S]*?\n      \});/.exec(html)[1];
+  const at = (els, next = {}, wiped = []) => {
+    const el = (id) => (id in els ? { getAttribute: () => String(els[id]) } : null);
+    const off = "POV PROC LOOP CAT RANK ADVENT PING RECAP PEEK QUOTE DUMP STAGES COMEBACK ENCORE STORIES VEL".split(" ");
+    return new Function("B", "el", "WIPED", "COVER", "lateCut", "covered", ...off, `return (${code})(0)`)([{ start: 0, seconds: 3 }, { start: 3, seconds: 3, ...next }], el, new Set(wiped), 0.15, () => null, () => false, ...off.map(() => false));
+  };
+  assert.equal(at({ bv0: 0, bi1: 2.4 }), 3);
+  assert.equal(at({ bv0: 0, bi1: 2.4 }, {}, [1]), 2.85, "the panels need a moment");
+  assert.equal(at({ bv0: 0, bi1: 2.4 }, { transition: "burn" }), 2.4, "a named transition keeps its own timing");
+  assert.equal(at({ bi0: 0, bi1: 2.4 }), 2.4, "two photos dissolve as before");
+  assert.equal(at({ bv0: 0, bv1: 2.8 }), 2.8, "a clip after a clip lies on top");
+  // The clips come after the photos in the page, so they lie over them.
+  assert.ok(html.indexOf("<!--__BEAT_IMAGES__-->") < html.indexOf("<!--__BEAT_VIDEOS__-->"));
 });
 
 test("landsAt: a line follows the voice, but doesn't wait for a word said much later", () => {

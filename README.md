@@ -135,6 +135,15 @@ any script runs.
   or when the tool fails. `data.music.snap: true` moves a scene cut later onto
   a downbeat (else a beat) within 0.3 s, never earlier and never on footage or
   the owner's own sound; off by default, so timing is unchanged.
+  With nothing said, every cut goes to its nearest beat instead (0.3 s either
+  way, held against the plan's own clock, so the length stays). A cut put on the
+  music (`beat.onBeat`) changes its picture there: the photo's dissolve starts
+  0.07 s before the beat (`ON_BEAT_LEAD`), not 0.6 s. `data.cut` `{ mode:
+  "metric", from, to, hold }` (scout S86, silent lists): the beats from..to last
+  whole counts of the track, never more than the one before (`beat.counts`), and
+  `hold` lands on a downbeat when it can and stands longer than the last of
+  them. The soft gate `on-beat` reads from the finished frames whether the
+  pictures really change on those beats.
 - **Split cuts (Video styles S22, `src/split-cuts.js`):** a beat whose
   `seam.av` is `{ kind: "j" | "l", offset 0.3–0.8 }` has its picture cut moved:
   L = the picture arrives while the line before it finishes, J = its own line

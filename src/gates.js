@@ -11,6 +11,7 @@
 //   sound   the sound track can be heard, runs as long as the picture and never drops out (sound-file.js)
 //   lines   every beat's line can be read back from the finished picture (read-back.js; a note, never a failure)
 //   pops    nothing shows for one to three frames and is gone again (pops.js; a note, never a failure)
+//   on-beat a cut that was moved onto the music changes the picture there (music-beats.js; a note, never a failure)
 //   layout  HyperFrames `check`: text outside the platform safe zone, text overlaps and contrast,
 //           sampled at the contact-sheet times
 //
@@ -25,6 +26,7 @@ import { HYPERFRAMES, run } from "./render.js";
 import { findFlashes, tooMany } from "./flashes.js";
 import { saidGate } from "./heard-line.js";
 import { roomGate } from "./voice-room.js";
+import { onBeatGate } from "./music-beats.js";
 import { popGate, readPops } from "./pops.js";
 import { PIECES, readBack, readGate } from "./read-back.js";
 import { checkSound } from "./sound-file.js";
@@ -450,5 +452,7 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   if (size) verdict.gates.push(size);
   const pops = popGate(await readPops(videoFile, info), d, beats);
   if (pops) verdict.gates.push(pops);
+  const beaten = onBeatGate(beats, track);
+  if (beaten) verdict.gates.push(beaten);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }

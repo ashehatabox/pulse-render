@@ -3547,6 +3547,9 @@
         // Hard-cut patterns: the next picture only appears on its beat.
         if (POV || PROC || LOOP || CAT || RANK || ADVENT || PING || RECAP || PEEK || QUOTE || DUMP || STAGES || COMEBACK || ENCORE || STORIES || VEL) return n.start;
         const m = el("bi" + (i + 1)) || el("bv" + (i + 1));
+        // A clip (a photo's 3D move, a stock clip, the owner's own) lies over the next photo until it ends, so nothing changes
+        // before the beat: its line used to leave for a dissolve nobody saw, up to 0.95 s early.
+        if (el("bv" + i) && el("bi" + (i + 1)) && ["", "dissolve", "wipe", "cut"].includes(String(n.transition || ""))) return WIPED.has(i + 1) ? n.start - COVER : n.start;
         const late = lateCut(i);
         return late !== null ? n.start - late : covered(i + 1) ? n.start - COVER : m ? Number(m.getAttribute("data-start")) : n.start;
       };
