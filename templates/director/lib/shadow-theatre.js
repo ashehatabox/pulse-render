@@ -24,6 +24,9 @@
   var lum = function (h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   var toHex = function (r, g, b) { return "#" + [r, g, b].map(function (v) { return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"); }).join(""); };
   var mixH = function (a, b, t) { var x = rgb(a), y = rgb(b); return toHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); };
+  var con = function (x, y) { var p = lum(x), q = lum(y); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+  /** Audit 31: the accent taken toward black until it reads `min`:1 on `bg` (a pale accent on a pale page vanished). Pure. */
+  var readable = function (a, bg, min) { var c = a; for (var t = 0.1; con(c, bg) < min && t <= 1.001; t += 0.1) c = mixH(a, "#000000", t); return c; };
   function rng(seed) { var s = (seed * 2654435761 + 1013904223) >>> 0; return function () { s = (s + 0x6d2b79f5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /** Theatre, screen, lamp and the three gel tones of the puppets from the brand. Pure (tests). */
@@ -37,7 +40,7 @@
       lamp: lamp, edge: mixH(mixH(lamp, a, 0.35), deep, 0.42),
       shadow: mixH(deep, "#000000", 0.55),
       gel1: mixH(deep, "#000000", 0.3), gel2: mixH(a, "#000000", 0.38), gel3: mixH(a, "#ffffff", 0.08),
-      emph: lum(a) > 0.45 ? mixH(a, "#000000", 0.25) : a,
+      emph: readable(lum(a) > 0.45 ? mixH(a, "#000000", 0.25) : a, mixH(lamp, mixH(mixH(lamp, a, 0.35), deep, 0.42), 0.5), 3),
     };
   }
 

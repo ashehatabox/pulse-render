@@ -22,6 +22,9 @@
   var lum = function (h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   var toHex = function (r, g, b) { return "#" + [r, g, b].map(function (v) { return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0"); }).join(""); };
   var mixH = function (a, b, t) { var x = rgb(a), y = rgb(b); return toHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); };
+  var con = function (x, y) { var p = lum(x), q = lum(y); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+  /** Audit 31: the accent taken toward black until it reads `min`:1 on `bg` (a pale accent on a pale page vanished). Pure. */
+  var readable = function (a, bg, min) { var c = a; for (var t = 0.1; con(c, bg) < min && t <= 1.001; t += 0.1) c = mixH(a, "#000000", t); return c; };
   function rng(seed) { var s = (seed * 2654435761 + 1013904223) >>> 0; return function () { s = (s + 0x6d2b79f5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /** Four flat fields, the ink line, the cartouche and the card block from the brand. Pure (tests). */
@@ -32,7 +35,7 @@
     return {
       sky: mixH(cream, a, 0.22), far: mixH(mixH(a, dark, 0.3), cream, 0.25), hill: mixH(dark, a, 0.28), ground: mixH(a, dark, 0.58), low: mixH(a, dark, 0.72),
       line: mixH(dark, "#000000", 0.6), cart: cream, block: a, text: mixH(dark, "#000000", 0.5),
-      emph: lum(a) > 0.4 ? mixH(a, "#000000", 0.35) : a, kick: mixH(dark, "#000000", 0.2), kickInk: cream,
+      emph: readable(lum(a) > 0.4 ? mixH(a, "#000000", 0.35) : a, cream, 3), kick: mixH(dark, "#000000", 0.2), kickInk: cream,
     };
   }
 
@@ -160,6 +163,10 @@
         var pts = skew > 0 ? [[a, 0], [c.w, 0], [c.w - a, c.h], [0, c.h]] : [[0, 0], [c.w - a, 0], [c.w, c.h], [a, c.h]];
         g.insertAdjacentHTML("beforeend", '<svg width="' + c.w.toFixed(0) + '" height="' + c.h.toFixed(0) + '" style="position:absolute;left:0;top:0;overflow:visible"><polygon points="' + pts.map(function (p) { return (p[0] - 0.8 * u).toFixed(1) + "," + (p[1] - 0.8 * u).toFixed(1); }).join(" ") + '" fill="none" stroke="' + P.line + '" stroke-width="' + Math.max(2, 0.4 * u).toFixed(1) + '"/></svg>');
         if (!first) pop(g, tIn);
+        // Audit 31: the twinkle alone read as a frozen frame (no-freeze failed on a 9:16 dark kit); the card on its stake
+        // rocks between two held drawings every 8 frames at 12 fps while it is read, as a limited-animation hold does.
+        var tEndC = shown[k + 1] !== undefined ? B[shown[k + 1]].start : endT;
+        for (var tc = tIn + 0.7, jc = 0; tc < tEndC - 0.4; tc += 8 / 12, jc++) tl.set(g, { rotation: jc % 2 ? -0.9 : 0.9 }, tc);
       }
       var lb = photo ? L.line : (L.tall ? { x: 0.08 * W, y: 0.24 * H, w: 0.84 * W, h: 0.3 * H } : { x: 0.16 * W, y: 0.2 * H, w: 0.68 * W, h: 0.46 * H });
       if (line || kick) {
@@ -204,7 +211,7 @@
         }
       }
       // one starburst twinkles while the beat holds (the only thing that moves)
-      var sx = ox + (L.tall ? (k % 2 ? 0.16 : 0.84) * W : 0.5 * W), sy = L.tall ? 0.34 * H : 0.13 * H, r = 2.6 * u;
+      var sx = ox + (L.tall ? (k % 2 ? 0.16 : 0.84) * W : 0.5 * W), sy = L.tall ? 0.34 * H : 0.13 * H, r = 3.4 * u;
       var st = div(nearL, { left: px(sx - 2 * r), top: px(sy - 2 * r), width: px(4 * r), height: px(4 * r) });
       st.innerHTML = '<svg width="' + (4 * r).toFixed(0) + '" height="' + (4 * r).toFixed(0) + '" viewBox="-2 -2 4 4"><path d="M0 -1.8 L0.25 -0.25 L1.8 0 L0.25 0.25 L0 1.8 L-0.25 0.25 L-1.8 0 L-0.25 -0.25 Z" fill="' + P.block + '" stroke="' + P.line + '" stroke-width="0.08"/></svg>';
       var tEnd = shown[k + 1] !== undefined ? B[shown[k + 1]].start : endT;
