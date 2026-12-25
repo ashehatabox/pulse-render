@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 503,
+ "count": 505,
  "items": [
   {
    "id": "shot.macro",
@@ -15882,6 +15882,84 @@
    "added": "2026-12-25",
    "engine": "css",
    "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers): 9.3 s per output second on 9:16 and 9.3 on 1:1, each with a second render running (alone lower); inside the 2x budget: each photo toned once to a JPEG data URL, the halo, vines and frieze drawn once as SVG; per frame one halo rotation, one push, leaf opacities, and at a cut one pie path"
+  },
+  {
+   "id": "look.rubber-hose",
+   "name": "Rubber hose bounce",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "playful",
+     "warm"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "announcement",
+     "offer",
+     "behind-the-scenes"
+    ]
+   },
+   "use": {
+    "look": "rubber-hose",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"rubber-hose\" (src/looks.js LOOKS; data.lookWorld = \"hose\", templates/director/lib/rubber-hose.js). The whole video is ONE inked black-and-white cartoon meadow (#fx z 6; root class look-hose hides the Director's pictures and headline cards): cel paper with grain jumped 12x/s, a faint exposure flicker and the dark rounded corners of an old print; puffy clouds, three rolling grey hills under thick ink outlines, flower tufts and two noodle-trunk trees (jointless S trunks re-drawn each step, crowns of three circles). EVERYTHING BOUNCES IN ONE SHARED RHYTHM: a hop every 0.5 s, stepped on twos (12 drawings a second, `hop(t)`): trees swing and squash, clouds and tufts bob, the photo frame squashes on every down-beat over a breathing shadow. Each photo printed ONCE in black and white (grayscale, contrast, a touch of sepia) in a thick round-cornered ink frame with a hard ink offset and a pale inner rule, slow push toward the focus. The line on a RIBBON BANNER with folded tails (9:16 53.5-64% of the height, kicker 49.5%; 1:1 and 16:9 right of the frame), its letters hopping one after another; the ONLY colour is the brand accent on the emphasis word and the kicker (>= 4.5:1 on the ribbon). Every cut a SQUASH-POP: the old frame squashes flat (0.22 s) into a dust puff, the new one springs out of the ground (stretch 1.24, overshoot 0.9, settle) under three smear lines, the letters popping in one by one (back.out). A words-only beat springs up a SIGNBOARD on a post with the line large; the ribbon holds the kicker. No faces, no character, no studio card. use.keeps words; no use.captions (captions would cover the ribbon).",
+   "source": "Our own (run 133, Video styles run 59). 'Rubber hose / limited animation' from the Video styles plan section 6.3 [B, CC, YYYY], after the general grammar of early sound-era cartoons (everything bouncing in one shared rhythm, jointless noodle limbs and trunks, thick ink outlines on white cels, grey tones, squash and stretch, grain); nothing copied: no character, mascot, studio card, title design or real cartoon; every part drawn by us.",
+   "differsFrom": "look.silent-film - silent-film alternates old-film TITLE CARDS with toned photos opening through a circle, nothing bounces; rubber-hose keeps one INKED MEADOW where every element hops in unison on twos, the line on a ribbon with hopping letters, cuts squash and spring. look.mid-century-tv is a cartoon TV set in a 1950s room (channel changes); look.mid-century is a flat COLOUR painted landscape the camera slides along; look.ink-cartoon REDRAWS each photo as a flat-colour comic panel; look.retro-tv-spot is a chrome sunburst TV advert. Greyscale test: black-and-white ink meadow + noodle trees + ribbon banner + everything squashing on the same beat.",
+   "scores": {
+    "polish": 8,
+    "readability": 8,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-25",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers): 10.7 s per output second on 9:16 and 8.8 on 1:1, each with a second render running; inside the 2x budget: each photo printed once to a black-and-white JPEG data URL, the meadow plain SVG; per frame one driver steps (12x/s) the trees' trunk paths, about ten bouncing layers, the letters' hops and the grain offset, and at a cut a few squash tweens"
+  },
+  {
+   "id": "look.tapestry",
+   "name": "Woven tapestry",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "elegant",
+     "warm"
+    ],
+    "bestFor": [
+     "story",
+     "tips",
+     "recap",
+     "list",
+     "seasonal",
+     "behind-the-scenes"
+    ]
+   },
+   "use": {
+    "look": "tapestry",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"tapestry\" (src/looks.js LOOKS; data.lookWorld = \"weave\", templates/director/lib/tapestry.js). The whole video is ONE long woven hanging on a dark wall (#fx z 6; root class look-weave hides the Director's pictures and headline cards), its scenes side by side: a wooden rod with tabs, a ribbed woollen field, a checked border in the accent and gold above and below every scene, a column of woven diamonds between scenes, a fringe; 9:16 a lower register of small flowers woven on a dark field (70-91% of the height, no words). The camera HOLDS on a scene drifting 1.6 u, then PANS along the hanging to the next at every cut (0.9 s ease in-out, `panX()`); the hanging sways 0.18 deg. Each photo is WOVEN ONCE: its own eight wool colours (seeded k-means, `wools()`), weft picks on a fixed cell grid (0.68 u), odd rows shifted half a pick so colour edges interlock like hatching, each pick shaded (highlight on top, shadow under, warp rib) with a seeded wool irregularity. Under each picture a LINEN BAND with the line in dark wool colour (>= 9:1), the key word in the accent (>= 4.5:1) and the kicker between stars (9:16 50.5-63.5% = 970-1219 px). A words-only beat is a MILLEFLEUR scene (flowers woven on an indigo field) with the line large on a linen banderole; the band holds the kicker. use.keeps words; no use.captions.",
+   "source": "Our own (run 133, Video styles run 59). 'Medieval tapestry texture' from the Video styles plan section 6.3 framing devices [CC, HH, CCC, PPPP, TTT], after the general grammar of woven narrative hangings (scene after scene along one long cloth, weft picks in a few wool colours with interlocked edges, patterned borders, a lettered band, millefleur fields, rod and fringe); nothing copied: no real tapestry, figure, coat of arms or inscription; only the owner's photos and words.",
+   "differsFrom": "look.embroidery - embroidery STITCHES each photo in cross-stitch X's inside a round wooden hoop on linen, sewn row by row by a needle, hoops sliding off; tapestry WEAVES each photo in horizontal weft picks with interlocked edges into one long hanging the camera PANS along, with woven borders and a lettered linen band. look.mosaic sets tiles on a wall; look.marquetry lays wood veneers; look.cave-painting and look.mid-century slide along a painted wall or landscape (no woven texture, no scene borders); look.illuminated-page is a vellum book page. Greyscale test: a long hanging with a rod and fringe, ribbed picks, diamond columns between scenes, a pale lettered band under each picture.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-25",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers): 10.1 s per output second on 9:16 rendered alone (16.6 with a rotating sway and a second render running, so the sway is a lift), 8.2 on 1:1; inside the 2x budget: each photo woven once (k-means on a small copy, about 20k picks drawn on a canvas) to a JPEG data URL, the borders tiled backgrounds; per frame two translates"
   }
  ]
 }

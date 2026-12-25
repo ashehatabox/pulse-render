@@ -1097,6 +1097,34 @@ export const LOOKS = {
     captionSkin: "slam",
     pacing: { min: 2.4, max: 5, hook: "frame 0 is the first panel printed in dots, the caption box and the burst already up" },
   },
+  // Look 76 — Rubber hose bounce: one inked black-and-white cartoon meadow where everything bounces in one shared rhythm
+  // on twos; the photo in a thick ink frame, the line on a ribbon with hopping letters; every cut a squash-pop.
+  "rubber-hose": {
+    style: "editorial",
+    world: "hose",
+    stock: "clean-digital",
+    cadence: 12,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.4, max: 5, hook: "frame 0 is the whole meadow mid-hop: the first photo in its ink frame and its line on the ribbon" },
+  },
+  // Look 77 — Woven tapestry: one long wall hanging the camera pans along; each photo woven in wool picks inside woven
+  // borders, the line on a stitched banderole; every cut a pan to the next woven scene.
+  "tapestry": {
+    style: "editorial",
+    world: "weave",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "accent",
+    pacing: { min: 2.8, max: 6, hook: "frame 0 is the first woven scene whole, its banderole already lettered" },
+  },
   // Look 74 — Letter board: one felt letter board on the brand's wall; every line set in plastic letters that pop into the
   // grooves (the key word in the accent), pulled at the cut; each photo an instant print pegged above it.
   "letterboard": {
@@ -1176,7 +1204,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
+    world: ["hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
