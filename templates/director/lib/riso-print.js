@@ -52,7 +52,7 @@
 
   /** Break a line into rows of at most `max` letters (emphasis kept on each word). Pure (tests). */
   function rows(text, max) {
-    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 14), out = [], cur = "";
+    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 24), out = [], cur = "";
     words.forEach(function (w) {
       var plain = w.replace(/\*/g, "");
       if (cur && (cur.replace(/\*/g, "") + " " + plain).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;

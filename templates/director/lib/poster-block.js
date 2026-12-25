@@ -66,14 +66,22 @@
   }
 
   /** The line split into upper-case rows of at most `max` characters. Pure (tests). */
+  // Audit 33: a long statement (12 words) kept only its first five rows of nine letters and dropped "the crumb is still
+  // setting"; the rows now widen until the whole line fits in five (the card's type shrinks to the longest row).
   function rows(text, max) {
-    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 12), out = [], cur = "";
-    words.forEach(function (w) {
-      var plain = w.replace(/\*/g, "");
-      if (cur && (cur.replace(/\*/g, "") + " " + plain).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
-    });
-    if (cur) out.push(cur);
-    return out.slice(0, 5);
+    var words = String(text || "").replace(/\*([^*]+)\*/g, function (m, g) { return g.split(/\s+/).map(function (w) { return "*" + w + "*"; }).join(" "); }).split(/\s+/).filter(Boolean).slice(0, 24);
+    var split = function (mx) {
+      var out = [], cur = "";
+      words.forEach(function (w) {
+        var plain = w.replace(/\*/g, "");
+        if (cur && (cur.replace(/\*/g, "") + " " + plain).length > mx) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+      });
+      if (cur) out.push(cur);
+      return out;
+    };
+    var out = split(max);
+    for (var mx = max + 2; out.length > 5 && mx <= max * 3; mx += 2) out = split(mx);
+    return out;
   }
 
   function build(o) {

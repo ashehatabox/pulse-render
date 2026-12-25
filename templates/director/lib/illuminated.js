@@ -263,7 +263,9 @@
         var al = "left";
         var lb = div(layer, { left: px(TB.x), top: px(TB.y), width: px(TB.w), height: px(TB.h), display: "flex", alignItems: "flex-start", justifyContent: "flex-start" });
         var restPlain = parts.rest.trim();
-        var fs = fit(parts.cap + restPlain, TB.w, TB.h, (photo ? (L.tall || L.stack ? 6.2 : 5.5) : 9) * u, photo ? (L.tall || L.stack ? 3 : 5) : 3);
+        // Audit 33: a words-only page held its text to three lines, so a ten-word statement came out at photo-line size in the
+        // top third of its ruled block on 9:16; it may now take five lines and fills the block.
+        var fs = fit(parts.cap + restPlain, TB.w, TB.h, (photo ? (L.tall || L.stack ? 6.2 : 5.5) : 9) * u, photo ? (L.tall || L.stack ? 3 : 5) : 5);
         var tx = div(lb, { position: "relative", fontSize: px(fs), color: P.ink, textAlign: al }, "vellumline");
         // the initial's letter is shown in the gold square; the text starts with the rest of its first word
         parts.rest.split(/(\*[^*]+\*)/).forEach(function (seg) {

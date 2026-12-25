@@ -14,11 +14,11 @@ const src = (f) => readFileSync(new URL(`../templates/director/lib/${f}`, import
 test("type card: rows past the fourth are no longer forced into one long last row when more rows are allowed", () => {
   const four = TC.lines("A stretched chain is the *usual* cause", 8);
   assert.equal(four.length, 4);
-  assert.ok(four[3].length >= 3, "the old merge (kept as the default)");
+  assert.equal(four.flat().join(" "), "A stretched chain is the *usual* cause", "no word lost (audit 33: rows widen before the rest is merged)");
   const five = TC.lines("A stretched chain is the *usual* cause", 8, 5);
   assert.ok(five.length === 5 && five.every((r) => r.length <= 2));
   assert.equal(five.flat().join(" "), "A stretched chain is the *usual* cause", "no word lost or moved");
-  assert.ok(/for \(var mr = 4; mr <= 6; mr\+\+\)/.test(src("type-card.js")), "the card tries 4 to 6 rows");
+  assert.ok(/for \(var mr = 4; mr <= 8; mr\+\+\)/.test(src("type-card.js")), "the card tries 4 to 8 rows (audit 33)");
 });
 
 test("poster reel cover: the shade is deep where the line sits, in every size", () => {

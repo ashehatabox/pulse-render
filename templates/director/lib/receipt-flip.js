@@ -183,7 +183,7 @@
         for (var g = 0; g < 8 && t.offsetHeight > lh && fs > 2.8 * u; g++) {
           fs = Math.max(2.8 * u, fs * 0.92);
           t.style.fontSize = px(fs);
-          if (t.firstChild && kick) t.firstChild.style.fontSize = px(Math.max(2.4 * u, fs * 0.42));
+          if (t.firstChild && kick) t.firstChild.style.fontSize = px(Math.max(2.7 * u, fs * 0.42));
         }
         if (!photo) { var th = t.offsetHeight; t.style.top = px(lineTop + Math.max(0, (lh - th) / 2)); }
       }

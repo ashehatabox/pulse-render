@@ -7,7 +7,7 @@ const src = (f) => readFileSync(new URL(`../templates/director/lib/${f}`, import
 
 test("pixel world: on square a headline of four or more rows gets a taller dialogue box, the set moves down by half", () => {
   const s = src("drawn-scene.js");
-  assert.ok(/var sqRows = PIX && wide && W < 1\.3 \* H && !sc\.title \? rowsAt\(b\.onScreen, 11\) : 0;/.test(s));
+  assert.ok(/var sqRows = \(PIX \|\| DOO\) && wide && W < 1\.3 \* H && !sc\.title \? rowsAt\(b\.onScreen, 11\) : 0;/.test(s));
   assert.ok(/Math\.min\(2, sqRows - 3\) \* 0\.12/.test(s), "one row (~0.12 H) per row past three, at most two");
   assert.ok(/\+ 0\.5 \* sqExtra :/.test(s), "the set moves down by half the extra");
   assert.ok(/\(longPix \? 0\.6 : 0\.47\) \+ sqExtra/.test(s), "the box grows by the whole extra");

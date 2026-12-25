@@ -398,7 +398,9 @@
       // FIRST TWENTY MINUTES") printed its last row over the box's bottom border and the billboard. The box grows by one
       // row (~0.12 H) for each row past three (at most two rows) and the set moves down by half of that, so the billboard
       // still shows its photo under the box.
-      var sqRows = PIX && wide && W < 1.3 * H && !sc.title ? rowsAt(b.onScreen, 11) : 0;
+      // Audit 33: the square doodle had the same fault ("STEAM FOR THE FIRST TWENTY MINUTES" stood its last row on the
+      // comic panel, white on the cream print); its band grows the same way.
+      var sqRows = (PIX || DOO) && wide && W < 1.3 * H && !sc.title ? rowsAt(b.onScreen, 11) : 0;
       var sqExtra = sqRows > 3 ? Math.min(2, sqRows - 3) * 0.12 : 0;
       var dy = wide ? (longPix || (PIX && sc.title) ? 0.345 : 0.26) + 0.5 * sqExtra : (PIX ? 0.07 : 0) + tallDy;
       var floorY = (LY.floor + dy) * H;
@@ -518,7 +520,7 @@
         }
         // Square doodle: a line of three or more words stacks to three rows in the bold style (audit 22), so the band
         // runs to 57.5% and the print below starts under it.
-        if (DOO) Object.assign(band.style, { height: ((sc.title ? (wide ? 0.88 : titleBand) : wide ? (b.onScreen.trim().split(/\s+/).length >= 3 ? 0.575 : 0.46) : (tallBand || 0.28)) * H) + "px", background: dark, borderBottom: (0.9 * u).toFixed(1) + "px solid " + P.line });
+        if (DOO) Object.assign(band.style, { height: ((sc.title ? (wide ? 0.88 : titleBand) : wide ? (b.onScreen.trim().split(/\s+/).length >= 3 ? 0.575 + sqExtra : 0.46) : (tallBand || 0.28)) * H) + "px", background: dark, borderBottom: (0.9 * u).toFixed(1) + "px solid " + P.line });
         host.appendChild(band);
       }
       if (DOO) {

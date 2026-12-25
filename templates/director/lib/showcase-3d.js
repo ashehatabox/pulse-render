@@ -378,7 +378,7 @@
       var head = document.createElement("div");
       Object.assign(head.style, { fontFamily: "var(--head)", fontWeight: 700, lineHeight: 1.08, textWrap: "balance", textShadow: "0 " + px(0.2 * u) + " " + px(1.4 * u) + " " + rgba(hall, 0.8) });
       var words = [];
-      line.split(/\s+/).filter(Boolean).slice(0, 14).forEach(function (w, j) {
+      line.split(/\s+/).filter(Boolean).slice(0, 24).forEach(function (w, j) {
         var e = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
         if (j) head.appendChild(document.createTextNode(" "));
         var m = document.createElement("span");
