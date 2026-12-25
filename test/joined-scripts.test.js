@@ -88,7 +88,10 @@ test("letters the Latin file doesn't have come from the brand's own font, italic
 const marks = new Function(`${html.split("// <marks>")[1].split("// </marks>")[0]}; return marksOf;`)();
 
 test("words with marks above their letters get the room for them; scripts with no italics are never slanted or spaced out", () => {
-  assert.deepEqual(marks(["Fresh bread", "Été à Montréal", "Świeży chleb", undefined]), []);
+  assert.deepEqual(marks(["Fresh bread", "6 a.m.", undefined]), []);
+  // A capital's accent stood above the mask: "BRÛLÉE" read as "BRÜLÉE" in capitals, "Ångström" lost its ring.
+  for (const line of ["Été à Montréal", "Świeży chleb", "Überall", "Ångström".normalize("NFD")]) assert.deepEqual(marks(["Fresh bread", line]), ["accents"], line);
+  assert.match(html, /#root\.accents \.mask \{ padding-top: 0\.24em; margin-top: -0\.24em; \}/);
   assert.deepEqual(marks(["Ấm"]), ["marks"]);
   // The same letter typed as a base and two marks.
   assert.deepEqual(marks(["Ấm".normalize("NFD")]), ["marks"]);

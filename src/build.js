@@ -15,6 +15,7 @@ import { clearCharts } from "./chart-captions.js";
 import { tidyLines } from "./emphasis.js";
 import { fontLanguages } from "./lang.js";
 import { giveCaptionRoom, giveLineRoom } from "./line-room.js";
+import { accentCss, endCss } from "./end-card.js";
 import { plainCards } from "./plain-cards.js";
 import { guardPattern } from "./pattern-guard.js";
 import { plainPhotos } from "./plain-photos.js";
@@ -302,7 +303,8 @@ export async function buildProject(spec, workDir, mediaUrls = {}, fetchImpl = fe
   await writeFile(join(workDir, "spec.js"), `window.__SPEC = ${JSON.stringify(full)};\n`);
   const html = await readFile(join(workDir, "index.html"), "utf8");
   const filled = pageLanguage(fillTemplate(html, full), full.data?.language);
-  await writeFile(join(workDir, "index.html"), fontFaces ? filled.replace("</head>", `    <style>\n${fontFaces}    </style>\n  </head>`) : filled);
+  const css = fontFaces + accentCss(full) + endCss(full);
+  await writeFile(join(workDir, "index.html"), css ? filled.replace("</head>", () => `    <style>\n${css}    </style>\n  </head>`) : filled);
   return full;
 }
 

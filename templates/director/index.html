@@ -363,6 +363,15 @@
       #root.rtl.square:not(.style-cinematic) .cap { top: 70%; }
       /* Writing with marks above its letters (Hindi, Thai, Vietnamese…). The words' masks were cut for Latin and took the marks
          off, which spells another word: "नहीं" stood as "नहा", "Ấm" as "Âm". */
+      /* A Latin word with accents. A capital's accent stands above the row, where the mask cut it: "BRÛLÉE" read as "BRÜLÉE",
+         "Ångström" lost its ring and "École" its accent (every card style, stills 2026-12-25). Rows stay where they were. */
+      #root.accents .mask { padding-top: 0.24em; margin-top: -0.24em; }
+      #root.accents .mask.split .sh-bot { top: 0.24em; }
+      #root.accents .plmask { padding-top: 0.26em; margin-top: -0.26em; }
+      #root.accents .plmask + .plmask { margin-top: -0.52em; } /* two margins that touch count once */
+      .style-bold#root.accents .head { line-height: 1.04; }
+      /* The highlighter ended under the accents: they stood in the block's light words on a light page. */
+      #root.accents .head em .hl { top: -0.2em; padding-top: 0.2em; }
       #root.marks .head { line-height: 1.3; }
       #root.marks .mask { padding-top: 0.26em; margin-top: -0.26em; padding-bottom: 0.26em; margin-bottom: -0.16em; }
       #root.marks .cap span.box { line-height: 1.8; }
@@ -3766,11 +3775,12 @@
       const RTL = /^(ar|he|fa|ur)$/.test(String((S.data && S.data.language) || ""));
       if (RTL) document.getElementById("root").classList.add("rtl");
       // <marks>
-      // What the words on screen need: "marks" = room above the letters, "upright" = a script with no italics.
+      // What the words on screen need: "marks" = room above the letters, "upright" = a script with no italics, "accents" = Latin letters with something above them.
       const marksOf = (texts) => {
         const all = texts.map((t) => String(t || "").normalize("NFC")).join(" ");
         const upright = /[\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(all);
-        return [...(upright || /[\u1EA0-\u1EF9]/.test(all) ? ["marks"] : []), ...(upright ? ["upright"] : [])];
+        if (upright || /[\u1EA0-\u1EF9]/.test(all)) return ["marks", ...(upright ? ["upright"] : [])];
+        return /\p{Script=Latin}\p{Mn}/u.test(all.normalize("NFD")) ? ["accents"] : [];
       };
       // </marks>
       const MARKS = marksOf([(S.brand || {}).name, (S.brand || {}).cta, (S.data || {}).cta, ...((S.data && S.data.beats) || []).flatMap((b) => [b.onScreen, b.kicker])]);
