@@ -130,7 +130,10 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
   // G0
   add("decodes", Boolean(info && info.width > 0 && info.height > 0 && d > 0), info && d > 0 ? null : "The video doesn't decode.");
   const first = frames.find((f) => f.t <= 0.05) ?? frames[0];
-  const blanks = frames.filter((f) => f.max - f.min < BLANK_RANGE);
+  // The samples stand at a quarter, half and three quarters of the video: with beats of one length that is on the cuts,
+  // where a colour wipe covers the frame for a moment. With every frame measured, only a stretch of flat frames counts.
+  const empty = track.length > 1 ? blankRuns(track, track[1].t - track[0].t || 1 / 30).filter((r) => r.seconds >= BLANK_FAIL - 0.005) : null;
+  const blanks = frames.filter((f) => f.max - f.min < BLANK_RANGE && (!empty || f.t <= 0.05 || empty.some((r) => f.t >= r.start - 0.05 && f.t <= r.end + 0.05)));
   add("first-frame", Boolean(first) && first.max - first.min >= BLANK_RANGE, first && first.max - first.min < BLANK_RANGE ? "Frame 0 is one flat colour: the hook frame shows nothing." : null);
   add("not-blank", blanks.length < Math.max(2, Math.ceil(frames.length / 3)), blanks.length ? `Flat frames at ${blanks.map((f) => `${f.t}s`).join(", ")}.` : null);
   // Every frame, not only the samples: a cut that passes through an empty ground reads as a gap (E23).

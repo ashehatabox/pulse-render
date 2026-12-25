@@ -344,3 +344,18 @@ test("the steps behind a word-art word are depth, not text on top of text", () =
   const part = html.slice(html.indexOf("// text.wordart: a stepped extrude"));
   assert.match(part.slice(0, part.indexOf("e.appendChild(x)")), /x\.setAttribute\("data-layout-ignore", ""\)/);
 });
+
+test("a colour wipe under a sampled moment is no empty video; a video that really goes empty still fails", () => {
+  const info = { width: 1080, height: 1080, durationSeconds: 24 };
+  const flat = (t) => ({ t, min: 30, max: 33, avg: 31 });
+  const full = (t) => ({ t, min: 10, max: 240, avg: 110 });
+  // Eight beats of 3 s: the samples at 6, 12 and 18 s stand on cuts, each covered by the wipe for two frames.
+  const film = (blank) => Array.from({ length: 720 }, (_, i) => i / 30).map((t) => (blank(t) ? flat(t) : full(t)));
+  const samples = (track) => [0, 6, 12, 18, 23.8].map((t) => ({ ...track.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a)), t }));
+  const verdict = (track, withTrack = true) => judge({ info, frames: samples(track), track: withTrack ? track : [] }).gates.find((g) => g.id === "not-blank").pass;
+  const wiped = film((t) => [6, 12, 18].some((c) => t >= c - 0.001 && t < c + 0.06));
+  assert.equal(verdict(wiped), true);
+  assert.equal(verdict(film((t) => t > 5 && t < 19)), false);
+  // Without the frame by frame track the samples are all there is.
+  assert.equal(verdict(wiped, false), false);
+});
