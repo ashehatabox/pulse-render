@@ -24,7 +24,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FACE_URL } from "./clean-cuts.js";
-import { FULL_PHOTO, PLATES, clearOf, drawnLine, drawnRoom, patternLine, plainLine } from "./face-room.js";
+import { FULL_PHOTO, PLATES, cardLook, clearOf, drawnLine, drawnRoom, patternLine, plainLine } from "./face-room.js";
+import { SKIN_FOOT, paneRoom, skinCaptions } from "./look-faces.js";
 import { RINGED, SUBJECT_SCRIPT, eyeAt, ringFocus, subjectCrop } from "./photo-subject.js";
 import { run } from "./render.js";
 
@@ -168,11 +169,20 @@ function offFace(b, seen, { roomX, zoom, free, how }, full) {
   const { width: W, height: H, data } = full;
   const to = (how === "drawn" ? drawnRoom : clearOf)(main, b.onScreen, free ? b.crop?.y : undefined, {
     width: Number(W) || 1080, height: Number(H) || 1920, bold: data.style === "bold", bars: data.style === "cinematic",
-    spoken: data.captions !== false && !!(b.voiceover || data.footageAudio), tall, kicker: !!b.kicker, plate: PLATES.has(data.style), topOnly: how === "top",
+    spoken: data.captions !== false && !!(b.voiceover || data.footageAudio), tall, kicker: !!b.kicker, plate: PLATES.has(data.style), topOnly: how === "top", ...(data.captionSkin ? { captionBand: skinCaptions(Number(W) || 1080, Number(H) || 1920), foot: SKIN_FOOT } : {}),
     roomX, roomY: Math.max(1, (seen.h / seen.w) * ((Number(W) || 1080) / (Number(H) || 1920))), zoom, cropX: b.crop?.x ?? 0.5, focusX: b.focusX ?? 0.5,
   });
   if (!to) return b;
   return { ...b, ...(to.crop === null ? {} : { crop: { x: b.crop?.x ?? 0.5, y: to.crop }, ...(tall ? { focusY: fix(clamp(to.eye, 0.15, 0.7)) } : {}) }), ...(Number.isFinite(to.under) ? { under: to.under } : {}), ...(to.above === null ? {} : { above: to.above }), ...(to.box ? { faceBox: to.box } : {}) };
+}
+
+/** Liquid glass: the pane off the people's faces (look-faces.js). `side`: 0 when this beat's pane stands on the left. */
+function offPane(b, seen, { roomX, roomY, free, side }, full) {
+  const at = { x: b.focusX ?? 0.5, y: b.focusY ?? 0.5 };
+  const main = facesTogether(seen.faces, roomX, at.x);
+  if (!main || !String(b.onScreen ?? "").trim() || b.recipe === "statement") return b;
+  const { width, height, data } = full;
+  return { ...b, ...paneRoom(main, at, { width: Number(width) || 1080, height: Number(height) || 1920, roomX, roomY, spoken: data.captions !== false && !!(b.voiceover || data.footageAudio), free, side }) };
 }
 
 /** For a Director video: the beats whose photo shows a person, aimed at them. Returns the new spec (or the same one). */
@@ -219,7 +229,10 @@ export async function directorFaces(full, workDir, deps = {}) {
   /** Where the eye was at the end of the shot before; one crop a photo, so a photo that comes back stands where it stood. */
   let eye = null;
   const crops = {};
+  let cards = -1;
   const out = beats.map((b) => {
+    // The glass pane changes sides at every beat it stands on.
+    if (b?.visual !== "end" && (b?.media || String(b?.onScreen ?? "").trim())) cards += 1;
     const seen = open(b) ? read[path(b.media)] : null;
     if (!seen) {
       eye = null;
@@ -233,7 +246,8 @@ export async function directorFaces(full, workDir, deps = {}) {
       moved = true;
       const { face, ...focus } = aim;
       const next = { ...b, ...(unaimed(b) ? focus : {}), ...(face ? { face } : {}) };
-      const how = plainLine(b, full.data) ? "line" : patternLine(b, full.data) ? (FULL_PHOTO[full.data.pattern] ? "line" : "top") : drawnLine(b, full.data) ? "drawn" : null;
+      if (full.data.lookWorld === "glass") return offPane(next, seen, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), free: unaimed(b), side: cards % 2 }, full);
+      const how = plainLine(b, full.data) ? "line" : patternLine(b, full.data) ? (FULL_PHOTO[full.data.pattern] ? "line" : "top") : drawnLine(b, full.data) ? "drawn" : cardLook(b, full.data) ? (aspect < 0.83 ? "top" : "line") : null;
       return placed || !how ? next : offFace(next, seen, { roomX, zoom: zoomOf(b), free: unaimed(b), how }, full);
     }
     const person = personAt(bodies[path(b.media)]?.people, { roomX, roomY: Math.max(1, (seen.h / seen.w) * aspect), zoom: zoomOf(b), placed });

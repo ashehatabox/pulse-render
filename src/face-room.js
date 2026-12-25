@@ -64,6 +64,13 @@ export const FULL_PHOTO = { ascend: false, collect: false, colorwalk: false, com
 /** Whether a beat is a plain photo with a line in one of those patterns. */
 export const patternLine = (b, data = {}) => Object.hasOwn(FULL_PHOTO, String(data.pattern)) && plainLine(b, { ...data, pattern: undefined });
 
+/**
+ * Looks that draw no picture world of their own: the Director's card over the full photo. In an upright frame their voice
+ * captions stand higher (lib/caption-skins.js), where a line under a face would be, so there the line stays at the top.
+ */
+const CARD_LOOKS = new Set(["analog-film"]);
+export const cardLook = (b, data = {}) => CARD_LOOKS.has(data.look) && !data.pattern && plainLine(b, { ...data, look: undefined });
+
 const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
 /**
@@ -73,7 +80,7 @@ const over = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c));
  * bars, spoken, tall (a portrait), roomX, roomY, zoom, cropX}. Pure.
  */
 export function clearOf(face, line, at, shape) {
-  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false, topOnly = false } = shape;
+  const { width: W, height: H, bold = false, bars = false, spoken = false, tall = true, roomX = 1, roomY = 1, zoom = 1.1, cropX = 0.5, kicker = false, plate = false, topOnly = false, captionBand = CAPTIONS, foot = UNDER_FOOT } = shape;
   const u = Math.min(W, H) / 100 / H;
   const wide = W >= H * 1.2;
   const rows = rowsIn(line, bold, wide);
@@ -82,7 +89,7 @@ export function clearOf(face, line, at, shape) {
   // Under a face a long line comes down in size (sheet-fit.js, `least`), so it asks for three rows at most.
   const low = Math.min(deep, (3 * 10.8 + (kicker ? 6.3 : 0) + (plate ? 8 : 0)) * u);
   /** The line's own band, for a face that ends at `chin`: under it, it gives up to three tenths of its height to stay clear. */
-  const bandOf = (place, chin) => (place === "top" ? [start, start + deep] : [UNDER_FOOT - clamp(UNDER_FOOT - chin - 0.01, SMALLER * low, low), UNDER_FOOT]);
+  const bandOf = (place, chin) => (place === "top" ? [start, start + deep] : [foot - clamp(foot - chin - 0.01, SMALLER * low, low), foot]);
   // In a wide frame the line keeps to the left: a face beside it is clear of it.
   const reach = wide ? Math.min(0.6, ((8 + (bold ? 15 * 7 : 22 * 5)) * Math.min(W, H)) / 100 / W) : 1;
   const across = wide ? (() => {
@@ -101,7 +108,7 @@ export function clearOf(face, line, at, shape) {
     const band = bandOf(place, core[1]);
     // In a wide frame a face takes most of the height, so a line over its forehead beats a mouth behind the captions.
     const words = (over(band, core) / size) * across * (wide ? 0.7 : 1.5) + (place === "under" ? 0.3 * (1 - (band[1] - band[0]) / low) : 0);
-    const captions = spoken ? (over(CAPTIONS, core) / size) * 1.4 : 0;
+    const captions = spoken ? (over(captionBand, core) / size) * 1.4 : 0;
     // Hair may leave the frame, as in any close portrait; a forehead or a chin may not.
     const cut = ((Math.max(0, 0.18 * size - core[0]) * 0.5 + Math.max(0, -core[0]) * 2 + Math.max(0, core[1] - 0.98) * 2.5) / size);
     return { cost: words + captions + cut + (crop === null ? 0 : Math.abs(crop - at) * (tall ? 0.1 : 0.35)), eye, chin: core[1], brow: see(face.ey - 0.13 * face.h) };
@@ -121,7 +128,7 @@ export function clearOf(face, line, at, shape) {
   // A line that stays at the top and still reaches the eyes comes down in size until it ends at the brow.
   const above = best.place === "top" && across > 0 && start + deep > best.brow && best.brow > start ? fix(best.brow) : null;
   if (!moved && above === null) return null;
-  return { crop: moved && best.crop !== null ? fix(best.crop) : null, eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, UNDER_FOOT - 0.12)) : null, above };
+  return { crop: moved && best.crop !== null ? fix(best.crop) : null, eye: fix(best.eye), under: best.place === "under" ? fix(clamp(best.chin, 0.3, foot - 0.12)) : null, above };
 }
 
 /** The small drawings that say something of their own on a photo, with the fields each one reads (index.html marks them `dataset.beat`). */

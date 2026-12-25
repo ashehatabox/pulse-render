@@ -235,6 +235,8 @@
       .style-gingham .card.under { bottom: 30%; }
       /* Right-to-left captions start higher in a square frame. */
       #root.rtl.square:not(.style-cinematic) .card.under { bottom: 33%; }
+      /* A Look's own captions take two rows and start higher (src/look-faces.js SKIN_FOOT). */
+      #root.skincaps .card.under { bottom: 33%; }
       .shadeu {
         position: absolute;
         inset: 0;
@@ -3041,6 +3043,7 @@
       if (S.brand.font) set("--body", '"' + S.brand.font + '", "Pulse Sans", sans-serif');
       const headFamily = S.brand.headFont || S.brand.font;
       if (headFamily) set("--head", '"' + headFamily + '", "Pulse Sans", serif');
+      if (typeof (S.data || {}).captionSkin === "string") box.classList.add("skincaps");
       if (S.width > S.height) box.classList.add("wide");
       // 1:1 and 4:5: nearly as wide as tall.
       else if (S.height < S.width * 1.3) box.classList.add("square");
