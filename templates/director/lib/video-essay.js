@@ -65,12 +65,36 @@
     return items.map(function (it, j) { var v = Math.abs(Number(it.value) || 0); var bh = max ? (v / max) * h : 0; return { x: gap + j * (bw + gap), w: bw, h: bh, y: h - bh }; });
   }
 
+  /**
+   * One part of a lineup (chart.scale, S54): a row per thing, its name at the left, its bar from `from` (else nothing) to
+   * its value, every part of the lineup drawn to the same scale. Lengths are shares of the bar's own track. Pure.
+   */
+  function rows(items, scale, h) {
+    var n = Math.max(1, items.length), rh = Math.min(h / n, h / 3), top = (h - rh * n) / 2;
+    return items.map(function (it, j) {
+      var v = Math.max(0, Math.min(scale, Number(it.value) || 0)), f = Math.max(0, Math.min(v, Number(it.from) || 0));
+      return { y: top + j * rh, h: rh, x: f / scale, w: (v - f) / scale };
+    });
+  }
+
+  /** The letters of the longest figure on any part of the lineup. Pure. */
+  function figureLetters(beats) {
+    return Math.max.apply(null, [3].concat.apply([3], beats.map(function (b) {
+      return b && b.chart && Number(b.chart.scale) > 0 && Array.isArray(b.chart.items) ? b.chart.items.map(function (it) { return String((it && it.text) || "").length; }) : [];
+    })));
+  }
+
   function words(text, emCls) {
     return String(text || "").split(/\s+/).filter(Boolean).map(function (w) {
       var e = /^\*(.+)\*([.,!?;:]*)$/.exec(w);
       if (e) return '<span class="esw"><span class="esmark ' + emCls + '"></span><span class="esem">' + esc(e[1]) + "</span>" + esc(e[2]) + "</span>";
       return '<span class="esw">' + esc(w) + "</span>";
     }).join(" ");
+  }
+
+  /** Whether voice captions run during a beat. Pure (tests). */
+  function spokenAt(S, data, from, to) {
+    return data.captions !== false && ((S.audio && S.audio.groups) || []).some(function (g) { return g.start < to && g.end > from; });
   }
 
   function build(o) {
@@ -124,7 +148,7 @@
       var tb = document.createElement("div");
       tb.className = "estype";
       Object.assign(tb.style, { position: "absolute", left: px(L.type.x), top: px(L.type.y), width: px(L.type.w), zIndex: 5 });
-      if (kick) { var kd = document.createElement("div"); kd.className = "eskick"; kd.textContent = kick; kd.style.fontSize = px((wide ? 2.5 : 3) * u); kd.style.color = P.accent; tb.appendChild(kd); }
+      if (kick) { var kd = document.createElement("div"); kd.className = "eskick"; kd.textContent = kick; kd.style.fontSize = px((wide ? 2.7 : 3) * u); kd.style.color = P.accent; tb.appendChild(kd); }
       var hd = document.createElement("div");
       hd.className = "eshead";
       hd.innerHTML = words(line, "");
@@ -136,6 +160,8 @@
       var fs = Math.min(cap, (L.type.w * rowsWanted) / (letters * 0.56));
       hd.style.fontSize = px(Math.max(4.6 * u, fs));
       for (var guard = 0; guard < 8 && tb.offsetHeight > L.type.h && fs > 4.6 * u; guard++) { fs *= 0.9; hd.style.fontSize = px(fs); }
+      // A long word stays in the frame (lib/sheet-fit.js).
+      window.PulseSheetFit.words(hd, hd.querySelectorAll(".esw"), L.type.w);
       if (kind === "statement") tb.style.top = px(L.type.y + Math.max(0, (L.type.h - tb.offsetHeight) / 2));
       Array.prototype.forEach.call(hd.querySelectorAll(".esmark"), function (m) { m.style.background = P.accent; draws.push({ mark: m }); });
       var A = L.art;
@@ -164,6 +190,9 @@
           // The magnifier insert: a round 2.2x detail of the focus point beside the print, on a leader line.
           var R = (wide ? 11 : 13) * u, mx = cx < W / 2 ? Math.min(W - R - 4 * u, cx + rr * 1.6 + R) : Math.max(R + 4 * u, cx - rr * 1.6 - R);
           var my = Math.min(A.y + A.h + R * 0.25, H * (wide ? 0.82 : 0.62)), Z = 2.2;
+          // With a voice the captions run along the print's lower edge: the magnifier hangs under them, or in a square or
+          // wide frame, with no page left below, on the print's upper part.
+          if (spokenAt(S, data, tIn, tOut)) my = wide ? A.y + R * 0.8 : H * 0.65 + 2.5 * u + R;
           draws.push(addPath("M" + (cx + (mx > cx ? rr * 1.2 : -rr * 1.2)).toFixed(1) + " " + cy.toFixed(1) + " L" + (mx + (mx > cx ? -R : R)).toFixed(1) + " " + my.toFixed(1), P.ink, 0.45 * u));
           var mg = document.createElement("div");
           mg.className = "esmag";
@@ -182,9 +211,36 @@
         var items = chart.items.slice(0, chart.kind === "compare" ? 2 : chart.kind === "count" ? 1 : chart.kind === "line" ? 8 : 6);
         var cw = A.w, ch = A.h * 0.66, ox = A.x, oy = A.y + A.h * 0.12;
         var hi = Number.isInteger(chart.highlight) ? chart.highlight : -1;
-        var base = addPath("M" + ox.toFixed(1) + " " + (oy + ch).toFixed(1) + " L" + (ox + cw).toFixed(1) + " " + (oy + ch).toFixed(1), P.ink, 0.5 * u);
-        draws.push(base);
-        if (chart.kind === "count") {
+        var lineup = chart.kind === "bars" && Number(chart.scale) > 0;
+        var base = lineup ? null : addPath("M" + ox.toFixed(1) + " " + (oy + ch).toFixed(1) + " L" + (ox + cw).toFixed(1) + " " + (oy + ch).toFixed(1), P.ink, 0.5 * u);
+        if (base) draws.push(base);
+        if (lineup) {
+          // The rows take the print box down to the line that says where the numbers come from.
+          ch = A.h - 5.6 * u; oy = A.y;
+          var many = items.length > 4, ff = (many ? 3.4 : 4) * u, nf = (many ? 2.9 : 3.3) * u;
+          // Room for the longest figure of the whole lineup, so the track is as long on every part and one bar can be held against another.
+          var figW = figureLetters(B) * 4 * u * 0.6 + 1.6 * u;
+          var nameW = cw * (wide ? 0.27 : 0.34), track = cw - nameW - 2 * u - figW, tx0 = ox + nameW + 2 * u;
+          rows(items, Number(chart.scale), ch).forEach(function (r, j) {
+            var thick = Math.min(r.h * 0.5, 5.4 * u);
+            var name = document.createElement("div"); name.className = "eslabel"; name.textContent = String(items[j].label || "");
+            Object.assign(name.style, { position: "absolute", left: px(ox), top: px(oy + r.y), width: px(nameW), height: px(r.h), display: "flex", alignItems: "center", justifyContent: "flex-end", textAlign: "right", lineHeight: "1.08", fontSize: px(nf) });
+            fr.appendChild(name);
+            var bar = document.createElement("div");
+            Object.assign(bar.style, { position: "absolute", left: px(tx0 + r.x * track), top: px(oy + r.y + (r.h - thick) / 2), width: px(Math.max(0.8 * u, r.w * track)), height: px(thick), background: j === hi ? P.accent : P.ink, transformOrigin: "0% 50%", zIndex: 3 });
+            fr.appendChild(bar);
+            var fg = document.createElement("div"); fg.className = "esfig"; fg.textContent = String(items[j].text || "");
+            Object.assign(fg.style, { position: "absolute", left: px(tx0 + (r.x + r.w) * track + 1.4 * u), top: px(oy + r.y), height: px(r.h), display: "flex", alignItems: "center", whiteSpace: "nowrap", fontSize: px(ff), zIndex: 5 });
+            fr.appendChild(fg);
+            draws.push({ bar: bar, fig: fg, across: true });
+          });
+          // Which part of the range this is: one short mark a part, this one in the accent.
+          for (var part = 0, parts = Math.min(5, Number(chart.of) || 0); part < parts; part++) {
+            var mk = document.createElement("div");
+            Object.assign(mk.style, { position: "absolute", left: px(ox + cw - (parts - part) * 7 * u + 1 * u), top: px(oy + A.h - 2.6 * u), width: px(6 * u), height: px(0.8 * u), background: part === chart.n - 1 ? P.accent : P.soft, zIndex: 3 });
+            fr.appendChild(mk);
+          }
+        } else if (chart.kind === "count") {
           var big = document.createElement("div");
           big.className = "esbig";
           big.textContent = String(items[0].text || "");
@@ -228,7 +284,7 @@
         }
         if (chart.source) {
           var so = document.createElement("div"); so.className = "essource"; so.textContent = String(chart.source);
-          Object.assign(so.style, { position: "absolute", left: px(ox), top: px(oy + ch + (chart.kind === "count" ? 8.4 : 6.4) * u), width: px(cw), fontSize: px(2.4 * u), color: P.soft }); fr.appendChild(so);
+          Object.assign(so.style, { position: "absolute", left: px(ox), top: px(lineup ? oy + A.h - 4 * u : oy + ch + (chart.kind === "count" ? 8.4 : 6.4) * u), width: px(lineup ? cw - 7 * u * (Number(chart.of) || 0) - 2 * u : cw), fontSize: px((lineup ? 2.7 : 2.4) * u), color: P.soft }); fr.appendChild(so);
         }
       } else if (kind === "map") {
         var places = map.places.slice(0, map.kind === "route" ? 5 : 1).map(String);
@@ -273,13 +329,13 @@
       draws.forEach(function (dr) {
         if (dr.mark) { gsap.set(dr.mark, { scaleX: 0, transformOrigin: "0% 50%" }); tl.to(dr.mark, { scaleX: 1, duration: 0.3, ease: "power2.out" }, t); t += 0.15; }
         else if (dr.p) { tl.to(dr.p, { attr: { "stroke-dashoffset": 0 }, duration: Math.min(0.7, 0.3 + dr.len / (300 * u)), ease: "power2.inOut" }, t); t += 0.3; }
-        else if (dr.bar) { gsap.set(dr.bar, { scaleY: 0 }); gsap.set(dr.fig, { opacity: 0, y: 1.5 * u }); tl.to(dr.bar, { scaleY: 1, duration: 0.45, ease: "power3.out" }, t); tl.to(dr.fig, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + 0.3); t += 0.22; }
+        else if (dr.bar) { gsap.set(dr.bar, dr.across ? { scaleX: 0 } : { scaleY: 0 }); gsap.set(dr.fig, { opacity: 0, y: 1.5 * u }); tl.to(dr.bar, { scaleX: 1, scaleY: 1, duration: 0.45, ease: "power3.out" }, t); tl.to(dr.fig, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + 0.3); t += 0.22; }
         else if (dr.pop) { gsap.set(dr.pop, { scale: 0.92, opacity: 0 }); tl.to(dr.pop, { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(1.4)" }, t); if (dr.pin) { gsap.set(dr.pin, { opacity: 0 }); tl.to(dr.pin, { opacity: 1, duration: 0.25 }, t + 0.1); } t += 0.2; }
       });
       if (nx !== undefined) tl.set(fr, { opacity: 0 }, tOut + 0.02);
     });
   }
 
-  G.PulseEssay = { build: build, layout: layout, palette: palette, loop: loop, bars: bars };
+  G.PulseEssay = { build: build, layout: layout, palette: palette, loop: loop, bars: bars, rows: rows, figureLetters: figureLetters, spokenAt: spokenAt };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseEssay;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -59,8 +59,8 @@ copied into every project as `assets/fonts/`.
 | `prepare-footage` | 7 and other V3 types, step 1 (no video made): each of the owner's clips (media `f0…`, kind video) is cleaned (H.264, 30 fps, short GOP, ≤1920 px, ≤180 s, or `data.maxSeconds` up to 900 s for a long video cut into shorts) and uploaded to `uploads.<id>`, a contact sheet to `uploads.<id>-sheet` (6 frames across, one row when they fit; frames 560 px wide for type 10 so the words on a recorded screen can be read, 240 px otherwise); the callback carries `prepared: true` and `footage[]` {id, seconds, width, height, hasAudio, words[], scenes[]} | V3 |
 | `faceless-narrated` + footage beats | 7 Owner footage edit: beats with visual `footage`, media `f<n>`, `from` (seconds into the clip; written as `data-media-start`); with `data.footageAudio` each beat plays its own part of the clip's sound, captioned | V3 |
 | `faceless-narrated` + `data.punchIn` | 3 Talking to camera: footage beats of the owner talking, hard jump cuts that switch between a wide and a close frame on the face (scale 1.0 / 1.22, centred at 32% height), their own sound and captions | V3 |
-| any footage beat with its own sound (not `screen-demo`) | Clean cuts (`src/clean-cuts.js`): just before the sound is cut, an edge that clips a word, or puts a blink on the last or first frame, moves up to 0.5 s to a clean place (words from the padded whisper window, with the end of a line taken from the sound itself, since whisper often ends its last word 0.2-0.4 s early; eyes and movement around each edge from MediaPipe's Face Landmarker, Apache 2.0, CPU, model downloaded at run time). A clean edge and a join inside one take never move. A moved beat carries `nudged` {head, tail} in seconds; `data.cleanCuts: false` turns it off; without the model the cuts follow the words alone | V3 |
-| `screen-demo` | 10 Screen demo: footage beats from the owner's screen recording, shown whole inside a panel; a step with `focus` {x, y} (a point in the recording, 0–1) zooms in until the button can be read (about 2.4× for a desktop recording in 9:16) and moves it toward the middle without passing the picture's edge (the worker passes each clip's size as `sizes`); a step without one gets a small zoom toward a different part; their own sound (`footageAudio`), captions, a headline per step above the screen, end card | V3 |
+| any footage beat with its own sound | Clean cuts (`src/clean-cuts.js`): just before the sound is cut, an edge that clips a word, or puts a blink on the last or first frame, moves up to 0.5 s to a clean place (words from the padded whisper window, with the end of a line taken from the sound itself, since whisper often ends its last word 0.2-0.4 s early; eyes and movement around each edge from MediaPipe's Face Landmarker, Apache 2.0, CPU, model downloaded at run time). A clean edge and a join inside one take never move. A moved beat carries `nudged` {head, tail} in seconds; `data.cleanCuts: false` turns it off; without the model the cuts follow the words alone, as they do in a `screen-demo`, where nobody is in the picture | V3 |
+| `screen-demo` | 10 Screen demo: footage beats from the owner's screen recording, shown whole inside a panel; a step with `focus` {x, y} (a point in the recording, 0–1) zooms in until the button can be read (about 2.4× for a desktop recording in 9:16) and moves it toward the middle without passing the picture's edge (the worker passes each clip's size as `sizes`); a step without one zooms to where the pointer or the typing came to rest (`hands`), else gets a small zoom toward a different part; a step that ends before the screen has answered stays up to 1.3 s longer, never into the next sentence (`src/screen-steps.js`), and the picture turns to the part of the screen that changed (`answer` {at (seconds into the step), box [x0, x1, y0, y1]}, measured by the worker); their own sound (`footageAudio`), captions, a headline per step above the screen, end card | V3 |
 | any footage template + `data.greenScreen` | 12 Green-screen: {person: clip media id, background: picture media id, side}. Before the build, MediaPipe's selfie segmenter (Apache 2.0, CPU, no key; model downloaded at run time; needs libegl1/libgles2) makes a person mask (biggest shape only, bottom edge faded) and ffmpeg stands the person in front of the picture at the video's size; the result replaces the clip. Tall videos stack headline, picture (fit to width, a tall one scrolls), captions and the person; wide and square put the picture on the left and the person on the right (a landscape clip is cut to 3:4 around its middle) | V3 |
 | (any template) + `data.language` | 14 Translated video and any non-English video: captions are read with the multilingual whisper model in that language; Arabic, Hebrew, Persian and Urdu captions and headlines read right to left. Chinese, Japanese and Thai script lines are cut into words with `Intl.Segmenter`, shown without spaces and grouped by characters (14 per line, breaking after a comma or full stop). The worker installs `fonts-noto-cjk` or `fonts-noto-core` on the runner only when the video's language needs them and fontconfig has none (`src/lang.js`). Type 14 uses `faceless-narrated` with footage beats under Gemini voice lines (`vo<beat>`) made by Pulse | V3 |
 | `prepare-footage` + `data.sourceLanguage` | The language the owner speaks in their clips, for the word timings: a code (`fr`, `ar`, `hi`, …) uses the multilingual whisper model in that language, `"auto"` lets it detect the language, and none means English (`base.en`). Each prepared clip in `footage[]` reports `language`: the code it was read in (the one detected for `"auto"`), for Pulse to send as `data.language` on the edit render | V3 |
@@ -90,6 +90,15 @@ any script runs.
   video gets longer; nothing is cut off. Lines start 0.15 s into their beat.
 - **Music:** `src/music.json`, four free-for-commercial Mixkit tracks per mood
   (calm, warm, upbeat, hopeful), picked from the render id.
+- **Where the music opens** (`src/music-lift.js`, plan 6.8): the cut of the video's peak (`beat.energy`, not in calm
+  videos, on footage or the owner's own audio). A track with a lift of its own (`lifts` in `music.json`) starts as far
+  in as it takes for that lift to land there (not with `music.snap`, whose cuts move onto the beat); music that left for
+  the key line comes back in one step on that cut; any other track plays 3 dB lower until it. The line on that cut waits
+  up to 0.45 s when its beat has room. Reported as `audio.lift` {at, by: track | return | step}.
+- **Tracks:** `data.music.pick` (a number, taken modulo the mood's list) says which one, so every version of a video
+  keeps its music; without it the render id decides, as before. `level`, `from`, `until` and `lifts` in `music.json` are
+  measured with `node scripts/measure-music.js --files <dir of <id>.mp3> --write`: **run it when a track is added.** A
+  track mastered far under the others is brought up, and a soft intro of 4 s or more is skipped.
 - **Mix:** music at `data.music.volume`, ducked `duckDb` (9) while lines play,
   dipped a further 3.5 dB around 1.8 kHz while a line is spoken so words stay
   clear (`VOICE_DIP`; pauses keep the full sound), made voices evened out
@@ -135,6 +144,15 @@ any script runs.
   or when the tool fails. `data.music.snap: true` moves a scene cut later onto
   a downbeat (else a beat) within 0.3 s, never earlier and never on footage or
   the owner's own sound; off by default, so timing is unchanged.
+  With nothing said, every cut goes to its nearest beat instead (0.3 s either
+  way, held against the plan's own clock, so the length stays). A cut put on the
+  music (`beat.onBeat`) changes its picture there: the photo's dissolve starts
+  0.07 s before the beat (`ON_BEAT_LEAD`), not 0.6 s. `data.cut` `{ mode:
+  "metric", from, to, hold }` (scout S86, silent lists): the beats from..to last
+  whole counts of the track, never more than the one before (`beat.counts`), and
+  `hold` lands on a downbeat when it can and stands longer than the last of
+  them. The soft gate `on-beat` reads from the finished frames whether the
+  pictures really change on those beats.
 - **Split cuts (Video styles S22, `src/split-cuts.js`):** a beat whose
   `seam.av` is `{ kind: "j" | "l", offset 0.3–0.8 }` has its picture cut moved:
   L = the picture arrives while the line before it finishes, J = its own line
@@ -166,15 +184,37 @@ designed-board and the video essay. Before anything is drawn each mark is put on
 longest. Only the marks change, never the words. Where no word can be marked (Japanese, Chinese or Thai inside a line) the
 mark goes.
 
+## Where the owner's clips meet (`src/join-sound.js`)
+
+Beats that play a clip's own sound used to fade in and out one by one: a punch-in
+in the middle of a sentence dug a hole in the voice, and a card between two clips
+was dead silence. Now two parts of one take crossfade with themselves (0.04 s, not
+heard), a real cut is a short equal-power crossfade, clips are brought to one
+speech level (at most 8 dB up or 10 dB down; a clip where nobody speaks only comes
+down, to 6 dB under the voices), and the room's own sound, taken from the quietest
+steady half second between the words, runs on under a card and fades after the
+last clip. No tone is made when there is music behind the voice or no sound at
+all. The picture of a punch-in inside one take is a plain cut too: no brand wipe and
+no dissolve in the middle of a sentence. Cuts, captions and lengths don't change. The spec reports it as
+`audio.joins` {gains: {clip: dB}, tone: [{after, seconds}]}.
+
 ## Time to read a line (`src/read-time.js`)
 
 A photo starts to dissolve in 0.6 s before its beat, and the line before it is
 gone by then. When that line still needs reading (one second whole, plus a
 quarter for each word after the third, counted from when its last word lands or
 is said), the photo waits: `beat.picLead`, 0.15 to 0.6 s. The photo before it
-stays underneath. Nothing gets longer. Named transitions, split cuts, clips,
-whole-video patterns and Looks with their own picture world keep their timing.
+stays underneath. Nothing gets longer. Named transitions, split cuts, clips and
+whole-video patterns keep their timing, and so do most Looks with their own
+picture world. Cut-paper, hand-drawn and shader worlds change their picture on
+the beat over the Director's headline, so there the line always stays until then
+(`picLead` 0.15).
 Pulse gives wordy beats more seconds in the plan (`read-time.ts` there).
+
+`beat.turnCut: true` (a told story's turn, one per video) is the video's one hard
+cut: between two different photos in a plain shot it starts on its beat
+(`picLead` 0), and the brand-colour wipes stay out of that video. A Look with its
+own picture world keeps its own cut and may read the same mark.
 
 `beat.again` (a running gag: the same photo again, right after itself) cuts hard
 on its beat: `picLead` 0, no dissolve, no colour wipe, no handheld drift, so only
@@ -214,11 +254,33 @@ ends above the caption row: no Look, caption skin or whole-video pattern; up to 
 the bold style up to five words in 9:16. The worker marks the caption groups with `overCard`. To see it in stills:
 `node scripts/look-stills.js … --looks none --captions`.
 
+## A lineup (`chart.scale`)
+A "bars" chart that is one part of a range (Pulse's Lineup chart Format) carries `chapter` (also the beat's kicker), `n`,
+`of` and `scale`, the largest value of the whole lineup. The video essay then draws a row per thing instead of upright
+bars, every part to that one scale and with a track of the same length, so bars can be compared across parts. An item with
+`from` starts there ("$24–$36"). The short marks at the lower right say which part it is.
+
 ## Captions and drawn charts (`src/chart-captions.js`)
 
 The video essay draws `beat.chart` and `beat.map` where the voice captions go, and they covered the labels and the source.
 A chart beat carries its own words, so no captions play over it there. In the other Looks the chart isn't drawn and the
 captions stay.
+
+## Shots and patterns that leave the line no room
+
+- `src/pattern-guard.js`: pov-montage, process-reveal, pingpong and peek draw only the opening line, or the opening and the
+  last one. On a plan with a line on every photo the others were never drawn, so there the pattern is left off
+  (`data.patternLeftOff` {pattern, beats}). A plan with silent pictures in between keeps it.
+- The same goes for recap and catalog when a beat has a line and no label (`chip`) to stand in its place.
+- `src/plain-photos.js`: right after the download every owner photo is made upright (phones store some on their side), a see-through picture gets a plain ground and stands whole on it, and a photo that would be enlarged more than four times stands on a blurred copy of itself. A reader added later can trust `files[id]`: never open an owner's photo before this step. Such a small photo is told to Pulse as the soft check `photo-size`.
+- `src/sharp-lens.js`: a planned lens gives way to a shorter one when the photo has too few pixels for it (at most 2 frame
+  pixels for each pixel of the photo), so an opening close-up of a wide or small photo isn't soft. `beat.shot.maxScale` tells
+  the template how far a macro or a scale reveal may go.
+- `src/line-room.js`: about twenty shots turn the photo into an object (a coin, a record sleeve, a served slice) that
+  reaches up to the line in 1:1 and 16:9. The catalog says so in each one's limits ("on square/wide (keep onScreen
+  empty)"); a beat with a line gets a plain drift there. **A new shot with that limit only has to say it in those words.**
+
+Pulse keeps both off the Director's shelf for the same plans (`motion-directory.ts`).
 
 ## Which videos a Look may join (`src/look-guard.js`)
 
@@ -240,7 +302,15 @@ showcase skipped plain text cards (the line was spoken and never shown), so `src
 beside it.
 
 To look at a plan in every Look without rendering it: `node scripts/look-stills.js --spec spec.json --media <dir> --out <dir>` (`--read` also names the beats whose line can't be read back; `--small` names text that is never larger than 28 px on a 1080-wide frame, too small for a phone)
+
+Before a new shot, text effect or overlay goes in: `node scripts/layout-sweep.js --what shot --only shot.<name> --media <dir with p0.jpg … p6.jpg>` puts it through the finished video's own layout check without rendering (also `--size`, `--style`, `--kit`). An error there costs a real video readability points and makes it render twice.
 (a few seconds a Look; try one plan with a text card between photos and one with words only before a new Look goes in).
+
+## The sound of the finished file, and how lines are read
+
+- A music track that opens on near-silence starts where it is first heard (`musicLeadIn` in `src/sound-file.js`); five of our sixteen do.
+- `checks.gates`: `sound` fails when nothing can be heard; `sound-whole` (a note) names sound that stops early, runs over, or drops out.
+- `src/line-pace.js`: with the free voice, a beat whose `energy.intent` is turn, linger or payoff is read slower (up to 12 words), a list item a little quicker. Not in a calm video.
 
 ## Graphics from the owner's spoken words (Video styles S32, `src/heard.js`)
 

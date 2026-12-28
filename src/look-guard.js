@@ -9,12 +9,11 @@
 // (look-picker.ts); this is the net under a hand-set Look, an older plan and a Pulse that isn't published yet.
 //
 // A Look says what it keeps with `keeps: ["clips", "footage", "depth", "compare", "slides"]` in LOOKS (src/looks.js).
+import { hasMarks } from "./lang.js";
 import { LOOKS } from "./looks.js";
 
 /** What today's Looks keep, seen in local renders; a Look's own `keeps` wins. */
 // Kinetic type prints its big words over a speaker's face, so it takes stock clips but not the owner's own footage.
-// Kinetic type, fast-cut, bold-minimal, designed-board and liquid glass set their own words, left to right: Arabic
-// words on one row came out in the wrong order, and *…*؟ kept its asterisks. The others use the Director's own cards.
 const KEEPS = {
   "analog-film": ["clips", "footage", "rtl"],
   "kinetic-type": ["clips"],
@@ -23,6 +22,13 @@ const KEEPS = {
   "pov-doodle": ["rtl"],
   "neon-silhouette": ["rtl"],
 };
+/**
+ * Looks that set an Arabic line well: read in stills of one plan in every Look, 9:16 and 1:1 (2026-12-23), once the whole
+ * page runs right to left. Left out: neobrutalist-poster, risograph, bold-minimal, bento-grid and fast-cut cut the tops or
+ * the tails off the letters; poster-reel and memphis-80s run a second row into the number or the photo; scifi-hud's cursor
+ * covers the last letter; liquid-glass slants the word; showcase-3d wasn't looked at.
+ */
+for (const id of ["blueprint-explainer", "cinemagraph", "designed-board", "documentary", "engraved-documentary", "frutiger-aero", "ink-cartoon", "kinetic-type", "museum-catalogue", "picture-book", "pixel-world", "receipt-flipbook", "shader-worlds", "silent-film", "video-essay"]) KEEPS[id] = [...(KEEPS[id] ?? []), "rtl"];
 const RTL = /^(ar|he|fa|ur)(-|$)/i;
 
 /** Looks that show nothing, or an empty first card, when no beat has a picture (seen in stills of every Look, 2026-12-23). */
@@ -67,10 +73,23 @@ export function lookLoses(spec, look = spec?.data?.look, looks = LOOKS) {
 /** The spec without a Look that would hide part of the video; `data.lookLeftOff` says why. Pure. */
 export function guardLook(spec, looks = LOOKS, log = console.log) {
   if (!spec || spec.template !== "director" || !spec.data?.look) return spec;
-  const loses = lookLoses(spec, spec.data.look, looks);
+  const loses = [...lookLoses(spec, spec.data.look, looks), ...losesMarks(spec, spec.data.look, looks)];
   if (!loses.length) return spec;
   const { look, ...data } = spec.data;
   const name = typeof look === "string" ? look : (look.id ?? "inline");
   log(`look ${name} left off: it doesn't keep this video's ${loses.join(", ")}`);
   return { ...spec, data: { ...data, lookLeftOff: { look: name, loses } } };
+}
+
+/**
+ * Looks whose own words are masked or packed for Latin letters: they cut the marks off Hindi, Thai or Vietnamese words, or
+ * lay one row over the marks of the next, and the word reads as another one ("नहीं" as "नहा"; stills of a Hindi plan in
+ * every Look, 2026-12-23). `keeps: ["marks"]` lifts it.
+ */
+const CUTS_MARKS = new Set(["bold-minimal", "kinetic-type", "neobrutalist-poster", "risograph", "ink-cartoon"]);
+
+function losesMarks(spec, look, looks) {
+  const id = typeof look === "string" ? look : look?.id;
+  const keeps = (typeof look === "string" ? looks[look] : look)?.keeps ?? [];
+  return CUTS_MARKS.has(id) && !keeps.includes("marks") && (spec.data.beats ?? []).some((b) => hasMarks(`${b?.onScreen ?? ""} ${b?.kicker ?? ""}`)) ? ["marks"] : [];
 }

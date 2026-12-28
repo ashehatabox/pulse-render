@@ -117,6 +117,131 @@ export function snapCuts(beats = [], music = null, { window = 0.3 } = {}) {
   return out;
 }
 
+/** With nothing said, a cut may also move this far earlier. */
+const EARLIER = 0.3;
+
+/**
+ * The same for a video nobody speaks in: every cut goes to the beat nearest to where it was planned, a downbeat when one is
+ * close. "Later, within 0.3 s" missed about a third of the beats of a track at 124 a minute, so three cuts of five fell
+ * beside the music; and each move pushed the rest along. Held against the plan's own clock the video keeps its length.
+ */
+export function nearestCuts(beats = [], music = null) {
+  const grid = music?.beats ?? [];
+  if (grid.length < 2 || !beats.length) return beats;
+  const strong = music.downbeats ?? [];
+  const near = (ts, t) => ts.reduce((best, x) => (Math.abs(x - t) < Math.abs(best - t) ? x : best), Infinity);
+  const at = beats.map((b, i) => {
+    const t = Number(b.start) || 0;
+    if (i === 0) return { t: fix(t) };
+    const down = near(strong, t);
+    const to = Math.abs(down - t) <= EARLIER / 2 ? down : near(grid, t);
+    // A slow track, or one that stops: the cut stays where it was planned.
+    return Math.abs(to - t) <= EARLIER ? { t: fix(to), on: true } : { t: fix(t) };
+  });
+  return beats.map((b, i) => ({ ...b, start: at[i].t, seconds: i + 1 < beats.length ? fix(at[i + 1].t - at[i].t) : b.seconds, ...(at[i].on ? { onBeat: true } : {}) }));
+}
+
+/** A run's first and last length may miss their plan by this share before a count is added. */
+const SHORT_BY = 0.15;
+
+/**
+ * S86, cutting by count: the beats of a silent run (`data.cut` {from, to, hold}, planned by Pulse) last a whole number of
+ * the track's own beats, never more than the one before, and the beat after them holds longer than any of the last. So the
+ * run is heard to tighten, which "a little later, onto the next beat" can't promise. Counts are chosen against the plan's
+ * own clock, so the video keeps its length to within about a beat. The cuts outside the run go to their nearest beat.
+ */
+export function countCuts(beats = [], music = null, run = null) {
+  const snapped = nearestCuts(beats, music);
+  const grid = music?.beats ?? [];
+  const ok = run && Number.isInteger(run.from) && Number.isInteger(run.hold) && run.from > 0 && run.to === run.hold - 1 && run.from < run.to && run.hold < beats.length;
+  if (!ok || grid.length < 8) return snapped;
+  const gaps = grid.slice(1).map((t, i) => t - grid[i]).sort((a, b) => a - b);
+  const beat = gaps[Math.floor(gaps.length / 2)];
+  if (!(beat > 0.2)) return snapped;
+  // The run starts on the beat the opening's cut went to.
+  const planned = snapped[run.from].start;
+  let at = grid.findIndex((t) => t >= planned - 1e-6);
+  if (at < 0) return snapped;
+  let want = planned;
+  let most = Infinity;
+  const starts = [];
+  for (let i = run.from; i <= run.to; i++) {
+    if (at >= grid.length) return snapped; // the music has no steady beat this far in
+    starts.push(at);
+    const s = Number(beats[i].seconds);
+    want += s;
+    const least = Math.max(1, Math.ceil((s * (1 - SHORT_BY)) / beat - 1e-6));
+    // Later items may need as many: no item gets fewer than one after it.
+    const later = Math.max(least, ...beats.slice(i + 1, run.to + 1).map((b) => Math.ceil((Number(b.seconds) * (1 - SHORT_BY)) / beat - 1e-6)));
+    const n = Math.min(most, Math.max(later, Math.round((want - grid[at]) / beat)));
+    most = n;
+    at += n;
+  }
+  starts.push(at);
+  // The hold lands on a downbeat when the first item can give or take a count for it.
+  const strong = music.downbeats ?? [];
+  const first = Math.ceil((Number(beats[run.from].seconds) * (1 - SHORT_BY)) / beat - 1e-6);
+  const lands = [0, 1, -1].find((d) => strong.some((t) => Math.abs(t - grid[at + d]) < 0.05) && starts[1] - starts[0] + d >= Math.max(first, starts[2] - starts[1]));
+  if (lands) for (let k = 1; k < starts.length; k++) starts[k] += lands;
+  if (starts.at(-1) >= grid.length) return snapped;
+  // Rounded to one count all through: nothing tightens, so nothing is claimed.
+  const counts = starts.slice(1).map((s, i) => s - starts[i]);
+  if (counts.at(-1) >= counts[0]) return snapped;
+  const out = snapped.slice(0, run.from).map((b) => ({ ...b }));
+  out[run.from - 1].seconds = fix(grid[starts[0]] - out[run.from - 1].start);
+  for (let i = run.from; i <= run.hold; i++) {
+    const k = i - run.from;
+    const start = grid[starts[k]];
+    // The hold lasts as planned, and at least a count longer than the last item.
+    const seconds = i < run.hold ? grid[starts[k + 1]] - start : Math.max(Number(beats[i].seconds), (counts.at(-1) + 1) * beat);
+    out.push({ ...beats[i], start: fix(start), seconds: fix(seconds), onBeat: true, ...(i < run.hold ? { counts: counts[k] } : {}) });
+  }
+  // What follows (the end card) starts where the hold ends, on a beat when one is near.
+  const held = out.at(-1);
+  const rest = beats.slice(run.hold + 1);
+  let start = fix(held.start + held.seconds);
+  const near = grid.find((t) => t >= start - 1e-6 && t - start <= EARLIER);
+  if (rest.length && near !== undefined) {
+    held.seconds = fix(near - held.start);
+    start = fix(near);
+  }
+  rest.forEach((b, k) => {
+    out.push({ ...b, start, ...(k === 0 && near !== undefined ? { onBeat: true } : {}) });
+    start = fix(start + Number(b.seconds));
+  });
+  return out;
+}
+
+/** The change of picture may sit this far from its beat before an eye and an ear part (0.1 s is about three frames). */
+const OFF_BEAT = 0.15;
+
+/**
+ * Whether the pictures really change on the beats their cuts were moved to, read from the finished video's own frames
+ * (`dif`: how much each frame differs from the last). For each such cut: the moment by which half of the change near it
+ * has happened. A note, never a failure; null with fewer than two cuts to go by.
+ */
+export function onBeatGate(beats = [], track = []) {
+  const off = [];
+  let read = 0;
+  for (const [i, b] of beats.entries()) {
+    // A named transition moves on purpose before and after its beat.
+    if (!b.onBeat || i === 0 || !["", "dissolve", "cut"].includes(String(b.transition ?? ""))) continue;
+    const near = track.filter((f) => Number.isFinite(f.dif) && f.t >= b.start - 0.7 && f.t <= b.start + 0.3);
+    if (near.length < 10) continue;
+    const base = near.map((f) => f.dif).sort((x, y) => x - y)[Math.floor(near.length / 2)];
+    const over = near.map((f) => Math.max(0, f.dif - base));
+    const all = over.reduce((x, y) => x + y, 0);
+    if (all < 6) continue;
+    read += 1;
+    let sum = 0;
+    const mid = near[over.findIndex((v) => (sum += v) >= all / 2)].t;
+    if (Math.abs(mid - b.start) > OFF_BEAT) off.push({ beat: i, by: Math.round((mid - b.start) * 100) / 100 });
+  }
+  if (read < 2) return null;
+  const pass = off.length * 2 < read;
+  return { id: "on-beat", pass, ...(pass ? {} : { note: `The picture changes beside the music's beat, not on it: ${off.slice(0, 4).map((o) => `beat ${o.beat} by ${o.by} s`).join(", ")}.`, at: off.map((o) => beats[o.beat].start) }), soft: true };
+}
+
 /** An already-read measurement cut to the video's final length. */
 export function cutTo(music, duration) {
   if (!music) return null;

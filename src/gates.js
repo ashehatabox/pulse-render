@@ -8,7 +8,10 @@
 //   G2  no frozen stretch inside the video (identical frames for 1.5 s or more reads as static)
 //   G3  the end hold and the last beat aren't too long
 //   G5  no unseeded randomness or wall-clock time in the project's scripts (every render must match)
+//   sound   the sound track can be heard, runs as long as the picture and never drops out (sound-file.js)
 //   lines   every beat's line can be read back from the finished picture (read-back.js; a note, never a failure)
+//   pops    nothing shows for one to three frames and is gone again (pops.js; a note, never a failure)
+//   on-beat a cut that was moved onto the music changes the picture there (music-beats.js; a note, never a failure)
 //   layout  HyperFrames `check`: text outside the platform safe zone, text overlaps and contrast,
 //           sampled at the contact-sheet times
 //
@@ -22,7 +25,11 @@ import { extname, join, relative } from "node:path";
 import { HYPERFRAMES, run } from "./render.js";
 import { findFlashes, tooMany } from "./flashes.js";
 import { saidGate } from "./heard-line.js";
+import { roomGate } from "./voice-room.js";
+import { onBeatGate } from "./music-beats.js";
+import { popGate, readPops } from "./pops.js";
 import { PIECES, readBack, readGate } from "./read-back.js";
+import { checkSound } from "./sound-file.js";
 import { stimulation } from "./stimulation.js";
 
 export const FREEZE_SECONDS = 1.5; // a still stretch this long is noted (a reading hold may be meant)
@@ -125,7 +132,10 @@ export function judge({ info, frames = [], freezes = [], beats = [], planned = n
   // G0
   add("decodes", Boolean(info && info.width > 0 && info.height > 0 && d > 0), info && d > 0 ? null : "The video doesn't decode.");
   const first = frames.find((f) => f.t <= 0.05) ?? frames[0];
-  const blanks = frames.filter((f) => f.max - f.min < BLANK_RANGE);
+  // The samples stand at a quarter, half and three quarters of the video: with beats of one length that is on the cuts,
+  // where a colour wipe covers the frame for a moment. With every frame measured, only a stretch of flat frames counts.
+  const empty = track.length > 1 ? blankRuns(track, track[1].t - track[0].t || 1 / 30).filter((r) => r.seconds >= BLANK_FAIL - 0.005) : null;
+  const blanks = frames.filter((f) => f.max - f.min < BLANK_RANGE && (!empty || f.t <= 0.05 || empty.some((r) => f.t >= r.start - 0.05 && f.t <= r.end + 0.05)));
   add("first-frame", Boolean(first) && first.max - first.min >= BLANK_RANGE, first && first.max - first.min < BLANK_RANGE ? "Frame 0 is one flat colour: the hook frame shows nothing." : null);
   add("not-blank", blanks.length < Math.max(2, Math.ceil(frames.length / 3)), blanks.length ? `Flat frames at ${blanks.map((f) => `${f.t}s`).join(", ")}.` : null);
   // Every frame, not only the samples: a cut that passes through an empty ground reads as a gap (E23).
@@ -255,12 +265,16 @@ export function leftUnder(x, beats = []) {
   return !!now && (covered || now.visual === "end") && !says(now) && beats.some((b) => b !== now && says(b));
 }
 
+/** A caption stays until it can be read (holdCaptions in audio.js): its first word may be up this long after it was said. */
+const SAID_STAYS = 3.5;
+
 /** The contrast of a caption word against its own lit copy: the word is being said, and the beat's line doesn't have it. */
 function saidNow(x, beats, words) {
   const t = Number(x.time ?? x.times?.[0]);
   const text = bare(x.text);
   const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
-  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + 0.7 >= t);
+  // The first word of a caption is long said when the caption fades away: caught in that tenth of a second it read as faint (1.39:1, every screen demo).
+  return !!text && !` ${bare(now?.onScreen)} `.includes(` ${text} `) && words.some((w) => bare(w.w) === text && w.start - 0.7 <= t && w.end + SAID_STAYS >= t);
 }
 
 /** The line a word of a Look's own layer belongs to, at one moment: the path down to its first word mask. */
@@ -286,11 +300,13 @@ const CAPTION_AIR = 16;
 /**
  * A word on its way through its own mask. Headline words rise into place and leave upward behind a mask cut to each
  * word, so a sample taken in that moment reads as a word far outside its box. Told apart from a word that is really cut
- * off: the box is the word's own (same width), it is passed only upward or downward, and no other sample saw it.
+ * off: the box is the word's own (same width), it is passed only upward or downward, and it was seen in one moment only.
+ * Two of the sheet's times can fall 0.03 s apart (a beat's still and an evenly spread one): that is one moment.
  */
+const oneMoment = (x) => Number(x.occurrences ?? 1) <= 1 || Number(x.lastSeen) - Number(x.firstSeen) <= 0.3;
 export const throughMask = (x) => {
   const caption = String(x?.selector ?? "").startsWith("#caps ");
-  if (x?.code !== "text_box_overflow" || !(caption || String(x.selector ?? "").startsWith("#cards ")) || !(Number(x.occurrences ?? 1) <= 1)) return false;
+  if (x?.code !== "text_box_overflow" || !(caption || String(x.selector ?? "").startsWith("#cards ")) || !oneMoment(x)) return false;
   const over = x.overflow ?? {};
   const sideways = [over.left, over.right].some((n) => Number(n) > 0);
   const [word, box] = [Number(x.rect?.width), Number(x.containerRect?.width)];
@@ -299,6 +315,12 @@ export const throughMask = (x) => {
   const slant = /> em\b[^>]*$/.test(String(x.selector)) ? 0.5 * (Number(x.rect?.height) || 0) : 0;
   return !sideways && word > 0 && box - word >= -2 && box - word <= Math.max(caption ? CAPTION_AIR : 2, slant);
 };
+
+/**
+ * The stage counter is a split flap: each number is drawn twice, its upper half in one box and its lower half in another, so
+ * the check calls both cut off and one hidden behind the other. Every video with that pattern failed on it (2026-12-24).
+ */
+export const splitFlap = (x) => (x?.code === "text_box_overflow" || x?.code === "text_occluded") && /(?:^|[ >])div\.flap > div:nth-of-type\(\d+\) > span/.test(String(x.selector ?? "")) && /^\d$/.test(String(x.text ?? "").trim());
 
 /** The check speaking about itself (it ran out of its time on a slow machine): nothing about the video. */
 const aboutTheCheck = (x) => /^check_/.test(x?.code ?? "");
@@ -318,7 +340,7 @@ export function summarizeCheck(report, max = 8, beats = [], words = []) {
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || aboutTheCheck(x)) continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || splitFlap(x) || aboutTheCheck(x)) continue;
       if (name === "layout" && (under.has(place(x)) || ((x.code === "text_occluded" || x.code === "content_overlap") && goneLines.has(lineAt(x))))) continue;
       if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];
@@ -372,8 +394,17 @@ export async function layoutCheck(workDir, width, height, times = [], beats = []
   }
 }
 
+/** Photos with too few pixels for the frame (plain-photos.js): told with the size they came in, never a fault of the video. */
+export function photoSizeGate(small, beats = []) {
+  const hits = beats.filter((b) => b?.media && small?.[b.still ?? b.media]);
+  if (!hits.length) return null;
+  const [w, h] = small[hits[0].still ?? hits[0].media];
+  const n = new Set(hits.map((b) => b.still ?? b.media)).size;
+  return { id: "photo-size", pass: false, soft: true, note: `This photo is small (${w} by ${h} pixels), so it stands on a soft copy of itself.${n > 1 ? ` ${n} photos in this video are.` : ""} With a larger copy it would fill the screen.`, at: hits.map((b) => round(Number(b.start) || 0)) };
+}
+
 /** Measures the finished video and the project, and judges the gates. */
-export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null }) {
+export async function checkVideo({ videoFile, workDir, info, beats = [], planned = null, wantsSound = false, sheetTimes = [], words = [], calm = false, lufs = null, groups = [], world = "", misreads = null, room = null, music = false, hush = null, smallPhotos = null }) {
   const d = info.durationSeconds;
   // Luma of frame 0 and a few frames across the video.
   const sample = [0, ...[0.25, 0.5, 0.75].map((f) => d * f), Math.max(0, d - 0.2)];
@@ -404,11 +435,24 @@ export async function checkVideo({ videoFile, workDir, info, beats = [], planned
   const scripts = workDir ? findUnseeded(await projectScripts(workDir).catch(() => [])) : [];
   const flash = await findFlashes(videoFile, info);
   const verdict = judge({ info, frames, freezes, beats, planned, wantsSound, scripts, track, calm, flash });
+  // Has a sound track: can it be heard, and is it whole (sound-file.js)?
+  const heard = wantsSound && info.hasAudio ? await checkSound(videoFile, { words, music, hush }) : null;
+  if (heard) {
+    verdict.gates.splice(verdict.gates.findIndex((g) => g.id === "sound"), 1, ...heard);
+    if (heard.some((g) => !g.soft && !g.pass)) verdict.pass = false;
+  }
   const layout = workDir ? await layoutCheck(workDir, info.width, info.height, sheetTimes, beats, words) : null;
   const profile = await stimulation(videoFile, info, lufs, beats);
   const read = PIECES.has(world) ? null : readGate(await readBack(videoFile, beats, { groups }));
   if (read) verdict.gates.push(read);
   const said = saidGate(misreads);
   if (said) verdict.gates.push(said);
+  if (room) verdict.gates.push(roomGate(room));
+  const size = photoSizeGate(smallPhotos, beats);
+  if (size) verdict.gates.push(size);
+  const pops = popGate(await readPops(videoFile, info), d, beats);
+  if (pops) verdict.gates.push(pops);
+  const beaten = onBeatGate(beats, track);
+  if (beaten) verdict.gates.push(beaten);
   return { ...verdict, freezes, ...(layout ? { layout } : {}), ...(profile ? { stimulation: profile } : {}) };
 }
