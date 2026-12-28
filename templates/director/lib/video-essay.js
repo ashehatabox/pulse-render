@@ -163,7 +163,7 @@
       // A long word stays in the frame (lib/sheet-fit.js).
       window.PulseSheetFit.words(hd, hd.querySelectorAll(".esw"), L.type.w);
       if (kind === "statement") tb.style.top = px(L.type.y + Math.max(0, (L.type.h - tb.offsetHeight) / 2));
-      Array.prototype.forEach.call(hd.querySelectorAll(".esmark"), function (m) { m.style.background = P.accent; draws.push({ mark: m }); });
+      Array.prototype.forEach.call(hd.querySelectorAll(".esmark"), function (m) { m.style.background = mix(P.accent, "#ffffff", 0.45); /* audit 24: the full accent under dark words read about 2.7:1 on a deep red */ draws.push({ mark: m }); });
       var A = L.art;
       if (kind === "photo") {
         photoCount++;

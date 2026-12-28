@@ -24,7 +24,7 @@ test("sheet fit: the room of a line is inside the frame and only where a Look la
 test("sheet fit: the room is never taller than the sheet that is drawn", () => {
   const drawn = readFileSync(new URL("../templates/director/lib/drawn-scene.js", import.meta.url), "utf8");
   const paper = readFileSync(new URL("../templates/director/lib/paper-collage.js", import.meta.url), "utf8");
-  const doodle = drawn.match(/if \(DOO\) Object\.assign\(band\.style, \{ height: \(\(sc\.title \? \(wide \? ([\d.]+) .*?length >= 3 \? ([\d.]+) : ([\d.]+)\)/).slice(1).map(Number);
+  const doodle = drawn.match(/if \(DOO\) Object\.assign\(band\.style, \{ height: \(\(sc\.title \? \(wide \? ([\d.]+) .*?length >= 3 \? ([\d.]+)(?: \+ sqExtra)? : ([\d.]+)\)/).slice(1).map(Number);
   assert.ok(doodle[0] >= 0.88 && doodle[1] >= 0.575 && doodle[2] >= 0.46, String(doodle));
   const pixel = drawn.match(/bh = \(sc\.title \? \(wide \? ([\d.]+) .*?longPix \? ([\d.]+) : ([\d.]+)\)/).slice(1).map(Number);
   assert.ok(pixel[0] >= 0.76 && pixel[1] >= 0.6 && pixel[2] >= 0.47, String(pixel));

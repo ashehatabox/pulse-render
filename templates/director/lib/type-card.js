@@ -18,16 +18,23 @@
   function lines(text, max, maxRows) {
     max = max || 11;
     maxRows = maxRows || 4;
-    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 9);
-    var out = [], cur = [];
+    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 24);
     var len = function (ws) { return ws.reduce(function (n, w) { return n + w.replace(/\*/g, "").length; }, 0) + Math.max(0, ws.length - 1); };
-    words.forEach(function (w) {
-      var em = /^\*.+\*[.,!?;:]*$/.test(w);
-      if (em) { if (cur.length) out.push(cur); out.push([w]); cur = []; return; }
-      if (cur.length && (len(cur.concat([w])) > max || cur.length >= 3)) { out.push(cur); cur = []; }
-      cur.push(w);
-    });
-    if (cur.length) out.push(cur);
+    var pack = function (mx) {
+      var out = [], cur = [];
+      words.forEach(function (w) {
+        var em = /^\*.+\*[.,!?;:]*$/.test(w);
+        if (em) { if (cur.length) out.push(cur); out.push([w]); cur = []; return; }
+        if (cur.length && (len(cur.concat([w])) > mx || cur.length >= 3)) { out.push(cur); cur = []; }
+        cur.push(w);
+      });
+      if (cur.length) out.push(cur);
+      return out;
+    };
+    // Audit 33: past maxRows the rest was merged into the last row, so "RUNNING FOR MONTHS" became one long row and the
+    // whole card shrank to fit it; the rows now widen a little first, and only then is the rest merged.
+    var out = pack(max);
+    for (var mx = max + 1; out.length > maxRows && mx <= max + 14; mx++) out = pack(mx);
     while (out.length > maxRows) { var a = out.pop(); out[out.length - 1] = out[out.length - 1].concat(a); }
     return out;
   }
@@ -87,14 +94,16 @@
         R2.forEach(function (r) { widest = Math.max(widest, r.scrollWidth); });
         return { ls: L2, fit: Math.min(base * maxW / widest, maxH / L2.length) };
       };
-      for (var mr = 4; mr <= 6; mr++) {
+      for (var mr = 4; mr <= 8; mr++) {
         var c = make(mr);
         if (!best || c.fit > best.fit + 0.5) best = { mr: mr, fit: c.fit, ls: c.ls };
         if (c.fit >= 12 * u) break;
       }
       if (best.ls.length !== make(best.mr).ls.length) make(best.mr);
       ls = best.ls;
-      fs = Math.min(clamp(best.fit, 12 * u, 22 * u), Math.max(8 * u, best.fit));
+      // Audit 33: below an 8-unit fit the type was held at 8 units and a long statement ran off the frame; it now always
+      // fits (the card tries up to 8 rows first).
+      fs = Math.min(22 * u, best.fit);
       box.style.fontSize = fs.toFixed(1) + "px";
       var hgt = box.offsetHeight;
       box.style.top = (centre - hgt / 2).toFixed(1) + "px";

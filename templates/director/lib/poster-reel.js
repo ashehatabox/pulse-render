@@ -183,7 +183,7 @@
         ph = photoBox(inner, L.pic, i, b, 5);
       } else if (genre === "cover") {
         ph = photoBox(inner, L.pic, i, b, 1);
-        div(inner, { left: 0, top: 0, width: px(W), height: px(H), zIndex: 2, background: "linear-gradient(180deg, " + hexA(P.dark, 0.78) + " 0%, " + hexA(P.dark, 0.3) + " 22%, " + hexA(P.dark, 0.08) + " 34%, " + hexA(P.dark, 0.1) + " 48%, " + hexA(P.dark, 0.8) + " 76%, " + hexA(P.dark, 0.88) + " 100%)" });
+        div(inner, { left: 0, top: 0, width: px(W), height: px(H), zIndex: 2, background: coverShade(P.dark, L.text.y / H, (L.text.y + L.text.h) / H) });
         var mast = div(inner, { left: px(L.mast.x), top: px(L.mast.y), width: px(L.mast.w), fontSize: px(Math.min(L.mast.h * 0.95, L.mast.w / Math.max(4, brandName.length * 0.8))), color: P.paper, zIndex: 20, lineHeight: 0.92 }, "reelmast");
         mast.textContent = brandName.toUpperCase();
       } else if (genre === "monolith") {
@@ -200,8 +200,9 @@
       if (ph) ph.wrap.setAttribute("data-why", "poster " + num(k) + " (" + genre + "): a new layout for this line; the photo drifts until the hard cut");
       // the line
       var onAcc = photo && genre === "split";
-      var col = onAcc ? P.onAccent : (genre === "cover" || genre === "monolith" || genre === "circle" || !light) ? P.paper : P.dark;
-      var emc = onAcc ? (P.onAccent === "#ffffff" ? P.dark : P.paper) : (col === P.paper ? (lum(P.accent) > 0.12 ? P.accent : mixH(P.accent, "#ffffff", 0.4)) : P.accentInk);
+      var col = onAcc ? P.onAccent : ((photo && (genre === "cover" || genre === "monolith" || genre === "circle")) || !light) ? P.paper : P.dark;
+      var emc = onAcc ? (P.onAccent === "#ffffff" ? P.dark : P.paper) : (photo && (genre === "circle" || genre === "cover") ? mixH(P.accent, P.paper, 0.62) : col === P.paper ? (lum(P.accent) > 0.12 ? P.accent : mixH(P.accent, "#ffffff", 0.4)) : P.accentInk);
+      // (audit 24) circle sets its words over the accent disc and cover over the photo: a full-accent word vanished on both, so the emphasis is a pale accent tint there
       var box = L.text, wd = null;
       if (line && box) {
         var spaced = photo && genre === "monolith";
@@ -240,8 +241,15 @@
     });
   }
 
+  /** Audit 26: the cover's shade was only ~0.3 dark where the 9:16 line sits (47–64%), so cream words on a pale photo
+   *  were hard to read; the deep part of the shade now starts just above the line wherever the layout puts it. Pure. */
+  function coverShade(dark, t0, t1) {
+    var p = function (x) { return Math.max(0, Math.min(100, x * 100)).toFixed(1) + "%"; };
+    return "linear-gradient(180deg, " + hexA(dark, 0.8) + " 0%, " + hexA(dark, 0.42) + " 22%, " + hexA(dark, 0.18) + " 32%, " + hexA(dark, 0.14) + " " + p(t0 - 0.14) + ", " + hexA(dark, 0.7) + " " + p(t0 - 0.01) + ", " + hexA(dark, 0.78) + " " + p(t1) + ", " + hexA(dark, 0.9) + " 100%)";
+  }
+
   function hexA(h, a) { var c = rgb(h); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
 
-  G.PulseReel = { build: build, palette: palette, layout: layout, fit: fit, genreOf: genreOf, num: num, GENRES: GENRES };
+  G.PulseReel = { build: build, palette: palette, layout: layout, fit: fit, genreOf: genreOf, num: num, GENRES: GENRES, coverShade: coverShade };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseReel;
 })(typeof window !== "undefined" ? window : globalThis);

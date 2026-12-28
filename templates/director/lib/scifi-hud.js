@@ -153,13 +153,13 @@
     var barRow = div(host, { left: px(bx.x), top: px(bx.y), width: px(bx.w), height: px(bx.h), zIndex: 5 });
     for (var q = 0; q < NSEG; q++) segs.push(div(barRow, { left: px(q * (segW + 0.6 * u)), top: 0, width: px(segW), height: px(bx.h), background: P.line, opacity: 0.18 }));
     // meta strip: brand name left, counter right, web address centred under the bars on wide
-    var meta = L0.meta, mfs = Math.max(2.4 * u, 2.6 * u);
+    var meta = L0.meta, mfs = 2.8 * u /* audit 24: 28 px floor on a 1080 frame */;
     var mL = div(host, { left: px(meta.x), top: px(meta.y), fontSize: px(mfs), color: P.soft, zIndex: 8 }, "hudmeta");
     mL.textContent = brandName ? "\u25B8 " + brandName : "";
     var mR = div(host, { left: px(meta.x), top: px(meta.y), width: px(meta.w), textAlign: "right", fontSize: px(mfs), color: P.line, zIndex: 8 }, "hudmeta");
     div(host, { left: px(meta.x), top: px(meta.y + mfs * 1.55), width: px(meta.w), height: px(Math.max(1, 0.18 * u)), background: rgba(P.line, 0.5), zIndex: 8 });
     if (url) {
-      var mU = div(host, { left: px(tall ? bx.x : meta.x), top: px(tall ? meta.y : H - 5.2 * u), width: px(tall ? bx.w : 0.5 * W), textAlign: tall ? "center" : "left", fontSize: px(mfs * 0.9), color: P.dim, zIndex: 8 }, "hudmeta");
+      var mU = div(host, { left: px(tall ? bx.x : meta.x), top: px(tall ? meta.y : H - 5.2 * u), width: px(tall ? bx.w : 0.5 * W), textAlign: tall ? "center" : "left", fontSize: px(mfs), color: P.dim, zIndex: 8 }, "hudmeta");
       mU.textContent = url;
       if (tall) mU.style.top = px(0.645 * H + 0.4 * u);
     }

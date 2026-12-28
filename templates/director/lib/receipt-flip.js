@@ -133,7 +133,7 @@
       var lineTop = Y(L.line[0]);
       html += dash(Y(L.line[1]) + 1.2 * u);
       html += '<div class="rcptmono" style="position:absolute;left:0;right:0;top:' + px(Y(L.foot)) + ";text-align:center;font-family:" + mono + ";letter-spacing:0.5em;font-size:" + px(hfs * 0.8) + ";color:" + P.ink + ';opacity:0.8">* * * * *</div>';
-      if (url) html += '<div class="rcpturl" style="position:absolute;left:0;right:0;top:' + px(Y(L.foot) + hfs * 1.6) + ";text-align:center;font-family:" + mono + ";letter-spacing:0.08em;font-size:" + px(hfs * 0.78) + ";color:" + P.ink + ';opacity:0.85"></div>';
+      if (url) html += '<div class="rcpturl" style="position:absolute;left:0;right:0;top:' + px(Y(L.foot) + hfs * 1.6) + ";text-align:center;font-family:" + mono + ";letter-spacing:0.08em;font-size:" + px(Math.max(2.7 * u, hfs * 0.78)) + ";color:" + P.ink + ';opacity:0.85"></div>';
       print.innerHTML = html;
       print.firstChild.textContent = brandName;
       if (url) print.lastChild.textContent = url;
@@ -167,7 +167,7 @@
         var t = document.createElement("div");
         t.className = "rcptline";
         Object.assign(t.style, { position: "absolute", left: px((sb.w - lw) / 2), width: px(lw), top: px(lineTop), fontFamily: mono, fontWeight: 700, color: P.ink, fontSize: px(fs), lineHeight: 1.16, textTransform: "uppercase", letterSpacing: "0.01em", textAlign: photo ? "left" : "center" });
-        if (kick) { var kd = document.createElement("div"); kd.textContent = "** " + kick + " **"; Object.assign(kd.style, { fontSize: px(Math.max(2.4 * u, fs * 0.42)), letterSpacing: "0.12em", marginBottom: px(0.8 * u), opacity: 0.85 }); t.appendChild(kd); }
+        if (kick) { var kd = document.createElement("div"); kd.textContent = "** " + kick + " **"; Object.assign(kd.style, { fontSize: px(Math.max(2.7 * u, fs * 0.42)), letterSpacing: "0.12em", marginBottom: px(0.8 * u), opacity: 0.85 }); t.appendChild(kd); }
         if (line) {
           var ld = document.createElement("div");
           line.split(/(\*[^*]+\*)/).forEach(function (seg) {
@@ -178,6 +178,13 @@
           t.appendChild(ld);
         }
         print.appendChild(t);
+        // Audit 27: a four-row photo line on square ("STEAM FOR THE FIRST TWENTY MINUTES") ran onto the dashed rule under
+        // it; measured once at build, the line steps down until it ends above the rule (never under 2.8 units).
+        for (var g = 0; g < 8 && t.offsetHeight > lh && fs > 2.8 * u; g++) {
+          fs = Math.max(2.8 * u, fs * 0.92);
+          t.style.fontSize = px(fs);
+          if (t.firstChild && kick) t.firstChild.style.fontSize = px(Math.max(2.7 * u, fs * 0.42));
+        }
         if (!photo) { var th = t.offsetHeight; t.style.top = px(lineTop + Math.max(0, (lh - th) / 2)); }
       }
       // the print head: a paper cover shrinking down in eight steps
