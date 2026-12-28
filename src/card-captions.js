@@ -24,17 +24,21 @@ export function saysMore(card, voice) {
   return unseen.size >= 2;
 }
 
+/** Looks that set a text card's words in the upper half, clear of their captions (stills and renders, upright and square, 2026-12-28). */
+const HIGH_CARDS = new Set(["golden-hour", "lowpoly-world", "split-flap", "swiss-grid"]);
+
 /**
  * Whether a card of this length ends above the caption row. Seen in stills of all 24 styles and 16 Looks (2026-12-23):
  * in the plain Director an upright card of five lines ends at 71% and the captions start at 76%; a square one has room
- * under three lines, a wide one too (run 33). The Looks put their captions higher, inside the apps' safe band, right across the card, so none of
- * them qualifies until its captions move down while a card is up. A whole-video pattern may draw down there too.
+ * under three lines, a wide one too (run 33). The Looks put their captions higher, inside the apps' safe band, right across the card, so only
+ * those in HIGH_CARDS qualify until the captions move down while a card is up. A whole-video pattern may draw down there too.
  */
 export function cardRoom(spec, line) {
   const d = spec?.data ?? {};
-  if (d.look || d.lookWorld || d.captionSkin || d.pattern) return false;
   const text = String(line ?? "").replace(/\*/g, "").trim();
   const upright = spec.size === "9:16";
+  if (HIGH_CARDS.has(d.look) && !d.pattern) return (upright || spec.size === "1:1") && !hasMarks(text) && !/^(ar|he|fa|ur)(-|$)/i.test(d.language ?? "") && text.length <= 48;
+  if (d.look || d.lookWorld || d.captionSkin || d.pattern) return false;
   // Rows with marks above or below their letters stand a fifth taller: an upright card of four rows still ends above the captions, no longer one does.
   if (hasMarks(text) || /^(ar|he|fa|ur)(-|$)/i.test(d.language ?? "")) return upright && d.style !== "bold" && text.split(/\s+/).length <= 4 && text.length <= 32;
   // A wide card stands in the middle with the captions along the bottom edge: room under three rows, not under the four

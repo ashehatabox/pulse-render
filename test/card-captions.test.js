@@ -70,3 +70,9 @@ test("the film bars never cover a caption, and no card style sets a label in em 
   // A kicker's em is the page's 16 px, so 0.62em came out as a 10 px label.
   for (const rule of html.match(/\.style-[a-z]+ \.card:not\(\.solo\) \.kicker \{[^}]*\}/g)) assert.doesNotMatch(rule, /font-size: 0?\.\d+em/);
 });
+
+test("card captions: a Look has them over a text card only when its card stands clear of them", () => {
+  const look = (id, size = "9:16", more = {}) => cardRoom({ size, data: { look: id, lookWorld: "x", captionSkin: "mono", ...more } }, "Let it cool before you *cut* it");
+  for (const id of ["golden-hour", "lowpoly-world", "split-flap", "swiss-grid"]) assert.deepEqual([look(id), look(id, "1:1"), look(id, "16:9"), look(id, "9:16", { language: "ar" })], [true, true, false, false], id);
+  for (const id of ["tarot-card", "analog-film", "vhs-tape"]) assert.equal(look(id), false, id);
+});

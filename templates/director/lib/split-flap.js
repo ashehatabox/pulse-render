@@ -39,7 +39,8 @@
   /** Lay the line out on flap rows: upper case, greedy word wrap into `cols` cells; flags the emphasis. Pure (tests). */
   function rows(line, cols) {
     var words = [];
-    String(line || "").split(/(\*[^*]+\*)/).forEach(function (seg) { if (!seg) return; var em = /^\*[^*]+\*$/.test(seg); (em ? seg.slice(1, -1) : seg).split(/\s+/).forEach(function (w) { if (w) words.push({ w: w.toUpperCase(), em: em }); }); });
+    // a comma or quote mark written against the marked word belongs to it, or it stands alone ("Thursday ,") and can open the next row
+    String(line || "").replace(/([^\s*]*)\*([^*]+)\*([^\s*]*)/g, "*$1$2$3*").split(/(\*[^*]+\*)/).forEach(function (seg) { if (!seg) return; var em = /^\*[^*]+\*$/.test(seg); (em ? seg.slice(1, -1) : seg).split(/\s+/).forEach(function (w) { if (w) words.push({ w: w.toUpperCase(), em: em }); }); });
     var out = [], cur = [];
     var len = function (r) { return r.reduce(function (s, c) { return s + c.length; }, 0); };
     words.forEach(function (wd) {
