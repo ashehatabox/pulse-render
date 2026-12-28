@@ -18,9 +18,13 @@ import { splitWords, noSpaces, joinWord } from "./lang.js";
 const fix = (n) => Math.round(n * 1000) / 1000;
 const MAX_LOCKS = 6;
 
+// Vowel points a writer adds and a word reader leaves out (Arabic, Hebrew). Hindi's vowel signs are part of the word: without
+// them "की", "का" and "कि" were one word, and "नहीं" was too short to wait for its moment.
+const POINTS = /[\u0591-\u05C7\u0610-\u061A\u064B-\u065F\u0670]/g;
+
 /** Lower-case letters and digits only; "loaves'" → "loaves", "noon?" → "noon". */
 export function normWord(w = "") {
-  const s = String(w).toLowerCase().normalize("NFKC").replace(/[\u2019']s$/u, "").replace(/[^\p{L}\p{N}]+/gu, "");
+  const s = String(w).toLowerCase().normalize("NFKC").replace(/[\u2019']s$/u, "").replace(POINTS, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
   return s;
 }
 

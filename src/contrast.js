@@ -11,8 +11,8 @@ import { promisify } from "node:util";
 
 const SCRIPT = fileURLToPath(new URL("./py/brightness.py", import.meta.url));
 
-/** Bright enough that white text needs more than the usual top shade. */
-export const isBright = (m) => !!m && (m.mean >= 0.5 || m.bright >= 0.3);
+/** Bright enough that white text needs more than the usual top shade: all of it, a good part of it, or just where a word of the line would stand. */
+export const isBright = (m) => !!m && (m.mean >= 0.5 || m.bright >= 0.3 || (m.pale ?? 0) >= 0.05);
 
 export async function directorContrast(full, workDir, deps = {}) {
   if (full.template !== "director") return full;
@@ -29,9 +29,16 @@ export async function directorContrast(full, workDir, deps = {}) {
   const run = deps.run ?? ((cmd, args) => promisify(execFile)(cmd, args, { maxBuffer: 4 * 1024 * 1024 }).then((r) => r.stdout));
   const py = process.env.PULSE_PYTHON ?? process.env.HYPERFRAMES_PYTHON ?? "python3";
   const aspect = (Number(full.width) || 1080) / (Number(full.height) || 1920);
+  // The photo as it will be framed: on its product or its person, not always its middle.
+  const crops = {};
+  for (const b of beats) {
+    const id = photoOf(b);
+    if (id && b.crop) crops[join(workDir, files[id])] ??= [b.crop.x, b.crop.y];
+  }
+  const rtl = /^(ar|he|fa|ur)(-|$)/i.test(full.data?.language ?? "");
   let read = {};
   try {
-    read = JSON.parse(await run(py, [SCRIPT, String(aspect), ...ids.map((id) => join(workDir, files[id]))]));
+    read = JSON.parse(await run(py, [SCRIPT, String(aspect), ...ids.map((id) => join(workDir, files[id])), "--how", JSON.stringify({ crops, rtl })]));
   } catch (e) {
     (deps.log ?? console.log)(`Couldn't measure photo brightness (${String(e.message || e).slice(0, 120)}); the usual shade stays.`);
     return full;

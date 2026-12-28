@@ -28,22 +28,22 @@
   /** The line split into rows of one to three words (≤ `max` characters), an emphasis word may share a row. Pure (tests). */
   function rows(text, max) {
     max = max || 10;
-    var words = String(text || "").split(/\s+/).filter(Boolean).slice(0, 24);
+    var words = String(text || "").split(/\s+/).filter(Boolean);
+    // More than five rows: packed again with wider rows, so every word stays and no row runs past the column.
+    for (var k = 0; ; k++) {
+      var out = pack(words, max + k, 3 + (k >> 2));
+      if (out.length <= 5 || k > 80) return out;
+    }
+  }
+
+  function pack(words, max, each) {
+    var out = [], cur = [];
     var len = function (ws) { return ws.join(" ").replace(/\*/g, "").length; };
-    var pack = function (mx, per) {
-      var out = [], cur = [];
-      words.forEach(function (w) {
-        if (cur.length && (len(cur.concat([w])) > mx || cur.length >= per)) { out.push(cur); cur = []; }
-        cur.push(w);
-      });
-      if (cur.length) out.push(cur);
-      return out;
-    };
-    // Audit 33: past five rows the rest was merged into the last row, so a long statement's last row ran off the right edge
-    // at the type floor ("is still setting and a knife now t"); the rows now widen (more words a row) until five hold it.
-    var out = pack(max, 3);
-    for (var mx = max + 2; out.length > 5 && mx <= max * 4; mx += 2) out = pack(mx, 8);
-    while (out.length > 5) { var a = out.pop(); out[out.length - 1] = out[out.length - 1].concat(a); }
+    words.forEach(function (w) {
+      if (cur.length && (len(cur.concat([w])) > max || cur.length >= each)) { out.push(cur); cur = []; }
+      cur.push(w);
+    });
+    if (cur.length) out.push(cur);
     return out;
   }
 
@@ -140,7 +140,7 @@
       rowEls.forEach(function (r) { widest = Math.max(widest, r.scrollWidth); });
       var fs = 10 * u * L.type.w / widest;
       var hBudget = L.type.h - (kick ? 6 * u : 4 * u);
-      fs = Math.max(rs.length >= 5 ? 4.5 * u : 6 * u, Math.min(cap, fs, hBudget / (rs.length * 0.98)));
+      fs = Math.min(fs, Math.max(6 * u, Math.min(cap, hBudget / (rs.length * 0.98))));
       head.style.fontSize = px(fs);
       if (!photo) {
         var th = tb.offsetHeight;
@@ -159,7 +159,8 @@
         // Shared axis X, in sequence: the old scene is gone by the cut, the new one comes in from the right after it.
         gsap.set(sc, { opacity: 0, x: 14 * u });
         tl.to(sc, { opacity: 1, x: 0, duration: 0.46, ease: "power3.out" }, tIn);
-        gsap.set(rowEls, { yPercent: 105 });
+        // The mask leaves room for the tails of y, g and p (.plmask), so a row starts that much lower to be out of sight.
+        gsap.set(rowEls, { yPercent: 130 });
         tl.to(rowEls, { yPercent: 0, duration: 0.55, ease: "power4.out", stagger: 0.06 }, tIn + 0.06);
       }
       if (pic) {

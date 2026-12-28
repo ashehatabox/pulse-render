@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -23,8 +24,17 @@ test("only a card that ends above the caption row has room", () => {
   assert.equal(cardRoom(spec("9:16"), "Perfectly round only looks right until you taste one of ours"), false);
   assert.equal(cardRoom(spec("1:1"), CARDS[0][0]), false);
   assert.equal(cardRoom(spec("1:1"), CARDS[2][0]), true);
+  // Four words are four rows: the captions stood on the last one (render, 2026-12-23). Three rows end above them.
+  assert.equal(cardRoom(spec("1:1"), "That one sold *first*"), false);
+  assert.equal(cardRoom(spec("4:5"), "That one sold *first*"), true);
+  assert.equal(cardRoom(spec("1:1"), "It sold *first*"), true);
   assert.equal(cardRoom(spec("1:1", { style: "cinematic" }), CARDS[2][0]), false);
-  assert.equal(cardRoom(spec("16:9"), "Short"), false);
+  // Wide: the card stands in the middle, the captions on the bottom edge (stills of all 24 styles, run 33).
+  assert.equal(cardRoom(spec("16:9"), "Wait, then *slice*"), true);
+  assert.equal(cardRoom(spec("16:9"), "Two hours, one *clean* cut"), true);
+  assert.equal(cardRoom(spec("16:9"), "That one sold *first*"), false);
+  assert.equal(cardRoom(spec("16:9", { style: "cinematic" }), "Wait, then *slice*"), false);
+  assert.equal(cardRoom(spec("16:9", { style: "cinematic" }), "Two hours, one *clean* cut"), true);
   assert.equal(cardRoom(spec("9:16", { style: "bold" }), CARDS[0][0]), false);
   assert.equal(cardRoom(spec("9:16", { style: "bold" }), CARDS[2][0]), true);
   for (const d of [{ look: "picture-book" }, { captionSkin: "chips" }, { pattern: "wins" }]) assert.equal(cardRoom(spec("9:16", d), "Short"), false);
@@ -51,4 +61,12 @@ test("marks the groups said over such a card and leaves the rest alone", () => {
   assert.equal(captionCards({ ...full, template: "slideshow" }).audio.groups[1].overCard, undefined);
   assert.equal(captionCards({ ...full, data: { ...full.data, language: "ja" } }).audio.groups[1].overCard, undefined);
   assert.deepEqual(captionCards({ template: "director", data: {} }), { template: "director", data: {} });
+});
+
+test("the film bars never cover a caption, and no card style sets a label in em of nothing", () => {
+  const html = readFileSync(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  // The bars take 9% at the bottom in every shape; the wide and square rules lift the captions onto them.
+  for (const shape of ["wide", "square"]) assert.match(html, new RegExp(`\\.style-cinematic\\.${shape} \\.cap \\{ top: auto; bottom: calc\\(9% \\+`));
+  // A kicker's em is the page's 16 px, so 0.62em came out as a 10 px label.
+  for (const rule of html.match(/\.style-[a-z]+ \.card:not\(\.solo\) \.kicker \{[^}]*\}/g)) assert.doesNotMatch(rule, /font-size: 0?\.\d+em/);
 });

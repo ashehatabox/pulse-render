@@ -12,6 +12,10 @@
 //   - an on-screen word keeps its picture: an L-cut waits until the outgoing
 //     beat's last shown word has been said, a J-cut comes before the incoming
 //     beat's first shown word;
+//   - an L-cut needs a line that runs to the cut: a beat that stands on after its
+//     line, so its words can be read, isn't cut back to where the voice stopped;
+//   - a beat with a drawing to read on it (a list, tags, a date, a place) keeps
+//     its whole time;
 //   - a named transition keeps its own timing around the beat, so it stays straight;
 //   - when no clean place exists the cut stays straight.
 //
@@ -25,7 +29,10 @@ const fix = (n) => Math.round(n * 1000) / 1000;
 const PLAIN = new Set(["", "dissolve", "wipe"]);
 
 /** Offsets in seconds; `reach` is how far from the asked offset a word gap may be. */
-export const SPLIT = { min: 0.3, max: 0.8, fallback: 0.45, reach: 0.25, keep: 1.2, lockLead: 0.1 };
+export const SPLIT = { min: 0.3, max: 0.8, fallback: 0.45, reach: 0.25, keep: 1.2, lockLead: 0.1, tail: 0.7 };
+
+/** Something on the photo that takes the beat's whole time to draw and read. */
+const reads = (b) => Boolean(b.checklist || b.chips || b.calendar || b.pin || b.timeline || b.leader || b.define || b.ask || b.poll || b.badge || b.credits);
 
 /** The asked split of a beat, or null for a straight cut. */
 export function splitOf(beat) {
@@ -80,7 +87,8 @@ export function splitCuts(beats = [], words = [], { language = "", guessed = new
     const speaker = ask.kind === "l" ? i - 1 : i;
     if (guessed.has(speaker)) continue;
     const said = words.filter((w) => w.beat === speaker);
-    if (said.length < 2) continue;
+    if (said.length < 2 || reads(ask.kind === "l" ? prev : cur)) continue;
+    if (ask.kind === "l" && cur.start - said.at(-1).end > SPLIT.tail) continue;
     const end = cur.start + cur.seconds;
     let lo = prev.start + SPLIT.keep;
     let hi = end - SPLIT.keep;

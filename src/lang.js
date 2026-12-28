@@ -48,7 +48,7 @@ export function wordGap(language) {
 
 /** A sentence ends on this word (Latin, CJK and Devanagari full stops, question and exclamation marks). */
 export function endsSentence(word) {
-  return /[.!?…。！？।॥]["')\]」』）]?$/.test(word ?? "");
+  return /[.!?…。！？।॥؟۔]["'»)\]」』）]?$/.test(word ?? "");
 }
 
 const SHORT_FORMS = /^["'(\[]?(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|hrs?|mins?|secs?|wks?|yrs?|mos?|lbs?|oz|kg|g|mm|cm|km|ft|sq|ml|tbsp|tsp|approx|vs|etc|no|ave|rd|blvd|[ap]\.m|e\.g|i\.e|u\.s)\.$/i;
@@ -93,7 +93,7 @@ export function joinWord(word, language) {
 
 /** A clause ends on this word (commas, including the CJK ones): a good place to break a long caption. */
 export function endsClause(word) {
-  return /[,、，;；:：]["')\]」』）]?$/.test(word ?? "");
+  return /[,、，;；:：،؛]["'»)\]」』）]?$/.test(word ?? "");
 }
 
 // Scripts → the Debian/Ubuntu font package that covers them, and a sample
@@ -121,19 +121,21 @@ const SCRIPTS = [
 
 /**
  * The languages whose fonts a video needs: its own, plus any other script its words use (an English line with an
- * Arabic dish name, a Hindi caption in a Latin plan). Each font package is asked for once.
+ * Arabic dish name, a Hindi caption in a Latin plan). Each font package is asked for once;
+ * with `all`, every script is named even when one package covers several.
  */
-export function fontLanguages(spec) {
+export function fontLanguages(spec, { all = false } = {}) {
   const beats = Array.isArray(spec?.data?.beats) ? spec.data.beats : [];
   const labels = (b) => [...(Array.isArray(b?.chart?.items) ? b.chart.items.map((x) => x?.label) : []), b?.chart?.source, b?.countLabel, ...(Array.isArray(b?.scene?.props) ? b.scene.props.map((x) => x?.text) : [])];
   const text = [spec?.brand?.name, spec?.brand?.cta, spec?.data?.cta, ...beats.flatMap((b) => [b?.onScreen, b?.kicker, b?.voiceover, ...labels(b)])].filter((x) => typeof x === "string").join(" ");
   const own = lang(spec?.data?.language);
   const out = own ? [own] : [];
-  const have = new Set([fontPackage(own)]);
+  const key = (l) => (all ? l : fontPackage(l));
+  const have = new Set([key(own)]);
   for (const [l, re] of SCRIPTS) {
-    if (re.test(text) && !have.has(fontPackage(l))) {
+    if (re.test(text) && !have.has(key(l))) {
       out.push(l);
-      have.add(fontPackage(l));
+      have.add(key(l));
     }
   }
   return out;
@@ -185,3 +187,6 @@ export async function ensureFonts(language, { runImpl = run, env = process.env, 
   if (!present) log(`${pkg} installed but fontconfig still has no "${l}" font.`);
   return { language: l, pkg, installed: true, present };
 }
+
+/** Words with marks standing above their letters (Hindi and its relatives, Thai, Vietnamese…), which need more room than Latin ones. The Director template has the same test (between its <marks> lines). */
+export const hasMarks = (text) => /[\u1EA0-\u1EF9\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u.test(String(text ?? "").normalize("NFC"));

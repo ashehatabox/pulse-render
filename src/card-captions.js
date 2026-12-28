@@ -9,9 +9,11 @@
 // So a card whose voice line says more than it shows keeps its captions, when it leaves them room. A card that is read
 // out as it stands still has none: the same words twice help nobody.
 
+import { hasMarks } from "./lang.js";
+
 /** Words that don't make a line say more. */
 const SMALL = new Set("a an the and or but so of to in on at for with from by as is are was were be been it its it's this that these those we you i he she they our your my us them there here just then than very really".split(" "));
-const words = (s) => String(s ?? "").toLowerCase().replace(/’/g, "'").split(/[^\p{L}\p{N}'%$€£]+/u).map((w) => w.replace(/^'+|'+$/g, "")).filter(Boolean);
+const words = (s) => String(s ?? "").toLowerCase().replace(/’/g, "'").split(/[^\p{L}\p{M}\p{N}'%$€£]+/u).map((w) => w.replace(/^'+|'+$/g, "")).filter(Boolean);
 /** "shaped" and "shape", "crack" and "cracks": near enough the same word to a viewer. */
 const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b.slice(0, Math.max(4, b.length - 2))) || b.startsWith(a.slice(0, Math.max(4, a.length - 2)))) && Math.abs(a.length - b.length) <= 3);
 
@@ -25,7 +27,7 @@ export function saysMore(card, voice) {
 /**
  * Whether a card of this length ends above the caption row. Seen in stills of all 24 styles and 16 Looks (2026-12-23):
  * in the plain Director an upright card of five lines ends at 71% and the captions start at 76%; a square one has room
- * under three lines. The Looks put their captions higher, inside the apps' safe band, right across the card, so none of
+ * under three lines, a wide one too (run 33). The Looks put their captions higher, inside the apps' safe band, right across the card, so none of
  * them qualifies until its captions move down while a card is up. A whole-video pattern may draw down there too.
  */
 export function cardRoom(spec, line) {
@@ -33,9 +35,19 @@ export function cardRoom(spec, line) {
   if (d.look || d.lookWorld || d.captionSkin || d.pattern) return false;
   const text = String(line ?? "").replace(/\*/g, "").trim();
   const upright = spec.size === "9:16";
+  // Rows with marks above or below their letters stand a fifth taller: an upright card of four rows still ends above the captions, no longer one does.
+  if (hasMarks(text) || /^(ar|he|fa|ur)(-|$)/i.test(d.language ?? "")) return upright && d.style !== "bold" && text.split(/\s+/).length <= 4 && text.length <= 32;
+  // A wide card stands in the middle with the captions along the bottom edge: room under three rows, not under the four
+  // of a four-word card. The film bars lift the captions, so there only a card of one or two rows leaves them room.
+  if (spec.size === "16:9") {
+    const n = text.split(/\s+/).length;
+    return n !== 4 && text.length <= 48 && (d.style !== "cinematic" || n > 4) && (d.style !== "bold" || n <= 5);
+  }
   // The bold style stacks its capitals almost one word a line; the cinematic bars cut a square frame's caption row.
   if (d.style === "bold") return upright && text.split(/\s+/).length <= 5;
   if (upright) return text.length <= 48;
+  // Up to four words stand one to a row, larger: the fourth row of a square card is where the captions are.
+  if (spec.size === "1:1" && text.split(/\s+/).length === 4) return false;
   return (spec.size === "1:1" || spec.size === "4:5") && d.style !== "cinematic" && text.length <= 30;
 }
 

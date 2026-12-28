@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { prepareAudio, muxAudio, levelTrim, whisperHeard, heardLanguage } from "./audio.js";
+import { prepareAudio, muxAudio, levelTrim, lowerCeiling, peakTrim, whisperHeard, heardLanguage } from "./audio.js";
 import { buildProject } from "./build.js";
 import { makeLoop } from "./loop.js";
 import { fetchManifest, report, upload } from "./pulse.js";
@@ -114,9 +114,19 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     info = await probe(video);
     loud = await loudness(video);
     console.log(`Loudness after the peak limiter: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
+    // Still over by a transient or two: a lower ceiling first. Turning everything down left an upbeat mix at -15.5 LUFS where
+    // this gives -14.6.
+    let ceiling = tp - 2;
+    if (peakTrim(loud.truePeak, tp)) {
+      ceiling = lowerCeiling(ceiling, loud.truePeak, tp);
+      await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, 0, ceiling);
+      info = await probe(video);
+      loud = await loudness(video);
+      console.log(`Loudness after a lower limit: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
+    }
     const still = levelTrim(loud, target.lufs ?? -14, tp);
     if (still) {
-      await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, still, tp - 2);
+      await muxAudio(join(work, "silent.mp4"), join(work, full.audio.mix), video, undefined, still, ceiling);
       info = await probe(video);
       loud = await loudness(video);
       console.log(`Loudness after the limiter and ${still} dB: ${loud.lufs} LUFS, ${loud.truePeak} dBTP.`);
@@ -142,8 +152,12 @@ async function makeVideo(spec, mediaUrls, outDir, fetchImpl = fetch) {
     groups: full.audio?.groups ?? [],
     world: full.data?.lookWorld ?? "",
     misreads: full.audio?.misreads ?? null,
+    smallPhotos: full.smallPhotos ?? null,
+    room: full.audio?.room ?? null,
     planned: full.durationSeconds,
     wantsSound: Boolean(full.audio?.mix),
+    music: Boolean(full.audio?.track),
+    hush: full.audio?.hush ?? null,
     sheetTimes: sheetTimes(info.durationSeconds, full.data?.beats),
     calm: full.data?.calm === true,
     lufs: loud?.lufs ?? null,

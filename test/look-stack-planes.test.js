@@ -80,3 +80,18 @@ test("template wires both worlds, hides headline cards for them, and the libs st
     assert.ok(!/Math\.random|Date\.now|performance\.now|setTimeout|setInterval/.test(s), f);
   }
 });
+
+test("fast stack and planes: every word of a line is shown, also in a short beat", () => {
+  // Three cuts and four phrases: the last phrase ("slowly") was never on screen (a live plan, 2026-12-23).
+  const line = "Each batard: hand-shaped, fermented *slowly*";
+  const n = FS.cuts(4, 6).length;
+  const ph = FS.fitPhrases(FS.phrases(line), n);
+  assert.deepEqual([...new Set(FS.assign(n, ph.length))], ph.map((_, k) => k));
+  assert.equal(ph.join(" "), line.replace(/\*/g, ""));
+  assert.deepEqual(FS.fitPhrases(["a", "b"], 5), ["a", "b"]);
+  assert.deepEqual(FS.fitPhrases(["a"], 0), ["a"]);
+  const long = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen";
+  assert.equal(FS.phrases(long).join(" "), long);
+  assert.equal(PL.rows(long, 11).flat().join(" "), long);
+  assert.ok(PL.rows(long, 11).length <= 5);
+});

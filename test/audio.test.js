@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 
 import { readBeats } from "../src/music-beats.js";
-import { LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
+import { READ_RATE, holdCaptions, LINE_LETTERS, singleLine, MUSIC, heardLanguage, ceiling, levelTrim, lowerCeiling, peakTrim, whisperModel, alignWords, fitToAudio, levelsFromSamples, captionGroups, duckExpression, mixGraph, pickTrack, prepareAudio, retime, voiceLines } from "../src/audio.js";
 import { normalizeSpec } from "../src/spec.js";
 import { footageSheet, footageVoices, jumpBeats, keepSeconds, listenWindow, normalizeArgs, parseSceneTimes, realWords, sheetLayout, sliceWords } from "../src/footage.js";
 import { beatVideos } from "../src/build.js";
@@ -66,6 +66,36 @@ test("captionGroups: sentence ends, six words max, no one-word orphans, 0.7 s mi
   assert.deepEqual(g.map((x) => x.words.map((w) => w.w).join(" ")), ["One two three four five six seven.", "Done now please"]);
   const short = captionGroups([{ w: "Hi.", start: 0, end: 0.2 }, { w: "Yes.", start: 2, end: 2.2 }]);
   assert.equal(short[0].end, 0.7);
+});
+
+test("holdCaptions: a caption stays in the pause after its line until it can be read, never over the next one or the cut", () => {
+  const say = (text, start, step, beat) => text.split(" ").map((w, i) => ({ w, start: start + i * step, end: start + (i + 1) * step, beat }));
+  const beats = [{ start: 0, seconds: 3 }, { start: 3, seconds: 3 }, { start: 6, seconds: 2 }];
+  // A quick line, a short pause, its second half, then nothing until the next beat.
+  const words = [...say("Because hands shape them,", 0.2, 0.25, 0), ...say("every batch is unique.", 1.5, 0.2, 0), ...say("No two alike in the whole tray today.", 3.2, 0.1, 1), ...say("Order yours.", 6.2, 0.3, 2)];
+  const before = captionGroups(words, 6, { perBeat: true });
+  const after = holdCaptions(before, beats, { duration: 8 });
+  assert.equal(after.length, before.length);
+  // The small gap closes: the first line stays until the second takes its place.
+  assert.equal(after[0].end, after[1].start);
+  // The second one has the pause to itself: as long as its letters need, not the whole pause.
+  assert.ok(after[1].end > before[1].end && after[1].end <= 3 - 0.25);
+  assert.ok(Math.abs(after[1].end + 0.25 - (after[1].start + "every batch is unique.".length / READ_RATE)) < 0.01);
+  for (const [i, g] of after.entries()) {
+    assert.ok(g.end >= before[i].end, "never shorter");
+    assert.ok(g.end <= (after[i + 1]?.start ?? 8), "never into the next one");
+    assert.deepEqual(g.words, before[i].words);
+  }
+  // A line said right up to the cut leaves with it.
+  const tight = holdCaptions(captionGroups(say("Every one is shaped by hand", 0.2, 0.45, 0), 6, { perBeat: true }), beats, { duration: 8 });
+  assert.equal(tight[0].end, 2.9);
+  // The owner's own recording has no beats of its own words: only the next caption and the end stop it.
+  const own = holdCaptions(captionGroups(say("So that was that.", 5, 0.1, 0)), null, { duration: 6.05 });
+  assert.equal(own[0].end, 5.8);
+  // Without spaces a letter is a word or half of one and takes longer.
+  const ja = [{ w: "前の晩から始まります。", start: 0, end: 0.9, beat: 0 }];
+  assert.ok(holdCaptions(captionGroups(ja, 6, { language: "ja" }), beats, { language: "ja" })[0].end > 1.2);
+  assert.deepEqual(holdCaptions([], beats), []);
 });
 
 test("duckExpression: 9 dB under the voice, 1 elsewhere", () => {
@@ -440,7 +470,7 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
     },
   });
   // Each beat first gets a wider window (1.5 s each side) for whisper, then the part it plays. These cuts are clean, so none moves.
-  assert.deepEqual(cuts, [[0, 4.1], [1.1, 7.4], [0.5, 6], [0, 2.6], [2.6, 4.4], [2, 3]]);
+  assert.deepEqual(cuts, [[0, 4.1], [1.1, 7.4], [0.5, 6], [0, 2.62], [2.58, 4.44], [1.98, 3.02]]);
   assert.equal(r.spec.audio.voice, "footage");
   const byBeat = (b) => r.spec.audio.words.filter((w) => w.beat === b).map((w) => w.w);
   assert.deepEqual(byBeat(0), ["Hello"]);
@@ -449,7 +479,7 @@ test("prepareAudio: footage beats carry the clip's own sound and its words", { s
   assert.ok(r.mix);
 });
 
-test("prepareAudio: a footage cut that clips a word moves with its sound, its captions and its beat (S22); a screen recording's doesn't", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
+test("prepareAudio: a footage cut that clips a word moves with its sound, its captions and its beat (S22), also in a screen recording", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
   const work = await mkdtemp(join(tmpdir(), "fc-"));
   await mkdir(join(work, "assets", "media"), { recursive: true });
   execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=200:duration=10", "-c:a", "aac", join(work, "assets", "media", "f0.mp4")]);
@@ -473,9 +503,18 @@ test("prepareAudio: a footage cut that clips a word moves with its sound, its ca
   assert.ok(Math.abs(spec.durationSeconds - (end.start + end.seconds)) < 0.002);
   assert.deepEqual(a.nudged, { head: 0, tail: Number((a.seconds - 3).toFixed(3)) });
   assert.ok(spec.audio.words.find((w) => w.w === "sourdough").end <= a.seconds);
-  assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, a.seconds]);
-  const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, deps);
-  assert.equal(screen.spec.data.beats[0].seconds, 3);
+  assert.deepEqual(from[join(work, "assets", "fa0.wav")], [1, Number((a.seconds + 0.02).toFixed(3))]);
+  // A screen recording: no faces are looked for, and a step waits for what the screen does next.
+  const demo = { ...deps, faces: async () => assert.fail("nobody is in a screen recording"), screens: async () => ({ changes: { 0: [{ start: 4.4, end: 4.6 }] }, moves: { 0: [{ t: 2, x: 0.5, y: 0.5 }], 1: [{ t: 7, x: 0.2, y: 0.3 }, { t: 9.5, x: 0.9, y: 0.9 }] } }) };
+  const screen = await prepareAudio({ ...full, template: "screen-demo" }, work, demo);
+  assert.equal(screen.spec.data.beats[0].seconds, 4.3);
+  assert.deepEqual(screen.spec.data.beats[0].nudged, { head: 0, tail: 1.3 });
+  assert.equal(screen.spec.data.beats[1].seconds, 3);
+  // Without a focus from Pulse a step looks where the pointer rested; the opening shows the whole screen first, and a given focus stays.
+  assert.deepEqual(screen.spec.data.beats[1].focus, { x: 0.2, y: 0.3 });
+  assert.equal(screen.spec.data.beats[0].focus, undefined);
+  const given = await prepareAudio({ ...full, template: "screen-demo", data: { ...full.data, beats: beats.map((b) => ({ ...b, focus: { x: 0.7, y: 0.7 } })) } }, work, demo);
+  assert.deepEqual(given.spec.data.beats[1].focus, { x: 0.7, y: 0.7 });
 });
 
 test("footage words: a word on a cut goes whole to the beat that has most of it", () => {
@@ -527,6 +566,12 @@ test("translate fixture: the owner's footage under a voice in another language, 
   assert.equal(spec.data.footageAudio, undefined);
   assert.deepEqual(spec.media.filter((m) => m.kind === "audio").map((m) => m.id), ["vo0", "vo1"]);
   assert.ok(spec.data.beats.filter((b) => b.visual === "footage").every((b) => b.voiceover));
+});
+
+test("a file still over after the limiter gets a lower ceiling before everything is turned down", () => {
+  assert.equal(lowerCeiling(-3.5, -0.6), -5);
+  assert.equal(lowerCeiling(-3.5, 2), -6.5);
+  assert.equal(lowerCeiling(-3.5, -1.6), -4.1);
 });
 
 test("levelTrim: turns a quiet short mix up as far as the peak allows, and an over-peak file down", () => {

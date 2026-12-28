@@ -54,6 +54,18 @@ function voice(seconds, spans, room = 0.002) {
   return { samples, rate };
 }
 
+test("a word whisper starts in the silence before it begins with the voice", () => {
+  const sound = voice(6, [[0.6, 0.74], [0.74, 1.2], [3.3, 3.9]]);
+  // "This is", then a word that already starts with its sound.
+  const [a, b, c] = soundEnds([word(0, 0.74), word(0.74, 1.2), word(3.3, 3.9)], sound, 0);
+  assert.ok(Math.abs(a.start - 0.6) <= 0.021, String(a.start));
+  assert.equal(b.start, 0.74);
+  assert.equal(c.start, 3.3);
+  // With music under it nothing is quiet, and a word nobody can hear stays where it was.
+  assert.equal(soundEnds([word(0, 0.74)], voice(6, [[0, 6]]), 0)[0].start, 0);
+  assert.equal(soundEnds([word(2, 2.7)], sound, 0)[0].start, 2);
+});
+
 test("a line's last word is heard until the voice stops, not until whisper says so", () => {
   const words = [word(1.2, 1.6), word(3.3, 3.7), word(4.6, 5)];
   // The voice goes on to 4.05; a short dip inside the word isn't its end.

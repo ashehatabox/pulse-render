@@ -31,7 +31,7 @@ const FACES = fileURLToPath(new URL("./py/faces.py", import.meta.url));
 export const CLEAN = { early: 0.35, late: 0.5, head: 0.3, after: 0.06, before: 0.04, keep: 1.2, join: 0.05, step: 1 / 30, gain: 0.05, shut: 0.45, blinkMax: 0.6, blink: 1, lid: 0.07, settle: 0.15, moving: 2, still: 0.012, action: 0.2 };
 
 /** Finding where a voice stops: seconds, except the shares of the clip's loud level and of its quiet level. The "k" in "six" is silent for about 0.1 s, so a voice has stopped only after more than that. */
-export const VOICE_END = { step: 0.02, quiet: 0.14, reach: 0.5, gap: 0.1, loud: 0.06, room: 2.5 };
+export const VOICE_END = { step: 0.02, quiet: 0.14, reach: 0.5, gap: 0.1, late: 0.2, loud: 0.06, room: 2.5 };
 
 const fix = (n) => Math.round(n * 1000) / 1000;
 
@@ -59,7 +59,8 @@ export function wavSamples(buf) {
 }
 
 /**
- * Adds `sound` to each word that has room after it: where the voice really
+ * Moves a word that starts in silence to where the voice begins, and adds
+ * `sound` to each word that has room after it: where the voice really
  * stops, when that is later than whisper's end. `offset` is where the samples
  * start in the words' own time. In music or a loud room the level never falls,
  * so those words keep whisper's end.
@@ -76,10 +77,18 @@ export function soundEnds(words = [], { samples, rate }, offset = 0) {
   const sorted = [...level].sort((a, b) => a - b);
   const line = Math.max(sorted[Math.floor(sorted.length * 0.95)] * VOICE_END.loud, sorted[Math.floor(sorted.length * 0.1)] * VOICE_END.room);
   const still = Math.round(VOICE_END.quiet / VOICE_END.step);
-  return words.map((w, i) => {
-    const next = words[i + 1]?.start ?? Infinity;
+  const at = (t) => Math.floor((t - offset) / VOICE_END.step);
+  // After a silence whisper starts a word where the silence began: "This" stood from 0 to 0.7 s and was said at 0.6, so a
+  // cut at 0.4 s took it for the part before and its caption opened without it.
+  const begun = words.map((w) => {
+    let k = Math.max(0, at(w.start));
+    while (k < Math.min(level.length, at(w.end)) && level[k] <= line) k++;
+    const starts = fix(offset + k * VOICE_END.step);
+    return k < Math.min(level.length, at(w.end)) && starts - w.start >= VOICE_END.late ? { ...w, start: starts } : w;
+  });
+  return begun.map((w, i) => {
+    const next = begun[i + 1]?.start ?? Infinity;
     if (next - w.end < VOICE_END.gap) return w;
-    const at = (t) => Math.floor((t - offset) / VOICE_END.step);
     const far = at(w.end + VOICE_END.reach);
     const stop = Math.min(level.length, far + still, at(next));
     let last = null;
