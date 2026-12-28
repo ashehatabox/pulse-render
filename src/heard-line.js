@@ -140,6 +140,13 @@ export function placeWords(text, heard = [], lineSeconds = 0, language = "") {
     used = p.heard[1] + 1;
   }
   gap(words.length, heard.length);
+  // An address is one written word and up to eight spoken ones ("… dot C A slash menu"): it lasts until its last part is said.
+  out.forEach((w, i) => {
+    if (w.guess || !/[@/]|[\p{L}\p{N}]\.\p{L}/u.test(w.w)) return;
+    const next = out[i + 1]?.start ?? Infinity;
+    const said = heard.filter((h) => h.start >= w.end - 0.02 && h.end <= next + 0.02).at(-1);
+    if (said) w.end = said.end;
+  });
   // In order, and each on screen for at least a moment.
   let t = 0;
   return out.map((w) => {
