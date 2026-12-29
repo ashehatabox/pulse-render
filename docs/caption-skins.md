@@ -14,7 +14,8 @@
 
 Rules
 - Inside the 9:16 safe band: the caption's bottom edge sits at 1248 px of 1920 (35% from the bottom); 10% on square and wide.
-- Chunks are re-split from the voice's caption groups with the words shared out evenly (no lone word), never across a group; each chunk ends 0.04 s before the next.
+- Chunks are re-split from the voice's caption groups with the words shared out evenly (no lone word), never across a group.
+- While the voice runs on, a chunk leaves on the very frame the next one comes (`takeTurns`), and the new one is there at once with only its movement playing. A fade there printed two captions over each other. After a real pause (over 0.3 s between two lines) a chunk fades as each skin says. A new skin leaves through `leave()`.
 - The marked word (accent, slam) is `beat.stress` from the worker's word locks (E13) when it falls in the chunk, else the longest word of 5+ letters.
 - Colours from the brand (ground, ink, accent); the outline fill falls back to #f4c543 only when the accent is too dark under a black outline; the accent word on a dark shade is lifted toward white until it reads 4.5:1.
 - Colour changes are cross-fades of stacked copies (no colour tweens). Deterministic.

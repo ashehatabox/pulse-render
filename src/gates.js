@@ -247,6 +247,9 @@ const bare = (s) => String(s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " 
 /** Everything a beat writes on the picture. */
 const wordsOn = (b) => [`${b?.onScreen ?? ""} ${b?.kicker ?? ""}`, ...(b?.chart?.items ?? []).flatMap((i) => [i?.label, i?.text]), b?.chart?.source, ...(b?.map?.places ?? []), b?.map?.source].filter(Boolean);
 
+/** The end card's own words: those have to be seen. */
+const END_CARD = /^#(?:end|name|cta|url|credits)\b/;
+
 /**
  * Looks that build their own layer leave the last beat's line lying under the next full picture or the end card,
  * where nobody sees it. The check still finds that text, wholly covered. It is a fault only when the words belong
@@ -260,9 +263,24 @@ export function leftUnder(x, beats = []) {
   if (!text || !Number.isFinite(t) || !beats.length) return false;
   const now = beats.findLast((b) => Number(b.start) <= t + 0.05);
   // A chart's labels, figures and source, and a map's places, are the beat's words too: a ranking right before the end card is left under it like any line.
+  // What a Look prints on every page (the brand's name, "05 / 05", the address) lies under the end card too, and no beat says it.
+  if (covered && now?.visual === "end" && x.selector && !END_CARD.test(String(x.selector))) return true;
   const says = (b) => wordsOn(b).some((w) => ` ${bare(w)} `.includes(` ${text} `));
   // The end card fills the frame, so whatever an earlier beat left there is under it, however the check words it.
   return !!now && (covered || now.visual === "end") && !says(now) && beats.some((b) => b !== now && says(b));
+}
+
+/** One page, card or panel of a Look's own layer. */
+const pageOf = (s) => /^(div\.[\w-]+fx) > (div:nth-of-type\(\d+\)) > /.exec(String(s ?? ""))?.slice(1);
+
+/**
+ * Two pages of a Look passing each other at a cut (the next front page spins in over the last): for those frames one
+ * page's words cross the other's, which is the cut itself. Anywhere else two pages of words on one spot stay a fault.
+ */
+export function pagesCross(x, beats = []) {
+  const [a, b] = [pageOf(x?.selector), pageOf(x?.containerSelector)];
+  const t = Number(x?.time ?? x?.times?.[0]);
+  return x?.code === "content_overlap" && !!a && !!b && a[0] === b[0] && a[1] !== b[1] && beats.some((q, i) => i > 0 && Math.abs(Number(q.start) - t) <= 0.5);
 }
 
 /** A caption stays until it can be read (holdCaptions in audio.js): its first word may be up this long after it was said. */
@@ -340,7 +358,7 @@ export function summarizeCheck(report, max = 8, beats = [], words = []) {
   for (const name of CHECK_SECTIONS) {
     for (const x of report?.[name]?.findings ?? []) {
       const severity = x?.severity ?? "warning";
-      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || splitFlap(x) || aboutTheCheck(x)) continue;
+      if (typeof x?.code !== "string" || typeof x?.message !== "string" || severity === "info" || sameWordTwice(x) || captionUnread(x) || barelyOver(x) || throughMask(x) || splitFlap(x) || pagesCross(x, beats) || aboutTheCheck(x)) continue;
       if (name === "layout" && (under.has(place(x)) || ((x.code === "text_occluded" || x.code === "content_overlap") && goneLines.has(lineAt(x))))) continue;
       if (/^contrast/.test(x.code) && (twins.has(said(x)) || leftUnder(x, beats) || saidNow(x, beats, words))) continue;
       const t = x.time ?? x.times?.[0];

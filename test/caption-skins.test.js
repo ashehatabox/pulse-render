@@ -54,6 +54,52 @@ test("caption skins: groups re-split per skin, timed from the spoken words, neve
   assert.equal(CS.chunks(groups, "karaoke", 2).length, 1);
 });
 
+test("caption skins: one chunk takes the other's place, never two at once and never a gap while the voice runs on", () => {
+  // Quick words ("take it out of the oven"), a next line right behind, then a real pause.
+  const groups = [{ words: words("You would probably take it out of the oven sooner", 0, 0.19) }, { words: words("We leave it in", 2, 0.19) }, { words: words("long after", 5) }];
+  for (const [skin, cfg] of Object.entries(CS.SKINS)) {
+    const list = CS.chunks(groups, skin, 20);
+    const turns = CS.takeTurns(list, cfg.enter);
+    turns.forEach((t, i) => {
+      const nx = turns[i + 1];
+      assert.ok(t.until > t.at, skin);
+      if (!nx) return assert.equal(t.next, false);
+      assert.ok(t.until <= nx.at + 1e-9, `${skin} ${i}: two captions at once`);
+      assert.equal(t.next, nx.prev);
+      if (t.next) assert.equal(t.until, nx.at, `${skin} ${i}: a gap`);
+    });
+    const last = turns[list.findIndex((c) => c.group === 2)];
+    assert.equal(last.prev, false, skin + ": after a pause it comes in on its own");
+  }
+});
+
+test("caption skins: a short word at the end of a chunk is still seen", () => {
+  assert.equal(CS.wordAt({ start: 1.2 }, 0, 1, 2), 1);
+  assert.ok(Math.abs(CS.wordAt({ start: 1.2 }, 1, 1, 2) - 1.16) < 1e-9);
+  assert.ok(Math.abs(CS.wordAt({ start: 1.3 }, 1, 1, 1.42) - 1.07) < 1e-9);
+  assert.equal(CS.wordAt({ start: 1.1 }, 1, 1, 1.2), 1);
+});
+
+test("caption skins: the accent word reads over a shaded bright photo, and keeps its hue", () => {
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lum = (h) => { const [r, g, b] = rgb(h).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  for (const accent of ["#b3261e", "#1d3c8a", "#0b6b3a", "#5b2333"]) {
+    const lt = CS.lifted(accent, contrast, mix);
+    // White under the 58% shade is #6b6b6b.
+    assert.ok(contrast(lt, "#6b6b6b") >= 3, accent + " " + lt);
+    assert.notEqual(lt, "#ffffff");
+  }
+  // Words still to come on the light pill: readable, and paler than the said ones.
+  for (const [dark, light] of [["#141414", "#fbf6ec"], ["#1d3c5a", "#ffffff"], ["#5b2333", "#f2ead8"]]) {
+    const a = CS.waiting(dark, light, contrast, mix);
+    assert.ok(a < 0.8 && contrast(mix(light, dark, a), light) >= 3.2, `${dark} ${a}`);
+  }
+  // A light accent stays as the brand has it.
+  assert.equal(CS.lifted("#f2c14e", contrast, mix), "#f2c14e");
+});
+
 test("caption skins: the marked word is the stressed one, else the longest of 5+ letters", () => {
   const c = { words: words("We score each boule by hand") };
   assert.equal(CS.marked(c, null), 1);

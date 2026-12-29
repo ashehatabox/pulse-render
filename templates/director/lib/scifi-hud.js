@@ -159,7 +159,8 @@
     var mR = div(host, { left: px(meta.x), top: px(meta.y), width: px(meta.w), textAlign: "right", fontSize: px(mfs), color: P.line, zIndex: 8 }, "hudmeta");
     div(host, { left: px(meta.x), top: px(meta.y + mfs * 1.55), width: px(meta.w), height: px(Math.max(1, 0.18 * u)), background: rgba(P.line, 0.5), zIndex: 8 });
     if (url) {
-      var mU = div(host, { left: px(tall ? bx.x : meta.x), top: px(tall ? meta.y : H - 5.2 * u), width: px(tall ? bx.w : 0.5 * W), textAlign: tall ? "center" : "left", fontSize: px(mfs), color: P.dim, zIndex: 8 }, "hudmeta");
+      // The address is there to be read: the dim tone of the decorations left it at 1.9:1.
+      var mU = div(host, { left: px(tall ? bx.x : meta.x), top: px(tall ? meta.y : H - 5.2 * u), width: px(tall ? bx.w : 0.5 * W), textAlign: tall ? "center" : "left", fontSize: px(mfs), color: P.soft, zIndex: 8 }, "hudmeta");
       mU.textContent = url;
       if (tall) mU.style.top = px(0.645 * H + 0.4 * u);
     }

@@ -61,12 +61,12 @@
     return { cols: maxCols, rows: rows(line, maxCols) };
   }
 
-  /** Layout per size: print box, tape box, kicker. 9:16 words inside 288-1248 px. Pure (tests). */
+  /** Layout per size: print box, tape box, kicker. 9:16 words inside 288-1248 px; square and wide end above the voice's captions (they start at 76%). Pure (tests). */
   function layout(W, H) {
     var u = Math.min(W, H) / 100;
     if (W < H * 0.9) return { tall: true, u: u, kick: { x: 0.12 * W, y: 0.152 * H, w: 0.76 * W, h: 0.034 * H }, tape: { x: 0.07 * W, y: 0.195 * H, w: 0.86 * W, h: 0.21 * H }, pic: { x: 0.16 * W, y: 0.425 * H, w: 0.68 * W, h: 0.43 * H }, card: { x: 0.09 * W, y: 0.2 * H, w: 0.82 * W, h: 0.42 * H } };
     var wide = W > H * 1.3;
-    return { tall: false, u: u, pic: { x: (wide ? 0.08 : 0.06) * W, y: 0.11 * H, w: (wide ? 0.38 : 0.47) * W, h: 0.78 * H }, kick: { x: (wide ? 0.52 : 0.57) * W, y: 0.2 * H, w: (wide ? 0.42 : 0.38) * W, h: 0.06 * H }, tape: { x: (wide ? 0.52 : 0.555) * W, y: 0.28 * H, w: (wide ? 0.42 : 0.415) * W, h: 0.5 * H }, card: { x: 0.12 * W, y: 0.14 * H, w: 0.76 * W, h: 0.72 * H } };
+    return { tall: false, u: u, pic: { x: (wide ? 0.08 : 0.06) * W, y: 0.11 * H, w: (wide ? 0.38 : 0.47) * W, h: 0.78 * H }, kick: { x: (wide ? 0.52 : 0.57) * W, y: 0.2 * H, w: (wide ? 0.42 : 0.38) * W, h: 0.06 * H }, tape: { x: (wide ? 0.52 : 0.555) * W, y: 0.27 * H, w: (wide ? 0.42 : 0.415) * W, h: 0.475 * H }, card: { x: 0.12 * W, y: 0.14 * H, w: 0.76 * W, h: 0.72 * H } };
   }
 
   /** A faded 1970s print of the photo (cover-fitted to w×h), painted once. */
@@ -202,9 +202,10 @@
         F.rows.forEach(function (r, ri) {
           var strip = div(tg, { position: "relative", display: "flex", transform: "rotate(" + ((ri % 2 ? 1.2 : -1.4) + rot * 0.15).toFixed(2) + "deg)", marginLeft: px(L.tall || !photo ? 0 : ri * 1.2 * u), boxShadow: "0 " + px(0.18 * fs) + " " + px(0.3 * fs) + " rgba(30,15,5,0.35)" });
           strips.push({ el: strip, a: letters.length });
+          // A word's own tape ends past its last letter: strips lie at an angle, and the next word's tape covered a slice of it.
           r.forEach(function (wd, wi) {
             if (wi > 0) letters.push(null);
-            var seg = div(strip, { position: "relative", display: "flex", background: wd.em ? P.emTape : P.tape, padding: "0.16em " + (wi === r.length - 1 ? "0.42em" : "0") + " 0.16em " + (wi === 0 ? "0.42em" : "0.36em"), fontSize: px(fs), lineHeight: "1" }, "scraptape");
+            var seg = div(strip, { position: "relative", display: "flex", background: wd.em ? P.emTape : P.tape, padding: "0.16em " + (wi === r.length - 1 ? "0.42em" : "0.14em") + " 0.16em " + (wi === 0 ? "0.42em" : "0.22em"), fontSize: px(fs), lineHeight: "1" }, "scraptape");
             var chars = wd.w.split("");
             chars.forEach(function (ch) {
               var c = document.createElement("span"); c.textContent = ch === " " ? "\u00a0" : ch; c.className = "scrapch";
