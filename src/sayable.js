@@ -29,13 +29,76 @@ const stop = (dot, rest) => (dot && /^\s*(?:$|["')\]]|\s[A-Z])/.test(rest) ? "."
 /** Words after a measure that belong to the sentence, not to the thing measured: "24 centimetres wide", but "a 5 kilogram bag". */
 const AFTER = /^[\s-]+(?:of|and|or|to|in|on|at|for|from|with|by|per|a|an|each|wide|long|tall|deep|high|thick|across|apart|away|ago|later|before|after|is|are|was|then|until|while|so|but)\b/i;
 
-/** The line as the voice should get it. Other languages, and lines with nothing to spell out, come back unchanged. */
-export function sayable(text, language = "") {
-  const l = lang(language);
+// Words that run together in handles, hashtags and web addresses, beside the video's own.
+const GLUE = "a and at best by for from get go in it is love made my new now of on our shop the this to we with your".split(" ");
+const bare = (w) => w.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "");
+
+/** The words a joined name in this video can be made of: the brand's name, and every word shown or said that isn't itself joined. */
+export function videoWords(spec) {
+  const beats = Array.isArray(spec?.data?.beats) ? spec.data.beats : [];
+  const texts = [spec?.brand?.name, ...beats.flatMap((b) => [b?.onScreen, b?.voiceover])].filter((t) => typeof t === "string");
+  const words = texts.flatMap((t) => t.split(/\s+/)).filter((w) => !/[@#]|[\p{L}\p{N}][./][\p{L}\p{N}]/u.test(w)).flatMap((w) => w.replace(/['\u2019]s\b/, "s").split(/[^\p{L}\p{N}'\u2019]+/u)).map(bare);
+  return [...new Set(words.filter((w) => w.length >= 3))];
+}
+
+/**
+ * "theenchantedloaf" → "the enchanted loaf", with the words given. The voice says a joined name as one made-up word
+ * ("theen-chanted-loaf"). Split only when words explain every letter, in as few pieces as can be; else it stays whole.
+ */
+export function splitJoined(name, words = []) {
+  if (/[._-]/.test(name)) return name.split(/[._-]+/).filter(Boolean).map((p) => splitJoined(p, words)).join(" ");
+  const known = new Set([...GLUE, ...words]);
+  const low = name.toLowerCase();
+  if (!known.has(low) && low.length <= 60) {
+    const best = [[]]; // best[i]: the fewest words that make the first i letters
+    for (let i = 1; i <= low.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const w = low.slice(j, i);
+        if (best[j] && (known.has(w) || (/^\d+$/.test(w) && !/\d/.test(low[i] ?? "") && !/\d/.test(low[j - 1] ?? ""))) && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = [...best[j], name.slice(j, i)];
+      }
+    }
+    // Small words alone make anything ("ithaca" has "it", "a"): one longer word has to be in there.
+    const whole = best[low.length];
+    if (whole?.length > 1 && whole.some((w) => w.length >= 3 && !GLUE.includes(w.toLowerCase()))) return whole.join(" ");
+  }
+  return name.replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ").replace(/(\p{Lu})(?=\p{Lu}\p{Ll})/gu, "$1 ");
+}
+
+const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The owner's own spellings of how a name sounds, put in place of the written name; whole words, in any case and language. */
+export function withSounds(text, says) {
   let s = String(text ?? "");
+  const list = (Array.isArray(says) ? says : []).filter((x) => typeof x?.write === "string" && typeof x?.say === "string" && x.write.trim() && x.say.trim()).sort((a, b) => b.write.length - a.write.length);
+  if (!list.length) return s;
+  // One pass, so what one entry puts in isn't changed by the next.
+  const by = new Map(list.map((x) => [x.write.trim().toLowerCase(), x.say.trim()]));
+  const any = new RegExp(`(?<![\\p{L}\\p{N}@#])(?:${list.map((x) => escaped(x.write.trim())).join("|")})(?![\\p{L}\\p{N}])(?!\\.\\p{L})`, "giu");
+  return s.replace(any, (m) => by.get(m.toLowerCase()) ?? m);
+}
+
+const ENDS = "co\\.uk|com\\.au|com|ca|org|net|io|co|shop|store|app|bakery|cafe|coffee|kitchen|studio|gallery|salon|clinic|photography|biz|uk|us|eu|fr|de|ie|nz|au";
+const SITE = new RegExp(`(?<![\\p{L}\\p{N}])(?:https?:\\/\\/)?(?:www\\.)?((?:[a-z0-9-]+\\.)*?[a-z0-9-]{2,})\\.(${ENDS})(?![\\p{L}\\p{N}])((?:\\/[\\w%.-]*[\\w%-])*)\\/?`, "giu");
+const ending = (end) => end.split(".").map((e) => (e.length === 2 && !/^co$/i.test(e) ? e.toUpperCase().split("").join(" ") : e.toLowerCase())).join(" dot ");
+
+/** The line as the voice should get it: `words` from videoWords, `says` the owner's own sounds. Other languages get only the sounds. */
+export function sayable(text, language = "", { words = [], says = null } = {}) {
+  const l = lang(language);
+  let s = withSounds(text, says);
   if (l && l !== "en") return s;
-  // Web addresses first, so their letters aren't taken for units.
-  s = s.replace(/\b(?:https?:\/\/)?(?:www\.)?([a-z0-9-]{2,})\.(com|ca|org|net|io|co|shop|store|app)\b(?:\/(?=\s|$))?/gi, (_, name, end) => `${name} dot ${end.length === 2 && !/^co$/i.test(end) ? end.toUpperCase().split("").join(" ") : end.toLowerCase()}`);
+  // Smileys, flags, skin tones, keycaps and stars, and the marks of a stressed word ("*really*" is read "asterisk really").
+  s = s.replace(/(\d)\uFE0F?\u20E3/g, "$1").replace(/(\d(?:\.\d)?)\s?[\u2605\u2B50]\uFE0F?(?![\u2605\u2B50])/g, "$1 stars").replace(/(?:[\u2605\u2B50]\uFE0F?){2,5}/g, (m) => ` ${m.replace(/\uFE0F/g, "").length} stars `);
+  s = s.replace(/[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D]/gu, "").replace(/(^|\s)(?:[:;]-?[)(DP]|<3)(?=\s|$|[.,!?])/g, "$1");
+  s = s.replace(/(?<![\p{L}\p{N}*])\*{1,2}([^*\s](?:[^*]*[^*\s])?)\*{1,2}(?![\p{L}\p{N}*])/gu, "$1").replace(/(?<![\p{L}\p{N}_@#])_([^_\s](?:[^_]*[^_\s])?)_(?![\p{L}\p{N}_])/gu, "$1");
+  // Hashtags piled up after the sentence are for the post, not for the ear; one inside a sentence is said.
+  s = s.replace(/^(.*[\p{L}\p{N}].*?[.!?\u2026])(?:\s+#\p{L}[\p{L}\p{N}_]*)+\s*$/u, "$1");
+  // Addresses first, so their letters aren't taken for units.
+  s = s.replace(/(?<![\p{L}\p{N}])([\w.+-]*[a-z0-9])@(?=[a-z0-9-]+\.[a-z])/giu, (_, who) => `${splitJoined(who, words)} at `);
+  s = s.replace(SITE, (_, name, end, path) => `${splitJoined(name, words)} dot ${ending(end)}${path.split("/").filter(Boolean).map((p) => ` slash ${splitJoined(p, words)}`).join("")}`);
+  s = s.replace(/(?<![\p{L}\p{N}])@([\p{L}\p{N}_](?:[\p{L}\p{N}_.]*[\p{L}\p{N}_])?)/gu, (m, name) => (/\p{L}/u.test(name) ? `at ${splitJoined(name, words)}` : m)).replace(/\bat at (?=\p{L})/giu, (m) => m.slice(0, 3));
+  s = s.replace(/(?<![\p{L}\p{N}&])#(\p{L}[\p{L}\p{N}_]*)/gu, (_, tag) => `hashtag ${splitJoined(tag, words)}`).replace(/\bhashtag hashtag\b/gi, "hashtag");
+  s = s.replace(/\s@\s/g, " at ");
+  // "~500" is "tilde 500", "24 × 12" "24 times 12".
+  s = s.replace(/(?<!\S)[~\u2248]\s?(?=[$£€]?\d)/g, "about ").replace(/(\d)\s?(?:\u00D7|x)\s?(?=\d)/g, "$1 by ");
   s = s.replace(/(\d)\s?\/\s?(mo|month|wk|week|day|hr|hour|yr|year|night|person|piece)\b(\.)?/gi, (m, n, per, dot, at, all) => `${n} per ${EACH[per.toLowerCase()]}${stop(dot, all.slice(at + m.length))}`);
   // Phone numbers, one figure at a time.
   s = s.replace(/(?<![\d-])(?:(\d)[-. ])?\(?(\d{3})\)?[-. ](\d{3})[-. ](\d{4})(?![\d-])/g, (_, one, ...parts) => [...(one ? [one] : []), ...parts.slice(0, 3)].map((p) => p.split("").join(" ")).join(", "));

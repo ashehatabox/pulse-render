@@ -149,7 +149,8 @@
       var tx = div(pud, { position: "relative", width: px(iw), color: P.words, textAlign: "center", lineHeight: 1.32 }, "psychline");
       var f = fit(line, iw, ih, base, lines); tx.style.fontSize = px(f);
       var letters = [];
-      var parts = line.split(/(\*[^*]+\*)/);
+      // a comma or quote mark written against the marked word belongs to it, or it stands alone ("Thursday ,") and can open the next row
+      var parts = line.replace(/([^\s*]*)\*([^*]+)\*([^\s*]*)/g, "*$1$2$3*").split(/(\*[^*]+\*)/);
       parts.forEach(function (seg) {
         if (!seg) return;
         var em = /^\*[^*]+\*$/.test(seg), words = (em ? seg.slice(1, -1) : seg).split(/(\s+)/);

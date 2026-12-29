@@ -60,3 +60,9 @@ test("both Looks are wired and catalogued", () => {
     assert.ok(!/bakery|bread|bike|cycle|food|airline|station/i.test(id + m.name), "never named after an industry");
   }
 });
+
+test("split-flap: a comma or quote against the marked word stays with it", () => {
+  const text = (l, n) => Fl.rows(l, n).map((r) => (r.ch ?? r.flatMap((c) => c.ch)).join(""));
+  assert.deepEqual(text("Order by *Thursday*, pick up *warm*", 12), ["ORDER BY", "THURSDAY,", "PICK UP WARM"]);
+  assert.deepEqual(text('Say "*now*" and *go*', 12), ['SAY "NOW"', "AND GO"]);
+});

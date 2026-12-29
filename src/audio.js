@@ -31,7 +31,7 @@ import { answers, hands, readScreens, stayForAnswers } from "./screen-steps.js";
 import { clipGains, clipLevels, planJoins, readWav, roomTone, toneGaps, writeTone } from "./join-sound.js";
 import { splitCuts } from "./split-cuts.js";
 import { misreadLine, placeWords } from "./heard-line.js";
-import { sayable } from "./sayable.js";
+import { sayable, videoWords } from "./sayable.js";
 import { lineSpeed } from "./line-pace.js";
 import { musicLeadIn } from "./sound-file.js";
 import { breath, hushUntil, levelGain, peakCut, startFor, stepExpression } from "./music-lift.js";
@@ -546,6 +546,8 @@ export async function prepareAudio(full, workDir, deps = {}) {
   const data = full.data ?? {};
   let beats = Array.isArray(data.beats) ? data.beats : [];
   const voice = data.voice ?? null;
+  // What a joined name is made of, and how the owner says a name (sayable.js).
+  const ear = { words: videoWords(full), says: data.says };
   const dir = join(workDir, "assets");
 
   // The owner's own audio (type 13): it is the voice, from the start.
@@ -626,7 +628,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
       else {
         file = join(dir, `${line.id}.wav`);
         // The free voice reads short forms by their letters ("Dec." as "deck"); the caption keeps what was written.
-        await tts(sayable(line.text, data.language), voice.voice, lineSpeed(voice.speed, beats[line.beat], { calm: data.calm === true }), file);
+        await tts(sayable(line.text, data.language, ear), voice.voice, lineSpeed(voice.speed, beats[line.beat], { calm: data.calm === true }), file);
       }
       let s = await seconds(file, runImpl);
       // A line read much slower than its beat was planned for (some voices drag) is brought
@@ -699,7 +701,7 @@ export async function prepareAudio(full, workDir, deps = {}) {
     const heard = v.heard ?? (await words(v.file, data.language));
     const placed = v.text ? placeWords(v.text, heard, v.seconds, data.language) : heard.map((w) => ({ w: w.w, start: w.start, end: w.end }));
     if (v.text && placed.every((w) => w.guess)) guessed.add(v.beat);
-    const wrong = v.text ? misreadLine(v.text, sayable(v.text, data.language), heard, data.language) : null;
+    const wrong = v.text ? misreadLine(v.text, sayable(v.text, data.language, ear), heard, data.language) : null;
     if (wrong) misreads.push({ beat: v.beat, ...wrong, at: fix(v.at + wrong.at) });
     for (const w of placed) if (w.start < duration) allWords.push({ w: w.w, start: fix(v.at + w.start), end: fix(Math.min(duration, v.at + w.end)), beat: v.beat, ...(w.guess ? { guess: true } : {}) });
   }

@@ -152,7 +152,8 @@
         var tx = div(pane, { left: px(L.text.x), top: px(L.text.y), width: px(L.text.w), color: P.ink }, "swissline");
         var fs = (photo ? (L.tall ? 12 : 9) : (L.tall ? 14 : 11)) * u; tx.style.fontSize = px(fs);
         var words = [];
-        line.split(/(\*[^*]+\*)/).forEach(function (seg) { if (!seg) return; var em = /^\*[^*]+\*$/.test(seg); (em ? seg.slice(1, -1) : seg).split(/\s+/).forEach(function (w) { if (w) words.push({ w: w, em: em }); }); });
+        // a comma or quote mark written against the marked word belongs to it, or it stands alone ("Thursday ,") and can open the next row
+        line.replace(/([^\s*]*)\*([^*]+)\*([^\s*]*)/g, "*$1$2$3*").split(/(\*[^*]+\*)/).forEach(function (seg) { if (!seg) return; var em = /^\*[^*]+\*$/.test(seg); (em ? seg.slice(1, -1) : seg).split(/\s+/).forEach(function (w) { if (w) words.push({ w: w, em: em }); }); });
         var spans = words.map(function (wd, j) {
           var m = document.createElement("span"); Object.assign(m.style, { display: "inline-block", overflow: "hidden", verticalAlign: "top", paddingBottom: "0.12em", marginBottom: "-0.12em", marginRight: "0.24em", whiteSpace: "nowrap" });
           var s = document.createElement("span"); s.textContent = wd.w; Object.assign(s.style, { display: "inline-block" }); if (wd.em) s.style.color = P.emph;
@@ -160,6 +161,9 @@
         });
         var fits = function () { return tx.offsetHeight <= L.text.h && spans.every(function (s) { return s.parentNode.offsetWidth <= L.text.w + 1; }); };
         for (var t3 = 0; t3 < 24 && !fits() && fs > 4.2 * u; t3++) { fs *= 0.93; tx.style.fontSize = px(fs); }
+        // a line that runs down to the bar takes the bar with it, or it strikes through the last row
+        var foot = L.text.y + tx.offsetHeight + 0.8 * u;
+        if (L.bar.y > L.text.y && L.bar.y < foot && L.bar.x < L.text.x + L.text.w && L.bar.x + L.bar.w > L.text.x) bar.style.top = px(foot);
         if (k > 0) { tl.set(tx, { visibility: "hidden" }, tIn); tl.set(tx, { visibility: "visible" }, t0 + 0.28); }
         if (tNext != null) tl.set(tx, { visibility: "hidden" }, tNext - 0.1);
         tx.setAttribute("data-why", "the line is the picture's equal: set large, flush left, ragged right, each word rising out of its field line");
