@@ -92,6 +92,43 @@
     return out.filter(function (c) { return c.start < stop - 0.05; });
   }
 
+  /**
+   * When each chunk stands on screen. While the voice runs on, one chunk takes the other's place on the same frame
+   * (`next: true`, and `prev: true` on the one that comes): fading one out while the next came in printed two captions
+   * over each other, and a short pause inside a line left the picture bare. After a real pause a chunk fades as before.
+   * `enter` = the skin's entry seconds. Pure (tests).
+   */
+  function takeTurns(list, enter) {
+    var from = function (c) { return Math.max(0, c.start - 0.06); };
+    var on = function (c, nx) { return !!c && !!nx && (nx.group === c.group || from(nx) - c.end <= 0.3); };
+    return list.map(function (c, i) {
+      var nx = list[i + 1], next = on(c, nx);
+      return { at: from(c), until: next ? from(nx) : Math.max(from(c) + enter + 0.05, c.end), prev: on(list[i - 1], c), next: next };
+    });
+  }
+
+  /** How strong a word that isn't said yet is on the light pill: pale, but 3.2:1 (at 36% it was 2.3:1). Pure (tests). */
+  function waiting(dark, light, contrast, mix) {
+    var a = 0.44;
+    while (a < 0.98 && contrast(mix(light, dark, a), light) < 3.2) a += 0.04;
+    return Math.round(a * 100) / 100;
+  }
+
+  /**
+   * The accent as a word over a photo with a shade: taken toward white until it stands 8:1 off the dark grey, which leaves
+   * 3:1 where the shade lies on a bright photo. At 4.5:1 a deep red word was 2.1:1 on a brown one. Pure (tests).
+   */
+  function lifted(accent, contrast, mix) {
+    var lt = accent;
+    for (var q = 1; q <= 8 && contrast(lt, "#2a2a2a") < 8; q++) lt = mix(accent, "#ffffff", 0.1 * q);
+    return lt;
+  }
+
+  /** When a boxed word comes in: as it is said, but never less than 0.35 s before its chunk leaves ("of the" lost its "the"). Pure (tests). */
+  function wordAt(w, k, t0, gone) {
+    return k === 0 ? t0 : Math.max(t0, Math.min(w.start - 0.04, gone - 0.35));
+  }
+
   /** The marked word of a chunk: the stressed word when it is in the chunk, else the longest word of 5+ letters. Pure. */
   function marked(chunk, stress) {
     var clean = function (s) { return String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); };
@@ -143,12 +180,9 @@
     set("--sk-fill", fill);
     set("--sk-dark-a", hexA(dark, 0.84));
     set("--sk-pill", hexA(light, 0.96));
-    set("--sk-grey", hexA(dark, 0.36));
+    set("--sk-grey", hexA(dark, waiting(dark, light, contrast, mix)));
     set("--sk-glow", mix(accent, "#ffffff", 0.45));
-    // The accent word on a dark shade: the accent lifted toward white until it reads (≥ 4.5:1 on the shade).
-    var lt = accent;
-    for (var q = 0; q < 6 && contrast(lt, "#2a2a2a") < 4.5; q++) lt = mix(accent, "#ffffff", 0.12 * (q + 1));
-    set("--sk-accent-lt", lt);
+    set("--sk-accent-lt", lifted(accent, contrast, mix));
     set("--sk-bottom", tall ? "35%" : "10%");
 
     var list = chunks(o.groups, skin, o.endAt);
@@ -157,7 +191,8 @@
       return b && b.stress ? b.stress : null;
     };
 
-    list.forEach(function (c) {
+    var turns = takeTurns(list, cfg.enter);
+    list.forEach(function (c, ci) {
       var d = document.createElement("div");
       d.className = "capsk";
       if (o.RTL) d.dir = "rtl";
@@ -210,38 +245,44 @@
         return s;
       });
       caps.appendChild(d);
-      var t0 = Math.max(0, c.start - 0.06);
-      var gone = Math.max(t0 + cfg.enter + 0.05, c.end);
+      var turn = turns[ci], t0 = turn.at, gone = turn.until;
+      // It takes the last one's place: there at once, and only its movement plays.
+      var here = turn.prev ? 1 : 0;
+      /** Off: on the frame the next one comes, or its own short exit when nothing follows. */
+      var leave = function (dur) {
+        if (turn.next) tl.set(d, { visibility: "hidden" }, gone);
+        else tl.to(d, { opacity: 0, duration: dur, ease: OUT }, gone - dur);
+      };
 
       if (skin === "karaoke") {
-        tl.fromTo(d, { opacity: 0, y: 1.2 * u, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: cfg.enter, ease: ease, immediateRender: false }, t0);
+        tl.fromTo(d, { opacity: here, y: here ? 0.6 * u : 1.2 * u, scale: here ? 0.98 : 0.96 }, { opacity: 1, y: 0, scale: 1, duration: cfg.enter, ease: ease, immediateRender: false }, t0);
         gsap.set(d, { opacity: 0 });
         c.words.forEach(function (w, k) {
           var on = spans[k].querySelector(".skon");
           gsap.set(on, { opacity: 0 });
           tl.to(on, { opacity: 1, duration: Math.min(0.14, Math.max(0.06, (w.end - w.start) * 0.5)), ease: "none" }, Math.max(t0, w.start));
         });
-        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, gone - 0.12);
+        leave(0.12);
       } else if (skin === "slam") {
         gsap.set(d, { opacity: 0 });
-        tl.fromTo(d, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: cfg.enter, ease: ease, immediateRender: false }, t0);
-        tl.to(d, { opacity: 0, duration: 0.08, ease: OUT }, gone - 0.08);
+        tl.fromTo(d, { opacity: here, scale: here ? 1.25 : 1.6 }, { opacity: 1, scale: 1, duration: cfg.enter, ease: ease, immediateRender: false }, t0);
+        leave(0.08);
       } else if (skin === "accent") {
         gsap.set(d, { opacity: 0 });
         tl.set(d, { opacity: 1 }, t0);
         var inners = spans.map(function (s) { return s.querySelector(".ski"); });
-        gsap.set(inners, { yPercent: 105 });
+        gsap.set(inners, { yPercent: here ? 30 : 105 });
         tl.to(inners, { yPercent: 0, duration: cfg.enter, ease: ease, stagger: 0.05 }, t0);
-        tl.to(inners, { yPercent: -105, duration: 0.14, ease: OUT, stagger: 0.02 }, gone - 0.18);
-        tl.set(d, { opacity: 0 }, gone);
+        if (!turn.next) tl.to(inners, { yPercent: -105, duration: 0.14, ease: OUT, stagger: 0.02 }, gone - 0.18);
+        tl.set(d, { visibility: "hidden" }, gone);
       } else if (skin === "mono" || skin === "chips") {
         gsap.set(d, { opacity: 0 });
         tl.set(d, { opacity: 1 }, t0);
         c.words.forEach(function (w, k) {
           var s = spans[k];
           var lit = s.querySelector(".sklit");
-          var at = k === 0 ? t0 : Math.max(t0, w.start - 0.04);
-          gsap.set(s, { opacity: 0, scale: skin === "mono" ? 0.82 : 0.7 });
+          var at = wordAt(w, k, t0, gone);
+          gsap.set(s, { opacity: at <= t0 ? here : 0, scale: skin === "mono" ? 0.82 : 0.7 });
           gsap.set(lit, { opacity: 0 });
           tl.to(s, { opacity: 1, scale: 1, duration: cfg.enter, ease: ease }, at);
           tl.to(lit, { opacity: 1, duration: 0.06, ease: "none" }, Math.max(t0, w.start));
@@ -249,27 +290,27 @@
           var litOff = nx ? Math.max(w.start + 0.1, nx.start) : gone - 0.14;
           if (litOff < gone - 0.15) tl.to(lit, { opacity: 0, duration: 0.08, ease: "none" }, litOff);
         });
-        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, gone - 0.12);
+        leave(0.12);
       } else if (skin === "outline") {
         gsap.set(d, { opacity: 0 });
         tl.set(d, { opacity: 1 }, t0);
-        gsap.set(spans, { opacity: 0, scale: 0.6 });
+        gsap.set(spans, { opacity: here, scale: here ? 0.86 : 0.6 });
         tl.to(spans, { opacity: 1, scale: 1, duration: cfg.enter, ease: ease, stagger: 0.06 }, t0);
-        tl.to(d, { opacity: 0, duration: 0.12, ease: OUT }, gone - 0.12);
+        leave(0.12);
       } else if (skin === "glow") {
         gsap.set(d, { opacity: 0 });
-        tl.fromTo(d, { opacity: 0, filter: "blur(" + (0.8 * u).toFixed(1) + "px)" }, { opacity: 1, filter: "blur(0px)", duration: cfg.enter, ease: ease, immediateRender: false }, t0);
+        tl.fromTo(d, { opacity: here, filter: "blur(" + ((here ? 0.3 : 0.8) * u).toFixed(1) + "px)" }, { opacity: 1, filter: "blur(0px)", duration: cfg.enter, ease: ease, immediateRender: false }, t0);
         c.words.forEach(function (w, k) {
           var on = spans[k].querySelector(".skon");
           gsap.set(on, { opacity: 0 });
           tl.to(on, { opacity: 1, duration: 0.1, ease: "none" }, Math.max(t0, w.start));
         });
-        tl.to(d, { opacity: 0, duration: 0.14, ease: OUT }, gone - 0.14);
+        leave(0.14);
       }
     });
     return list.length;
   }
 
-  G.PulseCaptionSkins = { SKINS: SKINS, bezier: bezier, peak: peak, chunks: chunks, marked: marked, build: build };
+  G.PulseCaptionSkins = { SKINS: SKINS, bezier: bezier, peak: peak, chunks: chunks, takeTurns: takeTurns, wordAt: wordAt, lifted: lifted, waiting: waiting, marked: marked, build: build };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseCaptionSkins;
 })(typeof window !== "undefined" ? window : globalThis);

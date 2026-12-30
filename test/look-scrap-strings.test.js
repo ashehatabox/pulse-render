@@ -32,7 +32,7 @@ test("scrapbook: label-tape rows keep whole words in upper case, punctuation on 
   }
   const L = Sc.layout(1080, 1920);
   assert.ok(L.kick.y >= 288 && L.tape.y + L.tape.h <= 1248 && L.card.y + L.card.h <= 1248 && L.pic.y >= L.tape.y + L.tape.h);
-  for (const [W, H] of [[1080, 1080], [1920, 1080]]) { const M = Sc.layout(W, H); assert.ok(M.pic.x + M.pic.w < M.tape.x && inside(M.tape, W, H) && inside(M.pic, W, H), `${W}x${H}`); }
+  for (const [W, H] of [[1080, 1080], [1920, 1080]]) { const M = Sc.layout(W, H); assert.ok(M.tape.y + M.tape.h <= 0.75 * H && M.pic.x + M.pic.w < M.tape.x && inside(M.tape, W, H) && inside(M.pic, W, H), `${W}x${H}`); }
   for (const br of BRANDS) {
     const P = Sc.palette(br);
     assert.ok(con(P.letter, P.tape) >= 4.5 && con(P.emLetter, P.emTape) >= 4.5 && con(P.ink, P.page) >= 9 && con(P.emTape, P.tape) >= 1.3, JSON.stringify(br));

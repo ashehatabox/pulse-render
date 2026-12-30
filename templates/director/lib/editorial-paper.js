@@ -212,6 +212,8 @@
       }
       // entrances (the first beat is already set)
       if (k > 0) {
+        // Waiting words are clipped by their masks, yet they lay under the photo on screen: the check of the finished video read them as covered text and failed it.
+        cur.all.forEach(function (n) { gsap.set(n, { visibility: "hidden" }); tl.set(n, { visibility: "visible" }, t0 - 0.1); });
         if (cur.big) { gsap.set(cur.big, { yPercent: 115 }); tl.to(cur.big, { yPercent: 0, duration: 0.75, ease: "expo.out", immediateRender: false }, t0 - 0.05); }
         if (spans.length) { gsap.set(spans, { yPercent: 110 }); tl.to(spans, { yPercent: 0, duration: 0.6, ease: "expo.out", stagger: 0.05, immediateRender: false }, t0 + 0.1); }
         if (cur.pill) { gsap.set(cur.pill, { scaleX: 0, opacity: 0 }); tl.to(cur.pill, { scaleX: 1, opacity: 1, duration: 0.55, ease: EX, immediateRender: false }, t0 + 0.05); }
@@ -229,7 +231,7 @@
           tl.to(cur.halves[1].half, { x: W - L.panel.x - L.panel.w * 0.5 + 4 * u, duration: 0.62, ease: "expo.in" }, ex - 0.12);
         }
         cur.all.forEach(function (n) { tl.set(n, { visibility: "hidden" }, tNext + 0.3); });
-      }
+      } else cur.all.forEach(function (n) { tl.set(n, { visibility: "hidden" }, endT + 0.6); });
       prev = cur;
     });
   }

@@ -54,3 +54,19 @@ test("words with accents get room above them in the other templates too", () => 
   assert.equal(accentCss(full({ beats })), "", "the Director has its own rule");
   assert.equal(accentCss(full({ beats: [{ onScreen: "Fresh bread" }] }, undefined, "screen-demo")), "");
 });
+
+test("the button and the address of the Director's last card stand 2 s or more, also on a short card", async () => {
+  const html = await readFile(new URL("../templates/director/index.html", import.meta.url), "utf8");
+  const code = html.split("// <end times>")[1].split("// </end times>")[0].replace(/^[^\n]*\n/, "");
+  const times = (seconds, cta = "Order for Saturday", url = "theloafroom.com") => new Function("D", "endAt", "el", `${code}; return { ctaIn, urlIn, creditsIn };`)(20 + seconds, 20, (id) => ({ textContent: { cta, url }[id] }));
+  // A longer card keeps the calm it had.
+  assert.deepEqual(times(5), { ctaIn: 0.8, urlIn: 1.05, creditsIn: 1.3 });
+  for (const s of [2.5, 3, 3.5, 4]) {
+    const t = times(s);
+    assert.ok(s - t.urlIn >= 2.2 && s - t.creditsIn >= 2.2, `${s} s: ${JSON.stringify(t)}`);
+    assert.ok(t.ctaIn < t.urlIn, "the button first");
+  }
+  // Six words need longer than three.
+  assert.ok(times(3, "Order two days before your Sunday").ctaIn < times(3).ctaIn);
+  for (const at of ["ctaIn", "urlIn", "creditsIn"]) assert.ok(html.includes(`endAt + ${at})`), at);
+});

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { END_HOLD_MAX, barelyOver, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, safeZoneFor, sameWordTwice, summarizeCheck, throughMask } from "../src/gates.js";
+import { END_HOLD_MAX, barelyOver, checkVideo, findUnseeded, judge, parseFreezes, parseLuma, leftUnder, pagesCross, safeZoneFor, sameWordTwice, summarizeCheck, throughMask } from "../src/gates.js";
 
 // ffmpeg 6 freezedetect output (stderr), as printed for a 12 s video with a still card at 5.1 s and a still end card.
 const FREEZE_LOG = `[freezedetect @ 0x55] lavfi.freezedetect.freeze_start: 5.1
@@ -234,6 +234,9 @@ test("text nobody sees isn't a fault: a lit caption word's plain copy, and a fin
   const end = [...beats.slice(0, 2), { ...beats[2], visual: "end" }];
   const word1 = (time, code) => ({ code, severity: "error", time, selector: "div.bdcard > span", containerSelector: "#name > span", text: "crackle", message: "x" });
   for (const code of ["content_overlap", "contrast_aa_failure"]) assert.deepEqual([leftUnder(word1(18.6, code), end), leftUnder(word1(8, code), end), leftUnder({ ...word1(18.6, code), text: "weekend" }, end)], [true, false, false]);
+  // A Look's running header under the end card is nobody's line; the end card's own words are, and so is a header hidden earlier.
+  const header = (time, selector, covered = 1) => ({ ...hidden(time, "05 / 05", covered), selector });
+  assert.deepEqual([leftUnder(header(18.6, "div.hudmeta > span"), end), leftUnder(header(18.6, "#url"), end), leftUnder(header(18.6, "#name > span"), end), leftUnder(header(8, "div.hudmeta > span"), end), leftUnder(header(18.6, "div.hudmeta > span", 0.5), end)], [true, false, false, false, false]);
   // A caption word measured against its own lit copy.
   const lit = { contrast: { findings: [{ code: "contrast_aa_failure", severity: "warning", time: 1.8, selector: "div > span", text: "early?", message: "Contrast is 2.23:1" }] } };
   const words = [{ w: "early?", start: 1.5, end: 1.9 }];
@@ -358,4 +361,14 @@ test("a colour wipe under a sampled moment is no empty video; a video that reall
   assert.equal(verdict(film((t) => t > 5 && t < 19)), false);
   // Without the frame by frame track the samples are all there is.
   assert.equal(verdict(wiped, false), false);
+});
+
+test("two pages of a Look passing each other at a cut aren't two texts on one spot; away from a cut they are", () => {
+  // Recorded 2026-12-29: front page's next page spinning in at 11.69 s, its beat at 12 s.
+  const page = (n) => `div.pressfx > div:nth-of-type(${n}) > div:nth-of-type(1) > span:nth-of-type(1)`;
+  const x = (time, a = page(3), b = page(4)) => ({ code: "content_overlap", severity: "error", time, selector: a, containerSelector: b, text: "It stays in the", message: "Two text blocks overlap and may render unreadable." });
+  const beats = [{ start: 0, onScreen: "One" }, { start: 8, onScreen: "It stays in the oven" }, { start: 12, onScreen: "The colour" }];
+  assert.deepEqual([pagesCross(x(11.69), beats), pagesCross(x(10), beats), pagesCross(x(0.2), beats), pagesCross(x(11.69, page(3), page(3)), beats), pagesCross(x(11.69, "#cards > h1", "#caps > div"), beats)], [true, false, false, false, false]);
+  assert.equal(summarizeCheck({ layout: { findings: [x(11.69)] } }, 8, beats).pass, true);
+  assert.equal(summarizeCheck({ layout: { findings: [x(10)] } }, 8, beats).pass, false);
 });
