@@ -30083,10 +30083,10 @@
       if (LOOKWORLD === "spot") window.PulseSpot.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "facet") window.PulseFacet.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "hazard") window.PulseHazard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
-      if (LOOKWORLD === "swiss") window.PulseSwiss.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "swiss") window.PulseSwiss.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf , caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
       if (LOOKWORLD === "flap") window.PulseFlap.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
-      if (LOOKWORLD === "torn") window.PulseTorn.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
-      if (LOOKWORLD === "darkroom") window.PulseDarkroom.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "torn") window.PulseTorn.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
+      if (LOOKWORLD === "darkroom") window.PulseDarkroom.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
       if (LOOKWORLD === "scrap") window.PulseScrap.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "strings") window.PulseStrings.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "ps1") window.PulsePs1.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });

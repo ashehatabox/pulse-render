@@ -256,7 +256,7 @@
       } else {
         var sR = { x: F.x + 6 * u, y: F.y + 5.5 * u, w: F.w - 12 * u, h: F.h * 0.7 - 7 * u };
         if (line) setWords(lay, sR, line, (L.tall ? 8.4 : 7) * u, 4, P.words);
-        if (kick) { var k2 = div(lay, { left: px(inR.x), top: px(inR.y), width: px(inR.w), height: px(inR.h), display: "flex", alignItems: "center", justifyContent: "center", color: P.kick, fontSize: px(Math.max(28, 4.4 * u)) }, "hosekick"); k2.textContent = kick; }
+        if (kick) { var k2 = div(lay, { left: px(inR.x), top: px(inR.y), width: px(inR.w), height: px(inR.h), display: "flex", alignItems: "center", justifyContent: "center", color: P.kick, fontSize: px(Math.max(28, 4.4 * u)) }, "hosekick"); k2.textContent = kick; for (var kq = 0; kq < 12 && k2.scrollWidth > inR.w + 1; kq++) { if (!kq) k2.style.letterSpacing = "0.06em"; else k2.style.fontSize = px(parseFloat(k2.style.fontSize) * 0.93); } }
       }
       beats.push({ inner: inner, shadow: shadow, letters: letters });
       // the cut: squash-pop

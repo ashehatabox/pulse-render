@@ -67,3 +67,15 @@ test("both Looks are wired and catalogued", () => {
     assert.ok(!/bakery|bread|bike|cycle|food|shop|photograph(er|y)-studio/i.test(id + m.name), "never named after an industry");
   }
 });
+
+test("in square and wide the words end above the voice's captions (71% of the height); without a voice nothing moves", () => {
+  for (const [W, H] of [[1080, 1080], [1920, 1080]]) {
+    const t = Tw.layout(W, H, true), d = Dr.layout(W, H, true);
+    assert.ok(t.slip.y + t.slip.h <= 0.705 * H && t.tab.y > 0.3 * H && inside(t.slip, W, H), `torn ${W}x${H}`);
+    assert.ok(d.words.y + d.words.h <= 0.705 * H && d.words.y === Dr.layout(W, H).words.y, `darkroom ${W}x${H}`);
+    assert.equal(Tw.layout(W, H).slip.y, 0.62 * H);
+  }
+  assert.deepEqual(Tw.layout(1080, 1920, true), Tw.layout(1080, 1920));
+  assert.deepEqual(Dr.layout(1080, 1920, true), Dr.layout(1080, 1920));
+  for (const n of ["Torn", "Darkroom"]) assert.match(html, new RegExp(`Pulse${n}\\.build\\(\\{[^}]*caps: data\\.captions !== false`));
+});

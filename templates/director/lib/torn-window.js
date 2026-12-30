@@ -48,12 +48,13 @@
   }
   var poly = function (pts) { return "polygon(" + pts.map(function (p) { return p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px"; }).join(",") + ")"; };
 
-  /** Where the slip, tab and words-only text sit; 9:16 words inside 288-1248 px. Pure (tests). */
-  function layout(W, H) {
+  /** Where the slip, tab and words-only text sit; 9:16 words inside 288-1248 px. `caps`: the voice's captions play, and in square and wide they start at 71% of the height, so the slip ends above them. Pure (tests). */
+  function layout(W, H, caps) {
     var u = Math.min(W, H) / 100;
     if (W < H * 0.9) return { tall: true, u: u, slip: { x: 0.07 * W, y: 0.19 * H, w: 0.86 * W, h: 0.17 * H }, tab: { x: 0.1 * W, y: 0.158 * H, h: 0.03 * H }, words: { x: 0.1 * W, y: 0.2 * H, w: 0.8 * W, h: 0.42 * H } };
     var wide = W > H * 1.3;
-    return { tall: false, u: u, slip: { x: (wide ? 0.08 : 0.06) * W, y: 0.62 * H, w: (wide ? 0.55 : 0.88) * W, h: 0.27 * H }, tab: { x: (wide ? 0.1 : 0.08) * W, y: 0.565 * H, h: 0.05 * H }, words: { x: 0.12 * W, y: 0.18 * H, w: 0.76 * W, h: 0.64 * H } };
+    var top = caps ? 0.425 : 0.62;
+    return { tall: false, u: u, slip: { x: (wide ? 0.08 : 0.06) * W, y: top * H, w: (wide ? 0.55 : 0.88) * W, h: 0.27 * H }, tab: { x: (wide ? 0.1 : 0.08) * W, y: (top - 0.055) * H, h: 0.05 * H }, words: { x: 0.12 * W, y: 0.18 * H, w: 0.76 * W, h: 0.64 * H } };
   }
 
   /** The photo as a sepia plate (cover-fitted to W×H with its focus), painted once. */
@@ -106,7 +107,7 @@
 
   function build(o) {
     var tl = o.tl, S = o.S, B = o.B, el = o.el, gsap = o.gsap;
-    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H), u = L.u;
+    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H, o.caps), u = L.u;
     var div = function (par, css, cls) { var d = document.createElement("div"); if (cls) d.className = cls; Object.assign(d.style, { position: "absolute" }, css); par.appendChild(d); return d; };
     var host = div(el("fx"), { left: 0, top: 0, width: px(W), height: px(H), zIndex: 6, overflow: "hidden", background: P.paper }, "tornx");
     host.setAttribute("data-why", "the whole video a stack of sepia plates; every cut a hole torn through the plate onto the next one");
@@ -121,7 +122,7 @@
       var iw = img.naturalWidth || W, ih = img.naturalHeight || H, sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
       var x = (W - dw) * fx + fx * dw, y = (H - dh) * fy + fy * dh;
       // keep the hole's start off the words' band
-      var cy = Math.min(Math.max(y, L.tall ? 0.48 * H : 0.2 * H), L.tall ? 0.8 * H : 0.55 * H);
+      var cy = Math.min(Math.max(y, L.tall ? 0.48 * H : 0.2 * H), L.tall ? 0.8 * H : L.tab.y - 0.015 * H);
       return [Math.min(Math.max(x, 0.2 * W), 0.8 * W), cy];
     };
     var plates = [];

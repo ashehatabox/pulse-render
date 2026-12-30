@@ -48,7 +48,7 @@
   function field(Gd, c0, c1, r0, r1) { return { x: Gd.cols[c0].x0, y: Gd.rows[r0].y0, w: Gd.cols[c1].x1 - Gd.cols[c0].x0, h: Gd.rows[r1].y1 - Gd.rows[r0].y0 }; }
 
   /** Layout `k` (alternating, asymmetric): photo field, text field, kicker, signal bar and square. 9:16 words inside 288-1248 px. Pure (tests). */
-  function layout(W, H, k, photo) {
+  function layout(W, H, k, photo, caps) {
     var Gd = grid(W, H), u = Math.min(W, H) / 100, L = { tall: Gd.tall, u: u, grid: Gd };
     if (Gd.tall) {
       // the words always in fields 3-6 (≈ 15-55% down); the photo above-right or below
@@ -58,7 +58,7 @@
       L.pic = v === 0 ? field(Gd, 1, 5, 6, 11) : v === 1 ? field(Gd, 0, 3, 6, 11) : field(Gd, 2, 5, 6, 10);
       L.bar = v === 1 ? field(Gd, 4, 5, 6, 6) : field(Gd, 0, 0, 6, 8);
       L.sq = v === 2 ? field(Gd, 0, 0, 11, 11) : { x: Gd.cols[5].x1 - 2.6 * u, y: Gd.rows[0].y0, w: 2.6 * u, h: 2.6 * u };
-      if (!photo) { L.text = { x: Gd.cols[0].x0, y: L.kick.y + L.kick.h + 0.012 * H, w: Gd.cols[5].x1 - Gd.cols[0].x0, h: 0.64 * H - (L.kick.y + L.kick.h + 0.012 * H) }; L.pic = field(Gd, 3, 5, 9, 11); }
+      if (!photo) { L.text = { x: Gd.cols[0].x0, y: L.kick.y + L.kick.h + 0.012 * H, w: Gd.cols[5].x1 - Gd.cols[0].x0, h: (caps && H > 1.5 * W ? 0.53 : 0.64) * H - (L.kick.y + L.kick.h + 0.012 * H) }; L.pic = field(Gd, 3, 5, 9, 11); }
     } else {
       var left = k % 2 === 0;
       L.pic = left ? field(Gd, 3, 5, 0, 11) : field(Gd, 0, 2, 0, 11);
@@ -96,7 +96,7 @@
     var n = shown.length, lastAt = Number.isFinite(o.endAt) ? o.endAt + 0.6 : (n ? B[shown[n - 1]].start + 4 : 4);
     var prevRect = null, prevPic = null;
     shown.forEach(function (i, k) {
-      var b = B[i], photo = isPhoto(i), L = layout(W, H, k, photo), t0 = k === 0 ? 0 : b.start;
+      var b = B[i], photo = isPhoto(i), L = layout(W, H, k, photo, o.caps), t0 = k === 0 ? 0 : b.start;
       var tNext = shown[k + 1] !== undefined ? B[shown[k + 1]].start : null, tEnd = tNext != null ? tNext : lastAt, tIn = k === 0 ? 0 : t0 - 0.35;
       var line = typeof b.onScreen === "string" ? b.onScreen.trim() : "", kick = typeof b.kicker === "string" ? b.kicker.trim() : "";
       var pane = div(host, { left: 0, top: 0, width: px(W), height: px(H), zIndex: 2 + k, visibility: k === 0 ? "visible" : "hidden" });
@@ -162,7 +162,7 @@
         var fits = function () { return tx.offsetHeight <= L.text.h && spans.every(function (s) { return s.parentNode.offsetWidth <= L.text.w + 1; }); };
         for (var t3 = 0; t3 < 24 && !fits() && fs > 4.2 * u; t3++) { fs *= 0.93; tx.style.fontSize = px(fs); }
         // a line that runs down to the bar takes the bar with it, or it strikes through the last row
-        var foot = L.text.y + tx.offsetHeight + 0.8 * u;
+        var foot = L.text.y + tx.offsetHeight + (photo ? 0.8 : 1.8) * u; // a card's letters are larger, and so are their tails
         if (L.bar.y > L.text.y && L.bar.y < foot && L.bar.x < L.text.x + L.text.w && L.bar.x + L.bar.w > L.text.x) bar.style.top = px(foot);
         if (k > 0) { tl.set(tx, { visibility: "hidden" }, tIn); tl.set(tx, { visibility: "visible" }, t0 + 0.28); }
         if (tNext != null) tl.set(tx, { visibility: "hidden" }, tNext - 0.1);

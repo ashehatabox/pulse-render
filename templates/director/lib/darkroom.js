@@ -42,12 +42,12 @@
   /** How far a print has come up s seconds after it went in (0..1). Pure (tests). */
   function develop(s, dur) { var x = Math.max(0, Math.min(1, s / (dur || 1.1))); return 1 - Math.pow(1 - x, 2.2); }
 
-  /** Tray, sheet, words, tape and drying line places; 9:16 words inside 288-1248 px. Pure (tests). */
-  function layout(W, H) {
+  /** Tray, sheet, words, tape and drying line places; 9:16 words inside 288-1248 px. `caps`: the voice's captions play, and in square and wide they start at 71% of the height, so the words end above them. Pure (tests). */
+  function layout(W, H, caps) {
     var u = Math.min(W, H) / 100;
     if (W < H * 0.9) return { tall: true, u: u, line: 0.075 * H, hang: { h: 0.085 * H }, words: { x: 0.08 * W, y: 0.215 * H, w: 0.84 * W, h: 0.2 * H }, tape: { x: 0.08 * W, y: 0.172 * H, h: 0.03 * H }, tray: { x: 0.05 * W, y: 0.445 * H, w: 0.9 * W, h: 0.47 * H }, sheet: { x: 0.11 * W, y: 0.475 * H, w: 0.78 * W, h: 0.41 * H } };
     var wide = W > H * 1.3;
-    return { tall: false, u: u, line: 0.07 * H, hang: { h: 0.12 * H }, words: { x: (wide ? 0.56 : 0.57) * W, y: 0.34 * H, w: (wide ? 0.38 : 0.39) * W, h: 0.5 * H }, tape: { x: (wide ? 0.56 : 0.57) * W, y: 0.26 * H, h: 0.05 * H }, tray: { x: 0.04 * W, y: 0.24 * H, w: (wide ? 0.48 : 0.5) * W, h: 0.72 * H }, sheet: { x: 0.075 * W, y: 0.29 * H, w: (wide ? 0.41 : 0.43) * W, h: 0.62 * H } };
+    return { tall: false, u: u, line: 0.07 * H, hang: { h: 0.12 * H }, words: { x: (wide ? 0.56 : 0.57) * W, y: 0.34 * H, w: (wide ? 0.38 : 0.39) * W, h: (caps ? 0.36 : 0.5) * H }, tape: { x: (wide ? 0.56 : 0.57) * W, y: 0.26 * H, h: 0.05 * H }, tray: { x: 0.04 * W, y: 0.24 * H, w: (wide ? 0.48 : 0.5) * W, h: 0.72 * H }, sheet: { x: 0.075 * W, y: 0.29 * H, w: (wide ? 0.41 : 0.43) * W, h: 0.62 * H } };
   }
 
   /** The photo as a warm black-and-white print seen under the safelight, cover-fitted, painted once. */
@@ -78,7 +78,7 @@
 
   function build(o) {
     var tl = o.tl, S = o.S, B = o.B, el = o.el, gsap = o.gsap;
-    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H), u = L.u;
+    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H, o.caps), u = L.u;
     var div = function (par, css, cls) { var d = document.createElement("div"); if (cls) d.className = cls; Object.assign(d.style, { position: "absolute" }, css); par.appendChild(d); return d; };
     var host = div(el("fx"), { left: 0, top: 0, width: px(W), height: px(H), zIndex: 6, overflow: "hidden", background: P.wall }, "darkx");
     host.setAttribute("data-why", "the whole video one darkroom under a red safelight: each print develops in the tray, then hangs on the line");

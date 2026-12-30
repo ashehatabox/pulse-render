@@ -264,6 +264,8 @@
           var fs = Math.max((wide ? 3.4 : 4.2) * u, fit(line, T.w, T.h, (wide ? 6 : 6.2) * u, wide ? 5 : 3));
           var ln = div(page, { left: px(T.x), top: px(T.y), width: px(T.w), height: px(T.h), display: "flex", flexWrap: "wrap", alignContent: "flex-start", justifyContent: "flex-start", fontSize: px(fs) }, "bpline");
           var sp = words(ln, line);
+          // a long line beside the drawing ends above the detail circle, which would lie on its last rows
+          for (var fq = 0; wide && fq < 14 && ln.scrollHeight > L.detail.y - L.detail.r - T.y - 1.5 * u; fq++) { fs *= 0.94; ln.style.fontSize = px(fs); }
           if (cT != null) { gsap.set(sp, { autoAlpha: 0, x: -fs * 0.3 }); tl.to(sp, { autoAlpha: 1, x: 0, duration: 0.3, ease: "power2.out", stagger: 0.06 }, at + 0.3); }
         }
         // the detail view: the focus point enlarged in its own circle (no words)

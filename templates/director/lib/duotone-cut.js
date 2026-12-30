@@ -171,7 +171,7 @@
       }
       if (kick && photo) {
         var kc = div(poster, { left: px(L.kick.x), top: px(L.kick.y), height: px(L.kick.h), display: "flex", alignItems: "center", padding: "0 " + px(1.6 * u), background: pol.fig, color: pol.ground, fontSize: px(Math.max(28, Math.min(L.kick.h * 0.78, 3.8 * u))), zIndex: 4 }, "duokick");
-        kc.textContent = kick;
+        kc.textContent = kick; for (var kq = 0; kq < 12 && kc.offsetWidth > L.kick.w + 1; kq++) { if (!kq) kc.style.letterSpacing = "0.06em"; else kc.style.fontSize = px(parseFloat(kc.style.fontSize) * 0.93); } // beside the picture there is room for about ten letters
         if (k > 0) { gsap.set(kc, { x: -6 * u, opacity: 0 }); tl.to(kc, { x: 0, opacity: 1, duration: 0.125, ease: "steps(3)", immediateRender: false }, t0 + 0.08); }
       }
       if (line) {

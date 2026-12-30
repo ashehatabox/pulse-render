@@ -216,7 +216,7 @@
       if (tNext != null) tl.to(grp, { opacity: 0, duration: 0.25, ease: "power2.in" }, tNext - 0.42);
       if (kick && photo) {
         var kc = div(grp, { left: px(L.kick.x), top: px(L.kick.y), width: px(L.kick.w), height: px(L.kick.h), display: "flex", alignItems: "center", justifyContent: L.tall ? "center" : "flex-start", color: P.kick, fontSize: px(Math.max(28, Math.min(L.kick.h * 0.8, 4 * u))) }, "cavekick");
-        kc.textContent = kick;
+        kc.textContent = kick; for (var kq = 0; kq < 12 && kc.scrollWidth > L.kick.w + 1; kq++) { if (!kq) kc.style.letterSpacing = "0.06em"; else kc.style.fontSize = px(parseFloat(kc.style.fontSize) * 0.93); } // beside the picture there is room for about ten letters
       }
       if (line) {
         var LB = photo ? L.line : L.stLine;
