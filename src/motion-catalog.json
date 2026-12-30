@@ -1,6 +1,6 @@
 {
  "version": 1,
- "count": 517,
+ "count": 519,
  "items": [
   {
    "id": "shot.macro",
@@ -16446,6 +16446,86 @@
    "added": "2026-12-29",
    "engine": "css",
    "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers), rendered alone: 11.7 s per output second on 9:16 and 9.0 on 1:1; plain DOM: each print painted once into a data URL, developing by a CSS contrast/brightness filter, the tray rocked by one pure function of timeline time"
+  },
+  {
+   "id": "look.sky-collage",
+   "name": "Sky collage",
+   "kind": "look",
+   "tags": {
+    "energy": "calm",
+    "mood": [
+     "playful",
+     "editorial",
+     "bold"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "story",
+     "reveal",
+     "recap"
+    ]
+   },
+   "use": {
+    "look": "sky-collage",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"sky-collage\" (src/looks.js LOOKS; data.lookWorld = \"sky\", templates/director/lib/sky-collage.js; src/cutout.js cuts out every photo beat in this world). The whole video is ONE PRINTED SKY (#fx z 6; root class look-sky hides the Director's pictures and headline cards): a flat teal sky (deep at the top, pale haze at the horizon, nudged 8-10% toward the brand colour), one big paper sun in the brand colour (lightened if it would vanish into the sky), cut-paper clouds at two depths painted once (round lobes, a dotted shaded underside, a soft shadow; always BEHIND the cut-outs and words), a halftone print screen and grain over everything. Each photo beat the PRODUCT CUT OUT (the worker's rembg cut-out) floats huge in the sky with a thick white scissor margin (stacked white drop-shadows) and a soft shadow, bobbing and swaying slowly; a tray, a flat lay or a photo with no clean cut-out (cut box > 55% of the photo) is cut by SCISSORS into a seeded irregular polygon round its focus with a white margin. The line on a scissor-cut cream PAPER PANEL (head font, ink >= 9:1), the emphasis word on a brand-colour band (ink or paper on it, >= 4.6:1); the kicker on a small ink strip. 9:16: panel 17.5-36% of the height (kicker 15.5%), cut-out 40-86%; 1:1 and 16:9: panel left (36-76%), cut-out right. Every cut the CAMERA RISES (0.8 s power2.inOut from 0.75 s before the beat): the old scene sinks out below, far and near clouds pass at 0.45x and 1.35x, the sun sinks, the sky deepens a little, the next scene comes into view from above and its panel slaps on (0.3 s back.out). A words-only beat: a larger paper panel among the clouds. Every word kept (the type shrinks, never drops words).",
+   "source": "Our own (run 142, Video styles run 68). Video styles plan section 6.3 'teal-sky cut-out collage', after the general grammar of surreal magazine collage (objects cut out with scissors and a white paper margin, pasted at impossible scale on one flat printed sky); nothing copied: no real collage, magazine, photograph or typeface; only the brand's colours and fonts, the owner's photos and words.",
+   "differsFrom": "look.cut-paper - cut-paper tears each photo out as a small print and slaps it onto a growing pile on one paper sheet; sky-collage cuts the PRODUCT itself out with a white scissor margin and floats it HUGE in one printed teal sky, and the cut is a camera RISE past paper clouds at two depths. look.ransom-collage pastes each word on its own scrap; look.frutiger-aero is a glossy digital sky with bubbles; look.golden-hour grades photos backlit under a painted dusk. Greyscale test: one flat sky with flat clouds and a big disc, a white-edged cut-out object floating in it, a paper panel of words; at the cut everything slides down past the clouds.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-30",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. rembg cut-outs, checks and covers), rendered alone: 14.5 s per output second on 9:16 and 10.7 on 1:1; plain DOM: clouds painted once into data URLs, the cut-out's white margin by stacked drop-shadows, the rise by three translateY tweens per cut"
+  },
+  {
+   "id": "look.word-props",
+   "name": "Word props",
+   "kind": "look",
+   "tags": {
+    "energy": "lively",
+    "mood": [
+     "bold",
+     "playful",
+     "cinematic"
+    ],
+    "bestFor": [
+     "tips",
+     "list",
+     "problem-fix",
+     "how-to",
+     "recap",
+     "countdown"
+    ]
+   },
+   "use": {
+    "look": "word-props",
+    "keeps": [
+     "words"
+    ]
+   },
+   "safe": "data.look = \"word-props\" (src/looks.js LOOKS; data.lookWorld = \"props\", templates/director/lib/word-props.js). The whole video is ONE TABLETOP SET (#fx z 6; root class look-props hides the Director's pictures and headline cards): a dark wall in the brand colour, ONE window light from the upper left (a glow on the wall, two slanted panes of light on the table: the reason every side and shadow falls down-right), a varnished table with grain across the lower part (9:16 from 62.5% of the height; 1:1 from 74%). Each photo hangs on the wall as a framed, matted PRINT (sharp; 9:16 at 5.5-34.5%, 1:1 and 16:9 on the left). The line is made of SOLID WORDS: each word a block in the head font with a cream face (>= 9:1 on the wall), its side extruded down-right in the brand colour (a 12-step text-shadow stack, depth 13% of the type) and a cast shadow, the emphasis word's face in the brand colour lifted to >= 4.6:1; rows stand on each other like blocks, the bottom row on the table and reflected in its varnish (box-reflect); punctuation stays on its word; the type shrinks to fit, never drops words (9:16 words 40-62.5%, inside 288-1248 px; 1:1 right half). Each word is DROPPED in one after another (0.085 s apart, closer for long lines) and LANDS WITH WEIGHT (squash to 0.84, settling back). Every cut the words TOPPLE backwards off the table one by one (rotationX 92 deg, 0.36 s, 0.045 s apart, from 0.85 s before the beat) and the camera PANS along the wall: the old print slides out left, the next in from the right (0.75 s power2.inOut); the camera leans in 3.5% per beat. The kicker on a small brand-colour card above the words. A words-only beat: bigger words alone on the table.",
+   "source": "Our own (run 142, Video styles run 68). Video styles plan section 6.3 'Word props 3D', after the general grammar of tabletop type set-ups where words are solid objects (thick block letters standing on a table under one light, dropped in with weight, knocked over at the end); nothing copied: no real set, sign, typeface or photograph; only the brand's colours and fonts, the owner's photos and words.",
+   "differsFrom": "look.kinetic-type - kinetic-type moves FLAT type across the frame as the hero; word-props makes every word a SOLID OBJECT (extruded side, cast shadow, reflection) standing on a lit table, dropped in with weight and toppled at the cut, with the photo as a framed print on the wall behind. text.wordart lifts only the emphasis word in a stepped extrude; look.letterboard sets plastic letters in felt grooves; look.showcase-3d stands the PRODUCT on a plinth. Greyscale test: a dark wall with a framed picture, a table, thick block words standing on it in rows; at the cut the words tip over backwards one by one and the wall slides sideways.",
+   "scores": {
+    "polish": 8,
+    "readability": 9,
+    "brand": 8,
+    "originality": 8,
+    "hook": 8
+   },
+   "added": "2026-12-30",
+   "engine": "css",
+   "renderCost": "local 2-CPU (whole worker pipeline incl. checks and covers), rendered alone: 8.2 s per output second on 9:16 and 6.9 on 1:1; plain DOM: each word's side a 12-step text-shadow stack, the landing squash from one proxy per word, the topple a rotationX tween"
   }
  ]
 }
