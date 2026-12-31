@@ -107,7 +107,7 @@
 
   function build(o) {
     var tl = o.tl, S = o.S, B = o.B, el = o.el, gsap = o.gsap;
-    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H, o.caps), u = L.u;
+    var W = S.width, H = S.height, P = palette(S.brand), caps = (!o.data || o.data.captions !== false) && !!(S.audio && S.audio.groups && S.audio.groups.length), L = layout(W, H, caps), u = L.u;
     var div = function (par, css, cls) { var d = document.createElement("div"); if (cls) d.className = cls; Object.assign(d.style, { position: "absolute" }, css); par.appendChild(d); return d; };
     var host = div(el("fx"), { left: 0, top: 0, width: px(W), height: px(H), zIndex: 6, overflow: "hidden", background: P.paper }, "tornx");
     host.setAttribute("data-why", "the whole video a stack of sepia plates; every cut a hole torn through the plate onto the next one");

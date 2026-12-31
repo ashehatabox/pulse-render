@@ -77,5 +77,5 @@ test("in square and wide the words end above the voice's captions (71% of the he
   }
   assert.deepEqual(Tw.layout(1080, 1920, true), Tw.layout(1080, 1920));
   assert.deepEqual(Dr.layout(1080, 1920, true), Dr.layout(1080, 1920));
-  for (const n of ["Torn", "Darkroom"]) assert.match(html, new RegExp(`Pulse${n}\\.build\\(\\{[^}]*caps: data\\.captions !== false`));
+  for (const f of ["torn-window.js", "darkroom.js"]) assert.match(readFileSync(new URL(`../templates/director/lib/${f}`, import.meta.url), "utf8"), /caps = \(!o\.data \|\| o\.data\.captions !== false\) && !!\(S\.audio && [^;]*L = layout\(W, H, caps\)/);
 });
