@@ -16697,7 +16697,7 @@
         if ((LOOKWORLD || data.sceneStyle) && window.PulseSheetFit) {
           const said = b.onScreen.trim();
           const pic = LOOKWORLD === "float" && window.PulseFloat ? PulseFloat.cardBox(S.width, S.height) : LOOKWORLD === "drawn" && !data.sceneStyle && window.PulseDrawn ? PulseDrawn.frameRect(S.width, S.height) : null;
-          PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
+          PulseSheetFit.fit(c, PulseSheetFit.room({ pic, world: LOOKWORLD || "drawn", scene: data.sceneStyle, solo, W: S.width, H: S.height, words: said.split(/\s+/).length, letters: said.length, text: said, kicker: !!(b.kicker && b.kicker.trim()) }), el("root") || document.body, S.width, S.height);
         }
         // A text card with nothing behind it fits the page itself: every row inside the frame (and the film bars), every word inside the card.
         // A chip along the top (a time, a loading bar, a colour, the tabs) sends the line lower, and its class only comes on

@@ -68,3 +68,15 @@ test("both Looks are wired and catalogued", () => {
     assert.ok(!/bakery|bread|bike|cycle|food|shop|photograph(er|y)-studio/i.test(id + m.name), "never named after an industry");
   }
 });
+
+test("audit 34: the sky panel keeps its corners, so the words' box (pad + 4% of the short side) is inside the cut", () => {
+  for (const [w, h] of [[907, 355], [886, 576], [432, 432], [806, 864]])
+    for (const seed of [51, 58, 65, 72, 79]) {
+      const p = Sk.panelCut(w, h, seed), m = Math.min(w, h), e = 0.041 * m;
+      assert.deepEqual(p, Sk.panelCut(w, h, seed), "seeded");
+      assert.ok(p.length >= 8 && p.every(([x, y]) => x >= -0.01 && x <= w + 0.01 && y >= -0.01 && y <= h + 0.01), "inside its rect");
+      // every point is within 4% of the short side of the rect's edge: the polygon holds the inset rect
+      assert.ok(p.every(([x, y]) => Math.min(x, w - x, y, h - y) <= e), JSON.stringify([w, h, seed]));
+    }
+  assert.ok(/var pp = panelCut\(box\.w, box\.h/.test(srcA) && /0\.04 \* Math\.min\(box\.w, box\.h\)/.test(srcA));
+});

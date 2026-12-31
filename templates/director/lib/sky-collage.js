@@ -57,6 +57,24 @@
     }
     return pts;
   }
+  /**
+   * Audit 34: the words' panel cut. scissor() puts its corners at even angles, so on a wide, low panel the long diagonals cut
+   * off whole corners and ran through the words ("ride", "A dry chain wears"). Here the four corners stay (each nicked in by at
+   * most 4% of the short side) and each edge gets one or two uneven straight cuts of at most 2.5%. Pure (tests).
+   */
+  function panelCut(w, h, seed) {
+    var m = Math.min(w, h), pts = [], C = [[0, 0], [w, 0], [w, h], [0, h]];
+    for (var e = 0; e < 4; e++) {
+      var a = C[e], b = C[(e + 1) % 4], nx = a[1] === b[1] ? 0 : a[0] === 0 ? 1 : -1, ny = a[1] === b[1] ? (a[1] === 0 ? 1 : -1) : 0;
+      pts.push([a[0] + (a[0] ? -1 : 1) * hash(e, seed) * 0.04 * m, a[1] + (a[1] ? -1 : 1) * hash(e, seed + 1) * 0.04 * m]);
+      var cuts = 1 + (hash(e, seed + 2) > 0.5 ? 1 : 0);
+      for (var j = 1; j <= cuts; j++) {
+        var t = (j - 0.5 + hash(e * 3 + j, seed + 4) * 0.6) / (cuts + 0.4), d = hash(e * 5 + j, seed + 6) * 0.025 * m;
+        pts.push([a[0] + (b[0] - a[0]) * t + nx * d, a[1] + (b[1] - a[1]) * t + ny * d]);
+      }
+    }
+    return pts;
+  }
   var poly = function (pts) { return "polygon(" + pts.map(function (p) { return p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px"; }).join(",") + ")"; };
 
   /** How far the camera has risen after k cuts, for a layer of the given depth (1 = the scene's own plane). Pure (tests). */
@@ -185,10 +203,10 @@
       if (line) {
         var box = photo ? L.panel : L.words, big = !photo;
         var pan = div(sc, { left: px(box.x), top: px(box.y), width: px(box.w), height: px(box.h), zIndex: 4 });
-        var pp = scissor(0, 0, box.w, box.h, 51 + k * 7, 10).map(function (p) { return [Math.min(box.w, Math.max(0, p[0])), Math.min(box.h, Math.max(0, p[1]))]; });
+        var pp = panelCut(box.w, box.h, 51 + k * 7);
         div(pan, { left: px(0.7 * u), top: px(1.1 * u), width: "100%", height: "100%", background: "rgba(8,40,44,0.32)", filter: "blur(" + px(0.6 * u) + ")", clipPath: poly(pp) });
         div(pan, { left: 0, top: 0, width: "100%", height: "100%", background: P.paper, clipPath: poly(pp), backgroundImage: "linear-gradient(170deg, rgba(255,255,255,0.4), rgba(150,120,80,0.08))" });
-        var pad = (big ? 4 : 3) * u;
+        var pad = (big ? 4 : 3) * u + 0.04 * Math.min(box.w, box.h); // clear of the deepest nick
         var tx = div(pan, { left: px(pad), top: px(pad * 0.7), width: px(box.w - 2 * pad), height: px(box.h - 1.4 * pad), display: "flex", alignItems: "center", justifyContent: L.tall || big ? "center" : "flex-start", textAlign: L.tall || big ? "center" : "left", color: P.ink, fontSize: px((big ? (L.tall ? 9 : 7.5) : (L.tall ? 7.4 : 6)) * u), lineHeight: "1.16" }, "skyline");
         var ti = document.createElement("div"); tx.appendChild(ti); setWords(ti, line, P);
         for (var z = 0; z < 26 && (ti.offsetHeight > parseFloat(tx.style.height) + 1 || ti.scrollWidth > parseFloat(tx.style.width) + 1); z++) tx.style.fontSize = px(parseFloat(tx.style.fontSize) * 0.94);
@@ -220,6 +238,6 @@
     tl.set(host, { visibility: "hidden" }, lastAt);
   }
 
-  G.PulseSky = { build: build, palette: palette, layout: layout, scissor: scissor, rise: rise };
+  G.PulseSky = { build: build, palette: palette, layout: layout, scissor: scissor, panelCut: panelCut, rise: rise };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseSky;
 })(typeof window !== "undefined" ? window : globalThis);
