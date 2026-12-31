@@ -30054,7 +30054,7 @@
       if (LOOKWORLD === "upa") window.PulseUpa.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "tele") window.PulseTele.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "carton") window.PulseCarton.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
-      if (LOOKWORLD === "folio") window.PulseFolio.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "folio") window.PulseFolio.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
       if (LOOKWORLD === "amphora") window.PulseAmphora.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "iso") window.PulseIso.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "mosaic") window.PulseMosaic.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });

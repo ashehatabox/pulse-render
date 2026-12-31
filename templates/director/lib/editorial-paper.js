@@ -19,6 +19,8 @@
 
   var hexOk = function (h, d) { return /^#[0-9a-f]{6}$/i.test(String(h || "")) ? h : d; };
   var px = function (v) { return v.toFixed(1) + "px"; };
+  /** In the big word's own size: how far it stands above the foot of its place, and the room its mask leaves for a tail (p, g) and an accent (É). */
+  var BIG_FOOT = 0.12, BIG_TAIL = 0.07, BIG_HEAD = 0.12;
   var rgb = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   var lum = function (h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   var con = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -118,6 +120,8 @@
     });
     var bc = barcode(7 + shown.length, 34), tot = bc.reduce(function (a, b) { return a + b; }, 0) + bc.length, unit = L.code.w / tot, bx = 0;
     var code = div(host, { left: px(L.code.x), top: px(L.code.y), width: px(L.code.w), height: px(L.code.h) });
+    // In a square or wide frame the voice captions run over this corner, and the bars showed through them.
+    if (o.caps && !L.tall) code.style.display = "none";
     bc.forEach(function (wd, m) { if (m % 2 === 0) div(code, { left: px(bx), top: 0, width: px(wd * unit), height: "100%", background: P.ink }); bx += (wd + 1) * unit; });
     // the hairline rule, redrawn at every beat
     var rule = div(host, { left: px(L.rule.x), top: px(L.rule.y), width: px(L.rule.w), height: px(Math.max(1.5, 0.16 * u)), background: P.rule, transformOrigin: "0 50%" });
@@ -132,7 +136,12 @@
     var cnt = div(host, { left: px(L.strip.x + L.strip.w - 14 * u), top: px(L.strip.y), width: px(14 * u), height: px(L.strip.h), overflow: "hidden", fontSize: px(mfs), color: P.ink }, "foliomono");
     var cntIn = div(cnt, { left: 0, top: 0, width: "100%", textAlign: "right" });
     cntIn.style.position = "relative";
-    shown.forEach(function (_, k) { var r = document.createElement("div"); r.textContent = counter(k, shown.length); r.style.height = px(L.strip.h); r.style.lineHeight = px(L.strip.h); cntIn.appendChild(r); });
+    shown.forEach(function (_, k) { var r = document.createElement("div"); r.textContent = counter(k, shown.length); r.style.height = px(L.strip.h); r.style.lineHeight = px(L.strip.h); cntIn.appendChild(r);
+      // Only the number showing and the one rolling in: the rest wait below the strip, where the check read them as text under the photo.
+      if (_ !== shown[0]) { gsap.set(r, { visibility: "hidden" }); tl.set(r, { visibility: "visible" }, B[_].start - 0.15); }
+      tl.set(r, { visibility: "hidden" }, k + 1 < shown.length ? B[shown[k + 1]].start + 0.45 : endT + 0.6);
+    });
+    tl.set(brandTag, { visibility: "hidden" }, endT + 0.6);
 
     var prev = null;
     shown.forEach(function (i, k) {
@@ -154,11 +163,13 @@
       var word = bigWord(line) || (photo ? "" : kick);
       var BB = photo ? L.big : L.stBig;
       if (word) {
-        var mask = div(host, { left: px(BB.x), top: px(BB.y), width: px(BB.w), height: px(BB.h), overflow: "hidden" });
+        var mask = div(host, { left: px(BB.x), width: px(BB.w), overflow: "hidden" });
         var wfs = fitWord(word, BB.w, BB.h);
-        var wd = div(mask, { left: 0, bottom: px(-0.04 * wfs), fontSize: px(wfs), color: P.ink, whiteSpace: "nowrap" }, "foliobig");
+        var wd = div(mask, { left: 0, fontSize: px(wfs), color: P.ink, whiteSpace: "nowrap" }, "foliobig");
         wd.textContent = word;
         for (var tr = 0; tr < 8 && wd.scrollWidth > BB.w; tr++) { wfs *= 0.92; wd.style.fontSize = px(wfs); }
+        Object.assign(mask.style, { top: px(BB.y - BIG_HEAD * wfs), height: px(BB.h + (BIG_HEAD + BIG_TAIL) * wfs) });
+        wd.style.bottom = px((BIG_FOOT + BIG_TAIL) * wfs);
         cur.big = wd;
         cur.all.push(mask);
       }
@@ -175,7 +186,8 @@
             if (/^\s+$/.test(w)) { lx.appendChild(document.createTextNode(" ")); return; }
             var m = document.createElement("span");
             m.style.display = "inline-block";
-            m.style.overflow = "hidden";
+            // Room for the tails of g, p and y and for a leaning last letter: the bare box cut them off ("dough", "shaped").
+            Object.assign(m.style, { overflow: "hidden", padding: "0.08em 0.12em 0.16em 0.05em", margin: "-0.08em -0.12em -0.16em -0.05em" });
             m.style.verticalAlign = "bottom";
             var s = document.createElement("span");
             s.textContent = w;
@@ -214,8 +226,8 @@
       if (k > 0) {
         // Waiting words are clipped by their masks, yet they lay under the photo on screen: the check of the finished video read them as covered text and failed it.
         cur.all.forEach(function (n) { gsap.set(n, { visibility: "hidden" }); tl.set(n, { visibility: "visible" }, t0 - 0.1); });
-        if (cur.big) { gsap.set(cur.big, { yPercent: 115 }); tl.to(cur.big, { yPercent: 0, duration: 0.75, ease: "expo.out", immediateRender: false }, t0 - 0.05); }
-        if (spans.length) { gsap.set(spans, { yPercent: 110 }); tl.to(spans, { yPercent: 0, duration: 0.6, ease: "expo.out", stagger: 0.05, immediateRender: false }, t0 + 0.1); }
+        if (cur.big) { gsap.set(cur.big, { yPercent: 150 }); tl.to(cur.big, { yPercent: 0, duration: 0.75, ease: "expo.out", immediateRender: false }, t0 - 0.05); }
+        if (spans.length) { gsap.set(spans, { yPercent: 130 }); tl.to(spans, { yPercent: 0, duration: 0.6, ease: "expo.out", stagger: 0.05, immediateRender: false }, t0 + 0.1); }
         if (cur.pill) { gsap.set(cur.pill, { scaleX: 0, opacity: 0 }); tl.to(cur.pill, { scaleX: 1, opacity: 1, duration: 0.55, ease: EX, immediateRender: false }, t0 + 0.05); }
         tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: EX, immediateRender: false }, t0 - 0.1);
         tl.to(cntIn, { y: -k * L.strip.h, duration: 0.5, ease: EX }, t0 - 0.1);
@@ -223,8 +235,8 @@
       // exits, before the next beat
       if (tNext != null) {
         var ex = tNext - 0.42;
-        if (cur.big) tl.to(cur.big, { yPercent: -115, duration: 0.42, ease: "expo.in" }, ex);
-        if (spans.length) tl.to(spans, { yPercent: -110, duration: 0.36, ease: "expo.in", stagger: 0.015 }, ex);
+        if (cur.big) tl.to(cur.big, { yPercent: -150, duration: 0.42, ease: "expo.in" }, ex);
+        if (spans.length) tl.to(spans, { yPercent: -130, duration: 0.36, ease: "expo.in", stagger: 0.015 }, ex);
         if (cur.pill) tl.to(cur.pill, { scaleX: 0, opacity: 0, duration: 0.36, ease: "expo.in" }, ex);
         if (cur.halves) {
           tl.to(cur.halves[0].half, { x: -(L.panel.w * 0.5 + L.panel.x + 4 * u), duration: 0.62, ease: "expo.in" }, ex - 0.12);

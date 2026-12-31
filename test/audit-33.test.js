@@ -35,7 +35,7 @@ test("no Look drops words past a short cap", () => {
 test("pov doodle: on square a four-row headline gets a taller band; iso glow's square statement is wider; receipt kicker ≥ 2.7 u", () => {
   const ds = src("drawn-scene.js");
   assert.ok(/0\.575 \+ sqExtra : 0\.46/.test(ds));
-  assert.ok(/if \(wide\) L\.stLine = \{ x: x0, y: 0\.21 \* H, w: 0\.56 \* W, h: 0\.3 \* H \};/.test(src("iso-glow.js")));
+  assert.ok(/if \(wide\) L\.stLine = \{ x: x0, y: 0\.27 \* H, w: 0\.56 \* W, h: 0\.26 \* H \};/.test(src("iso-glow.js")));
   assert.ok(!/Math\.max\(2\.4 \* u, fs \* 0\.42\)/.test(src("receipt-flip.js")));
   assert.ok(/photo \? \(L\.tall \|\| L\.stack \? 3 : 5\) : 5\);/.test(src("illuminated.js")), "illuminated page: a statement may take five lines");
 });

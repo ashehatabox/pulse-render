@@ -59,7 +59,7 @@
     var red = mixH(a, "#9c3b22", 0.62), yellow = mixH(a, "#c98a2e", 0.55);
     var coal = "#1c1410";
     var kick = mixH(red, "#000000", 0.25);
-    for (var q = 0; q < 12 && con(kick, stone) < 4.5; q++) kick = mixH(kick, "#000000", 0.15);
+    for (var q = 0; q < 12 && con(kick, stone) < 6.5; q++) kick = mixH(kick, "#000000", 0.15); // the stone behind it is darker than `stone` away from the fire: 4.5 here came out under 3 in a wide frame
     var smear = mixH(red, stone, 0.2);
     for (var s = 0; s < 12 && con(coal, smear) < 4.5; s++) smear = mixH(smear, "#e8c9a0", 0.15);
     return { stone: stone, stoneDark: mixH(stone, "#3a2a1c", 0.55), stoneLit: mixH(stone, "#fff1d8", 0.45), red: red, yellow: yellow, coal: coal, kick: kick, smear: smear, glow: "rgba(255,170,80,0.32)", dark: "rgba(22,12,6,0.82)" };
@@ -211,7 +211,7 @@
         tl.to(blow, { r: Rm, duration: 0.5, ease: "steps(8)", immediateRender: false, onUpdate: setBlow }, fIn);
       }
       // words: on the lit stone of this beat's frame of wall (fixed to the frame, not the strip)
-      var grp = div(host, { left: 0, top: 0, width: px(W), height: px(H), zIndex: 4 });
+      var grp = div(host, { left: 0, top: 0, width: px(W), height: px(H), zIndex: 7 });
       if (k > 0) { gsap.set(grp, { opacity: 0 }); tl.to(grp, { opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, t0 - 0.05); }
       if (tNext != null) tl.to(grp, { opacity: 0, duration: 0.25, ease: "power2.in" }, tNext - 0.42);
       if (kick && photo) {

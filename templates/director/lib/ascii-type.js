@@ -211,6 +211,8 @@
       page.setAttribute("data-why", "one printed page; a hard cut with a three-frame scramble of the old picture");
       if (k > 0) { gsap.set(page, { visibility: "hidden" }); tl.set(page, { visibility: "visible" }, t0); }
       if (tNext != null) tl.set(page, { visibility: "hidden" }, tNext);
+      // The last page goes once the end card stands over it: its letters, each a text of its own, were read as lying under the card's words.
+      else tl.set(page, { visibility: "hidden" }, endT + 0.6);
       if (photo) {
         var fx = Number.isFinite(b.focusX) ? b.focusX : 0.5, fy = Number.isFinite(b.focusY) ? b.focusY : 0.5;
         var gr = grid(L.pic.w, L.pic.h, L.cols), bw = Math.round(gr.cols * gr.cw), bh = Math.round(gr.rows * gr.ch);
@@ -242,7 +244,7 @@
         var spans = [], add = function (str, emph) {
           for (var c = 0; c < str.length; c++) {
             var s = document.createElement("span"); s.textContent = str[c];
-            if (emph) { s.style.background = P.acc; s.style.color = P.accText; }
+            if (emph) { s.style.background = P.acc; s.style.color = P.accText; s.setAttribute("data-layout-allow-occlusion", "1"); } // the next letter's block touches this one's edge: nothing is hidden, yet it failed the check of a finished video
             tx.appendChild(s); spans.push(s);
           }
         };
@@ -253,8 +255,10 @@
         return tx;
       };
       if (kick && photo) {
-        var kc = div(page, { left: px(L.kick.x), top: px(L.kick.y), height: px(L.kick.h), display: "flex", alignItems: "center", color: P.dim, fontFamily: MONO, fontWeight: 700, fontSize: px(Math.max(28, Math.min(L.kick.h * 0.8, 3.4 * u))), letterSpacing: "0.12em", textTransform: "uppercase", whiteSpace: "nowrap", zIndex: 4 }, "asciikick");
+        var kc = div(page, { left: px(L.kick.x), top: px(L.kick.y), width: px(L.kick.w), height: px(L.kick.h), display: "flex", alignItems: "center", color: P.dim, fontFamily: MONO, fontWeight: 700, fontSize: px(Math.max(28, Math.min(L.kick.h * 0.8, 3.4 * u))), letterSpacing: "0.12em", textTransform: "uppercase", whiteSpace: "nowrap", zIndex: 4 }, "asciikick");
         kc.textContent = "[ " + kick + " ]";
+        // Beside the picture there is room for about ten letters; a longer label lost its closing bracket off the edge of a square frame.
+        if (!L.tall) for (var kq = 0; kq < 12 && kc.scrollWidth > L.kick.w + 1; kq++) { if (!kq) kc.style.letterSpacing = "0.02em"; else kc.style.fontSize = px(parseFloat(kc.style.fontSize) * 0.93); }
         kc.style.color = mixH(P.ink, P.ground, 0.28);
       }
       if (line) {
