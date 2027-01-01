@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stills of one spec in every Look, without rendering a video: a few seconds a Look instead of five minutes.
 //
-//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b | --styles a,b] [--at 1.5,4] [--captions] [--read] [--small] [--contrast]
+//   node scripts/look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b | --styles a,b] [--at 1.5,4] [--captions] [--read] [--small] [--contrast] [--clash]
 //
 // Each Look is built as a render builds it (buildProject, without sound) and photographed 60% into every beat, or at the
 // times given. Good for "does every kind of beat show up in every Look"; timing against the voice, transitions and
@@ -12,6 +12,7 @@
 // `--styles` does the same for the plain Director's card styles instead of the Looks (`--styles all`, or their names).
 // `--small` names text drawn under 28 px on a 1080-wide frame (src/small-text.js), too small for a phone.
 // `--contrast` names words that stand out less than 3:1 from what is really behind them (src/text-contrast.js).
+// `--clash` (with --captions) names the words a caption is printed over (src/caption-clash.js).
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -20,15 +21,16 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { captionGroups, holdCaptions } from "../src/audio.js";
 import { buildProject } from "../src/build.js";
+import { captionClash, captionRows } from "../src/caption-clash.js";
 import { LOOKS } from "../src/looks.js";
 import { READ_SHARE, captionAt, plannedLines, readPicture, wordsOf } from "../src/read-back.js";
 import { readTexts, tooSmall } from "../src/small-text.js";
 import { normalizeSpec } from "../src/spec.js";
 import { MIN_CONTRAST, NO_GLOW, SEE_THROUGH, letterContrast, textBoxes, tooFaint } from "../src/text-contrast.js";
+import { spoken } from "./spoken.js";
 
-const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, styles: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" }, read: { type: "boolean" }, small: { type: "boolean" }, contrast: { type: "boolean" } } });
+const { values: a } = parseArgs({ options: { spec: { type: "string" }, media: { type: "string" }, out: { type: "string" }, looks: { type: "string" }, styles: { type: "string" }, at: { type: "string" }, captions: { type: "boolean" }, read: { type: "boolean" }, small: { type: "boolean" }, contrast: { type: "boolean" }, clash: { type: "boolean" } } });
 if (!a.spec || !a.out) throw new Error("Usage: look-stills.js --spec spec.json --media <dir> --out <dir> [--looks a,b] [--at 1.5,4]");
 const load = () => {
   try {
@@ -37,19 +39,6 @@ const load = () => {
     return createRequire(join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "x.js"))("playwright");
   }
 };
-/** `--captions`: the voice captions as they would run, each line spread evenly over its beat (no voice is made). */
-const spoken = async (full) => ({
-  spec: {
-    ...full,
-    audio: {
-      groups: holdCaptions(captionGroups(full.data.beats.flatMap((b, beat) => {
-        const ws = String(b.voiceover ?? "").split(/\s+/).filter(Boolean);
-        const step = Math.min(0.4, (b.seconds - 0.4) / Math.max(1, ws.length));
-        return ws.map((w, k) => ({ w, beat, start: b.start + 0.2 + k * step, end: b.start + 0.2 + (k + 1) * step }));
-      }), 6, { language: full.data.language, perBeat: true }), full.data.beats, { language: full.data.language }),
-    },
-  },
-});
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css", ".mp4": "video/mp4" };
 /** The page's own long script waits (see below) until the fonts are in. */
 const held = (html) => {
@@ -60,7 +49,7 @@ const raw = JSON.parse(await readFile(a.spec, "utf8"));
 await mkdir(a.out, { recursive: true });
 const browser = await load().chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const remote = {};
-const reader = a.contrast && (await browser.newPage());
+const reader = (a.contrast || a.clash) && (await browser.newPage());
 /** A still's pixels, read by the browser itself so no picture library is needed. */
 const pixels = async (png) => Buffer.from(await reader.evaluate(async (b64) => {
   const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
@@ -114,6 +103,7 @@ for (const look of styles || (a.looks ? a.looks.split(",") : Object.keys(LOOKS))
   const unread = [];
   const small = [];
   const faint = [];
+  const hit = new Map();
   const lines = plannedLines(built.data.beats);
   for (const t of times) {
     await page.evaluate((at) => {
@@ -137,6 +127,16 @@ for (const look of styles || (a.looks ? a.looks.split(",") : Object.keys(LOOKS))
       const glowless = plain.some((c) => c !== null && c < MIN_CONTRAST) ? await measure(SEE_THROUGH + NO_GLOW) : plain;
       faint.push(...boxes.map((b, k) => ({ ...b, at: t, contrast: plain[k] === null ? null : Math.max(plain[k], glowless[k] ?? 0) })));
     }
+    const under = a.clash ? captionClash(await page.evaluate(captionRows)) : [];
+    if (under.length) {
+      // Words that lie under a full picture have boxes too: only those a viewer would see without the caption count.
+      const tag = await page.addStyleTag({ content: "#caps { visibility: hidden !important; } #caps * { visibility: hidden !important; }" });
+      const full = await pixels(await page.screenshot());
+      const bare = await page.addStyleTag({ content: SEE_THROUGH });
+      const empty = await pixels(await page.screenshot());
+      for (const n of [tag, bare]) await n.evaluate((x) => x.remove());
+      for (const r of under) if (r.cut || letterContrast(full, empty, spec.width, r) !== null) hit.set(`${t}|${r.text}`, `${r.by} "${r.text.slice(0, 40)}" at ${t}s`);
+    }
     if (a.small) small.push(...(await page.evaluate(readTexts)));
     const x = a.read && lines.find((l) => t >= l.start && t < l.start + l.seconds);
     if (x) {
@@ -144,7 +144,7 @@ for (const look of styles || (a.looks ? a.looks.split(",") : Object.keys(LOOKS))
       if (got.filter(Boolean).length / got.length < READ_SHARE) unread.push(`beat ${x.beat} at ${t}s "${x.line}"`);
     }
   }
-  console.log(`${look}: ${times.length} stills${wrong.length ? `, ${wrong.slice(0, 2).join(" | ")}` : ""}${unread.length ? `\n  not read: ${unread.join("; ")}` : ""}${tooSmall(small, Math.min(spec.width, spec.height)).map((x) => `\n  small: ${x.px}px ${x.by} "${x.text}"`).join("")}${tooFaint(faint).map((x) => `\n  faint: ${x.contrast}:1 ${x.by} "${x.text}" at ${x.at}s`).join("")}`);
+  console.log(`${look}: ${times.length} stills${wrong.length ? `, ${wrong.slice(0, 2).join(" | ")}` : ""}${unread.length ? `\n  not read: ${unread.join("; ")}` : ""}${tooSmall(small, Math.min(spec.width, spec.height)).map((x) => `\n  small: ${x.px}px ${x.by} "${x.text}"`).join("")}${tooFaint(faint).map((x) => `\n  faint: ${x.contrast}:1 ${x.by} "${x.text}" at ${x.at}s`).join("")}${[...hit.values()].map((x) => `\n  under a caption: ${x}`).join("")}`);
   await page.close();
   server.close();
   await rm(work, { recursive: true, force: true });

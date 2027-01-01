@@ -192,7 +192,8 @@
       if (kick && photo) {
         var kc = div(host, { left: px(L.kick.x), top: px(L.kick.y), width: px(L.kick.w), height: px(L.kick.h), display: "flex", alignItems: "center", justifyContent: L.tall ? "center" : "flex-start", zIndex: 4 });
         var pl = div(kc, { position: "relative", padding: px(0.5 * u) + " " + px(1.6 * u), background: "linear-gradient(180deg, " + mixH(P.plate, "#ffffff", 0.25) + ", " + P.plate + ")", color: P.plateInk, borderRadius: px(0.4 * u), boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.5)", fontSize: px(Math.max(30, Math.min(L.kick.h * 0.66, 3.3 * u))) }, "pinskick");
-        pl.textContent = kick; nodes.push(kc);
+        pl.textContent = kick; for (var kq = 0; kq < 12 && pl.offsetWidth > (L.tall ? 0.8 * W : L.kick.w) + 1; kq++) { if (!kq) pl.style.letterSpacing = "0.06em"; else pl.style.fontSize = px(parseFloat(pl.style.fontSize) * 0.93); } // beside the picture there is room for about ten letters
+        nodes.push(kc);
       }
       if (line) {
         var LB = photo ? L.line : L.stLine, al = L.tall || !photo ? "center" : "left";

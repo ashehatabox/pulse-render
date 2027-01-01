@@ -243,6 +243,7 @@
         var rl = function () { return div(kc, { position: "relative", width: px(5 * u), height: px(Math.max(2, 0.35 * u)), background: P.string, flex: "0 0 auto" }); };
         if (L.tall) rl();
         var kt = document.createElement("span"); kt.textContent = kick; kc.appendChild(kt);
+        for (var kq = 0; kq < 12 && kt.offsetWidth > (L.tall ? 0.66 * W : L.kick.w) + 1; kq++) { if (!kq) kt.style.letterSpacing = "0.1em"; else kt.style.fontSize = px(parseFloat(kt.style.fontSize || kc.style.fontSize) * 0.93); } // a long label ran out of a square frame
         if (L.tall) rl();
         fadeIn(kc);
       }

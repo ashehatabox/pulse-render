@@ -66,3 +66,10 @@ test("split-flap: a comma or quote against the marked word stays with it", () =>
   assert.deepEqual(text("Order by *Thursday*, pick up *warm*", 12), ["ORDER BY", "THURSDAY,", "PICK UP WARM"]);
   assert.deepEqual(text('Say "*now*" and *go*', 12), ['SAY "NOW"', "AND GO"]);
 });
+
+test("swiss grid: an upright text card ends above the captions that play over it (they start at 54% of the height)", () => {
+  const foot = (caps, W = 1080, H = 1920) => { const t = globalThis.PulseSwiss.layout(W, H, 2, false, caps).text; return (t.y + t.h) / H; };
+  assert.ok(foot(true) <= 0.531 && foot(false) > 0.63, `${foot(true)} ${foot(false)}`);
+  assert.equal(foot(true, 1080, 1080), foot(false, 1080, 1080));
+  assert.match(html, /PulseSwiss\.build\(\{[^}]*caps: data\.captions !== false/);
+});

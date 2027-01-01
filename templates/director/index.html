@@ -30054,7 +30054,7 @@
       if (LOOKWORLD === "upa") window.PulseUpa.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "tele") window.PulseTele.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "carton") window.PulseCarton.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
-      if (LOOKWORLD === "folio") window.PulseFolio.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "folio") window.PulseFolio.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
       if (LOOKWORLD === "amphora") window.PulseAmphora.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "iso") window.PulseIso.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "mosaic") window.PulseMosaic.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
@@ -30083,7 +30083,7 @@
       if (LOOKWORLD === "spot") window.PulseSpot.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "facet") window.PulseFacet.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf, paint: PAINT });
       if (LOOKWORLD === "hazard") window.PulseHazard.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
-      if (LOOKWORLD === "swiss") window.PulseSwiss.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
+      if (LOOKWORLD === "swiss") window.PulseSwiss.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf , caps: data.captions !== false && !!(A && A.groups && A.groups.length) });
       if (LOOKWORLD === "flap") window.PulseFlap.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "torn") window.PulseTorn.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });
       if (LOOKWORLD === "darkroom") window.PulseDarkroom.build({ tl, gsap, S, B, el, endIdx, endAt, data, recipeOf });

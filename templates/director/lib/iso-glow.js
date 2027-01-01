@@ -73,7 +73,8 @@
       L.stLine = { x: x0, y: 0.27 * H, w: cw, h: 0.46 * H };
       // Audit 33: on square a words-only statement kept the photo line's narrow column (a third of the width) and came out
       // at photo-line size over an empty world; with no card beside it, it now takes the upper left above the platform.
-      if (wide) L.stLine = { x: x0, y: 0.21 * H, w: 0.56 * W, h: 0.3 * H };
+      // Under the label's chip, which ends at 0.26 H: from 0.21 H the first row stood on it in every wide text card.
+      if (wide) L.stLine = { x: x0, y: 0.27 * H, w: 0.56 * W, h: 0.26 * H };
     }
     L.card.x = L.anchor.x - L.card.w / 2;
     L.card.y = L.anchor.y - 0.1 * L.c - L.card.h;
