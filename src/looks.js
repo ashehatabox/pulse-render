@@ -1111,6 +1111,34 @@ export const LOOKS = {
     captionSkin: "mono",
     pacing: { min: 2.4, max: 6, hook: "frame 0 is the first layout whole: grid, photo field, signal bar and the line set" },
   },
+  // Look 90 — Sky collage: one flat printed teal sky; each product cut out with a white scissor margin and floating huge in
+  // it; every cut the camera rises past paper clouds to the next one; the line on a cut paper panel.
+  "sky-collage": {
+    style: "editorial",
+    world: "sky",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the first cut-out already floating in the sky with its paper panel pasted on" },
+  },
+  // Look 91 — Word props: the words are solid block letters standing on a table under one window light, dropped in with
+  // weight and toppled at the cut; each photo a framed print on the wall the camera pans along.
+  "word-props": {
+    style: "editorial",
+    world: "props",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the set lit, the first print on the wall and its words already standing on the table" },
+  },
   // Look 88 — Torn window: every scene a sepia plate; every cut a ragged hole torn through it at the next photo's focus,
   // widening onto the next plate; the line on a torn paper slip.
   "torn-window": {
@@ -1372,7 +1400,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["torn", "darkroom", "scrap", "strings", "swiss", "flap", "ps1", "topo", "bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
+    world: ["sky", "props", "torn", "darkroom", "scrap", "strings", "swiss", "flap", "ps1", "topo", "bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,

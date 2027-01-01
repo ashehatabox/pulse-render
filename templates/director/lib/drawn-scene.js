@@ -393,7 +393,8 @@
       var tallRows = rowsAt(b.onScreen, 11);
       var tallBand = !wide && (DOO || PIX) && !sc.title ? Math.min(0.46, Math.max(0.28, 0.15 + tallRows * 0.066)) : 0;
       var tallDy = tallBand ? tallBand - 0.28 : 0;
-      var titleBand = !wide && sc.title ? Math.min(0.9, Math.max(0.64, 0.5 + rowsAt(b.onScreen, 9) * 0.062)) /* the card is centred near 45%: half its rows hang below */ : 0;
+      // Audit 34: at most 70% of the height (it ran to 90%); a longer card's line comes down to fit (lib/sheet-fit.js titleBand).
+      var titleBand = !wide && sc.title ? Math.min(0.7, Math.max(0.64, 0.5 + rowsAt(b.onScreen, 9) * 0.062)) /* the card is centred near 45%: half its rows hang below */ : 0;
       // Audit 27: on square a pixel headline of four or more rows (bold capitals, about 11 letters a row; "STEAM FOR THE
       // FIRST TWENTY MINUTES") printed its last row over the box's bottom border and the billboard. The box grows by one
       // row (~0.12 H) for each row past three (at most two rows) and the set moves down by half of that, so the billboard

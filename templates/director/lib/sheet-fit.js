@@ -8,6 +8,16 @@
 (function (G) {
   "use strict";
 
+  /** Rows of a line at `mx` letters a row (whole words); drawn-scene.js sizes its bands with the same count. */
+  function rowsAt(t, mx) {
+    var rows = 0, cur = 0;
+    String(t || "").replace(/\*/g, "").trim().split(/\s+/).forEach(function (w) { if (!w) return; if (cur && cur + 1 + w.length > mx) { rows++; cur = w.length; } else cur = cur ? cur + 1 + w.length : w.length; });
+    return cur ? rows + 1 : rows;
+  }
+
+  /** An upright doodle band's / pixel box's height for a words-only card, as a share of the frame (drawn-scene.js). Pure. */
+  function titleBand(t) { return Math.min(0.7, Math.max(0.64, 0.5 + rowsAt(t, 9) * 0.062)); }
+
   /** Smallest headline, in hundredths of the frame's short side. */
   var MIN = 6;
 
@@ -25,6 +35,16 @@
       return { top: c - h / 2 + 2.4 * u, bottom: c + h / 2 - 2.4 * u };
     }
     // Upright, the drawn worlds make their band and box taller for a long line themselves (drawn-scene.js, motion library).
+    // Audit 34: a words-only card of 16+ words outgrew even the tallest band (11 rows of capitals at the style's 14 units;
+    // "…INSIDE THE LOAF" stood its last row on the box's bottom border). The band stops at 70% of the height (drawn-scene.js
+    // titleBand) and the line comes down until it stands inside the band and above the 9:16 caption zone (65%).
+    if (o.world === "drawn" && !wide && o.solo && (o.scene === "doodle" || o.scene === "pixel")) {
+      var band = titleBand(o.text);
+      // The card is centred in the band, not on the frame's middle (it hung in the band's lower half).
+      return o.scene === "pixel"
+        ? { top: 0.045 * H + 3 * u, bottom: Math.min((0.005 + band) * H - 3 * u, 0.65 * H), mid: Math.min((0.025 + band / 2) * H, 0.4 * H), words: true }
+        : { top: 5 * u, bottom: Math.min(band * H - 3 * u, 0.65 * H), mid: Math.min((band / 2) * H, 0.4 * H), words: true };
+    }
     if (o.world !== "drawn" || !wide) return null;
     if (o.scene === "doodle") return { top: o.solo ? 4 * u : 0, bottom: (o.solo ? 0.88 : o.words >= 3 ? 0.575 : 0.46) * H - 1.6 * u };
     if (o.scene === "pixel") {
@@ -103,6 +123,7 @@
     if (!r || !heads.length) return;
     var u = Math.min(W, H) / 100, f = root.getBoundingClientRect(), k = f.height / H || 1;
     var size = parseFloat(getComputedStyle(heads[0]).fontSize);
+    if (Number.isFinite(r.mid)) card.style.top = r.mid.toFixed(1) + "px";
     var least = (r.least || MIN) * u;
     for (var n = 0; n < 24 && size > least; n++) {
       var a = (r.box ? card : card.firstElementChild).getBoundingClientRect(), z = heads[heads.length - 1].getBoundingClientRect();
@@ -130,6 +151,6 @@
     return size;
   }
 
-  G.PulseSheetFit = { room: room, page: page, free: free, fit: fit, words: words, MIN: MIN, OBJECT_TOP: OBJECT_TOP };
+  G.PulseSheetFit = { titleBand: titleBand, room: room, page: page, free: free, fit: fit, words: words, MIN: MIN, OBJECT_TOP: OBJECT_TOP };
   if (typeof module !== "undefined" && module.exports) module.exports = G.PulseSheetFit;
 })(typeof window !== "undefined" ? window : globalThis);

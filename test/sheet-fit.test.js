@@ -14,7 +14,7 @@ test("sheet fit: the room of a line is inside the frame and only where a Look la
     for (const solo of [true, false])
       for (const o of [{ world: "drawn", scene: "doodle" }, { world: "drawn", scene: "pixel" }, { world: "collage" }]) {
         const r = SF.room({ ...o, solo, W, H, words: 5, letters: 30, kicker: true });
-        if (o.world === "collage" ? !solo : W < H) { assert.equal(r, null); continue; }
+        if (o.world === "collage" ? !solo : W < H && !solo) { assert.equal(r, null); continue; }
         assert.ok(r.top >= 0 && r.bottom <= H && r.bottom - r.top > 0.15 * H, JSON.stringify([o, solo, W, H, r]));
       }
   assert.equal(SF.room({ world: "drawn", scene: "silhouette", solo: true, W: 1080, H: 1920 }), null);
@@ -225,4 +225,18 @@ test("in an upright frame a long line ends above the object its photo turns into
   const promised = items.filter((i) => i.kind === "shot" && i.use.recipe && Object.keys(i.use).length === 1 && /on portrait \(a one-line headline fits\)/.test(i.safe)).map((i) => i.use.recipe);
   assert.ok(promised.length >= 6);
   for (const r of promised) assert.ok(SF.OBJECT_TOP[r], `${r} needs its height in OBJECT_TOP`);
+});
+
+test("audit 34: an upright doodle / pixel words-only card of 16+ words stands inside its band and above the caption zone", () => {
+  const long = "Let it cool for an hour before you cut it because the crumb is still setting inside the loaf";
+  assert.equal(SF.titleBand(long), 0.7, "the band stops at 70%");
+  assert.equal(SF.titleBand("Short line"), 0.64);
+  const drawn = readFileSync(new URL("../templates/director/lib/drawn-scene.js", import.meta.url), "utf8");
+  assert.ok(/var titleBand = !wide && sc\.title \? Math\.min\(0\.7, Math\.max\(0\.64, 0\.5 \+ rowsAt\(b\.onScreen, 9\) \* 0\.062\)\)/.test(drawn), "drawn-scene.js sizes the band as sheet-fit.js does");
+  for (const scene of ["doodle", "pixel"])
+    for (const text of [long, "A dry chain wears out your cassette twice as fast as a clean one", "Short line"]) {
+      const r = SF.room({ world: "drawn", scene, solo: true, W: 1080, H: 1920, text, words: text.split(" ").length, letters: text.length });
+      assert.ok(r.top >= 0 && r.bottom <= 0.65 * 1920 && r.mid > r.top && r.mid < r.bottom && r.words, JSON.stringify([scene, r]));
+    }
+  assert.ok(/text: said, kicker:/.test(html), "the template passes the line");
 });

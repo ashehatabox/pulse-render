@@ -205,7 +205,10 @@
           for (var tries = 0; tries < 10 && cw.offsetHeight > room + 1 && fs > 3.4 * u; tries++) { fs *= 0.92; tx.style.fontSize = px(fs); }
           if (!first) {
             pop(cw, tIn + 0.08);
-            words.forEach(function (w, j) { gsap.set(w, { opacity: 0, y: 0.6 * fs }); tl.set(w, { opacity: 1, y: -0.12 * fs }, tIn + 0.3 + j * 2 / 12); tl.set(w, { y: 0 }, tIn + 0.3 + j * 2 / 12 + 1 / 12); });
+            // Audit 34: one word a drawing (2/12 s) left a 19-word card unfinished when the camera moved on ("inside the loaf"
+            // never showed); past eight words, several words pop in on the same drawing, so every line is set within eight.
+            var per = Math.max(1, Math.ceil(words.length / 8));
+            words.forEach(function (w, j) { var tw = tIn + 0.3 + Math.floor(j / per) * 2 / 12; gsap.set(w, { opacity: 0, y: 0.6 * fs }); tl.set(w, { opacity: 1, y: -0.12 * fs }, tw); tl.set(w, { y: 0 }, tw + 1 / 12); });
           }
           void under; void ink;
         }
