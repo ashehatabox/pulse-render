@@ -119,6 +119,13 @@ test("mixGraph: voices on their beats, music ducked, null when silent", () => {
 
 const RECORDED_BEATS = JSON.parse(readFileSync(new URL("./fixtures/music-beats-839.json", import.meta.url), "utf8"));
 
+test("retime: a beat may ask for a longer quiet after its line, within reason", () => {
+  const beats = [{ seconds: 3 }, { seconds: 3, breath: 0.8 }, { seconds: 6, breath: 0.8 }, { seconds: 3, breath: 9 }, { seconds: 3, breath: "x" }, { seconds: 3, breath: 0.8 }];
+  const r = retime(beats, { 0: 3, 1: 3, 2: 3, 3: 3, 4: 3 });
+  // Nothing said, or room enough already: the beat keeps its length.
+  assert.deepEqual(r.beats.map((b) => b.seconds), [3.4, 3.8, 6, 4.5, 3.4, 3]);
+});
+
 test("prepareAudio: Kokoro lines, retimed beats, words, music and a -14 LUFS mix", { skip: !hasFfmpeg, timeout: 60_000 }, async () => {
   const work = await mkdtemp(join(tmpdir(), "audio-test-"));
   await mkdir(join(work, "assets"), { recursive: true });

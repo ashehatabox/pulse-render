@@ -47,6 +47,10 @@ test("word props: faces read on the wall for every brand; 9:16 words in 288-1248
   assert.ok(T.words.y >= 288 && T.table <= 1248 && T.solo.y >= 288 && T.kick.y >= 288, "words stand inside the band");
   assert.ok(T.print.y + T.print.h < T.words.y, "the print hangs above the words");
   for (const [W, H] of [[1080, 1080], [1920, 1080]]) { const M = Pr.layout(W, H); assert.ok(inside(M.print, W, H) && inside(M.words, W, H) && M.print.x + M.print.w < M.words.x && M.table <= H, `${W}x${H}`); }
+  const V = Pr.layout(1080, 1920, true);
+  assert.ok(V.table <= 0.54 * 1920 && V.words.y + V.words.h <= V.table + 1 && V.solo.y >= 288, "with a voice the upright table stands above the captions");
+  assert.ok(V.print.y + V.print.h < V.words.y - 5.5 * V.u && /layout\(W, H, caps\)/.test(srcB), "and the small label fits between the print and the words");
+  for (const [W, H] of [[1080, 1080], [1920, 1080]]) assert.deepEqual(Pr.layout(W, H, true), Pr.layout(W, H), "beside the print they are clear already");
   assert.equal(Pr.squash(0), 1); assert.equal(Pr.squash(1), 1); assert.ok(Pr.squash(0.75) < 0.9, "the landing squashes");
   const sh = Pr.extrude(20, "#884422", 12);
   assert.equal((sh.match(/#[0-9a-f]{6}/g) || []).length, 12, "twelve steps of the side");

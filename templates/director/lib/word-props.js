@@ -36,9 +36,10 @@
     return { wall: wall, wallLit: wallLit, table: table, tableEdge: tableEdge, face: face, side: side, em: em, emSide: emSide, frame: "#efe6d6", mat: "#fbf7ef", kick: a === em ? mixH(a, "#000000", 0.1) : em, kickInk: con("#141110", em) > con("#ffffff", em) ? "#141110" : "#ffffff" };
   }
 
-  /** Where the print hangs and where the words stand (their base on the table); 9:16 words inside 288-1248 px. Pure (tests). */
-  function layout(W, H) {
+  /** Where the print hangs and where the words stand (their base on the table); 9:16 words inside 288-1248 px. `caps`: a voice's captions play, and upright they start at 55% of the height, so the table stands higher and carries them. Pure (tests). */
+  function layout(W, H, caps) {
     var u = Math.min(W, H) / 100;
+    if (W < H * 0.9 && caps) return { tall: true, u: u, print: { x: 0.13 * W, y: 0.05 * H, w: 0.74 * W, h: 0.255 * H }, table: 0.535 * H, words: { x: 0.06 * W, y: 0.345 * H, w: 0.88 * W, h: 0.19 * H }, solo: { x: 0.06 * W, y: 0.17 * H, w: 0.88 * W, h: 0.365 * H }, kick: { x: 0.08 * W, y: 0.16 * H } };
     if (W < H * 0.9) return { tall: true, u: u, print: { x: 0.13 * W, y: 0.055 * H, w: 0.74 * W, h: 0.29 * H }, table: 0.625 * H, words: { x: 0.06 * W, y: 0.4 * H, w: 0.88 * W, h: 0.21 * H }, solo: { x: 0.06 * W, y: 0.22 * H, w: 0.88 * W, h: 0.39 * H }, kick: { x: 0.08 * W, y: 0.16 * H } };
     var wide = W > H * 1.3;
     return { tall: false, u: u, print: { x: 0.06 * W, y: 0.08 * H, w: (wide ? 0.36 : 0.42) * W, h: 0.6 * H }, table: 0.74 * H, words: { x: (wide ? 0.45 : 0.51) * W, y: 0.2 * H, w: (wide ? 0.5 : 0.45) * W, h: 0.52 * H }, solo: { x: 0.08 * W, y: 0.16 * H, w: 0.84 * W, h: 0.56 * H }, kick: { x: (wide ? 0.46 : 0.52) * W, y: 0.12 * H } };
@@ -57,7 +58,8 @@
 
   function build(o) {
     var tl = o.tl, S = o.S, B = o.B, el = o.el, gsap = o.gsap;
-    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H), u = L.u;
+    var caps = (!o.data || o.data.captions !== false) && !!(S.audio && S.audio.groups && S.audio.groups.length);
+    var W = S.width, H = S.height, P = palette(S.brand), L = layout(W, H, caps), u = L.u;
     var div = function (par, css, cls) { var d = document.createElement("div"); if (cls) d.className = cls; Object.assign(d.style, { position: "absolute" }, css); par.appendChild(d); return d; };
     var host = div(el("fx"), { left: 0, top: 0, width: px(W), height: px(H), zIndex: 6, overflow: "hidden", background: P.wall }, "propsx");
     host.setAttribute("data-why", "one tabletop set: the words are solid blocks standing on a table, the photos framed prints on the wall");
