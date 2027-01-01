@@ -1111,6 +1111,34 @@ export const LOOKS = {
     captionSkin: "mono",
     pacing: { min: 2.4, max: 6, hook: "frame 0 is the first layout whole: grid, photo field, signal bar and the line set" },
   },
+  // Look 92 — Marbled paper: one marbling bath in the brand's inks; each photo a print laid on it, the line on a
+  // bookbinder's label; every cut the print is lifted and a comb drags the inks into the next pattern.
+  "marbled-paper": {
+    style: "editorial",
+    world: "marbling",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.6, max: 6, hook: "frame 0 is the combed bath with the first print laid on it and its label already set" },
+  },
+  // Look 93 — LED board: one black panel of round lamps; the photo resampled into coarse glowing dots, the line in finer
+  // lamps; every cut the next picture is written over the last row by row.
+  "led-board": {
+    style: "editorial",
+    world: "led",
+    stock: "clean-digital",
+    cadence: 30,
+    air: 0,
+    realism: 0,
+    transitions: ["dissolve"],
+    recipes: ["drift"],
+    captionSkin: "mono",
+    pacing: { min: 2.4, max: 6, hook: "frame 0 is the board lit: the first picture in lamps and its line already written" },
+  },
   // Look 90 — Sky collage: one flat printed teal sky; each product cut out with a white scissor margin and floating huge in
   // it; every cut the camera rises past paper clouds to the next one; the line on a cut paper panel.
   "sky-collage": {
@@ -1400,7 +1428,7 @@ export function resolveLook(look, looks = LOOKS) {
     film: raw.film && typeof raw.film === "object" ? { grain: clamp01(raw.film.grain), flicker: clamp01(raw.film.flicker), weave: clamp01(raw.film.weave) } : null,
     type: raw.type === "slam" ? "slam" : undefined,
     shade: raw.shade === "deep" ? "deep" : undefined,
-    world: ["sky", "props", "torn", "darkroom", "scrap", "strings", "swiss", "flap", "ps1", "topo", "bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
+    world: ["marbling", "led", "sky", "props", "torn", "darkroom", "scrap", "strings", "swiss", "flap", "ps1", "topo", "bauhaus", "dusk", "tarot", "psych", "hose", "weave", "felt", "nouveau", "toy", "benday", "vhs", "deco", "constr", "scope", "collage", "noir", "orrery", "spot", "facet", "cloison", "ransom", "sand", "sumi", "leaded", "tube", "relief", "vellum", "groove", "gouache", "opart", "hazard", "drawn", "stack", "planes", "board", "float", "glass", "stage", "essay", "doc", "poster", "book", "riso", "still", "museum", "receipt", "silent", "memphis", "engrave", "blueprint", "ink", "reel", "aero", "hud", "bento", "popup", "press", "blackboard", "clair", "shadow", "upa", "tele", "carton", "folio", "amphora", "iso", "mosaic", "arcade", "wash", "hoop", "cave", "duo", "ascii", "inlay", "pins", "crayon"].includes(raw.world) ? raw.world : undefined,
     board: ["cork", "slate", "blueprint", "paper"].includes(raw.board) ? raw.board : undefined,
     scene: ["doodle", "silhouette", "pixel"].includes(raw.scene) ? raw.scene : undefined,
     treatment: typeof raw.treatment === "string" && TREATMENTS.includes(raw.treatment) ? { kind: raw.treatment } : raw.treatment && typeof raw.treatment === "object" && TREATMENTS.includes(raw.treatment.kind) ? { ...raw.treatment } : null,
