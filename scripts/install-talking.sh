@@ -12,6 +12,8 @@ if [ ! -f "$T/ready" ]; then
   "$T/voice/bin/pip" -q install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
   "$T/voice/bin/pip" -q install "chatterbox-tts==0.1.7" "setuptools<81" soundfile
 fi
+# The "AI-made" mark needs this font.
+[ -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ] || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core >/dev/null; }
 H=https://huggingface.co
 get() { [ -s "$2" ] || { curl -sSfL --retry 6 --retry-all-errors --retry-delay 10 -o "$2.part" "$1" && mv "$2.part" "$2"; }; }
 if [ ! -s "$M/fast/encode.bin" ]; then
