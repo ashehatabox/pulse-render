@@ -29,6 +29,7 @@ import { footageSheet, keepSeconds, normalizeArgs, realWords, sceneTimes } from 
 import { ensureFonts, fontLanguages } from "./lang.js";
 import { MEASURE, measureReferences } from "./measure.js";
 import { applyClipEdits, expandStoryFilm } from "./story-film.js";
+import { TALKING, makeTalkingTwin } from "./talking-twin.js";
 
 const { values: args } = parseArgs({
   options: {
@@ -217,6 +218,11 @@ async function local() {
     console.log(JSON.stringify({ ok: true, out, measured }));
     return;
   }
+  if (spec.template === TALKING) {
+    const made = await makeTalkingTwin(spec, urls, out, fetchImpl);
+    console.log(JSON.stringify({ ok: true, out, ...made.info, loudness: made.sound }));
+    return;
+  }
   const result = await makeVideo(spec, urls, out, fetchImpl);
   const loop = await loopOf(result, out).catch((e) => (console.warn(`No loop: ${e.message ?? e}`), null));
   if (loop) console.log(`Loop: beat ${loop.beat}, ${loop.start}–${(loop.start + loop.seconds).toFixed(2)}s, ${loop.width}px at ${loop.fps} fps, ${Math.round(loop.bytes / 1024)} KB.`);
@@ -264,6 +270,13 @@ async function fromPulse() {
       return;
     }
     const out = await mkdtemp(join(tmpdir(), "pulse-out-"));
+    if (spec.template === TALKING) {
+      const made = await makeTalkingTwin(spec, manifest.media ?? {}, out);
+      for (const [k, type] of [["video", "video/mp4"], ["poster", "image/jpeg"], ["sheet", "image/jpeg"]]) if (manifest.uploads[k]) await upload(manifest.uploads[k], await readBytes(made[k]), type);
+      await report(args.callback, { renderId: args.render, status: "done", ...made.info, loudness: made.sound, runUrl, renderSeconds: Math.round((Date.now() - started) / 1000) }, secret);
+      console.log("Done.");
+      return;
+    }
     const r = await makeVideo(spec, manifest.media ?? {}, out);
     await upload(manifest.uploads.video, await readBytes(r.video), "video/mp4");
     if (manifest.uploads.poster) await upload(manifest.uploads.poster, await readBytes(r.poster), "image/jpeg");
