@@ -3,7 +3,13 @@
 # Everything goes under $TALKING_HOME. Run twice, it does nothing the second time.
 set -euo pipefail
 T="${TALKING_HOME:?}"; M="$T/models"; mkdir -p "$M/vae" "$M/whisper"
-PY="${TALKING_PYTHON:-python3}"
+# These tools need Python 3.11; the runner's own python3 is newer. Use its stored 3.11, or fetch one with uv.
+PY="${TALKING_PYTHON:-$(ls -d /opt/hostedtoolcache/Python/3.11.*/x64/bin/python 2>/dev/null | tail -1 || true)}"
+if [ -z "$PY" ] && [ ! -f "$T/ready" ]; then
+  curl -LsSf --retry 4 https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$T/uv" UV_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
+  "$T/uv/uv" python install -q 3.11
+  PY="$("$T/uv/uv" python find 3.11)"
+fi
 if [ ! -f "$T/ready" ]; then
   "$PY" -m venv "$T/lips"
   "$T/lips/bin/pip" -q install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
