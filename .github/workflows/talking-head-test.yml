@@ -37,15 +37,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
       - name: Install the tools (the same script the real job uses)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg libegl1 libgles2 libgl1 fonts-dejavu-core >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg libegl1 libgles2 libgl1 libegl-mesa0 libgl1-mesa-dri >/dev/null
+          python3 --version # the live render job uses the machine's own Python, so the test does too
           bash scripts/install-talking.sh
-          python -m venv ~/sample && ~/sample/bin/pip -q install kokoro-onnx soundfile
+          python3 -m venv ~/sample && ~/sample/bin/pip -q install kokoro-onnx soundfile
 
       - name: Quick tests
         run: |

@@ -3,7 +3,13 @@
 # Everything goes under $TALKING_HOME. Run twice, it does nothing the second time.
 set -euo pipefail
 T="${TALKING_HOME:?}"; M="$T/models"; mkdir -p "$M/vae" "$M/whisper"
-PY="${TALKING_PYTHON:-python3}"
+# These tools need Python 3.11; the runner's own python3 is newer. Use its stored 3.11, or fetch one with uv.
+PY="${TALKING_PYTHON:-$(ls -d /opt/hostedtoolcache/Python/3.11.*/x64/bin/python 2>/dev/null | tail -1 || true)}"
+if [ -z "$PY" ] && [ ! -f "$T/ready" ]; then
+  curl -LsSf --retry 4 https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$T/uv" UV_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
+  "$T/uv/uv" python install -q 3.11
+  PY="$("$T/uv/uv" python find 3.11)"
+fi
 if [ ! -f "$T/ready" ]; then
   "$PY" -m venv "$T/lips"
   "$T/lips/bin/pip" -q install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
@@ -12,6 +18,8 @@ if [ ! -f "$T/ready" ]; then
   "$T/voice/bin/pip" -q install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
   "$T/voice/bin/pip" -q install "chatterbox-tts==0.1.7" "setuptools<81" soundfile
 fi
+# The "AI-made" mark needs this font.
+[ -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ] || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core >/dev/null; }
 H=https://huggingface.co
 get() { [ -s "$2" ] || { curl -sSfL --retry 6 --retry-all-errors --retry-delay 10 -o "$2.part" "$1" && mv "$2.part" "$2"; }; }
 if [ ! -s "$M/fast/encode.bin" ]; then
