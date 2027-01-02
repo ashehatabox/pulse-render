@@ -65,15 +65,21 @@ export function voiceLines(beats = []) {
   return beats.flatMap((b, i) => (b && typeof b.voiceover === "string" && b.voiceover.trim() ? [{ beat: i, id: `vo${i}`, text: b.voiceover.trim() }] : []));
 }
 
+/** The longest quiet a beat may ask for after its line. */
+const BREATH_MAX = 1.5;
+
 /**
  * Stretches beats whose line runs longer than the beat (plus a short breath),
- * and recomputes every start. Returns the new beats and the total length.
+ * and recomputes every start. A beat may ask for a longer one (`beat.breath`,
+ * seconds of quiet after its line, e.g. before the payoff). Returns the new
+ * beats and the total length.
  */
 export function retime(beats = [], lineSeconds = {}, breath = 0.35) {
   let t = 0;
   const out = beats.map((b, i) => {
     const said = lineSeconds[i];
-    const need = said ? Math.ceil((said + breath) * 10) / 10 : 0;
+    const rest = Math.max(breath, Math.min(BREATH_MAX, Number(b.breath) || 0));
+    const need = said ? Math.ceil((said + rest) * 10) / 10 : 0;
     const seconds = fix(Math.max(Number(b.seconds) || 0, need));
     const beat = { ...b, start: fix(t), seconds };
     t += seconds;
