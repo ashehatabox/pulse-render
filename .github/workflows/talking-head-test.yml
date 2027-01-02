@@ -1,0 +1,116 @@
+name: Talking head test
+
+# Proves the talking-head engine on GitHub's free machine with a made-up 3D
+# character and a made-up voice. NEVER point this at a real person: this repo is
+# public, and so are its logs and downloads.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [talking-twin]
+    paths:
+      - "src/py/talking_head.py"
+      - "src/py/clone_voice.py"
+      - "src/py/lips_check.py"
+      - "test/talking-head/**"
+      - ".github/workflows/talking-head-test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: talking-head-test
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODELS: /home/runner/talking-models
+      HF_HOME: /home/runner/voice-models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          python -m venv ~/lips && ~/lips/bin/pip -q install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          ~/lips/bin/pip -q install "diffusers==0.39.0" "transformers==4.57.6" accelerate safetensors openvino mediapipe opencv-python-headless
+          python -m venv ~/voice && ~/voice/bin/pip -q install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          ~/voice/bin/pip -q install "chatterbox-tts==0.1.7" "setuptools<81" soundfile
+          python -m venv ~/sample && ~/sample/bin/pip -q install kokoro-onnx soundfile
+
+      - name: Quick tests
+        run: ~/lips/bin/python test/talking-head/test_parts.py
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/talking-models
+            /home/runner/voice-models
+          key: talking-models-v1
+
+      - name: Fetch the models (first run only)
+        run: |
+          mkdir -p $MODELS/vae $MODELS/whisper
+          H=https://huggingface.co
+          get() { [ -s "$2" ] || curl -sSfL --retry 6 --retry-all-errors --retry-delay 10 -o "$2" "$1"; }
+          [ -s $MODELS/fast/encode.bin ] || {
+            get $H/TMElyralab/MuseTalk/resolve/main/musetalkV15/unet.pth $MODELS/unet.pth
+            get $H/stabilityai/sd-vae-ft-mse/resolve/main/diffusion_pytorch_model.safetensors $MODELS/vae/diffusion_pytorch_model.safetensors
+          }
+          get $H/TMElyralab/MuseTalk/resolve/main/musetalkV15/musetalk.json $MODELS/musetalk.json
+          get $H/stabilityai/sd-vae-ft-mse/resolve/main/config.json $MODELS/vae/config.json
+          for f in config.json model.safetensors preprocessor_config.json; do get $H/openai/whisper-tiny/resolve/main/$f $MODELS/whisper/$f; done
+          get https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task $MODELS/face_landmarker.task
+
+      - name: Make the made-up person (3D head and a voice sample)
+        run: |
+          mkdir -p out && cd test/talking-head
+          npm init -y >/dev/null && npm i --silent three@0.188.0 puppeteer-core
+          curl -sSfL -o mpfb.glb https://raw.githubusercontent.com/met4citizen/TalkingHead/main/avatars/mpfb.glb
+          node character.cjs 300 ../../out/base.mp4
+          cd ../../out
+          K=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -sSfL -o /tmp/k.onnx $K/kokoro-v1.0.int8.onnx && curl -sSfL -o /tmp/v.bin $K/voices-v1.0.bin
+          ~/sample/bin/python - <<'PY'
+          from kokoro_onnx import Kokoro
+          import soundfile as sf
+          a, r = Kokoro("/tmp/k.onnx", "/tmp/v.bin").create("Hello, I am not a real person. I was made on a computer so that Pulse can test talking videos. I like rainy mornings, strong coffee, and long walks by the lake.", voice="af_heart", lang="en-us")
+          sf.write("sample.wav", a, r)
+          PY
+          curl -sSfL -o /tmp/r.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip && unzip -q /tmp/r.zip -d /tmp/rhubarb
+
+      - name: Two topics, one person
+        run: |
+          cd out
+          echo "Three things make a small bakery stand out. Warm bread in the window, a name people remember, and a smile at the door." > bakery.txt
+          echo "Before you book a winter trip, check two dates. The day the price drops, and the day the snow is really there." > travel.txt
+          for t in bakery travel; do
+            ~/voice/bin/python ../src/py/clone_voice.py --sample sample.wav --text $t.txt --out $t.wav --report $t-voice.json
+            ~/lips/bin/python ../src/py/talking_head.py --video base.mp4 --audio $t.wav --out $t.mp4 --models $MODELS --base base.npz --backend openvino --batch 2 --report $t.json
+            ffmpeg -v error -y -i $t.wav -ar 16000 -ac 1 /tmp/$t.wav
+            /tmp/rhubarb/*/rhubarb -q -f json -d $t.txt /tmp/$t.wav > $t-cues.json
+            ~/lips/bin/python ../src/py/lips_check.py --video $t.mp4 --cues $t-cues.json --model $MODELS/face_landmarker.task > $t-check.json
+            ffmpeg -v error -y -i base.mp4 -i $t.wav -map 0:v -map 1:a -shortest /tmp/plain.mp4
+            ~/lips/bin/python ../src/py/lips_check.py --video /tmp/plain.mp4 --cues $t-cues.json --model $MODELS/face_landmarker.task > $t-control.json
+          done
+          rm -f $MODELS/unet.pth $MODELS/vae/diffusion_pytorch_model.safetensors
+          { echo '```'; nproc; lscpu | grep "Model name"; for f in *.json; do case $f in *cues*) ;; *) echo "$f: $(cat $f)";; esac; done; echo '```'; } | tee -a $GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: made-up-person
+          path: |
+            out/*.mp4
+            out/*.wav
+            out/*.json
+          retention-days: 7
