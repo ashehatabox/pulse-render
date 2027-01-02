@@ -40,7 +40,7 @@ jobs:
 
       - name: Install the tools
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg libegl1 libgles2 libgl1 >/dev/null
           python -m venv ~/lips && ~/lips/bin/pip -q install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           ~/lips/bin/pip -q install "diffusers==0.39.0" "transformers==4.57.6" accelerate safetensors openvino mediapipe opencv-python-headless
           python -m venv ~/voice && ~/voice/bin/pip -q install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
