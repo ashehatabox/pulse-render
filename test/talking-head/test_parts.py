@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src", "py"))
+from approval_check import said_it
 from clone_voice import pieces
 from lips_check import wanted
 from talking_head import JAW, NOSE, OVAL, face_box, lower_face_mask, smooth, there_and_back
@@ -50,6 +51,12 @@ class Parts(unittest.TestCase):
     def test_wanted_mouth_follows_the_cues(self):
         cues = [{"start": 0, "end": 0.2, "value": "A"}, {"start": 0.2, "end": 0.4, "value": "D"}]
         self.assertEqual(wanted(cues, 10).tolist(), [0] * 5 + [1] * 5)
+
+    def test_approval_needs_the_sentence_and_the_code_words(self):
+        self.assertTrue(said_it("I agree that Pulse makes AI videos of me. Blue, river!", "blue river"))
+        self.assertFalse(said_it("I agree that Pulse makes AI videos of me.", "blue river"))
+        self.assertFalse(said_it("I do not agree. Blue river.", "blue river"))
+        self.assertFalse(said_it("Blue river.", "blue river"))
 
 
 if __name__ == "__main__":
